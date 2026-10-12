@@ -41,6 +41,7 @@
 
 ## Wegweiser
 - Roadmap: `docs/roadmap.md`
+- Lokale pmaports-Commits als Patches: `patches/pmaports/` – **nach jedem neuen `local:`-Commit in pmaports neu exportieren** (Befehl in `docs/laptop-setup.md`)
 - Specs: `docs/superpowers/specs/` (Phase 1: `2026-10-12-pixel6-pmos-phase1-design.md`, Phase 2: `2026-10-12-pixel6-phase2-phosh-touch-design.md`)
 - Plan: `docs/superpowers/plans/2026-10-12-pixel6-pmos-phase1.md`
 - Logbuch: `logbuch.md`

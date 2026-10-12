@@ -3,8 +3,8 @@
 ## Status
 - Phase: 1 – Booten + SSH über USB
 - Git-Branch: `phase1`
-- Erledigt: Task 1 (Host-Werkzeuge)
-- Nächster Schritt: Task 2 (pmaports klonen, pmbootstrap init) im Plan `docs/superpowers/plans/2026-10-12-pixel6-pmos-phase1.md`
+- Erledigt: Task 1–2 (Host-Werkzeuge, pmaports + pmbootstrap init)
+- Nächster Schritt: Task 3 (Debug-Shell-Variante bauen) im Plan `docs/superpowers/plans/2026-10-12-pixel6-pmos-phase1.md`
 - Fortschritts-Ledger: `.superpowers/sdd/2026-10-12-pixel6-pmos-phase1/progress.md`
 
 ## Fakten
@@ -14,7 +14,9 @@
 - Kernel: `linux-postmarketos-gs101` (7.0.6 aus edge; Quelle inzwischen https://gitlab.postmarketos.org/soc/tensor-exynos/linux)
 - Ausweichweg B: pmaports MR !9733 (Kernel 7.3) → lokaler Branch `local/mr9733`
 - Anzeige nur simplefb, kein DRM, kein Touch
-- pmbootstrap 3.12.0, Kanal edge, UI console, Arbeitsverzeichnis `~/.local/var/pmbootstrap`
+- pmbootstrap 3.12.0, Kanal `systemd-edge` (console-UI → systemd), UI console, Arbeitsverzeichnis `~/.local/var/pmbootstrap`, Config `~/.config/pmbootstrap_v3.cfg`
+- Gerätebenutzer `user`, Hostname `pixel6`, SSH-Pubkeys aus `~/.ssh/*.pub` werden installiert
+- pmaports-Klon: Branch `local/oriole` auf Basis `ec98dddc8d` (origin/main)
 - USB-Netz: Gerät 172.16.42.1, Host 172.16.42.2
 - Firmware/Build-Nummer des Handys: (wird in Task 4 eingetragen)
 

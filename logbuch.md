@@ -128,3 +128,13 @@ Format je Eintrag:
 - **Ergebnis Akku/Laden:** power_supply `max170xx_battery` (Battery: 99 %, 4,29 V, 22,0 °C, Health Good, 9 Zyklen, CHARGE_FULL 3,14 Ah), `max77759-charger` (Eingangsstrom 1,5 A, 4,3 V / 2,27 A Standard), `tcpm-source-psy-1-0025` (online, 5 V/1,5 A Type-C). Laden: Lader wechselt `Charging`↔`Full` (Ladeende bei 99 %), Akkustrom pendelt um 0 → System läuft vom USB-Strom. Akku-`status` selbst = `Unknown` (Gauge kennt den Lader nicht), UPower leitet trotzdem `fully-charged` ab.
 - **UPower:** 99 %, `battery-full-charged-symbolic`; Config `CriticalPowerAction=HybridSleep`, aber `GetCriticalAction` = **`PowerOff`** (HybridSleep/Hibernate „na“) → Kriterium 6 ohne Änderung erfüllt. Schwellen 20/5/2 %.
 - **Offen:** Sichtprüfung Phosh/Touch/Tastatur + Akkuanzeige (Nutzer), Entladetest (Kabel ~15 min ab), Ausschalten mit 7.3 prüfen (Befund vom Baurechner: 7.0.6 geht bei `shutdown` nicht aus), Deutsch per `localectl`.
+
+## 2026-10-12 20:30–21:15 – Phase 3: Ausschalten repariert, Abnahme ✅
+- **Sichtprüfung (Nutzer):** Prozentanzeige stimmt, Phosh/Touch/alles gut. Ladestand sank bei Kabel-ab-Phasen (99 → 96 → 95 %) und Laden läuft am Kabel → Kriterien 1–5 erfüllt (Entladetest nur beiläufig, nicht als 15-min-Test).
+- **Befund:** Ausschalten geht auch mit 7.3 nicht (Gerät bleibt an, danach per SSH nicht erreichbar).
+- **Ursache:** DT `gs101.dtsi` hat `syscon-poweroff` (PMU `0x3e9c` PAD_CTRL_PWR_HOLD, Bit 8 → 0), pmOS-Config aber `# CONFIG_POWER_RESET_SYSCON_POWEROFF is not set` (arm64-defconfig: `=y`). Übrig blieb nur PSCI SYSTEM_OFF, das auf dem Pixel nicht ausschaltet.
+- **Änderung:** `local:`-Commit `05474644c6` (Laptop) / `08e416bfed` (Baurechner, Branch `local/x1-akku`): `CONFIG_POWER_RESET_SYSCON_POWEROFF=y`, pkgrel 2. Build auf dem Baurechner (per SSH in dessen tmux): Quell-Download ~10 min, Kompilieren ~7 min (24 Kerne); Laptop-Neubau abgebrochen.
+- **Einspielen ohne Neuinstallation:** `.apk` per scp aufs Handy; Nutzer `sudo apk add --no-network --allow-untrusted …` (1. Versuch ohne `--no-network` scheiterte an „DNS: transient error“); `boot-deploy` erzeugte `/boot/boot.img` + `vendor_boot.img` (21:05, `pmos_root_uuid` unverändert) → per scp geholt, sha256 gleich.
+- **RAM-Test:** `fastboot stage vendor_boot.img && fastboot boot boot.img` → `#3-postmarketOS … 18:54:56 UTC`, Treiber `syscon-poweroff` an `17460000.system-controller` gebunden. Nutzer schaltet über Phosh aus → **Gerät geht aus**.
+- **Befehl (Freigabe „flashe“):** `fastboot flash boot_a` + `vendor_boot_a` (getestete Images), `fastboot reboot` → bootet `#3`, Akku 95 %.
+- **Ergebnis:** Phase 3 abgeschlossen. Offen: Deutsch per `localectl` (Nutzer), Zusammenführen mit Branch `phase3` vom Baurechner.

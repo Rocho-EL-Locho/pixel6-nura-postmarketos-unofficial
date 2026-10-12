@@ -4,7 +4,8 @@
 - Langfristziel: Alltagshandy in einigen Monaten bis ~1 Jahr – siehe **`docs/roadmap.md`**
 - Phase 1 (Booten + SSH): ✅ abgeschlossen 2026-10-12
 - Phase 2 (Phosh + Touch): ✅ abgeschlossen 2026-10-12 – Spec/Plan unter `docs/superpowers/`
-- Phase 3 (Akku/Laden, Roadmap B): Kernel 7.3 geflasht 2026-10-12, Akku 99 % + Laden funktionieren; offen: Sichtprüfung, Entladetest, Ausschalten, Deutsch – Plan `docs/superpowers/plans/2026-10-12-pixel6-phase3-akku-laden.md`. Achtung: paralleler Phase-3-Stand auf Branch `phase3` (Baurechner) noch nicht zusammengeführt
+- Phase 3 (Akku/Laden, Roadmap B): ✅ abgeschlossen 2026-10-12 – Ladestand, Laden, Ausschalten funktionieren (Kernel 7.3-r2). Paralleler Phase-3-Stand auf Branch `phase3` (Baurechner) noch nicht zusammengeführt.
+- Nächster Schritt: nächste Phase per Brainstorming (Roadmap C WLAN/BT oder D Display)
 - Rechner: Baurechner + Laptop `x1` (siehe `docs/laptop-setup.md`)
 - Git-Branch: `main` (Phase 2 aus `phase2` gemergt)
 
@@ -12,12 +13,13 @@
 - Gerät: Google Pixel 6, Codename `google-oriole`, SoC Google Tensor gs101
 - Gerätepaket: `pmaports/device/testing/device-google-oriole` (deviceinfo: fastboot, header_version 4 → boot.img + vendor_boot.img; deviceinfo sieht `flash_vbmeta` vor – NICHT benutzen, stattdessen vbmeta-noverify, siehe unten)
 - `pmbootstrap flasher boot` nutzt bei header_version ≥ 3 `fastboot stage vendor_boot.img` + `fastboot boot boot.img` – `--cmdline` wirkt dabei NICHT; Kernel-Parameter über `kernel-cmdline.conf` im Gerätepaket setzen.
-- Kernel: `linux-postmarketos-gs101` (7.0.6 aus edge; Quelle inzwischen https://gitlab.postmarketos.org/soc/tensor-exynos/linux)
-- Ausweichweg B: pmaports MR !9733 (Kernel 7.3) → lokaler Branch `local/mr9733`
+- Kernel: `linux-postmarketos-gs101` **7.3-r2** (`7.3.0-rc6-gs101`, Quelle https://gitlab.postmarketos.org/soc/tensor-exynos/linux `tensor-master` `e8f42849`, aus MR !9733) + lokale Config: `BATTERY_MAX17042=y`, `CHARGER_MAX77759=y`, `TYPEC_TCPCI_MAXIM=y`, `POWER_RESET_SYSCON_POWEROFF=y` (ohne Letzteres geht das Gerät beim Ausschalten nicht aus). Akku: power_supply `max170xx_battery`, Lader `max77759-charger`, USB-C `tcpm-source-psy-1-0025`.
+- MR !9733 liegt zusätzlich als Branch `local/mr9733` vor; Rückweg auf 7.0.6: `local/oriole` vor den Kernel-Commits (Patches 0001–0005)
 - Anzeige: simpledrm (`/dev/dri/card0`, 1080×2400, nur Software-Rendering), keine Helligkeitsregelung. Touch: `fts` = `/dev/input/event1`, Koordinaten exakt 0–1079 × 0–2399, keine Kalibrierung nötig. Stevia-OSK: `mobi.phosh.osk scaling=[]` nötig (gschema-Override ab pkgrel 4)
 - pmbootstrap 3.12.0, Kanal `systemd-edge` (systemd), UI **phosh** (Phase 1: console), Arbeitsverzeichnis `~/.local/var/pmbootstrap`, Config `~/.config/pmbootstrap_v3.cfg`
 - Gerätebenutzer `user`, Hostname `pixel6`, SSH-Pubkeys aus `~/.ssh/*.pub` werden installiert
-- pmaports-Klon: Branch `local/oriole` auf Basis `ec98dddc8d` (origin/main)
+- pmaports-Klon: Branch `local/oriole` auf Basis `ec98dddc8d` (origin/main), 13 Commits (`patches/pmaports/`). Auf dem Baurechner heißt der Stand mit Kernel 7.3 `local/x1-akku` (dort `local/oriole` = alter 7.0.6-Stand).
+- **Kernel bauen auf dem Baurechner** (24 Kerne, ~7 min + Quell-Download) statt auf dem Laptop (8 Kerne, 53 min). Fortschritt sichtbar machen: zweites tmux-Fenster mit `pmbootstrap log`.
 - USB-Netz: Gerät 172.16.42.1, Host 172.16.42.2
 - Handy: Seriennummer `SERIENNUMMER`, Bootloader **entsperrt**, Stock-Firmware Android 17 `CP3A.261005.002.A1` (Okt. 2026), Bootloader `slider-17.0-15681480`, Baseband `g5123b-145971-260721-B-15910359`, aktiver Slot `a`
 - **Pflicht für jeden Boot von pmOS (auch RAM-Boot): `vbmeta_a` mit flags=3** – gilt nur, solange kein `flash-all.sh` lief; danach neu flashen (Skill `oriole-recovery` Schritt 4). Erzeugung/Prüfung: Skill `oriole-flash`. (Verifikation aus). Geflasht: `stock/vbmeta-noverify.img` (= Original-vbmeta, Byte an Offset 120–123 auf 3). Ohne das springt der Bootloader mit `enter-reason: reboot bootloader` zurück. `fastboot flash --disable-verification` ist in fastboot 37 kaputt („Failed to find AVB_MAGIC“).

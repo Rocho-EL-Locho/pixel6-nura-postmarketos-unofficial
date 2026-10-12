@@ -23,7 +23,7 @@ Rechner: Laptop `x1` (kein Virenscanner → `virenscanner-workaround.sh` entfäl
 4. `fastboot getvar current-slot` = `a`; **mit Freigabe** `pmbootstrap flasher flash_rootfs` + `pmbootstrap flasher flash_kernel`; `fastboot reboot`.
 5. SSH herstellen (Skill `oriole-ssh`, vorher `ssh-keygen -R 172.16.42.1`); nach dem Entsperren USB-Modus „Developer“.
 
-## Task 5 – Abnahme (Spec Abschnitt 4)
+## Task 5 – Abnahme (✅ 2026-10-12; zusätzlich `syscon-poweroff` nötig, siehe Logbuch)
 1. Basis: `uname -r` = 7.3…, Phosh/Touch/Tastatur am Gerät.
 2. Fuel Gauge: Akku in `/sys/class/power_supply/`, Werte plausibel.
 3. Laden: `status`, `current_now`, `tcpm-source*/online`, `dmesg | grep -i -E 'max77759|max17042|tcpci|charger'`; Ladestand nach ~30 min.

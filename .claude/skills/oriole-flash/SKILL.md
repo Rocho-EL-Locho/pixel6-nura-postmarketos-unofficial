@@ -58,6 +58,11 @@ fastboot erase dtbo
 7. **RAM-Boot (Kernel nicht geschrieben):** `pmbootstrap flasher boot`
    (= `fastboot stage vendor_boot.img` + `fastboot boot boot.img`; `--cmdline` wirkt dabei NICHT → Kernel-Parameter über `kernel-cmdline.conf` im Gerätepaket.)
 8. **Kernel dauerhaft:** `pmbootstrap flasher flash_kernel` → `boot_a` + `vendor_boot_a`, dann `fastboot reboot`.
+9. **Nur Kernelpaket ändern, ohne Neuinstallation** (verifiziert 2026-10-12, Einstellungen bleiben):
+   - Paket bauen (Baurechner), `.apk` per `scp` nach `/tmp` aufs Handy.
+   - Nutzer: `ssh -t user@172.16.42.1 sudo apk add --no-network --allow-untrusted /tmp/<paket>.apk` (ohne `--no-network` bricht apk ohne Internet ab; `--allow-untrusted`, weil mit dem Schlüssel des Bau-Rechners signiert).
+   - Das Handy erzeugt per `boot-deploy` neue `/boot/boot.img` + `/boot/vendor_boot.img` (richtige UUID). Per `scp` holen, `sha256sum` vergleichen.
+   - Testen ohne Schreiben: `fastboot stage vendor_boot.img && fastboot boot boot.img`; danach mit Freigabe `fastboot flash boot_a boot.img && fastboot flash vendor_boot_a vendor_boot.img && fastboot reboot`.
    `pmbootstrap flasher flash_vbmeta` NICHT verwenden (schreibt leeres vbmeta; vbmeta-noverify reicht).
 
 ## In den Fastboot-Modus kommen

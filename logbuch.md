@@ -146,3 +146,10 @@ Format je Eintrag:
 - **GPU-Fehler:** `DATA_INVALID_FAULT`, `INSTR_INVALID_ENC`, `TILE_RANGE_FAULT`, `JOB_BUS_FAULT`, `IMPRECISE_FAULT`, Page fault VA 0, sched timeouts/Resets. glmark2: build 0, texture/shading/bump je 1–3, refract 40–50 Fehler.
 - **Ausgeschlossen:** PAN_MESA_DEBUG `noafbc`, `linear`, `notiler`, `sync` (Absturz) – keine Besserung. `panfrost.transparent_hugepage=0` (per umgepacktem vendor_boot, `scratchpad/vendor_boot-nothp.img`) – keine Besserung. Mesa-Kernmaske (lückenhaft) wird korrekt behandelt (`core_id_range` = höchstes Bit).
 - **Verdacht/nächste Schritte:** Kohärenz/Busattribute: panfrost schreibt `GPU_COHERENCY_ENABLE` (0x304) nie; DT ohne `dma-coherent` → COHERENCY_NONE. Android-DT der gs101-Mali (kernel/devices/google/gs101, Zweige android-gs-raviole-*) auf `system-coherency`/`dma-coherent`/Quirks prüfen; Register 0x300/0x304 auf dem Gerät auslesen (devmem, root); dann gezielter Test mit `dma-coherent` + Setzen von COHERENCY_ENABLE. Außerdem tBEx-Features `FLUSH_INV_SHADER_OTHER`/`L2_CONFIG` (panfrost kennt sie nicht).
+
+## 2026-10-13 ~19:45–20:30 – Gerät „geht nicht mehr an“ (Akku leer)
+- **Beobachtung (Nutzer):** Nach dem Heimweg (Gerät seit 2026-10-12 ~22:00 ohne Kabel, zuletzt RAM-Boot r3 + Mesa r101 mit GPU-Fehlern) lässt sich das Handy nicht einschalten, auch nicht am Ladekabel (Laptop).
+- **Laptop-Kernel-Log:** 19:48:24 Gerät meldet sich als `18d1:d001` „postmarketOS“ (pmOS hat gebootet), 19:50:45 USB disconnect.
+- **Deutung:** Akku leergelaufen (vermutlich hängender GPU-Zustand über Nacht ohne Kabel); beim Laden kurz gebootet, UPower `PowerOff` bei kritischem Ladestand. Nichts wurde geschrieben (r3 nur RAM-Boot) → keine Beschädigung.
+- **Maßnahme:** am Netzteil 30–60 min laden, dann Power ~30 s.
+- **Regel ab jetzt:** GPU-Experimente (RAM-Boot r3) nur am Kabel; nach Tests wieder auf r2 neu starten, bevor das Kabel ab kommt.

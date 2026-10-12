@@ -88,3 +88,10 @@ Format je Eintrag:
 - **Host:** Kabelverbindung `enp16s0` blieb verbunden; nach jedem Anstecken/Neustart des Handys `nmcli device set enp122s0u1u4u4 managed no` + `sudo ip addr add 172.16.42.2/16 dev enp122s0u1u4u4`.
 - **Boot-Stufe:** 4 – **Phase-1-Ziel erreicht** (SSH nach Neustart)
 - **Nächster Schritt:** Task 8 (Skills)
+
+## 2026-10-12 14:30–14:55 – Phase 2, Task 1: Phosh-Image gebaut
+- **Befehl:** `pmbootstrap config ui phosh`; `pmbootstrap config extra_packages evtest,libinput-tools,mesa-utils`; Locale bleibt `en_US.UTF-8`; `scripts/virenscanner-workaround.sh`; Nutzer `pmbootstrap install` (Ziffern-PIN).
+- **Problem:** 1. Install-Versuch bricht ab bei `(3/4) PREPARE INSTALL BLOCKDEVICE`: `umount …/chroot_rootfs_google-oriole/proc: das Ziel wird gerade benutzt` (exit 32); `pmbootstrap shutdown` scheitert ebenso an `…/chroot_native/mnt/rootfs_google-oriole/proc`. **Ursache:** laufendes **Backup-Backup** (Backup-Plan `baurechner`, sichert `/home/user`) las Dateien im gemounteten `/proc` der pmbootstrap-Chroots (`lsof` → Backup; Backup-Log: „error processing item …/rootfs_google-oriole/proc/…“). `fuser -m` auf proc ist irreführend (listet alle Prozesse).
+- **Lösung (Nutzerfreigabe):** Backup per `sudo kill -INT 128410` sauber abgebrochen (Backup: exit 130, „signal interrupt received, cleaning up“); Backup gestoppt, Config gesichert (`/root/.config/Backup/config.json.bak.2026-10-12-14-45-10-pixel6`), Excludes `/home/user/.local/var/pmbootstrap` und `/home/user/Projekte/Pixel6/stock` ergänzt (modno 4), Backup gestartet; `pmbootstrap shutdown` → 0 Mounts.
+- **Ergebnis:** 2. Install → DONE. `google-oriole.img` 3,07 GB; Pakete `postmarketos-ui-phosh`, `phosh`, `greetd-phrog`, `evtest`, `libinput-tools`, `mesa-utils`; **Bildschirmtastatur = `stevia`** (über `postmarketos-ui-phosh-default-osk` → `phosh-osk-stub`), nicht squeekboard; `greetd` enabled; neue `pmos_root_uuid=fd80e81d-16e8-4607-b7cb-096bbddb71fa`.
+- **Nächster Schritt:** Task 2 (flashen)

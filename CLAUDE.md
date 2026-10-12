@@ -3,7 +3,7 @@
 ## Status
 - Langfristziel: Alltagshandy in einigen Monaten bis ~1 Jahr – siehe **`docs/roadmap.md`**
 - Phase 1 (Booten + SSH): ✅ abgeschlossen 2026-10-12
-- **Phase 2: Phosh + Touch** – Spec `docs/superpowers/specs/2026-10-12-pixel6-phase2-phosh-touch-design.md` (freigegeben), Plan `docs/superpowers/plans/2026-10-12-pixel6-phase2-phosh-touch.md` (zur Durchsicht)
+- **Phase 2: Phosh + Touch** – Spec `docs/superpowers/specs/2026-10-12-pixel6-phase2-phosh-touch-design.md` (freigegeben), Plan `docs/superpowers/plans/2026-10-12-pixel6-phase2-phosh-touch.md` – Task 1 erledigt (Phosh-Image gebaut), nächster Schritt Task 2 (flashen); Ledger `.superpowers/sdd/2026-10-12-pixel6-phase2-phosh-touch/progress.md`
 - Git-Branch: `phase2`
 
 ## Fakten

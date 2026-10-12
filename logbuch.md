@@ -32,3 +32,13 @@ Format je Eintrag:
 - **Pakete im Rootfs:** `linux-postmarketos-gs101-7.0.6-r0`, `device-google-oriole-6-r1`, `soc-google-gs101-1-r0`
 - **Boot-Stufe:** –
 - **Nächster Schritt:** Task 4 (Gerät vorbereiten: Update, Factory-Image, Entsperren)
+
+## 2026-10-12 12:40–13:00 – Task 4: Gerät vorbereitet, entsperrt, auf Oktober-Firmware
+- **Ausgangszustand (adb):** Android 17, Build `CP2A.260705.006` (Juli), Patch 2026-07-05, Bootloader `slider-17.0-15199431`, Baseband `g5123b-145971-260414-B-15201439`, Slot `_a`, gesperrt, verifiedbootstate green. Seriennummer `SERIENNUMMER`.
+- **adb + Virenscanner:** `adb` scheitert mit „protocol fault (couldn't read status): Connection reset by peer“, weil Virenscanner auch `localhost:5037` umleitet. Lösung: `export ADB_SERVER_SOCKET=localfilesystem:/tmp/adb-pixel6.sock`. Virenscanner lässt außerdem Ports 5555–5585 offen erscheinen → Phantom-„emulator-55xx offline“ → zusätzlich `export ANDROID_SERIAL=SERIENNUMMER`. fastboot ist nicht betroffen.
+- **Factory-Image:** OTA bot noch nicht den neuesten Stand → Oktober-Image `oriole-cp3a.261005.002.a1-factory-1257b58e.zip` nach `stock/`, `sha256sum -c` → OK.
+- **Befehl:** `fastboot flashing get_unlock_ability` → 1; `fastboot flashing unlock` (Nutzerfreigabe) → am Gerät bestätigt → `unlocked: yes`.
+- **Befehl:** `stock/oriole-cp3a.261005.002.a1/flash-all.sh` (Nutzerfreigabe) → exit 0, 199 s, keine FAILED. Android startete bis zum Einrichtungsbildschirm → **Rückweg zu Stock-Android real getestet.**
+- **Endzustand (fastboot):** Bootloader `slider-17.0-15681480`, Baseband `g5123b-145971-260721-B-15910359`, Slot `a`, `unlocked: yes`.
+- **Boot-Stufe:** –
+- **Nächster Schritt:** Task 5 (RAM-Boot mit Debug-Shell)

@@ -5,7 +5,7 @@
 - Git-Branch: `phase1`
 - Erledigt: Task 1–8 – **Phase 1 abgeschlossen: pmOS bootet dauerhaft vom Handy, SSH auch nach Neustart, Skills geschrieben**
 - Nächster Schritt: nächste Phase per Brainstorming planen – neue Spec + neuer Plan (Kandidaten: Display-Konsole, Touch, WLAN, Akku/Laden, Locale de_DE per localectl). Phase-1-Plan: `docs/superpowers/plans/2026-10-12-pixel6-pmos-phase1.md`
-- Fortschritts-Ledger: `.superpowers/sdd/2026-10-12-pixel6-pmos-phase1/progress.md`
+- Phase 1 abgeschlossen am 2026-10-12 (Ledger gelöscht, Verlauf in git log + logbuch.md)
 
 ## Fakten
 - Gerät: Google Pixel 6, Codename `google-oriole`, SoC Google Tensor gs101

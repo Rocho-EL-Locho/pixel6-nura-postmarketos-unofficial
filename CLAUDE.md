@@ -3,8 +3,8 @@
 ## Status
 - Phase: 1 – Booten + SSH über USB
 - Git-Branch: `phase1`
-- Erledigt: Task 1–2 (Host-Werkzeuge, pmaports + pmbootstrap init)
-- Nächster Schritt: Task 3 (Debug-Shell-Variante bauen) im Plan `docs/superpowers/plans/2026-10-12-pixel6-pmos-phase1.md`
+- Erledigt: Task 1–3 (Host-Werkzeuge, pmbootstrap init, Images mit pmos.debug-shell gebaut)
+- Nächster Schritt: Task 4 (Gerät vorbereiten: Update, Factory-Image, Bootloader entsperren) im Plan `docs/superpowers/plans/2026-10-12-pixel6-pmos-phase1.md`
 - Fortschritts-Ledger: `.superpowers/sdd/2026-10-12-pixel6-pmos-phase1/progress.md`
 
 ## Fakten
@@ -19,6 +19,8 @@
 - pmaports-Klon: Branch `local/oriole` auf Basis `ec98dddc8d` (origin/main)
 - USB-Netz: Gerät 172.16.42.1, Host 172.16.42.2
 - Firmware/Build-Nummer des Handys: (wird in Task 4 eingetragen)
+- Locale im Image: `en_US.UTF-8` (pmbootstrap 3.12.0 bricht bei `de_DE` mit console-UI ab – fehlende `/etc/profile.d/10locale-pmos.sh`)
+- Debug-Shell aktiv durch pmaports-Commit `3ecafa9992` (Task 6 macht ihn rückgängig)
 
 ## Regeln
 - NICHTS upstream einreichen (postmarketOS verbietet KI-generierte Beiträge). Will der Nutzer beitragen, muss es seine eigene Arbeit sein.

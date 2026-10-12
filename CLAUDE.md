@@ -1,0 +1,33 @@
+# Pixel 6 (google-oriole) – postmarketOS, privates Projekt
+
+## Status
+- Phase: 1 – Booten + SSH über USB
+- Git-Branch: `phase1`
+- Erledigt: Task 1 (Host-Werkzeuge)
+- Nächster Schritt: Task 2 (pmaports klonen, pmbootstrap init) im Plan `docs/superpowers/plans/2026-10-12-pixel6-pmos-phase1.md`
+- Fortschritts-Ledger: `.superpowers/sdd/2026-10-12-pixel6-pmos-phase1/progress.md`
+
+## Fakten
+- Gerät: Google Pixel 6, Codename `google-oriole`, SoC Google Tensor gs101
+- Gerätepaket: `pmaports/device/testing/device-google-oriole` (deviceinfo: fastboot, header_version 4 → boot.img + vendor_boot.img, vbmeta wird mit disable-verification geflasht)
+- `pmbootstrap flasher boot` nutzt bei header_version ≥ 3 `fastboot stage vendor_boot.img` + `fastboot boot boot.img` – `--cmdline` wirkt dabei NICHT; Kernel-Parameter über `kernel-cmdline.conf` im Gerätepaket setzen.
+- Kernel: `linux-postmarketos-gs101` (7.0.6 aus edge; Quelle inzwischen https://gitlab.postmarketos.org/soc/tensor-exynos/linux)
+- Ausweichweg B: pmaports MR !9733 (Kernel 7.3) → lokaler Branch `local/mr9733`
+- Anzeige nur simplefb, kein DRM, kein Touch
+- pmbootstrap 3.12.0, Kanal edge, UI console, Arbeitsverzeichnis `~/.local/var/pmbootstrap`
+- USB-Netz: Gerät 172.16.42.1, Host 172.16.42.2
+- Firmware/Build-Nummer des Handys: (wird in Task 4 eingetragen)
+
+## Regeln
+- NICHTS upstream einreichen (postmarketOS verbietet KI-generierte Beiträge). Will der Nutzer beitragen, muss es seine eigene Arbeit sein.
+- Schreibende Gerätebefehle (`fastboot flash/erase/flashing`, `pmbootstrap flasher flash_*`, `flash-all.sh`) nur nach ausdrücklicher Bestätigung.
+- Bootloader NIE sperren, solange nicht Stock-Android installiert ist.
+- Jeden Geräteversuch in `logbuch.md` eintragen.
+- Interaktive Befehle (sudo, Passwortabfragen, `pmbootstrap init/install`) führt der Nutzer mit `! <befehl>` selbst aus.
+- Nach jedem Arbeitsschritt den Abschnitt „Status“ aktualisieren.
+
+## Wegweiser
+- Spec: `docs/superpowers/specs/2026-10-12-pixel6-pmos-phase1-design.md`
+- Plan: `docs/superpowers/plans/2026-10-12-pixel6-pmos-phase1.md`
+- Logbuch: `logbuch.md`
+- Skills (sobald verifiziert): `.claude/skills/oriole-flash`, `oriole-ssh`, `oriole-recovery`

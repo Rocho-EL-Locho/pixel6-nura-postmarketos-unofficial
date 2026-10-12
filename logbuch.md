@@ -147,9 +147,8 @@ Format je Eintrag:
 - **Ausgeschlossen:** PAN_MESA_DEBUG `noafbc`, `linear`, `notiler`, `sync` (Absturz) – keine Besserung. `panfrost.transparent_hugepage=0` (per umgepacktem vendor_boot, `scratchpad/vendor_boot-nothp.img`) – keine Besserung. Mesa-Kernmaske (lückenhaft) wird korrekt behandelt (`core_id_range` = höchstes Bit).
 - **Verdacht/nächste Schritte:** Kohärenz/Busattribute: panfrost schreibt `GPU_COHERENCY_ENABLE` (0x304) nie; DT ohne `dma-coherent` → COHERENCY_NONE. Android-DT der gs101-Mali (kernel/devices/google/gs101, Zweige android-gs-raviole-*) auf `system-coherency`/`dma-coherent`/Quirks prüfen; Register 0x300/0x304 auf dem Gerät auslesen (devmem, root); dann gezielter Test mit `dma-coherent` + Setzen von COHERENCY_ENABLE. Außerdem tBEx-Features `FLUSH_INV_SHADER_OTHER`/`L2_CONFIG` (panfrost kennt sie nicht).
 
-## 2026-10-13 ~19:45–20:30 – Gerät „geht nicht mehr an“ (Akku leer)
-- **Beobachtung (Nutzer):** Nach dem Heimweg (Gerät seit 2026-10-12 ~22:00 ohne Kabel, zuletzt RAM-Boot r3 + Mesa r101 mit GPU-Fehlern) lässt sich das Handy nicht einschalten, auch nicht am Ladekabel (Laptop).
-- **Laptop-Kernel-Log:** 19:48:24 Gerät meldet sich als `18d1:d001` „postmarketOS“ (pmOS hat gebootet), 19:50:45 USB disconnect.
-- **Deutung:** Akku leergelaufen (vermutlich hängender GPU-Zustand über Nacht ohne Kabel); beim Laden kurz gebootet, UPower `PowerOff` bei kritischem Ladestand. Nichts wurde geschrieben (r3 nur RAM-Boot) → keine Beschädigung.
-- **Maßnahme:** am Netzteil 30–60 min laden, dann Power ~30 s.
-- **Regel ab jetzt:** GPU-Experimente (RAM-Boot r3) nur am Kabel; nach Tests wieder auf r2 neu starten, bevor das Kabel ab kommt.
+## 2026-10-12 ~22:30–22:45 – Gerät „geht nicht mehr an“ (nach GPU-Test)
+- **Beobachtung (Nutzer):** Nach dem Heimweg lässt sich das Handy nicht einschalten, auch nicht am Ladekabel (Laptop). Zuletzt lief RAM-Boot r3 (`vendor_boot-nothp`) + Mesa r101 mit GPU-Fehlern; Akku vorher 95 %.
+- **Laptop-Kernel-Log (`journalctl -k -o short-iso`):** 21:54:05 Gerät `18d1:d001` (unser RAM-Boot), 21:56:26 USB getrennt (Kabel ab für die Fahrt), danach keine USB-Meldung mehr. Achtung: `dmesg -T` zeigte nach Laptop-Standby falsche Zeiten (13.10. 19:48) → erste Deutung „Akku leer“ war **falsch**.
+- **Deutung:** Akku nicht leer (95 % → 0 in 45 min unmöglich); vermutlich hartes Aufhängen durch GPU-Fehler (r3/Mesa r101), Display dunkel, keine USB-Reaktion. Nichts geschrieben (r3 nur RAM-Boot) → nach Hard-Reset startet geflashter r2.
+- **Regel ab jetzt:** GPU-Experimente nur am Kabel und unter Beobachtung; nach Tests auf r2 neu starten, bevor das Kabel ab kommt. Zeitstempel immer mit `journalctl -o short-iso`, nicht `dmesg -T`.

@@ -69,3 +69,13 @@ Format je Eintrag:
 - **Vom Bootloader angehängte cmdline:** `console=null exynos_drm.panel_name=samsung-s6e3fc3 tcpci_max77759.conf_sbu=0 ufs_pixel_fips140.* id_aa64mmfr1.vh=0 kvm-arm.mode=nvhe bootconfig`
 - **Boot-Stufe:** 3 (Netzwerk) + Initramfs-Debug-Shell
 - **Nächster Schritt:** Task 6 (Debug-Shell raus, Rootfs auf userdata, SSH)
+
+## 2026-10-12 13:35–13:55 – Task 6: Rootfs auf userdata, SSH erreicht (Stufe 4)
+- **Befehl:** pmaports `git revert` des Debug-Shell-Commits (`928140b044`) + pkgrel=2 (`f56eefd93e`); `pmbootstrap build --lax device-google-oriole`; `pmbootstrap install` (Nutzer). Export: `grep -a -c pmos.debug-shell` → 0/0; Pakete `device-google-oriole-6-r2`, `linux-postmarketos-gs101-7.0.6-r0`.
+- **Fastboot-Modus aus der Debug-Shell:** Handy ließ sich per Taste nicht ausschalten. Lösung: Nutzer hält Lautstärke-runter, dann per telnet `reboot -f` → landet im Fastboot. (BusyBox-`reboot` kennt kein „bootloader“-Argument.)
+- **Befehl:** `pmbootstrap flasher flash_rootfs` (Nutzerfreigabe) → `fastboot flash userdata` sparse 3 Teile, OKAY, 18 s.
+- **Befehl:** RAM-Boot (`fastboot stage vendor_boot.img` + `fastboot boot boot.img`); Host: `nmcli device set enp122s0u1u4u4 managed no` + `sudo ip addr add 172.16.42.2/16 dev enp122s0u1u4u4`; Kabelverbindung unberührt.
+- **Ergebnis:** `ssh user@172.16.42.1` (Schlüssel, BatchMode) → `Linux pixel6 7.0.6-gs101 #1 SMP PREEMPT Thu May 14 05:18:10 UTC 2026 aarch64`; `/etc/os-release`: **„Nura edge“** (postmarketOS heißt jetzt Nura); `/` = `/dev/loop0p2` 106,6 G, 597 M belegt; `usb0 172.16.42.1/16`.
+- **systemd degraded:** `plymouth-start.service` (plymouthd stürzt ab – nur simplefb) und `systemd-firstboot.service` („Failed to set up standard input: No such device“ – Bootloader setzt `console=null`). Beide für Phase 1 harmlos.
+- **Boot-Stufe:** 4 (Rootfs + SSH)
+- **Nächster Schritt:** Task 7 (boot + vendor_boot dauerhaft flashen, Neustart-Test)

@@ -3,8 +3,8 @@
 ## Status
 - Phase: 1 – Booten + SSH über USB
 - Git-Branch: `phase1`
-- Erledigt: Task 1–5 (… RAM-Boot bis Initramfs-Debug-Shell, Ping über USB)
-- Nächster Schritt: Task 6 (Debug-Shell raus, Rootfs auf userdata, SSH) im Plan `docs/superpowers/plans/2026-10-12-pixel6-pmos-phase1.md`
+- Erledigt: Task 1–6 (… Rootfs auf userdata, **SSH per RAM-Boot funktioniert**)
+- Nächster Schritt: Task 7 (boot + vendor_boot dauerhaft flashen, Neustart-Test) im Plan `docs/superpowers/plans/2026-10-12-pixel6-pmos-phase1.md`
 - Fortschritts-Ledger: `.superpowers/sdd/2026-10-12-pixel6-pmos-phase1/progress.md`
 
 ## Fakten
@@ -23,7 +23,10 @@
 - `dtbo_a` ist gelöscht (`fastboot erase dtbo`); Android braucht es zurück: `fastboot flash dtbo stock/oriole-cp3a.261005.002.a1/dtbo.img`
 - Rückweg: `stock/oriole-cp3a.261005.002.a1/flash-all.sh` (geprüft, einmal erfolgreich ausgeführt am 2026-10-12)
 - Locale im Image: `en_US.UTF-8` (pmbootstrap 3.12.0 bricht bei `de_DE` mit console-UI ab – fehlende `/etc/profile.d/10locale-pmos.sh`)
-- Debug-Shell aktiv durch pmaports-Commit `3ecafa9992` (Task 6 macht ihn rückgängig)
+- Debug-Shell: eingeschaltet durch pmaports-Commit `3ecafa9992`, wieder entfernt durch `928140b044` (Revert) + `f56eefd93e` (pkgrel=2). Zum erneuten Einschalten `git cherry-pick 3ecafa9992` + pkgrel erhöhen + checksum.
+- Rootfs liegt auf `userdata` (Nura/postmarketOS edge, `/dev/loop0p2`, 106 G). OS-Name in os-release: „Nura“.
+- In den Fastboot-Modus aus laufendem pmOS: Lautstärke-runter halten + `reboot -f` (per SSH/telnet)
+- Bekannte harmlose Fehler: `plymouth-start.service`, `systemd-firstboot.service` (console=null)
 
 ## Regeln
 - NICHTS upstream einreichen (postmarketOS verbietet KI-generierte Beiträge). Will der Nutzer beitragen, muss es seine eigene Arbeit sein.

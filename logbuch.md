@@ -154,3 +154,11 @@ Format je Eintrag:
 - **GPU-Fehler im selben Boot:** 97 (bis 21:56), unabhängig vom Ausfall.
 - **Abhilfe:** `/etc/systemd/sleep.conf.d/90-pixel6-kein-suspend.conf` mit `AllowSuspend=no`, `AllowHibernation=no`, `AllowHybridSleep=no`, `AllowSuspendThenHibernate=no`; dauerhaft ins Gerätepaket (pkgrel 5).
 - **Regeln ab jetzt:** GPU-Experimente nur am Kabel. Zeitstempel mit `journalctl -o short-iso`, nicht `dmesg -T`. Suspend erst wieder zulassen, wenn Aufwachen nachgewiesen ist (eigene Roadmap-Aufgabe).
+
+## 2026-10-12 22:50–23:30 – Phase 4: GPU-Fehler behoben, Streifen eingegrenzt
+- **Ursache der GPU-Fehler gefunden:** `gs101_data` in panfrost setzt `GPU_QUIRK_FORCE_AARCH64_PGTABLE` nicht (alle anderen Valhall-JM, z. B. mt8192, schon) → G78 lief mit LPAE-Seitentabellen. Android kbase nutzt immer `AS_TRANSCFG_MODE_AARCH64_4K` (Recherche Android-Quellen: kernel/devices/google/gs101 `gs101-gpu.dtsi` – kein `dma-coherent`, COHERENCY_NONE; keine SysMMU, aber S2MPUs). **Kernel r4** (Quirk ergänzt): glmark2 komplett (33 Szenen) **Score 241, 0 GPU-Fehler** (vorher Dutzende je Lauf).
+- **Streifen in Phosh (bleiben nach Animationen stehen), 0 GPU-Fehler:** `PHOC_DEBUG=damage-whole` (über `~/.phoshdebug`, wird von phosh-session gelesen) ändert nichts → kein Damage-Tracking-Problem, sondern CPU-Cache: simpledrm liest den von der GPU beschriebenen kmsro-Dumb-Buffer über eine gecachte Abbildung.
+- **Kernel r5:** lokaler Patch `0002-drm-simpledrm-write-combine.patch` (`gem_create_object` mit `map_wc = true`, wie vgem). Ergebnis (Nutzer): Streifen nur noch in der App-Übersicht, Oberfläche „ein bisschen laggy“ (vermutlich langsames Lesen aus WC-Speicher beim Kopieren in den Framebuffer).
+- **Nebenbefund apk:** `apk add` scheitert mit „Unable to lock database“, wenn `apk-polkit-server` (gnome-software) ohne Internet in einer Aktualisierung hängt → `sudo pkill -f apk-polkit-server`, dann installieren.
+- **Stand Gerät:** r5 nur RAM-Boot, geflasht ist r2; Mesa r101; Suspend gesperrt.
+- **Nächste Schritte:** (1) statt WC: gecachte Abbildung + gezielte Cache-Invalidierung (`dma_sync_sgtable_for_cpu`) vor dem Kopieren → schneller; (2) Streifen in der App-Übersicht (Fensterminiaturen, CPU-Readback von GPU-Puffern) untersuchen.

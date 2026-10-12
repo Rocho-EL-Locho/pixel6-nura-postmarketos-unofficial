@@ -3,8 +3,8 @@
 ## Status
 - Langfristziel: Alltagshandy in einigen Monaten bis ~1 Jahr – siehe **`docs/roadmap.md`**
 - Phase 1 (Booten + SSH): ✅ abgeschlossen 2026-10-12
-- Phase 2 (Phosh + Touch): ✅ abgeschlossen 2026-10-12 – Spec/Plan unter `docs/superpowers/`; Ledger `.superpowers/sdd/2026-10-12-pixel6-phase2-phosh-touch/progress.md`
-- Nächster Schritt: Abschluss-Review Phase 2, dann nächste Phase per Brainstorming (Empfehlung Roadmap B: Akku/Laden)
+- Phase 2 (Phosh + Touch): ✅ abgeschlossen 2026-10-12 – Spec/Plan unter `docs/superpowers/`
+- Nächster Schritt: nächste Phase per Brainstorming (Empfehlung Roadmap B: Akku/Laden)
 - Git-Branch: `phase2`
 
 ## Fakten
@@ -14,7 +14,7 @@
 - Kernel: `linux-postmarketos-gs101` (7.0.6 aus edge; Quelle inzwischen https://gitlab.postmarketos.org/soc/tensor-exynos/linux)
 - Ausweichweg B: pmaports MR !9733 (Kernel 7.3) → lokaler Branch `local/mr9733`
 - Anzeige: simpledrm (`/dev/dri/card0`, 1080×2400, nur Software-Rendering), keine Helligkeitsregelung. Touch: `fts` = `/dev/input/event1`, Koordinaten exakt 0–1079 × 0–2399, keine Kalibrierung nötig. Stevia-OSK: `mobi.phosh.osk scaling=[]` nötig (gschema-Override ab pkgrel 4)
-- pmbootstrap 3.12.0, Kanal `systemd-edge` (console-UI → systemd), UI console, Arbeitsverzeichnis `~/.local/var/pmbootstrap`, Config `~/.config/pmbootstrap_v3.cfg`
+- pmbootstrap 3.12.0, Kanal `systemd-edge` (systemd), UI **phosh** (Phase 1: console), Arbeitsverzeichnis `~/.local/var/pmbootstrap`, Config `~/.config/pmbootstrap_v3.cfg`
 - Gerätebenutzer `user`, Hostname `pixel6`, SSH-Pubkeys aus `~/.ssh/*.pub` werden installiert
 - pmaports-Klon: Branch `local/oriole` auf Basis `ec98dddc8d` (origin/main)
 - USB-Netz: Gerät 172.16.42.1, Host 172.16.42.2

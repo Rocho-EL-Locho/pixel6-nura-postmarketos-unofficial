@@ -40,7 +40,8 @@ ssh -t user@172.16.42.1 'sudo timeout 20 evtest /dev/input/event1 | grep -E "ABS
 ```
 In 20 s oben links und unten rechts tippen. Erwartet ≈ (0,0) und ≈ (1079,2399). Gespiegelt/gedreht → udev-Regel `LIBINPUT_CALIBRATION_MATRIX` im Gerätepaket (bisher nicht nötig).
 
-## Skalierung testen (Nutzer, sudo, flüchtig bis zur nächsten Installation)
+## Skalierung testen (Nutzer, sudo)
+⚠️ `/etc/phosh/phoc.ini` gehört seit pkgrel 3 zum Gerätepaket. Ein Test überschreibt die Paketdatei; bei späteren Paket-Updates legt apk dann nur `phoc.ini.apk-new` ab und die Paketänderung greift nicht. Nach dem Test: gewünschten Wert ins Gerätepaket übernehmen und die Datei zurücksetzen mit `ssh -t user@172.16.42.1 sudo apk fix device-google-oriole`.
 ```
 ssh -t user@172.16.42.1 'sudo mkdir -p /etc/phosh && printf "[output:Unknown-1]\nscale = 2.5\n" | sudo tee /etc/phosh/phoc.ini >/dev/null && sudo systemctl restart greetd'
 ```

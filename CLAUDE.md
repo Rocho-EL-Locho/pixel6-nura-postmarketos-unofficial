@@ -5,7 +5,7 @@
 - Phase 1 (Booten + SSH): ✅ abgeschlossen 2026-10-12
 - Phase 2 (Phosh + Touch): ✅ abgeschlossen 2026-10-12 – Spec/Plan unter `docs/superpowers/`
 - Phase 3 (Akku/Laden, Roadmap B): ✅ abgeschlossen 2026-10-12 – Ladestand, Laden, Ausschalten funktionieren (Kernel 7.3-r2). Paralleler Phase-3-Stand auf Branch `phase3` (Baurechner) noch nicht zusammengeführt.
-- Nächster Schritt: nächste Phase per Brainstorming (Roadmap C WLAN/BT oder D Display)
+- Phase 4 (GPU-Beschleunigung, Roadmap D1): Spec `docs/superpowers/specs/2026-10-12-pixel6-phase4-gpu-design.md` zur Durchsicht. Recherche: PCIe/WLAN und Display-Treiber fehlen upstream komplett (Monate Arbeit), GPU scheitert nur am fehlenden G78-Modelleintrag (Kernel + Mesa).
 - Rechner: Baurechner + Laptop `x1` (siehe `docs/laptop-setup.md`)
 - Git-Branch: `main` (Phase 2 aus `phase2` gemergt)
 

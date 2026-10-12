@@ -14,6 +14,7 @@ Rahmen: privates Projekt, nichts wird upstream eingereicht (postmarketOS verbiet
 | 1 | Booten + SSH über USB | – | – | ✅ erledigt 2026-10-12 |
 | 2 | **A – Grafische Oberfläche (Phosh) + Touch** | simpledrm 1080×2400, Touch `fts` | erledigt: Phosh, Touch exakt, PIN, Apps, Stevia-Tastatur, Deutsch; Software-Rendering „etwas zäh“ | ✅ erledigt 2026-10-12 |
 | 3 | **B – Akku und Laden** (Ladestand, Laden, sicheres Abschalten) | nur `tcpm-source-psy` (USB-C), keine Akkuanzeige | erledigt: Kernel 7.3 (MAX77759 Fuel Gauge + Lader), `syscon-poweroff` → Gerät geht aus | ✅ erledigt 2026-10-12 |
+| 4 | **D1 – GPU-Beschleunigung** (Mali-G78, panfrost + eigenes Mesa) | panfrost bricht ab: „GPU model not found 0x9202“ | mittel: Modelleintrag in Kernel + Mesa, Anzeige weiter simpledrm | in Arbeit (Spec 2026-10-12) |
 | – | **C – WLAN/Bluetooth** (Broadcom am PCIe) | keine Schnittstelle, kein PCIe-Gerät | schwer: PCIe-Unterstützung gs101 nötig | offen |
 | – | **D – Display richtig** (Helligkeit, Ein/Aus, später GPU) | keine `backlight`-Klasse, nur Framebuffer | schwer, Treiberarbeit | offen |
 | – | **E – Audio, Kamera, Sensoren** | unbekannt | schwer bis sehr schwer | offen |

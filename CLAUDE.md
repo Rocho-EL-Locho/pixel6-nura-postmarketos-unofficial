@@ -1,11 +1,10 @@
 # Pixel 6 (google-oriole) – postmarketOS, privates Projekt
 
 ## Status
-- Phase: 1 – Booten + SSH über USB
-- Git-Branch: `main` (Phase 1 aus `phase1` gemergt)
-- Erledigt: Task 1–8 – **Phase 1 abgeschlossen: pmOS bootet dauerhaft vom Handy, SSH auch nach Neustart, Skills geschrieben**
-- Nächster Schritt: nächste Phase per Brainstorming planen – neue Spec + neuer Plan (Kandidaten: Display-Konsole, Touch, WLAN, Akku/Laden, Locale de_DE per localectl). Phase-1-Plan: `docs/superpowers/plans/2026-10-12-pixel6-pmos-phase1.md`
-- Phase 1 abgeschlossen am 2026-10-12 (Ledger gelöscht, Verlauf in git log + logbuch.md)
+- Langfristziel: Alltagshandy in einigen Monaten bis ~1 Jahr – siehe **`docs/roadmap.md`**
+- Phase 1 (Booten + SSH): ✅ abgeschlossen 2026-10-12
+- **Phase 2: Phosh + Touch** – Spec `docs/superpowers/specs/2026-10-12-pixel6-phase2-phosh-touch-design.md` (zur Durchsicht), Plan folgt
+- Git-Branch: `phase2`
 
 ## Fakten
 - Gerät: Google Pixel 6, Codename `google-oriole`, SoC Google Tensor gs101
@@ -13,7 +12,7 @@
 - `pmbootstrap flasher boot` nutzt bei header_version ≥ 3 `fastboot stage vendor_boot.img` + `fastboot boot boot.img` – `--cmdline` wirkt dabei NICHT; Kernel-Parameter über `kernel-cmdline.conf` im Gerätepaket setzen.
 - Kernel: `linux-postmarketos-gs101` (7.0.6 aus edge; Quelle inzwischen https://gitlab.postmarketos.org/soc/tensor-exynos/linux)
 - Ausweichweg B: pmaports MR !9733 (Kernel 7.3) → lokaler Branch `local/mr9733`
-- Anzeige nur simplefb, kein DRM, kein Touch
+- Anzeige: simpledrm (`/dev/dri/card0`, 1080×2400, nur Software-Rendering), keine Helligkeitsregelung. Touch: Gerät `fts` (Treiber `ST_FTS_V521_SPI`), Funktion noch ungeprüft
 - pmbootstrap 3.12.0, Kanal `systemd-edge` (console-UI → systemd), UI console, Arbeitsverzeichnis `~/.local/var/pmbootstrap`, Config `~/.config/pmbootstrap_v3.cfg`
 - Gerätebenutzer `user`, Hostname `pixel6`, SSH-Pubkeys aus `~/.ssh/*.pub` werden installiert
 - pmaports-Klon: Branch `local/oriole` auf Basis `ec98dddc8d` (origin/main)
@@ -39,7 +38,8 @@
 - Nach jedem Arbeitsschritt den Abschnitt „Status“ aktualisieren.
 
 ## Wegweiser
-- Spec: `docs/superpowers/specs/2026-10-12-pixel6-pmos-phase1-design.md`
+- Roadmap: `docs/roadmap.md`
+- Specs: `docs/superpowers/specs/` (Phase 1: `2026-10-12-pixel6-pmos-phase1-design.md`, Phase 2: `2026-10-12-pixel6-phase2-phosh-touch-design.md`)
 - Plan: `docs/superpowers/plans/2026-10-12-pixel6-pmos-phase1.md`
 - Logbuch: `logbuch.md`
 - Skills (verifiziert 2026-10-12):

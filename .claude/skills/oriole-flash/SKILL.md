@@ -42,7 +42,7 @@ fastboot erase dtbo
    pmbootstrap build --lax device-google-oriole
    ```
    **Immer `--lax`** – strikte Builds löschen den native-Chroot samt Virenscanner-Wrapper.
-3. **Installieren** – der Nutzer im eigenen Terminal (Passwortabfrage):
+3. **Installieren** – der Nutzer im eigenen Terminal (Passwortabfrage = Entsperr-PIN, nur Ziffern; UI ist `phosh`, siehe Skill `oriole-ui`). Läuft ein Backup-Backup (`pgrep -a Backup`), erst warten. Scheitert `install` an `mkfs.ext4 … No such device or address` (Timing) oder `umount … wird gerade benutzt`: `pmbootstrap shutdown`, dann erneut:
    `cd ~/Projekte/Pixel6/pmaports && pmbootstrap install`
    ⚠️ **Jedes `install` erzeugt neue Partitions-UUIDs.** Die neue `pmos_root_uuid` steht in `vendor_boot.img`. Darum gehören Rootfs und Kernel nach jedem `install` **immer zusammen** aufs Gerät: `flash_rootfs` UND (`flasher boot` oder `flash_kernel`). Nur Kernel mit altem `userdata` → Root wird nicht gefunden (sieht aus wie Stufe-2/4-Fehler).
 4. **Prüfen:**

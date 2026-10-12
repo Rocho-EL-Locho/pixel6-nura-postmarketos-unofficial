@@ -3,7 +3,8 @@
 ## Status
 - Langfristziel: Alltagshandy in einigen Monaten bis ~1 Jahr – siehe **`docs/roadmap.md`**
 - Phase 1 (Booten + SSH): ✅ abgeschlossen 2026-10-12
-- **Phase 2: Phosh + Touch** – Spec `docs/superpowers/specs/2026-10-12-pixel6-phase2-phosh-touch-design.md` (freigegeben), Plan `docs/superpowers/plans/2026-10-12-pixel6-phase2-phosh-touch.md` – Task 1–4 erledigt (Phosh läuft, Entsperren, Touch exakt, Skalierung 2.5, Stevia-Fix), nächster Schritt Task 5 (Apps, Tippen, Leerlauf); pmaports pkgrel 4 noch nicht gebaut/geflasht; Ledger `.superpowers/sdd/2026-10-12-pixel6-phase2-phosh-touch/progress.md`
+- Phase 2 (Phosh + Touch): ✅ abgeschlossen 2026-10-12 – Spec/Plan unter `docs/superpowers/`; Ledger `.superpowers/sdd/2026-10-12-pixel6-phase2-phosh-touch/progress.md`
+- Nächster Schritt: Abschluss-Review Phase 2, dann nächste Phase per Brainstorming (Empfehlung Roadmap B: Akku/Laden)
 - Git-Branch: `phase2`
 
 ## Fakten
@@ -25,7 +26,7 @@
 - Locale im Image: `en_US.UTF-8` (pmbootstrap 3.12.0 bricht bei `de_DE` mit console-UI ab – fehlende `/etc/profile.d/10locale-pmos.sh`)
 - Debug-Shell: aktuell AUS (pmaports `928140b044` Revert + `f56eefd93e` pkgrel=2). Erneut einschalten NICHT per cherry-pick (Konflikt), sondern wie im Skill `oriole-flash` beschrieben.
 - **Jedes `pmbootstrap install` erzeugt neue Partitions-UUIDs** → danach immer Rootfs UND Kernel zusammen flashen.
-- Rootfs liegt auf `userdata` (Nura/postmarketOS edge, `/dev/loop0p2`, 106 G). OS-Name in os-release: „Nura“.
+- Rootfs liegt auf `userdata` (Nura/postmarketOS edge). **UI: Phosh** (`pmbootstrap config ui phosh`, extra_packages `evtest,libinput-tools,mesa-utils`), Gerätepaket pkgrel 4 (phoc.ini scale 2.5, Stevia-Override). Gerät: Locale de_DE per `localectl` (nach Neuinstallation wiederholen). OS-Name in os-release: „Nura“.
 - In den Fastboot-Modus aus laufendem pmOS: Nutzer führt `ssh -t user@172.16.42.1 sudo systemctl reboot --reboot-argument=bootloader` aus (sudo braucht Passwort); aus der Initramfs-Debug-Shell: Lautstärke-runter halten + `reboot -f`
 - Phosh: phoc liest `/etc/phosh/phoc.ini` (falls vorhanden) statt `/usr/share/phosh/phoc.ini`; Skalierung `[output:Unknown-1] scale = 2.5` (simpledrm meldet falsche 285×635 mm). Im Gerätepaket ab pkgrel 3.
 - Bekannte harmlose Fehler: `plymouth-start.service`, `systemd-firstboot.service` (console=null)
@@ -46,4 +47,5 @@
 - Skills (verifiziert 2026-10-12):
   - `.claude/skills/oriole-flash` – bauen, installieren, RAM-Boot, dauerhaft flashen, Debug-Shell, Diagnose „springt zurück in Fastboot“
   - `.claude/skills/oriole-ssh` – USB-Netz + SSH herstellen (ohne NetworkManager-Profil!), Prüfkette
-  - `.claude/skills/oriole-recovery` – zurück zu Stock-Android (flash-all.sh), Teilreparatur, Bootloader-Sperre
+  - `.claude/skills/oriole-recovery` – zurück zu Stock-Android (flash-all.sh), Bootloader-Sperre
+  - `.claude/skills/oriole-ui` – Phosh/Touch prüfen, Skalierung, Tastatur, USB-Modus „Developer“, Deutsch

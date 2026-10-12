@@ -147,8 +147,10 @@ Format je Eintrag:
 - **Ausgeschlossen:** PAN_MESA_DEBUG `noafbc`, `linear`, `notiler`, `sync` (Absturz) – keine Besserung. `panfrost.transparent_hugepage=0` (per umgepacktem vendor_boot, `scratchpad/vendor_boot-nothp.img`) – keine Besserung. Mesa-Kernmaske (lückenhaft) wird korrekt behandelt (`core_id_range` = höchstes Bit).
 - **Verdacht/nächste Schritte:** Kohärenz/Busattribute: panfrost schreibt `GPU_COHERENCY_ENABLE` (0x304) nie; DT ohne `dma-coherent` → COHERENCY_NONE. Android-DT der gs101-Mali (kernel/devices/google/gs101, Zweige android-gs-raviole-*) auf `system-coherency`/`dma-coherent`/Quirks prüfen; Register 0x300/0x304 auf dem Gerät auslesen (devmem, root); dann gezielter Test mit `dma-coherent` + Setzen von COHERENCY_ENABLE. Außerdem tBEx-Features `FLUSH_INV_SHADER_OTHER`/`L2_CONFIG` (panfrost kennt sie nicht).
 
-## 2026-10-12 ~22:30–22:45 – Gerät „geht nicht mehr an“ (nach GPU-Test)
-- **Beobachtung (Nutzer):** Nach dem Heimweg lässt sich das Handy nicht einschalten, auch nicht am Ladekabel (Laptop). Zuletzt lief RAM-Boot r3 (`vendor_boot-nothp`) + Mesa r101 mit GPU-Fehlern; Akku vorher 95 %.
-- **Laptop-Kernel-Log (`journalctl -k -o short-iso`):** 21:54:05 Gerät `18d1:d001` (unser RAM-Boot), 21:56:26 USB getrennt (Kabel ab für die Fahrt), danach keine USB-Meldung mehr. Achtung: `dmesg -T` zeigte nach Laptop-Standby falsche Zeiten (13.10. 19:48) → erste Deutung „Akku leer“ war **falsch**.
-- **Deutung:** Akku nicht leer (95 % → 0 in 45 min unmöglich); vermutlich hartes Aufhängen durch GPU-Fehler (r3/Mesa r101), Display dunkel, keine USB-Reaktion. Nichts geschrieben (r3 nur RAM-Boot) → nach Hard-Reset startet geflashter r2.
-- **Regel ab jetzt:** GPU-Experimente nur am Kabel und unter Beobachtung; nach Tests auf r2 neu starten, bevor das Kabel ab kommt. Zeitstempel immer mit `journalctl -o short-iso`, nicht `dmesg -T`.
+## 2026-10-12 ~22:30–22:50 – Gerät „geht nicht mehr an“ → Ursache: Suspend
+- **Beobachtung (Nutzer):** Nach dem Heimweg (Kabel ab 21:56) ließ sich das Handy nicht einschalten, auch nicht am Ladekabel. Hard-Reset (Power lange halten) → bootet r2 (geflashter Kernel), Akku **89 %**.
+- **Erste Deutungen falsch:** „Akku leer“ (beruhte auf falschen `dmesg -T`-Zeiten nach Laptop-Standby) und „GPU-Hänger“.
+- **Ursache (Journal Boot -1):** 22:18:25 `[sleep-monitor-systemd] system is about to suspend` → `PM: suspend entry (deep)` → keine weiteren Einträge. **Suspend-to-RAM auf gs101 kommt nicht zurück.** Ausgelöst durch GNOME/Phosh-Leerlauf-Suspend im **Akkubetrieb** (~20 min) – erst seit Phase 3 möglich, weil das System jetzt einen Akku erkennt. Betrifft jeden Kernel (r2 ebenso).
+- **GPU-Fehler im selben Boot:** 97 (bis 21:56), unabhängig vom Ausfall.
+- **Abhilfe:** `/etc/systemd/sleep.conf.d/90-pixel6-kein-suspend.conf` mit `AllowSuspend=no`, `AllowHibernation=no`, `AllowHybridSleep=no`, `AllowSuspendThenHibernate=no`; dauerhaft ins Gerätepaket (pkgrel 5).
+- **Regeln ab jetzt:** GPU-Experimente nur am Kabel. Zeitstempel mit `journalctl -o short-iso`, nicht `dmesg -T`. Suspend erst wieder zulassen, wenn Aufwachen nachgewiesen ist (eigene Roadmap-Aufgabe).

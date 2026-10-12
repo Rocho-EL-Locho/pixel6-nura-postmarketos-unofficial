@@ -5,7 +5,7 @@
 - Phase 1 (Booten + SSH): ✅ abgeschlossen 2026-10-12
 - Phase 2 (Phosh + Touch): ✅ abgeschlossen 2026-10-12 – Spec/Plan unter `docs/superpowers/`
 - Nächster Schritt: nächste Phase per Brainstorming (Empfehlung Roadmap B: Akku/Laden)
-- Git-Branch: `phase2`
+- Git-Branch: `main` (Phase 2 aus `phase2` gemergt)
 
 ## Fakten
 - Gerät: Google Pixel 6, Codename `google-oriole`, SoC Google Tensor gs101

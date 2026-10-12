@@ -2,7 +2,7 @@
 
 ## Status
 - Phase: 1 – Booten + SSH über USB
-- Git-Branch: `phase1`
+- Git-Branch: `main` (Phase 1 aus `phase1` gemergt)
 - Erledigt: Task 1–8 – **Phase 1 abgeschlossen: pmOS bootet dauerhaft vom Handy, SSH auch nach Neustart, Skills geschrieben**
 - Nächster Schritt: nächste Phase per Brainstorming planen – neue Spec + neuer Plan (Kandidaten: Display-Konsole, Touch, WLAN, Akku/Laden, Locale de_DE per localectl). Phase-1-Plan: `docs/superpowers/plans/2026-10-12-pixel6-pmos-phase1.md`
 - Phase 1 abgeschlossen am 2026-10-12 (Ledger gelöscht, Verlauf in git log + logbuch.md)

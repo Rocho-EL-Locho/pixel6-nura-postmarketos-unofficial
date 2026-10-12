@@ -5,7 +5,7 @@
 - Phase 1 (Booten + SSH): ✅ abgeschlossen 2026-10-12
 - Phase 2 (Phosh + Touch): ✅ abgeschlossen 2026-10-12 – Spec/Plan unter `docs/superpowers/`
 - Phase 3 (Akku/Laden, Roadmap B): ✅ abgeschlossen 2026-10-12 – Ladestand, Laden, Ausschalten funktionieren (Kernel 7.3-r2). Paralleler Phase-3-Stand auf Branch `phase3` (Baurechner) noch nicht zusammengeführt.
-- Phase 4 (GPU-Beschleunigung, Roadmap D1): Spec `docs/superpowers/specs/2026-10-12-pixel6-phase4-gpu-design.md` zur Durchsicht. Recherche: PCIe/WLAN und Display-Treiber fehlen upstream komplett (Monate Arbeit), GPU scheitert nur am fehlenden G78-Modelleintrag (Kernel + Mesa).
+- Phase 4 (GPU, Roadmap D1): **in Arbeit** – Kernel r3 (G78 erkannt) nur RAM-gebootet (geflasht ist r2), Mesa-Fork r101 auf dem Gerät; GPU rendert (glmark2 296 vs. 49, Phosh flüssiger) aber viele GPU-Fehler/Bildfehler. Stand + nächste Schritte: letzter Logbuch-Eintrag. Nach Neustart läuft r2 → panfrost aus, Mesa fällt auf Software zurück (sicher).
 - Rechner: Baurechner + Laptop `x1` (siehe `docs/laptop-setup.md`)
 - Git-Branch: `main` (Phase 2 aus `phase2` gemergt)
 

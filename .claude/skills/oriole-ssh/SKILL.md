@@ -16,18 +16,23 @@ Verifiziert am 2026-10-12 (siehe `logbuch.md`).
 - Rechner: `172.16.42.2/16`
 - Benutzer: `user` (SSH-Schlüssel aus `~/.ssh/*.pub` ist installiert; `sudo` braucht das Passwort → `ssh -t`, vom Nutzer ausgeführt)
 
-## Verbindung herstellen (nach jedem Anstecken/Neustart des Handys)
+## Verbindung herstellen (nach jedem Anstecken/Neustart des Handys – sofort, bevor NetworkManager etwas versucht)
+Schnittstelle über die USB-ID des pmOS-Gadgets (`18d1:d001`) bestimmen, nicht über den Namen:
 ```
-IF=$(ip -br link | awk '/^enp122/{print $1}')        # z. B. enp122s0u1u4u4
+IFS_FOUND=$(for i in /sys/class/net/*; do [ "$(cat $i/device/../idVendor 2>/dev/null):$(cat $i/device/../idProduct 2>/dev/null)" = "18d1:d001" ] && basename $i; done)
+[ "$(echo "$IFS_FOUND" | grep -c .)" = 1 ] || { echo "Abbruch: $(echo "$IFS_FOUND" | grep -c .) Treffer: $IFS_FOUND"; false; } && IF=$IFS_FOUND
 nmcli device set "$IF" managed no                    # flüchtig, nur bis zum Abstecken
 ip -br addr show "$IF" | grep -q "172.16.42.2/16" || sudo -n ip addr add 172.16.42.2/16 dev "$IF"
 ping -c 2 -W 2 172.16.42.1
 ssh -o BatchMode=yes user@172.16.42.1 'uname -a; uptime'
 ```
-Der Schnittstellenname kann sich ändern – immer per `ip -br link` ermitteln (neue `enp…u…`-Zeile). Gadget im `lsusb`: `18d1:d001`.
+- Kein oder mehr als ein Treffer → abbrechen und mit `lsusb`/`ip -br link` nachsehen; nie raten (sonst trifft `managed no` womöglich eine fremde Schnittstelle).
+- `sudo -n` scheitert ohne gespeicherte sudo-Anmeldung → dann führt der Nutzer aus: `! sudo ip addr add 172.16.42.2/16 dev <if>`
+- Optional (nur mit Zustimmung des Nutzers, ändert Host-Konfiguration dauerhaft): NetworkManager-Regel `unmanaged-devices` für das Gadget, damit NM die Schnittstelle nie anfasst.
 
 ## Prüfkette bei Problemen
 1. `lsusb | grep 18d1` – `4ee0` = Handy im Fastboot; `d001` = pmOS-USB-Gadget läuft. Nichts → Kabel/Handy aus.
+   Nach jedem neuen `pmbootstrap install` ändert sich auch der SSH-Host-Key → `ssh-keygen -R 172.16.42.1`.
 2. `ip -br link` – neue `enp…`-Schnittstelle? Nein → Initramfs/Gadget kommt nicht hoch (Stufe 2), siehe Skill `oriole-flash` (Debug-Shell).
 3. `ip -br addr show $IF` – `172.16.42.2/16` vorhanden? Sonst Schritt „Verbindung herstellen“.
 4. `ping 172.16.42.1` – ICMP ist von Virenscanner nicht betroffen.

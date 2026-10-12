@@ -4,12 +4,12 @@
 - Phase: 1 – Booten + SSH über USB
 - Git-Branch: `phase1`
 - Erledigt: Task 1–8 – **Phase 1 abgeschlossen: pmOS bootet dauerhaft vom Handy, SSH auch nach Neustart, Skills geschrieben**
-- Nächster Schritt: Abschluss-Review von Phase 1, dann nächste Phase per Brainstorming planen (Kandidaten: Display-Konsole, Touch, WLAN, Akku/Laden, Locale de_DE per localectl) im Plan `docs/superpowers/plans/2026-10-12-pixel6-pmos-phase1.md`
+- Nächster Schritt: nächste Phase per Brainstorming planen – neue Spec + neuer Plan (Kandidaten: Display-Konsole, Touch, WLAN, Akku/Laden, Locale de_DE per localectl). Phase-1-Plan: `docs/superpowers/plans/2026-10-12-pixel6-pmos-phase1.md`
 - Fortschritts-Ledger: `.superpowers/sdd/2026-10-12-pixel6-pmos-phase1/progress.md`
 
 ## Fakten
 - Gerät: Google Pixel 6, Codename `google-oriole`, SoC Google Tensor gs101
-- Gerätepaket: `pmaports/device/testing/device-google-oriole` (deviceinfo: fastboot, header_version 4 → boot.img + vendor_boot.img, vbmeta wird mit disable-verification geflasht)
+- Gerätepaket: `pmaports/device/testing/device-google-oriole` (deviceinfo: fastboot, header_version 4 → boot.img + vendor_boot.img; deviceinfo sieht `flash_vbmeta` vor – NICHT benutzen, stattdessen vbmeta-noverify, siehe unten)
 - `pmbootstrap flasher boot` nutzt bei header_version ≥ 3 `fastboot stage vendor_boot.img` + `fastboot boot boot.img` – `--cmdline` wirkt dabei NICHT; Kernel-Parameter über `kernel-cmdline.conf` im Gerätepaket setzen.
 - Kernel: `linux-postmarketos-gs101` (7.0.6 aus edge; Quelle inzwischen https://gitlab.postmarketos.org/soc/tensor-exynos/linux)
 - Ausweichweg B: pmaports MR !9733 (Kernel 7.3) → lokaler Branch `local/mr9733`
@@ -19,18 +19,19 @@
 - pmaports-Klon: Branch `local/oriole` auf Basis `ec98dddc8d` (origin/main)
 - USB-Netz: Gerät 172.16.42.1, Host 172.16.42.2
 - Handy: Seriennummer `SERIENNUMMER`, Bootloader **entsperrt**, Stock-Firmware Android 17 `CP3A.261005.002.A1` (Okt. 2026), Bootloader `slider-17.0-15681480`, Baseband `g5123b-145971-260721-B-15910359`, aktiver Slot `a`
-- **Pflicht für jeden Boot von pmOS (auch RAM-Boot): `vbmeta_a` mit flags=3** (Verifikation aus). Geflasht: `stock/vbmeta-noverify.img` (= Original-vbmeta, Byte an Offset 120–123 auf 3). Ohne das springt der Bootloader mit `enter-reason: reboot bootloader` zurück. `fastboot flash --disable-verification` ist in fastboot 37 kaputt („Failed to find AVB_MAGIC“).
+- **Pflicht für jeden Boot von pmOS (auch RAM-Boot): `vbmeta_a` mit flags=3** – gilt nur, solange kein `flash-all.sh` lief; danach neu flashen (Skill `oriole-recovery` Schritt 4). Erzeugung/Prüfung: Skill `oriole-flash`. (Verifikation aus). Geflasht: `stock/vbmeta-noverify.img` (= Original-vbmeta, Byte an Offset 120–123 auf 3). Ohne das springt der Bootloader mit `enter-reason: reboot bootloader` zurück. `fastboot flash --disable-verification` ist in fastboot 37 kaputt („Failed to find AVB_MAGIC“).
 - Slot a enthält jetzt: `boot_a` + `vendor_boot_a` = postmarketOS, `vbmeta_a` = vbmeta-noverify, `userdata` = pmOS-Rootfs. Android in Slot a ist damit überschrieben (Rückweg: flash-all.sh).
 - `dtbo_a` ist gelöscht (`fastboot erase dtbo`); Android braucht es zurück: `fastboot flash dtbo stock/oriole-cp3a.261005.002.a1/dtbo.img`
 - Rückweg: `stock/oriole-cp3a.261005.002.a1/flash-all.sh` (geprüft, einmal erfolgreich ausgeführt am 2026-10-12)
 - Locale im Image: `en_US.UTF-8` (pmbootstrap 3.12.0 bricht bei `de_DE` mit console-UI ab – fehlende `/etc/profile.d/10locale-pmos.sh`)
-- Debug-Shell: eingeschaltet durch pmaports-Commit `3ecafa9992`, wieder entfernt durch `928140b044` (Revert) + `f56eefd93e` (pkgrel=2). Zum erneuten Einschalten `git cherry-pick 3ecafa9992` + pkgrel erhöhen + checksum.
+- Debug-Shell: aktuell AUS (pmaports `928140b044` Revert + `f56eefd93e` pkgrel=2). Erneut einschalten NICHT per cherry-pick (Konflikt), sondern wie im Skill `oriole-flash` beschrieben.
+- **Jedes `pmbootstrap install` erzeugt neue Partitions-UUIDs** → danach immer Rootfs UND Kernel zusammen flashen.
 - Rootfs liegt auf `userdata` (Nura/postmarketOS edge, `/dev/loop0p2`, 106 G). OS-Name in os-release: „Nura“.
 - In den Fastboot-Modus aus laufendem pmOS: Nutzer führt `ssh -t user@172.16.42.1 sudo systemctl reboot --reboot-argument=bootloader` aus (sudo braucht Passwort); aus der Initramfs-Debug-Shell: Lautstärke-runter halten + `reboot -f`
 - Bekannte harmlose Fehler: `plymouth-start.service`, `systemd-firstboot.service` (console=null)
 
 ## Regeln
-- NICHTS upstream einreichen (postmarketOS verbietet KI-generierte Beiträge). Will der Nutzer beitragen, muss es seine eigene Arbeit sein.
+- NICHTS upstream einreichen (postmarketOS verbietet KI-generierte Beiträge). Will der Nutzer beitragen, muss es seine eigene Arbeit sein. Im pmaports-Klon nie `git push` – `origin` zeigt auf das offizielle GitLab.
 - Schreibende Gerätebefehle (`fastboot flash/erase/flashing`, `pmbootstrap flasher flash_*`, `flash-all.sh`) nur nach ausdrücklicher Bestätigung.
 - Bootloader NIE sperren, solange nicht Stock-Android installiert ist.
 - Jeden Geräteversuch in `logbuch.md` eintragen.

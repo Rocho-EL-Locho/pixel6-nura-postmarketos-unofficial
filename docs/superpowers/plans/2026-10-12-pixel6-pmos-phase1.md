@@ -353,7 +353,7 @@ ping -c 3 172.16.42.1
 
 Expected: neues USB-Gerät (RNDIS/NCM), neue Schnittstelle (`enp…u…` / `usb0`), Adresse `172.16.42.2/…`, Ping-Antworten.
 
-Wenn Schnittstelle da, aber keine IP: `nmcli device` prüfen; Nutzer: `! nmcli device connect <schnittstelle>`; als letzter Ausweg `! sudo ip addr add 172.16.42.2/16 dev <schnittstelle>`.
+Wenn Schnittstelle da, aber keine IP: `nmcli device set <schnittstelle> managed no` und `sudo ip addr add 172.16.42.2/16 dev <schnittstelle>`. **Nie `nmcli device connect`** (Vorfall 2026-10-12: hat das ungebundene Kabel-Profil des Nutzers gekapert). Siehe Skill `oriole-ssh`.
 
 - [ ] **Step 5: Debug-Shell erreichen**
 
@@ -540,7 +540,7 @@ Die `<…>`-Stellen werden beim Ausführen mit den exakten Befehlen aus dem Logb
 
 - [ ] **Step 2: `oriole-ssh` schreiben**
 
-Inhalt: Adressen 172.16.42.1/.2, Prüfkette `lsusb` → `ip -br link` → `ip -br addr` → `ping` → `ssh`, NetworkManager-Ausweg (`nmcli device connect`, manuelle IP), Host-Key-Reset, telnet zur Debug-Shell – jeweils mit den in Task 5–7 tatsächlich benötigten Befehlen und Schnittstellennamen.
+Inhalt: Adressen 172.16.42.1/.2, Prüfkette `lsusb` → `ip -br link` → `ip -br addr` → `ping` → `ssh`, Host-IP ohne NetworkManager-Profil (`nmcli device set <if> managed no` + `ip addr add`; **nie `nmcli device connect`** – hat am 2026-10-12 die Kabelverbindung des Nutzers gekapert), Host-Key-Reset, telnet zur Debug-Shell – jeweils mit den in Task 5–7 tatsächlich benötigten Befehlen und Schnittstellennamen.
 
 - [ ] **Step 3: `oriole-recovery` schreiben**
 
@@ -590,7 +590,7 @@ Expected: `pkgver=7.3`, `_commit="8b9af595477edb733be1dc911d3e704135d1b656"` ode
 git -C ~/Projekte/Pixel6/pmaports cherry-pick <hash des Task-3-Commits>
 ```
 
-Bei Konflikt in `APKBUILD`: pkgrel auf `1` setzen, `pmbootstrap checksum device-google-oriole`, `git add`, `git cherry-pick --continue`.
+Bei Konflikt in `APKBUILD`: pkgrel auf (aktuell installierte + 1) setzen, `pmbootstrap checksum device-google-oriole`, `git add`, `git cherry-pick --continue`.
 
 - [ ] **Step 3: Kernel lokal bauen**
 

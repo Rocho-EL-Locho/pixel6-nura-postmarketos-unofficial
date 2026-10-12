@@ -4,7 +4,8 @@
 - Langfristziel: Alltagshandy in einigen Monaten bis ~1 Jahr – siehe **`docs/roadmap.md`**
 - Phase 1 (Booten + SSH): ✅ abgeschlossen 2026-10-12
 - Phase 2 (Phosh + Touch): ✅ abgeschlossen 2026-10-12 – Spec/Plan unter `docs/superpowers/`
-- Nächster Schritt: nächste Phase per Brainstorming (Empfehlung Roadmap B: Akku/Laden)
+- Phase 3 (Akku/Laden, Roadmap B): Spec `docs/superpowers/specs/2026-10-12-pixel6-phase3-akku-laden-design.md` zur Durchsicht – Weg: Kernel 7.3 aus MR !9733 (Fuel Gauge + Ladetreiber MAX77759), Neuinstallation
+- Rechner: Baurechner + Laptop `x1` (siehe `docs/laptop-setup.md`)
 - Git-Branch: `main` (Phase 2 aus `phase2` gemergt)
 
 ## Fakten

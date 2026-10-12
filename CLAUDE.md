@@ -3,7 +3,7 @@
 ## Status
 - Langfristziel: Alltagshandy in einigen Monaten bis ~1 Jahr – siehe **`docs/roadmap.md`**
 - Phase 1 (Booten + SSH): ✅ abgeschlossen 2026-10-12
-- **Phase 2: Phosh + Touch** – Spec `docs/superpowers/specs/2026-10-12-pixel6-phase2-phosh-touch-design.md` (freigegeben), Plan `docs/superpowers/plans/2026-10-12-pixel6-phase2-phosh-touch.md` – Task 1 erledigt (Phosh-Image gebaut), nächster Schritt Task 2 (flashen); Ledger `.superpowers/sdd/2026-10-12-pixel6-phase2-phosh-touch/progress.md`
+- **Phase 2: Phosh + Touch** – Spec `docs/superpowers/specs/2026-10-12-pixel6-phase2-phosh-touch-design.md` (freigegeben), Plan `docs/superpowers/plans/2026-10-12-pixel6-phase2-phosh-touch.md` – Task 1–3 erledigt (Phosh läuft, Entsperren klappt, Skalierung 2.5 per phoc.ini), nächster Schritt Task 4 (Touch); Ledger `.superpowers/sdd/2026-10-12-pixel6-phase2-phosh-touch/progress.md`
 - Git-Branch: `phase2`
 
 ## Fakten
@@ -27,6 +27,7 @@
 - **Jedes `pmbootstrap install` erzeugt neue Partitions-UUIDs** → danach immer Rootfs UND Kernel zusammen flashen.
 - Rootfs liegt auf `userdata` (Nura/postmarketOS edge, `/dev/loop0p2`, 106 G). OS-Name in os-release: „Nura“.
 - In den Fastboot-Modus aus laufendem pmOS: Nutzer führt `ssh -t user@172.16.42.1 sudo systemctl reboot --reboot-argument=bootloader` aus (sudo braucht Passwort); aus der Initramfs-Debug-Shell: Lautstärke-runter halten + `reboot -f`
+- Phosh: phoc liest `/etc/phosh/phoc.ini` (falls vorhanden) statt `/usr/share/phosh/phoc.ini`; Skalierung `[output:Unknown-1] scale = 2.5` (simpledrm meldet falsche 285×635 mm). Im Gerätepaket ab pkgrel 3.
 - Bekannte harmlose Fehler: `plymouth-start.service`, `systemd-firstboot.service` (console=null)
 
 ## Regeln

@@ -3,8 +3,8 @@
 ## Status
 - Phase: 1 – Booten + SSH über USB
 - Git-Branch: `phase1`
-- Erledigt: Task 1–7 – **Phase-1-Ziel erreicht: pmOS bootet dauerhaft vom Handy, SSH auch nach Neustart**
-- Nächster Schritt: Task 8 (Skills schreiben) im Plan `docs/superpowers/plans/2026-10-12-pixel6-pmos-phase1.md`
+- Erledigt: Task 1–8 – **Phase 1 abgeschlossen: pmOS bootet dauerhaft vom Handy, SSH auch nach Neustart, Skills geschrieben**
+- Nächster Schritt: Abschluss-Review von Phase 1, dann nächste Phase per Brainstorming planen (Kandidaten: Display-Konsole, Touch, WLAN, Akku/Laden, Locale de_DE per localectl) im Plan `docs/superpowers/plans/2026-10-12-pixel6-pmos-phase1.md`
 - Fortschritts-Ledger: `.superpowers/sdd/2026-10-12-pixel6-pmos-phase1/progress.md`
 
 ## Fakten
@@ -41,4 +41,7 @@
 - Spec: `docs/superpowers/specs/2026-10-12-pixel6-pmos-phase1-design.md`
 - Plan: `docs/superpowers/plans/2026-10-12-pixel6-pmos-phase1.md`
 - Logbuch: `logbuch.md`
-- Skills (sobald verifiziert): `.claude/skills/oriole-flash`, `oriole-ssh`, `oriole-recovery`
+- Skills (verifiziert 2026-10-12):
+  - `.claude/skills/oriole-flash` – bauen, installieren, RAM-Boot, dauerhaft flashen, Debug-Shell, Diagnose „springt zurück in Fastboot“
+  - `.claude/skills/oriole-ssh` – USB-Netz + SSH herstellen (ohne NetworkManager-Profil!), Prüfkette
+  - `.claude/skills/oriole-recovery` – zurück zu Stock-Android (flash-all.sh), Teilreparatur, Bootloader-Sperre

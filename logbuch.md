@@ -102,3 +102,10 @@ Format je Eintrag:
 - **Problem USB-Netz weg:** Nach dem Entsperren fragt `usb-moded-notify` nach dem USB-Modus; um 14:58:32 kam `set_mode(mtp_ffs_mode)` → Gadget auf MTP, USB-Netz/SSH weg. Nutzer wählte später „Developer“ → 15:02:37 Developer Mode. **Unter Phosh meldet sich das Gadget als `1d6b:0103` „NCM USB gadget (developer)“**, nicht `18d1:d001` – Schnittstelle daher per USB-Seriennummer `google,gs101-oriole` erkennen. **Regel: in der USB-Abfrage immer „Developer“ wählen.**
 - **Problem Skalierung:** zu klein („wie Desktop“). Ursache: simpledrm meldet 285 mm × 635 mm → phoc wählt Skalierung 1. phoc liest `/etc/phosh/phoc.ini` statt `/usr/share/phosh/phoc.ini`, falls vorhanden (`phosh-session`). Test (Nutzer, sudo): `/etc/phosh/phoc.ini` mit `[output:Unknown-1] scale = 2.5`, `systemctl restart greetd` → **„Größe perfekt“**. Dauerhaft: pmaports-Commit `d0d0754e51` (device-google-oriole pkgrel 3 installiert `/etc/phosh/phoc.ini`), noch nicht gebaut/geflasht.
 - **Nächster Schritt:** Task 4 (Touch mit evtest)
+
+## 2026-10-12 15:10–15:20 – Phase 2, Task 4: Touch (Kriterium 2) ✅
+- **Event-Gerät:** `fts` = `/dev/input/event1` (SPI `spi0.0`, `10d40000.spi`).
+- **Befehl (Nutzer):** `ssh -t user@172.16.42.1 'sudo timeout 20 evtest /dev/input/event1 | grep -E "ABS_MT_POSITION|Min|Max"'`
+- **Ergebnis:** ABS_MT_POSITION_X 0–1079, Y 0–2399; oben links (11, 44), unten rechts (1048, 2393) → **keine Kalibrierung nötig**. Wischen von oben (Schnellwahl) und von unten (App-Übersicht) funktioniert (Nutzer).
+- **Bildschirmtastatur gestaucht:** Stevia `mobi.phosh.osk scaling` = `['auto-portrait','auto-landscape']` skaliert nach der falschen Panelgröße. Test: `gsettings set mobi.phosh.osk scaling "[]"` (per SSH mit `DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus`) → Tastatur richtig. Dauerhaft: pmaports-Commit `178c39ed14` (pkgrel 4, `/usr/share/glib-2.0/schemas/90_google-oriole.gschema.override`), noch nicht gebaut/geflasht.
+- **Nächster Schritt:** Task 5 (Apps, Tippen, Leerlauf)

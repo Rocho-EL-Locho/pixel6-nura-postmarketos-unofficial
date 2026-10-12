@@ -3,7 +3,7 @@
 ## Status
 - Langfristziel: Alltagshandy in einigen Monaten bis ~1 Jahr – siehe **`docs/roadmap.md`**
 - Phase 1 (Booten + SSH): ✅ abgeschlossen 2026-10-12
-- **Phase 2: Phosh + Touch** – Spec `docs/superpowers/specs/2026-10-12-pixel6-phase2-phosh-touch-design.md` (freigegeben), Plan `docs/superpowers/plans/2026-10-12-pixel6-phase2-phosh-touch.md` – Task 1–3 erledigt (Phosh läuft, Entsperren klappt, Skalierung 2.5 per phoc.ini), nächster Schritt Task 4 (Touch); Ledger `.superpowers/sdd/2026-10-12-pixel6-phase2-phosh-touch/progress.md`
+- **Phase 2: Phosh + Touch** – Spec `docs/superpowers/specs/2026-10-12-pixel6-phase2-phosh-touch-design.md` (freigegeben), Plan `docs/superpowers/plans/2026-10-12-pixel6-phase2-phosh-touch.md` – Task 1–4 erledigt (Phosh läuft, Entsperren, Touch exakt, Skalierung 2.5, Stevia-Fix), nächster Schritt Task 5 (Apps, Tippen, Leerlauf); pmaports pkgrel 4 noch nicht gebaut/geflasht; Ledger `.superpowers/sdd/2026-10-12-pixel6-phase2-phosh-touch/progress.md`
 - Git-Branch: `phase2`
 
 ## Fakten
@@ -12,7 +12,7 @@
 - `pmbootstrap flasher boot` nutzt bei header_version ≥ 3 `fastboot stage vendor_boot.img` + `fastboot boot boot.img` – `--cmdline` wirkt dabei NICHT; Kernel-Parameter über `kernel-cmdline.conf` im Gerätepaket setzen.
 - Kernel: `linux-postmarketos-gs101` (7.0.6 aus edge; Quelle inzwischen https://gitlab.postmarketos.org/soc/tensor-exynos/linux)
 - Ausweichweg B: pmaports MR !9733 (Kernel 7.3) → lokaler Branch `local/mr9733`
-- Anzeige: simpledrm (`/dev/dri/card0`, 1080×2400, nur Software-Rendering), keine Helligkeitsregelung. Touch: Gerät `fts` (Treiber `ST_FTS_V521_SPI`), Funktion noch ungeprüft
+- Anzeige: simpledrm (`/dev/dri/card0`, 1080×2400, nur Software-Rendering), keine Helligkeitsregelung. Touch: `fts` = `/dev/input/event1`, Koordinaten exakt 0–1079 × 0–2399, keine Kalibrierung nötig. Stevia-OSK: `mobi.phosh.osk scaling=[]` nötig (gschema-Override ab pkgrel 4)
 - pmbootstrap 3.12.0, Kanal `systemd-edge` (console-UI → systemd), UI console, Arbeitsverzeichnis `~/.local/var/pmbootstrap`, Config `~/.config/pmbootstrap_v3.cfg`
 - Gerätebenutzer `user`, Hostname `pixel6`, SSH-Pubkeys aus `~/.ssh/*.pub` werden installiert
 - pmaports-Klon: Branch `local/oriole` auf Basis `ec98dddc8d` (origin/main)

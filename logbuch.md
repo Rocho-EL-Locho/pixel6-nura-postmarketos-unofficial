@@ -42,3 +42,17 @@ Format je Eintrag:
 - **Endzustand (fastboot):** Bootloader `slider-17.0-15681480`, Baseband `g5123b-145971-260721-B-15910359`, Slot `a`, `unlocked: yes`.
 - **Boot-Stufe:** –
 - **Nächster Schritt:** Task 5 (RAM-Boot mit Debug-Shell)
+
+## 2026-10-12 12:52–13:10 – Task 5: RAM-Boot scheitert → Fehlersuche
+- **Befehl:** `pmbootstrap flasher boot` (= `fastboot stage vendor_boot.img` + `fastboot boot boot.img`) → beide `OKAY`. Warnung: `config-postmarketos-gs101.aarch64 isn't configured properly (category:usb)` und `(category:hardening)`.
+- **Ergebnis:** Display kurz schwarz, dann wieder Fastboot-Menü. Keine USB-Netzschnittstelle. USB-Gerätenummer wechselt (Re-Enumeration). Zweimal reproduziert.
+- **`fastboot getvar all`:** `enter-reason: reboot bootloader` (kein Panic/Watchdog), Slot a successful, `slot-unbootable:b:yes`, `is-ramdump-mode:no`.
+- **Unterscheidungstests (alle nur RAM, nichts geschrieben):**
+  1. Original-Android `boot.img` per `fastboot boot` → **Android bootet**. RAM-Boot funktioniert also grundsätzlich.
+  2. Original `vendor_boot.img` per `stage` + Original `boot.img` → **Android bootet**. `stage` funktioniert.
+  3. **Unser pmOS-`vendor_boot.img`** per `stage` + Original `boot.img` → **zurück in Fastboot**, `enter-reason: reboot bootloader`. → Problem liegt im pmOS-`vendor_boot` (DTB), nicht im pmOS-Kernel.
+- **DTB-Vergleich:** Original-`vendor_boot` enthält 2 DTBs (je ~268 KB) mit Root-Property `soc_id` = `0x9845000` bzw. `0x9845001`, compatible `google,gs101`. pmOS-DTB: 1 DTB (61761 B), `model = "Oriole"`, compatible `google,gs101-oriole google,gs101`, **kein `soc_id`**. Auch tensor-exynos/linux (tensor-master, MR-!9733-Commit) hat kein `soc_id` im DTS.
+- **Referenz:** Debian-Wiki Pixel 6 (Mainline-Kernel) macht vor dem Flashen `fastboot oem disable-verification`, `oem disable-verity`, `oem ramdump disable` und **`fastboot erase dtbo`**. Port-MR !6728 nennt nur Flashen von boot + vendor_boot.
+- **Hypothese:** Bootloader wendet die Android-DTBO-Overlays aus `dtbo_a` auf das Mainline-DTB an, das scheitert → `reboot bootloader`.
+- **Boot-Stufe:** 0 (Bootloader übergibt nicht an den Kernel)
+- **Nächster Schritt:** `fastboot erase dtbo` (Nutzerfreigabe nötig), dann RAM-Boot wiederholen. Rückweg: `dtbo.img` aus dem Factory-Image flashen.

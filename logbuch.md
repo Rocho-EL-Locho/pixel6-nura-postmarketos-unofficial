@@ -56,3 +56,16 @@ Format je Eintrag:
 - **Hypothese:** Bootloader wendet die Android-DTBO-Overlays aus `dtbo_a` auf das Mainline-DTB an, das scheitert → `reboot bootloader`.
 - **Boot-Stufe:** 0 (Bootloader übergibt nicht an den Kernel)
 - **Nächster Schritt:** `fastboot erase dtbo` (Nutzerfreigabe nötig), dann RAM-Boot wiederholen. Rückweg: `dtbo.img` aus dem Factory-Image flashen.
+
+## 2026-10-12 13:10–13:40 – Task 5: Ursache gefunden, Debug-Shell erreicht (Stufe 3)
+- **Hypothese DTBO:** `fastboot erase dtbo` (Nutzerfreigabe, `dtbo_a` gelöscht) + RAM-Boot → **weiter Fastboot**. Widerlegt (allein nicht ausreichend). `dtbo_a` bleibt leer (Debian-Anleitung macht das ebenso; Rückweg: `fastboot flash dtbo stock/oriole-cp3a.261005.002.a1/dtbo.img`).
+- **Hypothese soc_id:** Test-vendor_boot mit 2× pmOS-DTB + `soc_id` 0x9845000/0x9845001 (fdtput, mkbootimg mit identischen Parametern) → **weiter Fastboot** (2 s schwarz). Widerlegt.
+- **Hypothese AVB (bestätigt):** `fastboot flash --disable-verity --disable-verification vbmeta …` scheitert in fastboot 37 mit „Failed to find AVB_MAGIC at offset: 0“ (obwohl `AVB0` an Offset 0 steht – fastboot-Fehler). Stattdessen Kopie `stock/vbmeta-noverify.img` erzeugt: Original-`vbmeta.img` mit Header-Feld `flags` (Offset 120, u32 BE) 0 → 3; genau 1 Byte Unterschied (sha256 `8fc242b7…`). `fastboot flash vbmeta stock/vbmeta-noverify.img` (Nutzerfreigabe) → OKAY.
+- **Befehl:** `fastboot stage …/vendor_boot.img` + `fastboot boot …/boot.img` (unverändertes pmOS) → **bootet in die postmarketOS-Debug-Shell.** Host sieht `enp122s0u1u4u4` (USB `18d1:d001`).
+- **ROOT CAUSE:** Pixel-Bootloader verweigert auch im entsperrten Zustand nicht passend signierte `vendor_boot`/`boot`-Images, solange `vbmeta` Verifikation verlangt → „reboot bootloader“. `vbmeta` mit flags=3 ist Pflicht (auch für den RAM-Boot).
+- **VORFALL Host-Netz:** `nmcli device connect enp122s0u1u4u4` hat das unbenannte, an keine Schnittstelle gebundene Profil „Kabelgebundene Verbindung 1“ (statisch 192.0.2.1/23) auf die USB-Schnittstelle gezogen → Kabelverbindung `enp16s0` des Nutzers weg. Nutzer hat sie wiederhergestellt. Abhilfe (Nutzerfreigabe): `nmcli connection modify b04065a0-… connection.interface-name enp16s0`. **Regel: nie wieder `nmcli device connect` für das Handy.** Stattdessen: `nmcli device set enp122s0u1u4u4 managed no` + `sudo ip addr add 172.16.42.2/16 dev enp122s0u1u4u4` (flüchtig).
+- **Ergebnis Stufe 3:** `ping 172.16.42.1` OK; Internet weiter über enp16s0.
+- **Debug-Shell (telnet 172.16.42.1):** `Linux (none) 7.0.6-gs101 #1 SMP PREEMPT Thu May 14 05:18:10 UTC 2026 aarch64`; UFS: `sda` (27 Part.), `sdb` (10), `sdc`; RAM 7671 MB; `/sys/fs/pstore` fehlt; dmesg: `exynos5_usb3drd_phy … timed out waiting for PLL lock`, `exynos-clkout … failed with error -22`, UFS FAST G4 L2, `[pmOS-rd] Setting up USB gadget through configfs`, DHCP-Server 172.16.42.1 auf usb0.
+- **Vom Bootloader angehängte cmdline:** `console=null exynos_drm.panel_name=samsung-s6e3fc3 tcpci_max77759.conf_sbu=0 ufs_pixel_fips140.* id_aa64mmfr1.vh=0 kvm-arm.mode=nvhe bootconfig`
+- **Boot-Stufe:** 3 (Netzwerk) + Initramfs-Debug-Shell
+- **Nächster Schritt:** Task 6 (Debug-Shell raus, Rootfs auf userdata, SSH)

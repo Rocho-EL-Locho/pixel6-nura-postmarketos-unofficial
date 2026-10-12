@@ -3,8 +3,8 @@
 ## Status
 - Phase: 1 – Booten + SSH über USB
 - Git-Branch: `phase1`
-- Erledigt: Task 1–6 (… Rootfs auf userdata, **SSH per RAM-Boot funktioniert**)
-- Nächster Schritt: Task 7 (boot + vendor_boot dauerhaft flashen, Neustart-Test) im Plan `docs/superpowers/plans/2026-10-12-pixel6-pmos-phase1.md`
+- Erledigt: Task 1–7 – **Phase-1-Ziel erreicht: pmOS bootet dauerhaft vom Handy, SSH auch nach Neustart**
+- Nächster Schritt: Task 8 (Skills schreiben) im Plan `docs/superpowers/plans/2026-10-12-pixel6-pmos-phase1.md`
 - Fortschritts-Ledger: `.superpowers/sdd/2026-10-12-pixel6-pmos-phase1/progress.md`
 
 ## Fakten
@@ -20,12 +20,13 @@
 - USB-Netz: Gerät 172.16.42.1, Host 172.16.42.2
 - Handy: Seriennummer `SERIENNUMMER`, Bootloader **entsperrt**, Stock-Firmware Android 17 `CP3A.261005.002.A1` (Okt. 2026), Bootloader `slider-17.0-15681480`, Baseband `g5123b-145971-260721-B-15910359`, aktiver Slot `a`
 - **Pflicht für jeden Boot von pmOS (auch RAM-Boot): `vbmeta_a` mit flags=3** (Verifikation aus). Geflasht: `stock/vbmeta-noverify.img` (= Original-vbmeta, Byte an Offset 120–123 auf 3). Ohne das springt der Bootloader mit `enter-reason: reboot bootloader` zurück. `fastboot flash --disable-verification` ist in fastboot 37 kaputt („Failed to find AVB_MAGIC“).
+- Slot a enthält jetzt: `boot_a` + `vendor_boot_a` = postmarketOS, `vbmeta_a` = vbmeta-noverify, `userdata` = pmOS-Rootfs. Android in Slot a ist damit überschrieben (Rückweg: flash-all.sh).
 - `dtbo_a` ist gelöscht (`fastboot erase dtbo`); Android braucht es zurück: `fastboot flash dtbo stock/oriole-cp3a.261005.002.a1/dtbo.img`
 - Rückweg: `stock/oriole-cp3a.261005.002.a1/flash-all.sh` (geprüft, einmal erfolgreich ausgeführt am 2026-10-12)
 - Locale im Image: `en_US.UTF-8` (pmbootstrap 3.12.0 bricht bei `de_DE` mit console-UI ab – fehlende `/etc/profile.d/10locale-pmos.sh`)
 - Debug-Shell: eingeschaltet durch pmaports-Commit `3ecafa9992`, wieder entfernt durch `928140b044` (Revert) + `f56eefd93e` (pkgrel=2). Zum erneuten Einschalten `git cherry-pick 3ecafa9992` + pkgrel erhöhen + checksum.
 - Rootfs liegt auf `userdata` (Nura/postmarketOS edge, `/dev/loop0p2`, 106 G). OS-Name in os-release: „Nura“.
-- In den Fastboot-Modus aus laufendem pmOS: Lautstärke-runter halten + `reboot -f` (per SSH/telnet)
+- In den Fastboot-Modus aus laufendem pmOS: Nutzer führt `ssh -t user@172.16.42.1 sudo systemctl reboot --reboot-argument=bootloader` aus (sudo braucht Passwort); aus der Initramfs-Debug-Shell: Lautstärke-runter halten + `reboot -f`
 - Bekannte harmlose Fehler: `plymouth-start.service`, `systemd-firstboot.service` (console=null)
 
 ## Regeln

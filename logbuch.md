@@ -79,3 +79,12 @@ Format je Eintrag:
 - **systemd degraded:** `plymouth-start.service` (plymouthd stürzt ab – nur simplefb) und `systemd-firstboot.service` („Failed to set up standard input: No such device“ – Bootloader setzt `console=null`). Beide für Phase 1 harmlos.
 - **Boot-Stufe:** 4 (Rootfs + SSH)
 - **Nächster Schritt:** Task 7 (boot + vendor_boot dauerhaft flashen, Neustart-Test)
+
+## 2026-10-12 13:57–14:05 – Task 7: dauerhaft geflasht, Neustart-Test bestanden
+- **Fastboot aus pmOS:** Nutzer hält Lautstärke-runter, `ssh -t user@172.16.42.1 sudo systemctl reboot --reboot-argument=bootloader` → Fastboot, Slot a.
+- **Befehl:** `pmbootstrap flasher flash_kernel` (Nutzerfreigabe) → `boot_a` (13516 KB) und `vendor_boot_a` (12480 KB) OKAY. `flash_vbmeta` bewusst NICHT ausgeführt (pmbootstrap würde ein leeres vbmeta schreiben; `vbmeta_a` = `stock/vbmeta-noverify.img` reicht).
+- **Befehl:** `fastboot reboot` → bootet ohne Host-Eingriff; SSH OK, `uname -r` 7.0.6-gs101, up 0 min. Root-UUID in cmdline: `pmos_root_uuid=2a88815c-dfd3-4ed3-b335-d1bbde619948`.
+- **Befehl:** Nutzer `ssh -t user@172.16.42.1 sudo reboot` → nach ~1 min SSH wieder OK, `journalctl --list-boots`: neuer Boot 14:00:31, `up 3 min`. systemd `degraded` (bekannt: plymouth, firstboot).
+- **Host:** Kabelverbindung `enp16s0` blieb verbunden; nach jedem Anstecken/Neustart des Handys `nmcli device set enp122s0u1u4u4 managed no` + `sudo ip addr add 172.16.42.2/16 dev enp122s0u1u4u4`.
+- **Boot-Stufe:** 4 – **Phase-1-Ziel erreicht** (SSH nach Neustart)
+- **Nächster Schritt:** Task 8 (Skills)

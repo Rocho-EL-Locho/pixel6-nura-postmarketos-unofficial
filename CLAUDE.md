@@ -5,7 +5,8 @@
 - Phase 1 (Booten + SSH): ✅ abgeschlossen 2026-10-12
 - Phase 2 (Phosh + Touch): ✅ abgeschlossen 2026-10-12 – Spec/Plan unter `docs/superpowers/`
 - Phase 3 (Akku/Laden, Roadmap B): ✅ abgeschlossen 2026-10-12 – Ladestand, Laden, Ausschalten funktionieren (Kernel 7.3-r2). Paralleler Phase-3-Stand auf Branch `phase3` (Baurechner) noch nicht zusammengeführt.
-- Phase 4 (GPU, Roadmap D1): **in Arbeit** – Kernel r3 (G78 erkannt) nur RAM-gebootet (geflasht ist r2), Mesa-Fork r101 auf dem Gerät; GPU rendert (glmark2 296 vs. 49, Phosh flüssiger) aber viele GPU-Fehler/Bildfehler. Stand + nächste Schritte: letzter Logbuch-Eintrag. Nach Neustart läuft r2 → panfrost aus, Mesa fällt auf Software zurück (sicher).
+- Phase 4 (GPU, Roadmap D1): **in Arbeit** – Stand 2026-10-12 23:30: GPU-Fehler gelöst (AArch64-Seitentabellen), glmark2 241 vs. 49, 0 GPU-Fehler. Kernel **r5** (G78 + AArch64-PT + simpledrm WC) nur RAM-gebootet, geflasht ist r2; Mesa-Fork r101 auf dem Gerät. Offen: leichtes Ruckeln (WC-Lesen in simpledrm → besser gecacht + `dma_sync_sgtable_for_cpu`), Streifen in der App-Übersicht. Details: letzter Logbuch-Eintrag.
+- **Weitermachen auf dem Baurechner:** Repo dort steht auf Branch `phase3` (alter paralleler Stand) → `git switch main && git pull`. pmaports dort: Branch `local/x1-akku` = alle 20 Commits (identisch mit `patches/pmaports/`). Builds dort in tmux mit `pmbootstrap log`-Fenster. Suspend ist gesperrt (Gerätepaket r5), GPU-Tests trotzdem nur am Kabel.
 - Rechner: Baurechner + Laptop `x1` (siehe `docs/laptop-setup.md`)
 - Git-Branch: `main` (Phase 2 aus `phase2` gemergt)
 

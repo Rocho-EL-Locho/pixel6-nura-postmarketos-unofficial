@@ -8,15 +8,15 @@ Rechner: Laptop `x1` (kein Virenscanner → `virenscanner-workaround.sh` entfäl
 - `local:`-Commit: `CONFIG_BATTERY_MAX17042=y`, `CONFIG_CHARGER_MAX77759=y`, `CONFIG_TYPEC_TCPCI_MAXIM=y`, pkgrel 1. Nur diese Zeilen geändert; restliche Config gleicht der Build (syncconfig) mit der Alpine-Toolchain ab.
 - Patches exportiert (`patches/pmaports/0001–0012`).
 
-## Task 2 – Bauen
+## Task 2 – Bauen (✅ 2026-10-12, 53 min auf x1)
 - `cd pmaports && pmbootstrap build --lax linux-postmarketos-gs101`
 - Prüfen im gebauten Paket: `.config` enthält die drei Optionen `=y`; `max17042_battery`, `max77759_charger`, `tcpci_maxim` eingebaut (keine `.ko`).
 
-## Task 3 – Ausgangsmessung auf 7.0.6 (vor dem Flashen, nur lesend, SSH)
+## Task 3 – Ausgangsmessung auf 7.0.6 (übersprungen: Laptop-Schlüssel fehlte, Ist-Zustand aus Phase 2 bekannt)
 - `ls /sys/class/power_supply/`, je `uevent`; `uname -r`; `upower -d`; `cat /etc/UPower/UPower.conf | grep -E 'Percentage|Critical|UsePercentage'`.
 - Ins Logbuch.
 
-## Task 4 – Installieren (Nutzer + Freigabe)
+## Task 4 – Installieren (✅ 2026-10-12, Hürden siehe Logbuch)
 1. Nutzer: `cd ~/Projekte/pixel6/pmaports && pmbootstrap install` (Ziffern-PIN).
 2. Prüfen: `pmbootstrap export`; Kernelversion im Rootfs-Chroot 7.3.
 3. Fastboot: Nutzer `ssh -t user@172.16.42.1 sudo systemctl reboot --reboot-argument=bootloader` (Lautstärke-runter halten).

@@ -21,7 +21,7 @@ Rahmen: privates Projekt, nichts wird upstream eingereicht (postmarketOS verbiet
 
 ## Abhängigkeiten
 - Ohne **B** darf das Handy nicht unbeaufsichtigt ohne USB-Kabel laufen (Ladestand unbekannt).
-- Ohne **D** bleibt das Display dauerhaft an – Stromverbrauch.
+- Ohne **D** gibt es keine Helligkeitsregelung; Phosh schaltet das Display im Leerlauf zwar ab (verifiziert Phase 2), ob das Panel dabei wirklich Strom spart, ist unbekannt.
 - **C** ist Voraussetzung für Internet ohne Rechner und damit für echten Alltag.
 - C, D, E erfordern voraussichtlich eigene Kernel-Arbeit (Treiber, Gerätebaum) – privat unproblematisch, aber zeitaufwendig.
 

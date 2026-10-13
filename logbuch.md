@@ -220,3 +220,10 @@ Format je Eintrag:
 - **Konsequenz:** PMU aus dem Skript entfernt; Blöcke werden vor dem Lesen angekündigt und per `fsync` gesichert; unsichere Blöcke (CMU/SYSREG) zuletzt. Regel: vor `/dev/mem`-Zugriffen prüfen, ob Mainline den Block per SMC anspricht.
 - **11:55 zweiter Lauf** (ohne PMU): DECON0/1/2, DECON_WIN, DECON0_WINCON, DECON_SUB (DSC/DSIMIF), DSIM0/1, DCPHY gelesen und gesichert; beim Block **`SYSMMU_DPU0` (0x1C100000) hing das Gerät erneut** → Hard-Reset. SysMMU-Blöcke aus dem Skript entfernt.
 - **12:00 dritter Lauf:** DECON…DCPHY erneut, dazu DPU_DMA/DPP L0–L5 gelesen und gesichert; beim Block **`CMU_DISP` (0x1C200000) hing das Gerät** → Hard-Reset. CMU_DISP aus dem Skript entfernt. Fazit: DECON, DECON_SUB, DSIM, DCPHY, DPU_DMA, DPP sind non-secure lesbar; PMU, SysMMU-DPU und CMU_DISP nicht.
+- **Befund Bootloader-Zustand** (Dumps unter `docs/phase5/2026-10-13-regdump-*.txt`):
+  - DECON0: `GLOBAL_CON` 0x113 = an, läuft, **Command-Mode**; `TRIG_CON` 0x3061 = HW-Trigger vom Panel-TE, unmaskiert → jedes TE überträgt ein Bild (Bildzähler ~60/s). Der Bootloader selbst lässt 0x3070 (maskiert) – erst `soc-google-gs101` (`00-enable-fb.sh`, `devmem2 0x1c300030 w 0x3061` im Initramfs) schaltet das Dauer-Auslesen ein.
+  - Fenster 5 aktiv (Kanal 0 = DPP L0), Vollbild 1080×2400; DATA_PATH 0xB1; DSC0+DSC1 an, Slices 2×540, PPS identisch mit `PPS_SETTING` des Android-Panel-Treibers.
+  - DPU_DMA L0: `BASEADDR_Y8` = **0xFAC00000 (physisch → SysMMU umgangen)**, Format 0 (BGRA8888), 1080×2400, Master/Slave non-secure. L1–L5 aus.
+  - DSIM0 aktiv (4 Lanes, Kompression an, RESOL 2400×360), DSIM1 Reset-Werte; D-PHY-PLL an (PLL_CON0 0x1202, K 0x4AAB, M 0xB6).
+- **Upstream-Recherche:** kein gs101-Display-Treiber, pmdomain-Serie (v8, März 2026) nicht gemergt, kein CMU_DISP, SysMMU v8 nicht unterstützt. Out-of-tree: M8 `gs101-mainline` (7.2, Übernahme-Treiber DECON/DPP/DSIM + Panel, kein echtes Panel-Aus) – nur Referenz.
+- **Entscheidung Nutzer:** Phase 5 = **Volltreiber (Downstream-Port)**, nicht nur Übernahme.

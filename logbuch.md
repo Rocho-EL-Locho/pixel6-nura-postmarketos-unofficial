@@ -212,3 +212,9 @@ Format je Eintrag:
 - **Freigabe Nutzer:** […]. `fastboot flash boot_a/vendor_boot_a` (boot `3fcde08e…`, vendor_boot `bd377adf…`), Slot a → OKAY. Boot `#13` (r12), `ignore_unused` 0×, GPU 151 MHz, Anzeige 96 %, Design 4524 mAh.
 - **Befund:** „Kapazität 3000 -> 4524“ erscheint bei jedem Boot erneut → Bootloader schreibt DesignCap bei jedem Start zurück. Der Patch korrigiert zuverlässig, setzt aber jedes Mal RepCap aus VFSOC neu (Lernen über Neustarts geht verloren). Offen.
 - **Nächstes:** Nutzer will echten Display-Treiber (eigene Sitzung, max effort) → Übergabe `docs/phase5-display-uebergabe.md`.
+
+## 2026-10-13 11:40 – Phase 5: Register-Auslesen → Kernel-Panik (PMU)
+- **Ziel:** Bootloader-Zustand der Anzeigekette (DECON/DSC/DPP/DSIM/SysMMU) lesend erfassen, als Grundlage für die Phase-5-Spec. Skript `scripts/dpu-regdump.py` (Python, `mmap` auf `/dev/mem`, nur 32-Bit-Lesezugriffe), per `sudo` vom Nutzer gestartet.
+- **Ergebnis:** Gerät hing sofort beim ersten Block `PMU_PD_DPU` (`0x17462200`), kein Ping/SSH mehr → Hard-Reset nötig.
+- **Ursache:** Das gs101-PMU ist auch **lesend** nur per SMC zugänglich (Mainline `exynos-pmu.c`: `tensor_sec_reg_read`); ein direkter Non-Secure-Zugriff erzeugt einen Bus-Fehler → Panik. `CONFIG_PANIC_TIMEOUT=0` → kein automatischer Neustart.
+- **Konsequenz:** PMU aus dem Skript entfernt; Blöcke werden vor dem Lesen angekündigt und per `fsync` gesichert; unsichere Blöcke (CMU/SYSREG) zuletzt. Regel: vor `/dev/mem`-Zugriffen prüfen, ob Mainline den Block per SMC anspricht.

@@ -48,7 +48,7 @@ Das Panel kostet also etwa 76 mA.
   - `TRIG_CON`: Der Bootloader hinterlässt 0x3070 (Hardware-Trigger maskiert). Erst `soc-google-gs101/00-enable-fb.sh` schreibt im Initramfs 0x3061, und seitdem überträgt **jeder TE-Impuls ein Bild**, etwa 60/s.
   - Fenster 5 aktiv, Kanal 0 = DPP L0, Vollbild.
   - `DATA_PATH_CON_0` = 0xB1.
-  - DSC0 und DSC1 an, 2 Slices à 540 Pixel, Slice-Höhe 48. Die PPS-Register sind identisch mit `PPS_SETTING` aus dem Android-Panel-Treiber.
+  - DSC0 und DSC1 an, 2 Slices à 540 Pixel, Slice-Höhe 48. Die PPS-Register entsprechen `PPS_SETTING` aus dem Android-Panel-Treiber, bis auf die Felder, die von der Breite je Encoder abhängen: Bildbreite 540 statt 1080 und `initial_dec_delay`.
 - **DPU_DMA L0** (`0x1C0B0000`):
   - `RDMA_BASEADDR_Y8` = **0xFAC00000, physisch → die SysMMU wird umgangen**.
   - Format 0 = BGRA8888 (entspricht DRM ARGB8888), `SRC_SIZE` = `IMG_SIZE` = 0x09600438.
@@ -126,7 +126,7 @@ Lesbar sind DECON, DECON_SUB, DSIM, D-PHY, DPU_DMA und DPP.
     - IRQs `frame_done` (SPI 337), `frame_start` (338), `extra` (336)
     - cmu_dpu-Takte `PCLK`, `BUSP`, `BUSD`, `DPUF_ACLK_DMA`, `DPUF_ACLK_DPP`
   - `dpp@1c0b0000`: DMA `0x1C0B0000`, DPP `0x1C0D0000`, IRQs 354/361
-  - `dsim@1c2c0000`: DSI `0x1C2C0000`/0x300, D-PHY `0x1C2E0100`/0x700, Bias `0x1C2E0000`/0x100, IRQ 345, TE-pinctrl `gpp0-3` Funktion 0xf
+  - `dsim@1c2c0000`: DSI `0x1C2C0000`/0x300, D-PHY `0x1C2E0100`/0x700, Bias `0x1C2E0000`/0x100, IRQ 345. Den TE-Pin `gpp0-3` lässt 5a so, wie der Bootloader ihn eingestellt hat; ein pinctrl-Eintrag kommt erst mit der eigenen DSIM-Initialisierung in 5b.
 - In `gs101-oriole.dts`:
   - Panel `samsung,s6e3fc3` als Kind `panel@0` von DSIM
   - `reset-gpios` = `gpp24 1`
@@ -145,7 +145,7 @@ Lesbar sind DECON, DECON_SUB, DSIM, D-PHY, DPU_DMA und DPP.
   - neue Patches `0006-drm-gs101-display.patch`, `0007-drm-panel-samsung-s6e3fc3.patch`, `0008-dts-gs101-display.patch`
   - Config: `DRM_GS101=m`, `DRM_PANEL_SAMSUNG_S6E3FC3=m`, dazu nötige Selects
   - pkgrel +1
-- `device-google-oriole`: `cma=128M`, pkgrel +1
+- `device-google-oriole`: `cma=128M`; `phoc.ini` bekommt zusätzlich `[output:DSI-1] scale = 2.5`. Der neue Connector heißt nicht mehr `Unknown-1`, und die alte Sektion bleibt für den Rückfall. pkgrel +1.
 - Der `devmem2`-Hook in `soc-google-gs101` bleibt, weil simpledrm ihn im Rückfall braucht.
 
 **Entwicklung:** in einem lokalen Kernel-Git-Baum auf dem Baurechner (Tarball `e8f42849` + Patches 0001–0005 als Basis-Commit). Die Patches werden per `git format-patch` nach pmaports exportiert.
@@ -155,11 +155,12 @@ Lesbar sind DECON, DECON_SUB, DSIM, D-PHY, DPU_DMA und DPP.
 1. **atomic_check** (Ebene):
    - Vollbild 1080×2400, keine Skalierung oder Rotation
    - Format XRGB8888 oder ARGB8888
-   - `pitch == width * 4`, weil der DPP im genutzten Pfad kein Stride-Register hat
+   - Zeilenlänge (`pitch`) ein Vielfaches von 4 und ≥ Breite × 4. Mesa/panfrost polstert Scanout-Puffer womöglich auf 64-Byte-Zeilen, also 1088 statt 1080 Pixel.
+   - Der DPP hat im genutzten Pfad kein Stride-Register. Die Pufferbreite einschließlich Polsterung steht deshalb in `RDMA_SRC_SIZE` (Breite = `pitch / 4`), der sichtbare Bereich in `RDMA_IMG_SIZE`.
    - Alles andere wird mit `-EINVAL` abgelehnt.
 2. **atomic_update** (DPP L0):
    - `RDMA_BASEADDR_Y8` = physische Adresse des GEM-Objekts, nur < 4 GiB, sonst Fehler
-   - `RDMA_SRC_SIZE` und `RDMA_IMG_SIZE`
+   - `RDMA_SRC_SIZE` = (`pitch / 4`, Pufferhöhe), `RDMA_IMG_SIZE` = (1080, 2400)
    - Format in `RDMA_IN_CTRL_0`. Die Zuordnung ist **offen** und wird im ersten Gerätetest mit einem Testbild geklärt (rote, grüne und blaue Flächen sowie eine halbtransparente Fläche):
      - Die Android-Formattabelle (`exynos_drm_format.c`) ordnet DRM ARGB8888 → 3 und XRGB8888 → 7 zu.
      - Der Bootloader nutzt aber 0, und die Farben sind mit simpledrm (a8r8g8b8 = DRM ARGB8888) korrekt.
@@ -240,7 +241,7 @@ Lesbar sind DECON, DECON_SUB, DSIM, D-PHY, DPU_DMA und DPP.
 - **Notbremse ohne Neubau:** `/etc/modprobe.d/gs101-drm-aus.conf` mit `blacklist gs101_drm` und `blacklist panel_samsung_s6e3fc3`, dann neu starten. simpledrm läuft dann wie heute.
 - **Rückweg Kernel:** geflasht bleibt r12, bis die Abnahme bestanden ist.
 - **DSI-Fehler** (Zeitlimit): Logmeldung mit DSIM-Status (`INTSRC`, `FIFOCTRL`, `LINK_STATUS*`). Panel `enable` meldet den Fehler, DRM bleibt bedienbar.
-- **debugfs `gs101-drm/state`:**
+- **debugfs-Verzeichnis `gs101-drm/`** (Dateien `decon`, `dpp`, `dsim`; das Panel hat ein eigenes Verzeichnis):
   - Bildzähler
   - `TRIG_CON`
   - `GLOBAL_CON`

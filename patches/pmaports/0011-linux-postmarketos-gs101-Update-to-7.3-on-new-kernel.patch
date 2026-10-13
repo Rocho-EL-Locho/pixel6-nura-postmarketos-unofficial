@@ -1,7 +1,7 @@
 From 681e1d9074eb71d85e2fd330cf0e10de64258fa5 Mon Sep 17 00:00:00 2001
 From: Lukas Timmermann <foss@timmermann.space>
 Date: Sun, 11 Oct 2026 00:00:00 +0000
-Subject: [PATCH 11/40] linux-postmarketos-gs101: Update to 7.3 on new kernel
+Subject: [PATCH 11/43] linux-postmarketos-gs101: Update to 7.3 on new kernel
  repo
 
 The old github kernel repo got archived a while ago and wasn't updated.

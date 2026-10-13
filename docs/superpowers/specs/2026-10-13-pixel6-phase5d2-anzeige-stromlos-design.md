@@ -1,7 +1,7 @@
 # Pixel 6 (google-oriole) – Phase 5d.2: Anzeige stromlos (DPU/DISP bei Display aus)
 
 Datum: 2026-10-13
-Status: Entwurf
+Status: umgesetzt (r28, Review-Fixes r29); Abweichungen und offene Punkte in Abschnitt 6
 Vorgänger: Spec 5d `docs/superpowers/specs/2026-10-13-pixel6-phase5d-energiedomaenen-design.md` (5d.1 abgeschlossen, r26 geflasht; Abschnitt 6 = Rahmen für 5d.2), Ledger `docs/phase5/2026-10-13-phase5d-ledger.md`
 Grundlagen: Vorab-Tests (Logbuch 2026-10-13 22:10–22:25, Dumps `docs/phase5/2026-10-13-vorab-5d2/`)
 
@@ -108,3 +108,20 @@ Registerlesen bei Domäne aus = SError, das Gerät hängt. Abgesichert über `pm
 | CMU_DISP-Rückschreiben zu spät (DPU-An braucht DISP-Takte) | DPU-An scheitert | PRE_ON-Zeitpunkt wie Android |
 | Weitere Verbraucher halten CMU_DPU (z. B. andere Syscons) | Domäne geht nicht aus | `clk_summary`, `pm_genpd_summary` zeigen es |
 | Gewinn klein | wenige mA | trotzdem Grundlage für Suspend, Ergebnis ehrlich dokumentieren |
+
+## 6. Umsetzung und Abweichungen (r28/r29, Abschluss-Review 2026-10-13)
+
+- **Helfer:** In gs101-drm heißen sie `gs101_pd_init/on/off/active/idle` (statt `get`/`put`). Ein gemeinsamer Helfer `gs101_pd_should_put` fehlt. Es gibt nur `gs101_decon_may_power_off()` (KUnit). DPP und DSIM geben ab, sobald sie gestoppt sind. `pd_keep` prüft `gs101_pd_off()` selbst. Diese beiden Entscheidungen haben keinen KUnit-Test.
+- **Kein Registerzugriff ohne Referenz (Review I1, r29):** Scheitert das Einschalten der Domäne, fassen `gs101_decon_quiesce()`, das CRTC-Abschalten und der DSIM-Stopp nichts an, solange `pd.held` falsch ist. Der Zustand bleibt `fehler`, das nächste An versucht es erneut.
+- **Probe-Fehler (Review M1, r29):** `gs101_pd_init()` gibt Takte und Referenz per devm wieder ab. Die Domänen bleiben trotzdem an, denn genpd schaltet vor `sync_state` nichts ab.
+- **CMU_DPU-Wiederherstellung (Review M4):** Der Mainline-Takttreiber schreibt in der Reihenfolge von `dpu_clk_regs`: MUX, OPTION, DIV, Gates, PCH, QCH. Android schreibt die OPTION zuletzt. Am Gerät war das in > 20 Zyklen ohne Folgen.
+- **DT-Bindung (Review M5):** `sysreg_dpu` ohne `clocks` verletzt `samsung,exynos-sysreg.yaml`, dort ist `clocks` für `google,gs101-dpu-sysreg` Pflicht. Die Abweichung ist bewusst (Abschnitt 3.1); `dtbs_check` würde sie melden.
+- **System-Suspend (Review M3):** `gs101_cmu_pm_ops` enthält nur Runtime-Ops. Für Suspend fehlt noch `SET_NOIRQ_SYSTEM_SLEEP_PM_OPS(pm_runtime_force_suspend, pm_runtime_force_resume)` wie bei exynos5433. Das gehört in die Suspend-Phase.
+- **Ungeprüft (Review M7):** Vorab-Test 3 hat nur Androids Liste gemessen. Die CMU_DISP-Gates 0x2000–0x2024 und 0x604 sind nach dem An nicht gelesen. Wegen des globalen Auto-Gatings (OPTION 0xF1000000) ist das wohl harmlos.
+- **Neue Gefahr bei Display aus (Review M2):** Nicht nur gs101-drm, auch andere Lesewege erreichen die stromlosen Blöcke:
+  - regmap-debugfs der Syscons `sysreg_dpu` (0x1C020000) und `sysreg_disp` (0x1C221000)
+  - `/dev/mem`-Skripte (`dpu-regdump.py`, `reg-probe.py`)
+
+  Sie hängen das Gerät auf. Nur bei Display an oder mit `pd_keep=1` benutzen.
+- **Strom:** Kein messbarer Gewinn. Im gleichen Zeitfenster wie r26 liegt r28 bei 200,9 statt 200,6 mA; der Gewinn durch DPU/DISP aus liegt also im Rauschen. Die Schwelle in Abnahme 8 (= Ausgangswert r26) war ungeeignet. Der Nutzen von 5d.2 ist die Grundlage für Suspend und ein sauberer Zustand.
+

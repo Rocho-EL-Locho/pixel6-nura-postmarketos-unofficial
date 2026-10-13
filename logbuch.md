@@ -297,3 +297,13 @@ Format je Eintrag:
 - **Phosh-Leerlauf** (idle-delay 30 s): Display ging 33 s nach „an“ selbst aus, Power-Taste → Bild korrekt, Inits = Stopps = 28, Helligkeit 1023 erhalten. idle-delay zurück auf 300.
 - **Leistung/Stillstand:** glmark2 onscreen **857** (r18: 668), 0 GPU-Fehler. Stillstand 0–2 Bilder je 10 s; Gegenprobe mit `drm.debug=0x10` über 20 s: **2 Bilder = 2 Atomic-Commits** (17:25:36, 17:25:41) → Übertragungen kommen von phoc-Neuzeichnungen (am Kabel, vermutlich Ladeanzeige), nicht vom Treiber.
 - **Stand:** r20 RAM-gebootet, geflasht ist r18. sudo auf dem Handy jetzt durch Claude (`sudo -S`).
+
+## 2026-10-13 17:27–17:35 – Phase 5b: Task 5, r21 (Rettung, Panel-Diagnose)
+- **Änderung:** DSIM-Rettung nach DSI-Hänger (Work-Item: `drm_atomic_helper_suspend/resume`, Abstand 10 s, höchstens 3 in Folge ohne Bild), debugfs `gs101-drm/recover`, `dsim` zeigt Rettungen; DECON `gs101_decon_frames()`; Panel: debugfs `dri/*/DSI-1/panel/status`, Helligkeit 0 → 4, `enable` prüft `powered`, Reset-GPIO vor den Reglern holen. KUnit 21/21, W=1 sauber. pmaports `b30480e146` (Baurechner), pkgrel 21. RAM-Boot → `#22-postmarketOS`.
+- **Panel-Status nach Boot:** `Zustand an` (nicht „übernommen“ wie im Plan erwartet – der Übernahme-Zweig in `enable` läuft schon beim Binden und setzt `adopted` zurück; korrekt), ID 3a 80 40, Power-Mode 0x9f (Übernahme), wie r19-Boot. Status liegt doppelt: `dri/1/…` und `dri/gs101-drm/…`.
+- **Helligkeit 0:** `Helligkeit 4 gesendet, 0 eingestellt`; Nutzer: dunkel, aber sichtbar.
+- **Aus/An mit Status:** aus → Panel `Zustand aus`, `Power-Mode 0x08 (aus)`; an → korrekt.
+- **Rettung bei Display an:** `echo 1 > …/recover` → `Rettung: Anzeige aus und wieder an`, Panel aus/an, `Rettung fertig (0)`; dann 3× im Abstand von 15 s → `Rettungen 4`, Nutzer: Bild jedes Mal korrekt. `in Folge` zählt erzwungene Rettungen mit (kosmetisch; der automatische Pfad setzt den Zähler bei neuen Bildern zurück).
+- **Rettung bei Display aus (Review-Fokus 4):** `Rettung fertig (0)`, kein neues `an:`, DSIM bleibt `aus`, Inits unverändert; Nutzer: Display blieb aus.
+- **Regression:** 5× Aus/An (Nutzer: korrekt), Inits 14 / Stopps 15, Fehler 0, keine Fehlerzeilen.
+- **Stand:** r21 RAM-gebootet, geflasht ist r18.

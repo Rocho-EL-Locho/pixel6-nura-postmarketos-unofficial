@@ -50,7 +50,7 @@ Neustart von greetd beendet die Sitzung → neu entsperren, USB „Developer“ 
 ## Display wird dunkel
 Leerlauf dimmt/schaltet ab; kurz Power drücken → Sperrbildschirm (verifiziert).
 
-## Anzeige (gs101-drm) – verifiziert 2026-10-13 (r18)
+## Anzeige (gs101-drm) – verifiziert 2026-10-13 (r18, DSIM-Teil r21)
 - **Prüfen (ohne root):**
   `ssh user@172.16.42.1 'ls /sys/class/drm; journalctl -k -b --no-pager | grep -E "gs101-drm angemeldet|s6e3fc3.*(an|aus):|DSI-Senden|kein Bildende|DECON-Fehler"'`
   → `cardN-DSI-1`, „gs101-drm angemeldet“, Panel-Zeilen mit `Power-Mode 0x9d`/`0x9f` (an) bzw. `0x08` (Sleep), keine Fehlerzeilen.
@@ -60,6 +60,12 @@ Leerlauf dimmt/schaltet ab; kurz Power drücken → Sperrbildschirm (verifiziert
 - **Bildschirm schwarz / Google-Logo bleibt stehen:** zuerst `uname -v` und Journal auf `failed to validate module … BTF` prüfen – Kernel (boot_a) und Module (Rootfs) passen nicht zusammen → Kernel zum installierten Paket flashen bzw. passendes Paket installieren (Skill `oriole-flash`).
 - **Display geht nach „aus“ nicht wieder an:** Journal `s6e3fc3` / `DSI-Senden hängt`. Hintergrund: Nach „TE an“ sperrt der DSIM Befehle bis zum ersten Bild; jeder Befehl in diesem Fenster hängt 80 ms. Notschalter LP-Befehle: `echo 1 | sudo tee /sys/module/gs101_drm/parameters/lp_cmds` (umgeht die Sperre NICHT, nur für andere Panel-Probleme).
 - **Notbremse** (zurück zu simpledrm, Nutzer): `printf "blacklist gs101_drm\nblacklist panel_samsung_s6e3fc3\n" | sudo tee /etc/modprobe.d/gs101-drm-aus.conf`, Neustart; rückgängig: Datei löschen, Neustart.
+- **DSIM/D-PHY (ab r21, Phase 5b):** Bei „Display aus“ stoppt der Treiber DSIM + D-PHY (PLL aus, PHY isoliert), bei „an“ initialisiert er sie selbst. Journal: `Stopp (0): PLL_CON0 0x00000202 PLL_STAT0 0x00000000 MC_GNR_CON0 0x00000000` (nur beim ersten Stopp als Info), `erste eigene Init: PLL_STAT0 0x00000001 …`.
+- **Bild schwarz nach Aus/An:** zuerst `sudo cat /sys/kernel/debug/gs101-drm/dsim` – `Zustand fehler`? Dann Journal `Init: Schritt …` (welcher Ablaufschritt scheiterte). Panel-Status: `sudo cat /sys/kernel/debug/dri/gs101-drm/DSI-1/panel/status` (Zustand, ID, Power-Mode 0x9d/0x9f an, 0x08 aus, Helligkeit). Notschalter zur Laufzeit: `echo 1 | sudo tee /sys/module/gs101_drm/parameters/dsim_keep`, dann aus/an (= Verhalten 5a, DSIM bleibt an); dauerhaft `/etc/modprobe.d/gs101-drm.conf` mit `options gs101_drm dsim_keep=1`.
+- **Rettung von Hand** (komplettes Aus/An der Anzeige, bei Display aus bleibt es aus): `echo 1 | sudo tee /sys/kernel/debug/gs101-drm/recover`. Automatisch nach `DSI-Senden hängt` (höchstens alle 10 s, höchstens 3 ohne Bild dazwischen).
+- **Registervergleich mit dem Bootloader-Dump:** `sudo cat /sys/kernel/debug/gs101-drm/dsim-regs > /tmp/r.txt`, holen, dann
+  `awk 'NR == FNR { if ($1 == "DSIM0" || $1 == "DCPHY") d[$2] = $NF; next } ($2 in d) && d[$2] != $NF { printf "%-6s %s %s  Dump %s  jetzt %s\n", $1, $2, $3, d[$2], $NF }' docs/phase5/2026-10-13-regdump-2.txt r.txt`
+  Erwartet bei Display an: nur LINK_STATUS1 (+0x0C) und INTSRC (+0x50). Bei Display aus wird die D-PHY nicht gelesen (isoliert).
 - **Nicht** `/dev/mem` auf PMU, SysMMU-DPU oder CMU_DISP – das Gerät hängt sofort (siehe `CLAUDE.md`).
 
 ## Deutsch (nach jeder Neuinstallation nötig, Nutzer)

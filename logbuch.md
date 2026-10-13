@@ -307,3 +307,12 @@ Format je Eintrag:
 - **Rettung bei Display aus (Review-Fokus 4):** `Rettung fertig (0)`, kein neues `an:`, DSIM bleibt `aus`, Inits unverändert; Nutzer: Display blieb aus.
 - **Regression:** 5× Aus/An (Nutzer: korrekt), Inits 14 / Stopps 15, Fehler 0, keine Fehlerzeilen.
 - **Stand:** r21 RAM-gebootet, geflasht ist r18.
+
+## 2026-10-13 17:34–17:50 – Phase 5b: Task 6, Abnahme, r21 geflasht
+- **Stabilität:** vorher (17:34:47) CMA frei 108592 kB, Fehlerzähler 5 (= die 5 erzwungenen Rettungen). Nutzung laut Journal nur ~50 s (ein Einschalten, Konsole + 2 Apps) statt 15 min – **Ruling Nutzer: verkürzt akzeptiert**. Nachher: Fehlerzähler 5 (unverändert), 0 GPU-Fehler, Inits = Stopps = 15, CMA frei 98388 kB (Apps geöffnet; Abfall über 1 min nicht beurteilbar).
+- **Notbremse:** Blacklist → RAM-Boot r21 → `gs101_drm` nicht geladen, `card1-Unknown-1` (simpledrm), phoc läuft. Datei danach entfernt.
+- **Neustart/Ausschalten (Review-Fokus 3), abweichend vom Plan:** Rootfs hatte r21-Module bei geflashtem r18 → ein normaler pmOS-Neustart wäre an der Modul-Fehlanpassung gescheitert (5a-Stolperfalle). Geprüft wurde deshalb, ob der **Bootloader** das Display nach unserem Zustand wieder in Gang bringt: (c) Display an → `reboot bootloader` → Fastboot-Bildschirm sichtbar; (a) Display aus (`Stopp (0)`, `Zustand aus`) → `reboot bootloader` → sichtbar; (b) Display aus → Unit wartet auf DSIM `aus`, `poweroff` nach 30 s (Kabel gezogen) → Gerät aus (Journal 17:42:50/17:43:20), Power+Leiser → Fastboot sichtbar. Normaler pmOS-Boot mit Bild nach dem Flashen geprüft (s. u.).
+- **Abnahme 0–9:** alle ✅ (6 mit Anmerkung Stillstand = phoc-Commits, 8 mit verkürzter Nutzung) – Tabelle im Chat, Ledger.
+- **Befehl (Freigabe „ja, flash r21“):** Slot a, `fastboot flash boot_a` (`3fb2abe8…`) + `vendor_boot_a` (`17e2f31a…`), `fastboot reboot` → `#22-postmarketOS`, `card1-DSI-1`, `übernommen`, keine BTF-/Modulfehler.
+- **Nach dem Flashen:** Gerät ging einmal aus und startete neu – Ursache: Ausschalten über das Phosh-Menü (`poweroff requested from client … gnome-session`, 17:47:47; langer Druck auf die Power-Taste), mit Kabel startet das Pixel danach neu. Kein Treiberfehler; damit zugleich zweimal normaler r21-Boot mit Bild. Danach kurzes Aus/An: `Stopp (0)` (PLL aus), `erste eigene Init: PLL_STAT0 0x00000001`, Panel 0x9d, Nutzer: Bild korrekt.
+- **Ergebnis:** Phase 5b abgeschlossen, r21 geflasht.

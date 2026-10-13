@@ -1,0 +1,7 @@
+# SDD ledger — plan: docs/superpowers/plans/2026-10-13-pixel6-phase5c-decon-dsc-dpp.md
+Spec: docs/superpowers/specs/2026-10-13-pixel6-phase5c-decon-dsc-dpp-design.md
+Setup: Ruling: Arbeitsteilung – Code im Laptop-Baum linux/ (x1), per rsync auf den Baurechner; KUnit, W=1, Kernel-Commit, Paketbau und pmaports-Commit dort (Zweig local/x1-akku); Nutzer 2026-10-13: […] — Kosten falls falsch: keine (Laptop baut 53 min)
+Setup: Ruling: Code aus dem vorab gebauten Spike-Patch docs/phase5/2026-10-13-phase5c-spike.patch (KUnit 35/35, W=1 sauber) dateiweise übernommen statt aus dem Plan abgeschrieben — Kosten falls falsch: ein Fehler im Spike geht ungeprüft durch → TDD-Reihenfolge und KUnit je Task bleiben Pflicht
+Setup: Ruling: kein Worktree, Arbeit auf main (Pixel6-Repo), wie 5a/5b; Koordinator führt die mechanischen Schritte selbst aus (Anwenden, Abgleich, KUnit), Abschluss-Review durch frischen Subagenten — Kosten falls falsch: weniger Zwischenreviews als in 5b; Code war vorab gebaut und getestet
+Task 0: Ruling: Kurzformen $AR/$PH im Plan durch Funktionen ar()/ph() ersetzt – die Agenten-Shell ist zsh, dort teilt $AR nicht an Leerzeichen („datei oder Verzeichnis nicht gefunden: ssh -i …“) — Kosten falls falsch: keine
+Task 0: complete (Laptop b564dca3b / Baurechner 52c66d317, beide sauber, diff gs101-basis HEAD sha256 29311e18… gleich; pmaports local/5b 36 Patches / local/x1-akku pkgrel 22; tmux pixel6-build da; Spike-Patch passt; Handy #23 r22, Akku 100 %)

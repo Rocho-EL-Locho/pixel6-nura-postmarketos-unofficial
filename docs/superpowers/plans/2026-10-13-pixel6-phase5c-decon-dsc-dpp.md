@@ -15,8 +15,8 @@
 ## Globale Vorgaben
 
 **Projektregeln:**
-- **Rechner:** Code im Kernel-Baum des Laptops x1 (`R=~/Projekte/pixel6`, `$R/linux`). **Gebaut wird immer auf dem Baurechner** (Nutzerwunsch, 24 Kerne): KUnit, W=1, Kernel-Commit, Paketbau, pmaports-Commit (`RA=~/Projekte/Pixel6`, Zweig `local/x1-akku`). Zugang per Schlüssel: `AR="ssh -i $HOME/.ssh/arbeit user@192.0.2.1"`. Auf dem Baurechner ist die Login-Shell **zsh**: `${PIPESTATUS[…]}` gibt es dort nicht, deshalb `; echo exit=$?`.
-- **Handy** am Laptop: `PH="ssh -i $HOME/.ssh/pixel6 user@172.16.42.1"`. sudo führt der Koordinator selbst aus: `$PH "echo <PIN> | sudo -S -p '' <befehl>"`. Die PIN fragt er beim Nutzer nach und speichert sie nirgends, weder in Dateien noch im Gedächtnis noch im Logbuch. Die Power-Taste, Urteile über das Bild und Kabel ziehen/stecken übernimmt der Nutzer.
+- **Rechner:** Code im Kernel-Baum des Laptops x1 (`R=~/Projekte/pixel6`, `$R/linux`). **Gebaut wird immer auf dem Baurechner** (Nutzerwunsch, 24 Kerne): KUnit, W=1, Kernel-Commit, Paketbau, pmaports-Commit (`RA=~/Projekte/Pixel6`, Zweig `local/x1-akku`). Zugang per Schlüssel, Kurzform `ar` (Funktion, siehe „Befehle“). Auf dem Baurechner ist die Login-Shell **zsh**: `${PIPESTATUS[…]}` gibt es dort nicht, deshalb `; echo exit=$?`.
+- **Handy** am Laptop, Kurzform `ph` (Funktion). sudo führt der Koordinator selbst aus: `ph "echo <PIN> | sudo -S -p '' <befehl>"`. Die PIN fragt er beim Nutzer nach und speichert sie nirgends, weder in Dateien noch im Gedächtnis noch im Logbuch. Die Power-Taste, Urteile über das Bild und Kabel ziehen/stecken übernimmt der Nutzer.
 - Privat: **nichts upstream**, im pmaports-Klon nie `git push`. Kernel-Änderungen kommen als `local:`-Patches in pmaports; danach `patches/pmaports/` neu exportieren (auf dem Laptop, siehe SR).
 - Schreibende Gerätebefehle (`fastboot flash/erase`) nur nach ausdrücklicher Freigabe. RAM-Boot (`fastboot stage`/`boot`) schreibt nicht.
 - Jeder Geräteversuch kommt ins `logbuch.md`. Nach jedem Task den Abschnitt „Status“ in `CLAUDE.md` aktualisieren und das Pixel6-Repo pushen (vom Laptop).
@@ -74,8 +74,8 @@ Kurzformen (in jeder Shell zuerst setzen):
 ```bash
 R=~/Projekte/pixel6
 SP=$R/docs/phase5/2026-10-13-phase5c-spike.patch
-AR="ssh -i $HOME/.ssh/arbeit user@192.0.2.1"
-PH="ssh -i $HOME/.ssh/pixel6 user@172.16.42.1"
+ar() { ssh -i ~/.ssh/baurechner user@192.0.2.1 "$@"; }	# Funktionen statt Variablen:
+ph() { ssh -i ~/.ssh/pixel6 user@172.16.42.1 "$@"; }		# die Agenten-Shell ist zsh (keine Wortaufteilung)
 S=<Scratchpad dieser Sitzung>
 ```
 
@@ -88,24 +88,24 @@ Erwartet: kein Fehler. Danach `git -C $R/linux status --short` prüfen.
 **Abgleich (SY)** – Laptop-Baum → Baurechner (nur der Treiberordner):
 ```bash
 rsync -a -e "ssh -i $HOME/.ssh/arbeit" $R/linux/drivers/gpu/drm/gs101/ user@192.0.2.1:Projekte/Pixel6/linux/drivers/gpu/drm/gs101/
-$AR 'cd ~/Projekte/Pixel6/linux && git status --short'
+ar 'cd ~/Projekte/Pixel6/linux && git status --short'
 ```
 
 **KUnit (K)** – auf dem Baurechner:
 ```bash
-$AR 'cd ~/Projekte/Pixel6/linux && ./tools/testing/kunit/kunit.py run --arch=arm64 --make_options LLVM=1 --build_dir=../linux-kunit --kunitconfig=drivers/gpu/drm/gs101 --jobs=24 > /tmp/kunit.log 2>&1; echo exit=$?; grep -E "FAILED|error:|Testing complete" /tmp/kunit.log'
+ar 'cd ~/Projekte/Pixel6/linux && ./tools/testing/kunit/kunit.py run --arch=arm64 --make_options LLVM=1 --build_dir=../linux-kunit --kunitconfig=drivers/gpu/drm/gs101 --jobs=24 > /tmp/kunit.log 2>&1; echo exit=$?; grep -E "FAILED|error:|Testing complete" /tmp/kunit.log'
 ```
 Scheitert QEMU mit `Failed to initialize io_uring`: denselben Befehl mit `--arch=um` und ohne `--make_options LLVM=1`. Geht auch das nicht: Logbuch-Eintrag, Nutzer fragen. Kein Task gilt mit rotem oder nicht gelaufenem KUnit als fertig.
 
 **W=1-Build (W)** – auf dem Baurechner:
 ```bash
-$AR 'cd ~/Projekte/Pixel6/linux && make ARCH=arm64 LLVM=1 O=../linux-out olddefconfig >/dev/null && make ARCH=arm64 LLVM=1 O=../linux-out -j24 modules_prepare >/dev/null && make ARCH=arm64 LLVM=1 O=../linux-out -j24 W=1 drivers/gpu/drm/gs101/ > /tmp/w1.log 2>&1; echo exit=$?; grep -E "warning|error" /tmp/w1.log'
+ar 'cd ~/Projekte/Pixel6/linux && make ARCH=arm64 LLVM=1 O=../linux-out olddefconfig >/dev/null && make ARCH=arm64 LLVM=1 O=../linux-out -j24 modules_prepare >/dev/null && make ARCH=arm64 LLVM=1 O=../linux-out -j24 W=1 drivers/gpu/drm/gs101/ > /tmp/w1.log 2>&1; echo exit=$?; grep -E "warning|error" /tmp/w1.log'
 ```
 Erwartet: `exit=0`, keine `warning`/`error`-Zeile.
 
 **Gleichstand (GL)** – beide Kernel-Bäume inhaltsgleich:
 ```bash
-git -C $R/linux diff gs101-basis HEAD | sha256sum; $AR 'git -C ~/Projekte/Pixel6/linux diff gs101-basis HEAD | sha256sum'
+git -C $R/linux diff gs101-basis HEAD | sha256sum; ar 'git -C ~/Projekte/Pixel6/linux diff gs101-basis HEAD | sha256sum'
 ```
 Erwartet: zwei gleiche Prüfsummen.
 
@@ -131,41 +131,41 @@ Jede andere Abweichung: stoppen, Ursache suchen (Ruling).
 
 - **G1 Kernel-Commit + Export (Baurechner):**
   ```bash
-  $AR 'cd ~/Projekte/Pixel6/linux && git add -A && git commit -q -m "<Kernel-Commit-Text>" && git log --oneline -1 && ~/Projekte/Pixel6/scripts/export-gs101-display.sh'
+  ar 'cd ~/Projekte/Pixel6/linux && git add -A && git commit -q -m "<Kernel-Commit-Text>" && git log --oneline -1 && ~/Projekte/Pixel6/scripts/export-gs101-display.sh'
   ```
   Erwartet: Commit-Zeile; `0006-…` wird neu geschrieben (0007/0008 unverändert).
 - **G2 pkgrel + Prüfsummen (Baurechner):**
   ```bash
-  $AR 'cd ~/Projekte/Pixel6/pmaports && sed -i "s/^pkgrel=<N-1>$/pkgrel=<N>/" device/testing/linux-postmarketos-gs101/APKBUILD && grep ^pkgrel device/testing/linux-postmarketos-gs101/APKBUILD && pmbootstrap checksum linux-postmarketos-gs101'
+  ar 'cd ~/Projekte/Pixel6/pmaports && sed -i "s/^pkgrel=<N-1>$/pkgrel=<N>/" device/testing/linux-postmarketos-gs101/APKBUILD && grep ^pkgrel device/testing/linux-postmarketos-gs101/APKBUILD && pmbootstrap checksum linux-postmarketos-gs101'
   ```
 - **G3 Bauen (Baurechner, tmux):**
   ```bash
-  $AR 'tmux send-keys -t pixel6-build:0.0 "cd ~/Projekte/Pixel6/pmaports && pmbootstrap build --lax linux-postmarketos-gs101" Enter'
+  ar 'tmux send-keys -t pixel6-build:0.0 "cd ~/Projekte/Pixel6/pmaports && pmbootstrap build --lax linux-postmarketos-gs101" Enter'
   ```
-  Fertig, wenn `$AR 'ls ~/.local/var/pmbootstrap/packages/edge/aarch64/linux-postmarketos-gs101-7.3-r<N>.apk'` die Datei zeigt und `$AR 'tmux capture-pane -p -t pixel6-build:0.0 | tail -3'` wieder einen Prompt zeigt. Bricht der Build ab: `pmbootstrap log` lesen, im Laptop-Baum beheben, SY, ab G1 wiederholen (Kernel-Commit dann mit `--amend`).
+  Fertig, wenn `ar 'ls ~/.local/var/pmbootstrap/packages/edge/aarch64/linux-postmarketos-gs101-7.3-r<N>.apk'` die Datei zeigt und `ar 'tmux capture-pane -p -t pixel6-build:0.0 | tail -3'` wieder einen Prompt zeigt. Bricht der Build ab: `pmbootstrap log` lesen, im Laptop-Baum beheben, SY, ab G1 wiederholen (Kernel-Commit dann mit `--amend`).
 - **G4 pmaports-Commit (Baurechner):**
   ```bash
-  $AR 'cd ~/Projekte/Pixel6/pmaports && git add -A device/testing/linux-postmarketos-gs101 && git commit -q -m "local: linux-postmarketos-gs101: <Inhalt>, pkgrel <N>" && git log --oneline -1'
+  ar 'cd ~/Projekte/Pixel6/pmaports && git add -A device/testing/linux-postmarketos-gs101 && git commit -q -m "local: linux-postmarketos-gs101: <Inhalt>, pkgrel <N>" && git log --oneline -1'
   ```
 - **G5 Paket aufs Handy:**
   ```bash
   mkdir -p $S/r<N> && scp -q -i ~/.ssh/baurechner user@192.0.2.1:.local/var/pmbootstrap/packages/edge/aarch64/linux-postmarketos-gs101-7.3-r<N>.apk $S/r<N>/
   scp -q -i ~/.ssh/pixel6 $S/r<N>/linux-postmarketos-gs101-7.3-r<N>.apk user@172.16.42.1:/tmp/
-  $PH "echo <PIN> | sudo -S -p '' apk add --no-network --allow-untrusted /tmp/linux-postmarketos-gs101-7.3-r<N>.apk"
+  ph "echo <PIN> | sudo -S -p '' apk add --no-network --allow-untrusted /tmp/linux-postmarketos-gs101-7.3-r<N>.apk"
   ```
-  Hängt apk an „Unable to lock database“: `$PH 'pkill gnome-software'`, dann `$PH "echo <PIN> | sudo -S -p '' pkill -f '[a]pk-polkit-server'"`.
+  Hängt apk an „Unable to lock database“: `ph 'pkill gnome-software'`, dann `ph "echo <PIN> | sudo -S -p '' pkill -f '[a]pk-polkit-server'"`.
 - **G6 Images holen:**
   ```bash
   scp -q -i ~/.ssh/pixel6 user@172.16.42.1:/boot/boot.img user@172.16.42.1:/boot/vendor_boot.img $S/r<N>/
-  $PH 'sha256sum /boot/boot.img /boot/vendor_boot.img'; sha256sum $S/r<N>/*.img
+  ph 'sha256sum /boot/boot.img /boot/vendor_boot.img'; sha256sum $S/r<N>/*.img
   ```
   Prüfsummen müssen übereinstimmen; bei USB-Aussetzern einzeln mit `timeout 120 scp …` wiederholen.
-- **G7 RAM-Boot:** `$PH "echo <PIN> | sudo -S -p '' systemctl reboot --reboot-argument=bootloader"`; dann `fastboot devices` (`SERIENNUMMER`), `fastboot stage $S/r<N>/vendor_boot.img && fastboot boot $S/r<N>/boot.img`.
-- **G8 Verbinden:** Nutzer entsperrt und wählt USB-Modus „Developer“ (Skill `oriole-ssh`). `$PH 'uname -v'` → `#<N+1>-postmarketOS`.
+- **G7 RAM-Boot:** `ph "echo <PIN> | sudo -S -p '' systemctl reboot --reboot-argument=bootloader"`; dann `fastboot devices` (`SERIENNUMMER`), `fastboot stage $S/r<N>/vendor_boot.img && fastboot boot $S/r<N>/boot.img`.
+- **G8 Verbinden:** Nutzer entsperrt und wählt USB-Modus „Developer“ (Skill `oriole-ssh`). `ph 'uname -v'` → `#<N+1>-postmarketOS`.
 - **G9 Logbuch:** Eintrag `## 2026-10-13 HH:MM – Phase 5c: <Task>` mit Befehl, Ergebnis und Stand („r<N> RAM-gebootet, geflasht ist r22“).
 - **SR Rückweg auf den Laptop** (nach G4, vor dem Repo-Commit):
   ```bash
-  $AR 'git -C ~/Projekte/Pixel6/pmaports format-patch -1 HEAD --stdout' > $S/pm-r<N>.patch
+  ar 'git -C ~/Projekte/Pixel6/pmaports format-patch -1 HEAD --stdout' > $S/pm-r<N>.patch
   git -C $R/pmaports am -q $S/pm-r<N>.patch && git -C $R/pmaports log --oneline -1
   git -C $R/linux add -A && git -C $R/linux commit -q -m "<Kernel-Commit-Text>"
   ```
@@ -176,13 +176,13 @@ Jede andere Abweichung: stoppen, Ursache suchen (Ruling).
 
 **debugfs lesen (DB)** – Zustand und Register:
 ```bash
-$PH "echo <PIN> | sudo -S -p '' sh -c 'head -4 /sys/kernel/debug/gs101-drm/decon; head -3 /sys/kernel/debug/gs101-drm/dpp; head -1 /sys/kernel/debug/gs101-drm/dsim'"
-$PH "echo <PIN> | sudo -S -p '' sh -c 'cat /sys/kernel/debug/gs101-drm/decon-regs /sys/kernel/debug/gs101-drm/dpp-regs'" > $S/<name>.txt
+ph "echo <PIN> | sudo -S -p '' sh -c 'head -4 /sys/kernel/debug/gs101-drm/decon; head -3 /sys/kernel/debug/gs101-drm/dpp; head -1 /sys/kernel/debug/gs101-drm/dsim'"
+ph "echo <PIN> | sudo -S -p '' sh -c 'cat /sys/kernel/debug/gs101-drm/decon-regs /sys/kernel/debug/gs101-drm/dpp-regs'" > $S/<name>.txt
 ```
 
 **Fehlerzeilen (FZ):**
 ```bash
-$PH 'journalctl -k -b --no-pager | grep -E "fehlgeschlagen|DSI-Senden hängt|keine DSI-Antwort|kein Bildende|Bild läuft nach|DECON-Fehler|Ebene nicht eingerichtet|kein RUN_STATUS|WARNING|Oops" | tail -8'
+ph 'journalctl -k -b --no-pager | grep -E "fehlgeschlagen|DSI-Senden hängt|keine DSI-Antwort|kein Bildende|Bild läuft nach|DECON-Fehler|Ebene nicht eingerichtet|kein RUN_STATUS|WARNING|Oops" | tail -8'
 ```
 
 ---
@@ -196,9 +196,9 @@ Kein Code, keine Gerätebefehle. Spec 5b/5c-Vorarbeit liegt im Repo.
 ```bash
 git -C $R pull --ff-only && git -C $R log --oneline -1
 git -C $R/linux status --short | wc -l; git -C $R/linux log --oneline -1
-$AR 'cd ~/Projekte/Pixel6/linux && git status --short | wc -l && git log --oneline -1'
+ar 'cd ~/Projekte/Pixel6/linux && git status --short | wc -l && git log --oneline -1'
 git -C $R/pmaports branch --show-current; ls $R/patches/pmaports | wc -l
-$AR 'git -C ~/Projekte/Pixel6/pmaports branch --show-current; grep ^pkgrel ~/Projekte/Pixel6/pmaports/device/testing/linux-postmarketos-gs101/APKBUILD; tmux ls | grep pixel6-build'
+ar 'git -C ~/Projekte/Pixel6/pmaports branch --show-current; grep ^pkgrel ~/Projekte/Pixel6/pmaports/device/testing/linux-postmarketos-gs101/APKBUILD; tmux ls | grep pixel6-build'
 ```
 Erwartet: Repo-Commit = dieser Plan oder neuer; beide Kernel-Bäume sauber (0), Laptop `b564dca3b`, Baurechner `52c66d317`; pmaports Laptop `local/5b`, 36 Patches; Baurechner `local/x1-akku`, `pkgrel=22`, tmux-Sitzung vorhanden. Dann GL (gleiche Prüfsummen).
 
@@ -211,7 +211,7 @@ Erwartet: `passt`.
 
 - [ ] **Schritt 3: Gerät**
 
-`$PH 'uname -v; cat /sys/class/power_supply/max170xx_battery/capacity'` → `#23-postmarketOS` (r22 geflasht), Akku ≥ 30 %. PIN beim Nutzer erfragen.
+`ph 'uname -v; cat /sys/class/power_supply/max170xx_battery/capacity'` → `#23-postmarketOS` (r22 geflasht), Akku ≥ 30 %. PIN beim Nutzer erfragen.
 
 - [ ] **Schritt 4: Ledger anlegen**
 
@@ -284,15 +284,15 @@ G1 mit Kernel-Commit-Text „drm/gs101: gemeinsamer Ablauf-Ausführer gs101_seq,
 
 G5–G8 mit r23. Dann:
 ```bash
-$PH 'journalctl -k -b --no-pager | grep -E "gs101-(dsim|decon|dpp)" | head -5'
+ph 'journalctl -k -b --no-pager | grep -E "gs101-(dsim|decon|dpp)" | head -5'
 ```
 Erwartet: Probe-Zeilen wie r22 (`DSIM0 … übernommen …, Init 119/Stopp 22 Schritte`, DECON und DPP übernommen).
 Nutzer: Power-Taste aus. Dann:
 ```bash
-$PH "echo <PIN> | sudo -S -p '' sh -c 'head -1 /sys/kernel/debug/gs101-drm/dsim; grep -E \"D-PHY|PLL_\" /sys/kernel/debug/gs101-drm/dsim; tail -1 /sys/kernel/debug/gs101-drm/dsim-regs'"
+ph "echo <PIN> | sudo -S -p '' sh -c 'head -1 /sys/kernel/debug/gs101-drm/dsim; grep -E \"D-PHY|PLL_\" /sys/kernel/debug/gs101-drm/dsim; tail -1 /sys/kernel/debug/gs101-drm/dsim-regs'"
 ```
 Erwartet: `Zustand aus`, `D-PHY        isoliert, nicht gelesen`, letzte Zeile `# D-PHY isoliert: nicht gelesen`. Nutzer: Power-Taste an → Bild korrekt. Dann `dsim` erneut: `PLL_CON0 0x00001202`, `PLL_STAT0 0x00000001`.
-Rettung: `$PH "echo <PIN> | sudo -S -p '' sh -c 'echo 1 > /sys/kernel/debug/gs101-drm/recover'"` → Bild kurz aus und wieder an (Nutzer); Journal `Rettung fertig (0)`.
+Rettung: `ph "echo <PIN> | sudo -S -p '' sh -c 'echo 1 > /sys/kernel/debug/gs101-drm/recover'"` → Bild kurz aus und wieder an (Nutzer); Journal `Rettung fertig (0)`.
 3× Aus/An per Power-Taste, dann FZ: keine Fehlerzeilen.
 
 - [ ] **Schritt 9: Doku und Commit**
@@ -363,7 +363,7 @@ W. Erwartet: `exit=0`, keine Warnungen.
 - [ ] **Schritt 7: Kernel-Commit (ohne Paket)**
 
 ```bash
-$AR 'cd ~/Projekte/Pixel6/linux && git add -A && git commit -q -m "drm/gs101: DECON/DSC/DPP-Init, -Stopp und -Reset als Daten, KUnit gegen Bootloader-Dump und Reset-Messung (Phase 5c)" && git log --oneline -1'
+ar 'cd ~/Projekte/Pixel6/linux && git add -A && git commit -q -m "drm/gs101: DECON/DSC/DPP-Init, -Stopp und -Reset als Daten, KUnit gegen Bootloader-Dump und Reset-Messung (Phase 5c)" && git log --oneline -1'
 git -C $R/linux add -A && git -C $R/linux commit -q -m "drm/gs101: DECON/DSC/DPP-Init, -Stopp und -Reset als Daten, KUnit gegen Bootloader-Dump und Reset-Messung (Phase 5c)"
 ```
 Dann GL. Ledger-Eintrag; kein Logbuch (kein Geräteversuch).
@@ -416,8 +416,8 @@ G1 mit Kernel-Commit-Text „drm/gs101: DECON, DSC und DPP stoppen und zurückse
 
 G5–G8 mit r24. Sofort danach, vor dem ersten Aus:
 ```bash
-$PH "echo <PIN> | sudo -S -p '' sh -c 'echo 1 > /sys/module/gs101_drm/parameters/decon_keep'"
-$PH 'journalctl -k -b --no-pager | grep -E "gs101-(decon|dpp)" | head -3'
+ph "echo <PIN> | sudo -S -p '' sh -c 'echo 1 > /sys/module/gs101_drm/parameters/decon_keep'"
+ph 'journalctl -k -b --no-pager | grep -E "gs101-(decon|dpp)" | head -3'
 ```
 Erwartet: `DECON0 Version 0x06010000 übernommen (…), Abläufe Init <n>/Stopp <n>/Reset <n> Schritte`, DPP übernommen. DB: `Zustand übernommen` (DECON und DPP).
 
@@ -427,16 +427,16 @@ DB mit `<name>` = `r24-uebernommen`; `DATEI=$S/r24-uebernommen.txt` RV. Erwartet
 
 - [ ] **Schritt 6: Zwei Zyklen mit Notschalter (Abnahme 9a, Review-Fokus 4)**
 
-Nutzer: 2× Power-Taste aus/an, Bild jeweils korrekt. DB: DECON und DPP weiter `übernommen`, `Inits 0`, `Stopps 0`; DSIM `an` (eigene Init wie 5b). FZ: keine Fehlerzeilen; `$PH 'journalctl -k -b --no-pager | grep -c "DECON-Fehler"'` → 0 (sonst Zeilen ansehen, Ruling).
+Nutzer: 2× Power-Taste aus/an, Bild jeweils korrekt. DB: DECON und DPP weiter `übernommen`, `Inits 0`, `Stopps 0`; DSIM `an` (eigene Init wie 5b). FZ: keine Fehlerzeilen; `ph 'journalctl -k -b --no-pager | grep -c "DECON-Fehler"'` → 0 (sonst Zeilen ansehen, Ruling).
 
 - [ ] **Schritt 7: Erstes eigenes Aus (Abnahme 3)**
 
 ```bash
-$PH "echo <PIN> | sudo -S -p '' sh -c 'echo 0 > /sys/module/gs101_drm/parameters/decon_keep'"
+ph "echo <PIN> | sudo -S -p '' sh -c 'echo 0 > /sys/module/gs101_drm/parameters/decon_keep'"
 ```
 Nutzer: Power-Taste aus. Dann:
 ```bash
-$PH 'journalctl -k -b --no-pager | grep -E "gs101-(decon|dpp).*Stopp" | tail -2'
+ph 'journalctl -k -b --no-pager | grep -E "gs101-(decon|dpp).*Stopp" | tail -2'
 ```
 Erwartet: `Stopp (0): Zustand aus, GLOBAL_CON 0x00000020 TRIG_CON 0x00003070 DATA_PATH 0x00000000 WINCON5 0x00000000 DSC0 CONTROL_1 0x00000020` und `Stopp (0): RDMA_IN_CTRL_0 0x00400000 BASEADDR_Y8 0x00000000 DPP_IO_CON 0x00000000`. DB: DECON `aus`, `Stopps 1 (sofort 0, Resets 1)`; DPP `aus`. DB mit `<name>` = `r24-aus`; RV mit `VOR=$R/docs/phase5/2026-10-13-reset-probe/reset-probe-D-dpp-reset.txt DATEI=$S/r24-aus.txt`. Erwartet: nur Status-/Zählerregister weichen ab (FRAME_COUNT, HW_TE_CNT, RSC_STATUS, OF_LEVEL, Debug, Schatten). Jede andere Abweichung ins Logbuch, bei Konfigurationsregistern: Ruling.
 
@@ -444,7 +444,7 @@ Erwartet: `Stopp (0): Zustand aus, GLOBAL_CON 0x00000020 TRIG_CON 0x00003070 DAT
 
 Nutzer: Power-Taste an, entsperren. **Bild fehlerfrei, Farben normal** (Urteil des Nutzers). Dann:
 ```bash
-$PH 'journalctl -k -b --no-pager | grep -E "gs101-decon.*eigene Init|s6e3fc3.*an:" | tail -2'
+ph 'journalctl -k -b --no-pager | grep -E "gs101-decon.*eigene Init|s6e3fc3.*an:" | tail -2'
 ```
 Erwartet: `eigene Init (0): Zustand an, GLOBAL_CON 0x00000120 …` (Command-Mode, DECON_EN noch 0; Bit 5 IDLE ist Status und kann fehlen → 0x00000100) und `an: ID 3a 80 40 …`. DB: DECON `an`, `Inits 1 (Fehler 0)`, `Starts ohne RUN 0`; DPP `an`, `Inits 1`. DB mit `<name>` = `r24-an`; RV gegen den Bootloader-Dump. Erwartet: nur EA.
 **Bei schwarzem oder kaputtem Bild:**
@@ -454,13 +454,13 @@ Erwartet: `eigene Init (0): Zustand an, GLOBAL_CON 0x00000120 …` (Command-Mode
 
 - [ ] **Schritt 9: Ablaufzähler**
 
-Nutzer: noch 2× Aus/An. DB: `Inits` = `Stopps` = 3 bzw. 3/3, `Fehler 0`, DPP `Inits 3`, `Stopps 3`. Bildzähler: `$PH 'cat /sys/bus/platform/devices/1c300000.display-controller/frame_count'` ist nach dem letzten An klein (der Reset löscht ihn, Spec 4.7).
+Nutzer: noch 2× Aus/An. DB: `Inits` = `Stopps` = 3 bzw. 3/3, `Fehler 0`, DPP `Inits 3`, `Stopps 3`. Bildzähler: `ph 'cat /sys/bus/platform/devices/1c300000.display-controller/frame_count'` ist nach dem letzten An klein (der Reset löscht ihn, Spec 4.7).
 
 - [ ] **Schritt 10: Strom bei Display aus (Abnahme 3)**
 
 Nutzer: Power-Taste aus. Agent:
 ```bash
-$PH 'systemd-run --user --unit=strom-5c sh ~/stromkurz.sh'
+ph 'systemd-run --user --unit=strom-5c sh ~/stromkurz.sh'
 ```
 Nutzer: Kabel innerhalb von 30 s ziehen, **etwa 3 Minuten** warten (Dauer, nicht Uhrzeit), einstecken, aufwecken, entsperren, „Developer“. Auswerten:
 ```bash
@@ -472,22 +472,22 @@ Erwartet: **Mittel ≤ 237 mA** (r20/r21). Differenz ins Logbuch. Weniger als 10
 - [ ] **Schritt 11: Leistung und Stillstand (Abnahme 6)**
 
 ```bash
-$PH 'a=$(cat /sys/bus/platform/devices/1c300000.display-controller/frame_count); sleep 10; b=$(cat /sys/bus/platform/devices/1c300000.display-controller/frame_count); echo "Stillstand: $((b - a)) Bilder"'
-$PH 'XDG_RUNTIME_DIR=/run/user/$(id -u) WAYLAND_DISPLAY=wayland-0 timeout 120 glmark2-es2-wayland --fullscreen 2>&1 | tail -3'
+ph 'a=$(cat /sys/bus/platform/devices/1c300000.display-controller/frame_count); sleep 10; b=$(cat /sys/bus/platform/devices/1c300000.display-controller/frame_count); echo "Stillstand: $((b - a)) Bilder"'
+ph 'XDG_RUNTIME_DIR=/run/user/$(id -u) WAYLAND_DISPLAY=wayland-0 timeout 120 glmark2-es2-wayland --fullscreen 2>&1 | tail -3'
 ```
-Erwartet: Stillstand 0–2 Bilder (Gerät nicht berühren; 2 = phoc-Commits wie in 5b); glmark2 ≥ 488; `$PH 'journalctl -k -b --no-pager | grep -ci "panfrost.*fault"'` = 0.
+Erwartet: Stillstand 0–2 Bilder (Gerät nicht berühren; 2 = phoc-Commits wie in 5b); glmark2 ≥ 488; `ph 'journalctl -k -b --no-pager | grep -ci "panfrost.*fault"'` = 0.
 
 - [ ] **Schritt 12: 20 Zyklen mit Helligkeits- und Leseschleife (Abnahme 5, Review-Fokus 2 und 4)**
 
 Agent startet beide Schleifen als root-Units (überleben SSH-Abbrüche):
 ```bash
-$PH "echo <PIN> | sudo -S -p '' systemd-run --unit=hell-5c sh -c 'for i in \$(seq 1 240); do echo \$((\$(od -An -N2 -tu2 /dev/urandom) % 2044 + 4)) > /sys/class/backlight/s6e3fc3/brightness; sleep 0.5; done'"
-$PH "echo <PIN> | sudo -S -p '' systemd-run --unit=lesen-5c sh -c 'for i in \$(seq 1 240); do cat /sys/kernel/debug/gs101-drm/decon-regs /sys/kernel/debug/gs101-drm/dpp-regs /sys/kernel/debug/gs101-drm/dsim > /dev/null; sleep 0.5; done'"
+ph "echo <PIN> | sudo -S -p '' systemd-run --unit=hell-5c sh -c 'for i in \$(seq 1 240); do echo \$((\$(od -An -N2 -tu2 /dev/urandom) % 2044 + 4)) > /sys/class/backlight/s6e3fc3/brightness; sleep 0.5; done'"
+ph "echo <PIN> | sudo -S -p '' systemd-run --unit=lesen-5c sh -c 'for i in \$(seq 1 240); do cat /sys/kernel/debug/gs101-drm/decon-regs /sys/kernel/debug/gs101-drm/dpp-regs /sys/kernel/debug/gs101-drm/dsim > /dev/null; sleep 0.5; done'"
 ```
 Nutzer: währenddessen 20× Power-Taste aus/an (jeweils warten, bis das Bild da ist). Danach:
 ```bash
-$PH "echo <PIN> | sudo -S -p '' systemctl is-active hell-5c lesen-5c"
-$PH 'journalctl -k -b --no-pager | grep -c "s6e3fc3.*: an:"; journalctl -k -b --no-pager | grep -c "DECON-Fehler"'
+ph "echo <PIN> | sudo -S -p '' systemctl is-active hell-5c lesen-5c"
+ph 'journalctl -k -b --no-pager | grep -c "s6e3fc3.*: an:"; journalctl -k -b --no-pager | grep -c "DECON-Fehler"'
 ```
 FZ, DB. Erwartet:
 - Beide Units sind fertig (`inactive`).
@@ -500,11 +500,11 @@ FZ, DB. Erwartet:
 - [ ] **Schritt 13: Phosh-Leerlauf (Review-Fokus 1)**
 
 ```bash
-$PH 'DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus gsettings set org.gnome.desktop.session idle-delay 30'
+ph 'DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus gsettings set org.gnome.desktop.session idle-delay 30'
 ```
 Nutzer: Gerät 60 s nicht berühren → aus; Power-Taste → Bild korrekt. DB: Stopps und Inits je +1. Zurück:
 ```bash
-$PH 'DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus gsettings set org.gnome.desktop.session idle-delay 300'
+ph 'DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus gsettings set org.gnome.desktop.session idle-delay 300'
 ```
 
 - [ ] **Schritt 14: Notschalter bei schon zurückgesetztem DECON (Review-Fokus 3)**
@@ -533,11 +533,11 @@ cd $R && git add logbuch.md CLAUDE.md docs/phase5 patches/pmaports && git commit
 
 - [ ] **Schritt 1: Rettung bei Display an (Abnahme 7)**
 
-r24 aktiv (sonst G7–G8). `$PH "echo <PIN> | sudo -S -p '' sh -c 'echo 1 > /sys/kernel/debug/gs101-drm/recover'"`; nach 3 s DB. Erwartet: Bild kurz aus, dann korrekt (Nutzer); Journal `Rettung fertig (0)`; DECON `Stopps` und `Inits` je +1, `Resets` +1.
+r24 aktiv (sonst G7–G8). `ph "echo <PIN> | sudo -S -p '' sh -c 'echo 1 > /sys/kernel/debug/gs101-drm/recover'"`; nach 3 s DB. Erwartet: Bild kurz aus, dann korrekt (Nutzer); Journal `Rettung fertig (0)`; DECON `Stopps` und `Inits` je +1, `Resets` +1.
 
 - [ ] **Schritt 2: Rettung während glmark2 (Review-Fokus 5)**
 
-glmark2 wie Task 3 Schritt 11 im Hintergrund (`$PH '… glmark2-es2-wayland --fullscreen > /tmp/glmark.log 2>&1 &'`), währenddessen 3× `recover` im Abstand von 15 s. Erwartet: 3× `Rettung fertig (0)`, kein `WARNING`/`Oops` (FZ), glmark2 läuft durch (`tail -3 /tmp/glmark.log`), phoc lebt, Bild jedes Mal korrekt.
+glmark2 wie Task 3 Schritt 11 im Hintergrund (`ph '… glmark2-es2-wayland --fullscreen > /tmp/glmark.log 2>&1 &'`), währenddessen 3× `recover` im Abstand von 15 s. Erwartet: 3× `Rettung fertig (0)`, kein `WARNING`/`Oops` (FZ), glmark2 läuft durch (`tail -3 /tmp/glmark.log`), phoc lebt, Bild jedes Mal korrekt.
 
 - [ ] **Schritt 3: Rettung bei Display aus**
 
@@ -547,23 +547,23 @@ Nutzer: Power-Taste aus. `recover` wie Schritt 1. Erwartet: `Rettung übersprung
 
 Vorher und nachher:
 ```bash
-$PH 'grep -E "CmaTotal|CmaFree" /proc/meminfo; journalctl -k -b --no-pager | grep -c -E "kein Bildende|DSI-Senden hängt|keine DSI-Antwort|DECON-Fehler|fehlgeschlagen|Bild läuft nach|Ebene nicht eingerichtet|kein RUN_STATUS"'
+ph 'grep -E "CmaTotal|CmaFree" /proc/meminfo; journalctl -k -b --no-pager | grep -c -E "kein Bildende|DSI-Senden hängt|keine DSI-Antwort|DECON-Fehler|fehlgeschlagen|Bild läuft nach|Ebene nicht eingerichtet|kein RUN_STATUS"'
 ```
 Nutzer: etwa 15 Minuten normal benutzen (Apps, Übersicht, Tastatur, mehrfach aus/an, Leerlauf). Die Dauer bestimmt der Nutzer; eine Verkürzung kommt als Ruling ins Ledger. Erwartet: Fehlerzähler unverändert; `CmaFree` ohne stetigen Abfall.
 
 - [ ] **Schritt 5: Neustart und Ausschalten aus Display aus (Abnahme 8, Review-Fokus 6)**
 
 Achtung Stolperfalle: Das Rootfs trägt r24-Module, geflasht ist r22. Geprüft wird daher, ob der **Bootloader** das Bild bringt; einen pmOS-Boot mit Bild gibt es erst nach dem Flashen.
-- (a) Display aus (DB `aus`). `$PH "echo <PIN> | sudo -S -p '' systemctl reboot --reboot-argument=bootloader"` → Fastboot-Bildschirm sichtbar (Nutzer). Dann G7–G8 (RAM-Boot r24).
-- (b) Display aus. `$PH "echo <PIN> | sudo -S -p '' systemd-run --on-active=30 systemctl poweroff"`, Kabel ziehen → Gerät aus. Power + Leiser → Fastboot-Bildschirm sichtbar. Dann G7–G8.
+- (a) Display aus (DB `aus`). `ph "echo <PIN> | sudo -S -p '' systemctl reboot --reboot-argument=bootloader"` → Fastboot-Bildschirm sichtbar (Nutzer). Dann G7–G8 (RAM-Boot r24).
+- (b) Display aus. `ph "echo <PIN> | sudo -S -p '' systemd-run --on-active=30 systemctl poweroff"`, Kabel ziehen → Gerät aus. Power + Leiser → Fastboot-Bildschirm sichtbar. Dann G7–G8.
 - (c) Display an. `reboot bootloader` wie (a) → Fastboot sichtbar. Dann G7–G8.
 
 - [ ] **Schritt 6: Notbremse (Abnahme 9b)**
 
 ```bash
-$PH "echo <PIN> | sudo -S -p '' sh -c 'printf \"blacklist gs101_drm\nblacklist panel_samsung_s6e3fc3\n\" > /etc/modprobe.d/gs101-drm-aus.conf && systemctl reboot --reboot-argument=bootloader'"
+ph "echo <PIN> | sudo -S -p '' sh -c 'printf \"blacklist gs101_drm\nblacklist panel_samsung_s6e3fc3\n\" > /etc/modprobe.d/gs101-drm-aus.conf && systemctl reboot --reboot-argument=bootloader'"
 ```
-G7 (RAM-Boot r24), G8. `$PH 'lsmod | grep -c gs101_drm; ls /sys/class/drm/ | grep -c Unknown-1'` → `0` und `1`; Phosh läuft auf simpledrm. Danach `$PH "echo <PIN> | sudo -S -p '' rm /etc/modprobe.d/gs101-drm-aus.conf"`, G7–G8.
+G7 (RAM-Boot r24), G8. `ph 'lsmod | grep -c gs101_drm; ls /sys/class/drm/ | grep -c Unknown-1'` → `0` und `1`; Phosh läuft auf simpledrm. Danach `ph "echo <PIN> | sudo -S -p '' rm /etc/modprobe.d/gs101-drm-aus.conf"`, G7–G8.
 
 - [ ] **Schritt 7: 5b-Reste (Abnahme 10)**
 
@@ -575,11 +575,11 @@ Tabelle der Abnahmekriterien 0–10 (Spec 5c Abschnitt 5) mit Messwert, Erwartun
 - **Nur wenn alle ✅:** Freigabe einholen („r24 dauerhaft flashen?“).
 - Mit Freigabe:
   ```bash
-  $PH "echo <PIN> | sudo -S -p '' systemctl reboot --reboot-argument=bootloader"
+  ph "echo <PIN> | sudo -S -p '' systemctl reboot --reboot-argument=bootloader"
   fastboot getvar current-slot   # muss a sein
   fastboot flash boot_a $S/r24/boot.img && fastboot flash vendor_boot_a $S/r24/vendor_boot.img && fastboot reboot
   ```
-- Danach: `$PH 'uname -v'` → `#25-postmarketOS`; `ls /sys/class/drm` zeigt `DSI-1`; DB `übernommen`; einmal Aus/An mit korrektem Bild.
+- Danach: `ph 'uname -v'` → `#25-postmarketOS`; `ls /sys/class/drm` zeigt `DSI-1`; DB `übernommen`; einmal Aus/An mit korrektem Bild.
 - Wurden nach r24 Fixes nötig, gilt die zuletzt abgenommene pkgrel.
 
 - [ ] **Schritt 9: Dokumentation**
@@ -599,7 +599,7 @@ Tabelle der Abnahmekriterien 0–10 (Spec 5c Abschnitt 5) mit Messwert, Erwartun
 - `docs/roadmap.md`: Zeile 5c ✅ mit Datum und Ergebnis, „Stand“ oben.
 - Ledger 5c vervollständigen.
 - 5d-Kandidaten (Spec 5c 3.4) in `docs/roadmap.md` bei 5d als Hinweis.
-- Spike aufräumen: `$AR 'git -C ~/Projekte/Pixel6/linux worktree remove --force ~/gs101-5c-spike; rm -rf ~/gs101-5c-kunit ~/gs101-5c-out ~/gs101-5c-*.log ~/gs101-5c-spike.patch'`
+- Spike aufräumen: `ar 'git -C ~/Projekte/Pixel6/linux worktree remove --force ~/gs101-5c-spike; rm -rf ~/gs101-5c-kunit ~/gs101-5c-out ~/gs101-5c-*.log ~/gs101-5c-spike.patch'`
 ```bash
 cd $R && git add -A CLAUDE.md docs .claude/skills/oriole-ui logbuch.md patches/pmaports && git commit -q -m "Phase 5c abgeschlossen: DECON/DSC/DPP selbst initialisiert, r24 geflasht" && git push -q
 ```

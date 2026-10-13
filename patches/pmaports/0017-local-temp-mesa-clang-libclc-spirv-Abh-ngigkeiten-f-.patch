@@ -1,7 +1,7 @@
-From c86625957aaf77ab3f82eaa3a1de1d98fd166c85 Mon Sep 17 00:00:00 2001
+From 8f9be2b6c46689bee57ecb24e8795574f09788f7 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 12 Oct 2026 00:00:00 +0000
-Subject: [PATCH 17/20] =?UTF-8?q?local:=20temp/mesa:=20clang/libclc/spirv-?=
+Subject: [PATCH 17/21] =?UTF-8?q?local:=20temp/mesa:=20clang/libclc/spirv-?=
  =?UTF-8?q?Abh=C3=A4ngigkeiten=20f=C3=BCr=20pmbootstrap=20sichtbar=20mache?=
  =?UTF-8?q?n?=
 MIME-Version: 1.0
@@ -33,5 +33,5 @@ index de5cafdccd..50bdb7369b 100644
  	bison
  	cbindgen
 -- 
-2.56.0
+2.55.0
 

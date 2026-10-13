@@ -5,10 +5,10 @@
 - Phase 1 (Booten + SSH): ✅ abgeschlossen 2026-10-12
 - Phase 2 (Phosh + Touch): ✅ abgeschlossen 2026-10-12 – Spec/Plan unter `docs/superpowers/`
 - Phase 3 (Akku/Laden, Roadmap B): ✅ abgeschlossen 2026-10-12 – Ladestand, Laden, Ausschalten funktionieren (Kernel 7.3-r2). Paralleler Phase-3-Stand auf Branch `phase3` (Baurechner) noch nicht zusammengeführt.
-- Phase 4 (GPU, Roadmap D1): **in Arbeit** – Stand 2026-10-12 23:30: GPU-Fehler gelöst (AArch64-Seitentabellen), glmark2 241 vs. 49, 0 GPU-Fehler. Kernel **r5** (G78 + AArch64-PT + simpledrm WC) nur RAM-gebootet, geflasht ist r2; Mesa-Fork r101 auf dem Gerät. Offen: leichtes Ruckeln (WC-Lesen in simpledrm → besser gecacht + `dma_sync_sgtable_for_cpu`), Streifen in der App-Übersicht. Details: letzter Logbuch-Eintrag.
-- **Weitermachen auf dem Baurechner:** Repo dort steht auf Branch `phase3` (alter paralleler Stand) → `git switch main && git pull`. pmaports dort: Branch `local/x1-akku` = alle 20 Commits (identisch mit `patches/pmaports/`). Builds dort in tmux mit `pmbootstrap log`-Fenster. Suspend ist gesperrt (Gerätepaket r5), GPU-Tests trotzdem nur am Kabel.
+- Phase 4 (GPU, Roadmap D1): **in Arbeit** – Stand 2026-10-12 23:30: GPU-Fehler gelöst (AArch64-Seitentabellen), glmark2 241 vs. 49, 0 GPU-Fehler. Kernel **r5** (G78 + AArch64-PT + simpledrm WC) nur RAM-gebootet, geflasht ist r2; Mesa-Fork r101 auf dem Gerät. Offen: leichtes Ruckeln (WC-Lesen in simpledrm → besser gecacht + `dma_sync_sgtable_for_cpu`), Streifen in der App-Übersicht. 2026-10-13: Kernel **r6** (statt WC: gecacht + `dma_sync_single_range_for_cpu` je Damage-Zeile, simpledrm-DMA-Maske 64 Bit) im Bau. Details: letzter Logbuch-Eintrag.
+- Baurechner seit 2026-10-13 wieder auf `main` (Laptop-Stand übernommen). pmaports hier: Branch `local/x1-akku` = alle Commits aus `patches/pmaports/`. Builds in tmux-Session `pixel6-build` mit `pmbootstrap log`-Bereich. Suspend ist gesperrt (Gerätepaket r5), GPU-Tests trotzdem nur am Kabel.
 - Rechner: Baurechner + Laptop `x1` (siehe `docs/laptop-setup.md`)
-- Git-Branch: `main` (Phase 2 aus `phase2` gemergt)
+- Git-Branch: `main` (Branch `phase3` = alter paralleler Stand des Baurechners, nicht gemergt)
 
 ## Fakten
 - Gerät: Google Pixel 6, Codename `google-oriole`, SoC Google Tensor gs101

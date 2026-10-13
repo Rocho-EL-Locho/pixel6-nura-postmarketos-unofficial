@@ -162,3 +162,8 @@ Format je Eintrag:
 - **Nebenbefund apk:** `apk add` scheitert mit „Unable to lock database“, wenn `apk-polkit-server` (gnome-software) ohne Internet in einer Aktualisierung hängt → `sudo pkill -f apk-polkit-server`, dann installieren.
 - **Stand Gerät:** r5 nur RAM-Boot, geflasht ist r2; Mesa r101; Suspend gesperrt.
 - **Nächste Schritte:** (1) statt WC: gecachte Abbildung + gezielte Cache-Invalidierung (`dma_sync_sgtable_for_cpu`) vor dem Kopieren → schneller; (2) Streifen in der App-Übersicht (Fensterminiaturen, CPU-Readback von GPU-Puffern) untersuchen.
+
+## 2026-10-13 07:40– – Phase 4: simpledrm gecacht + gezielte Cache-Invalidierung (Baurechner)
+- **Übernahme:** Repo auf `main` (Laptop-Stand `ebbba31`), pmaports `local/x1-akku` inhaltlich identisch mit `patches/pmaports/` (Baum-Hash nach `git am` gleich).
+- **Kernel r6:** Patch `0002-drm-simpledrm-write-combine.patch` ersetzt durch `0002-drm-sysfb-cache-sync.patch`: kein `map_wc` mehr (gecachte Abbildung); in `drm_sysfb_plane_helper_begin_fb_access` sg_table per `drm_gem_shmem_get_pages_sgt` (unter Reservierungssperre wie vmap), in `atomic_update` je Damage-Rechteck nur die betroffenen Zeilen per `dma_sync_single_range_for_cpu(…, DMA_FROM_DEVICE)` invalidieren. simpledrm setzt DMA-Maske 64 Bit – sonst swiotlb-Bounce bei RAM über 4 GiB, dessen Rückkopie GPU-Daten überschreiben würde. pmaports `af3dc0fad9`.
+- **Build:** `pmbootstrap build --lax linux-postmarketos-gs101` in tmux `pixel6-build`.

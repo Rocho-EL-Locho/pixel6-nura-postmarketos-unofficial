@@ -1,7 +1,7 @@
-From 84d91cf680ca65f4eb09978e81eeaf18d3a05e41 Mon Sep 17 00:00:00 2001
+From dc65b6fa16466c95df5e9b2ad7aa7edc7fee68ad Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 12 Oct 2026 00:00:00 +0000
-Subject: [PATCH 15/20] =?UTF-8?q?local:=20temp/mesa:=20Fork=20von=20Alpine?=
+Subject: [PATCH 15/21] =?UTF-8?q?local:=20temp/mesa:=20Fork=20von=20Alpine?=
  =?UTF-8?q?=2026.2.4-r1=20mit=20Mali-G78=20(gs101)=20f=C3=BCr=20panfrost?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -624,5 +624,5 @@ index 0000000000..55932a3f45
 +   # cross-compiling, but because this is just an optimization we can skip it
 +   if meson.is_cross_build() and not meson.can_run_host_binaries()
 -- 
-2.56.0
+2.55.0
 

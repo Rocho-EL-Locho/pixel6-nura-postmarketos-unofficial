@@ -1,7 +1,7 @@
-From 63f0adea8cb049f45fa17717edb49e10b9089416 Mon Sep 17 00:00:00 2001
+From 02acf4d0ea6e243846369420e81fdbce9fabdfa6 Mon Sep 17 00:00:00 2001
 From: Lukas Timmermann <foss@timmermann.space>
 Date: Sun, 11 Oct 2026 00:00:00 +0000
-Subject: [PATCH 06/20] linux-postmarketos-gs101: change outdir to ".output"
+Subject: [PATCH 06/21] linux-postmarketos-gs101: change outdir to ".output"
 
 Switch the output directory to enable envkernel working without
 specificing the output directory of the kernel every time.
@@ -34,5 +34,5 @@ index 3d86e7c1f4..808a77ddd7 100644
  prepare() {
  	default_prepare
 -- 
-2.56.0
+2.55.0
 

@@ -1,7 +1,7 @@
-From 949ec0708d4af92f22465a863599a466f744c172 Mon Sep 17 00:00:00 2001
+From 9b91723a10526db80927cc611b74cd7db94e0094 Mon Sep 17 00:00:00 2001
 From: Lukas Timmermann <foss@timmermann.space>
 Date: Sun, 11 Oct 2026 00:00:00 +0000
-Subject: [PATCH 10/20] linux-postmarketos-gs101: Fix kernel.release file modes
+Subject: [PATCH 10/21] linux-postmarketos-gs101: Fix kernel.release file modes
 
 Fix the file permissions for kernel.release as suggested by
 @JustSoup321.
@@ -25,5 +25,5 @@ index 803bb07b20..8fba58d054 100644
  }
  
 -- 
-2.56.0
+2.55.0
 

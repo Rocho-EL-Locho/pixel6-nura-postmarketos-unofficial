@@ -239,3 +239,11 @@ Format je Eintrag:
 - **r13** (pmaports `d1e1ebc902`): Patches `0006-drm-gs101-display` (Bausteine DECON/DPP/DSIM), `0008-dts-gs101-display` (Knoten `decon0`/`dpp0`/`dsim0`); `CONFIG_DRM_GS101=m`. Gerätepaket **r7**: `cma=128M`, phoc `[output:DSI-1] scale = 2.5`. Installiert per apk, Images vom Handy geholt (sha256 gleich), **RAM-Boot** (`fastboot stage`/`boot`).
 - **Ergebnis:** `gs101-dpp: DPP L0 Version 0x06010000/0x06010000 übernommen, Bild bei 0xfac00000`, `gs101-decon: DECON0 Version 0x06010000 übernommen (TRIG_CON 0x00003061)`, `gs101-dsim: DSIM0 Version 0x02060000 übernommen (Command-Mode)`. **CMA 128 MiB bei 0xf0800000** (< 4 GiB). Bildzähler (`/sys/bus/platform/devices/1c300000.display-controller/frame_count`, ohne root) +301 in 5 s = **60 Bilder/s Dauerübertragung** (Hook). debugfs `gs101-drm/{decon,dpp,dsim}` = Werte wie im Dump. Bild und Touch unverändert.
 - **Stand:** r13 RAM-gebootet, geflasht ist r12.
+
+## 2026-10-13 13:17–13:34 – Phase 5a, Aufgabe 4: DSI-Host + Panel-Treiber, r14 RAM-Boot
+- **r14** (pmaports `c6932ae747`): DSIM als DSI-Host (HS-Befehle über SFR-FIFOs, DCS-Lesen per BTA/RX-FIFO), Panel-Treiber `panel-samsung-s6e3fc3` (Übernahme: hält VCI/VDDI ab Probe, Reset als Ausgang high), Backlight `s6e3fc3` 0–2047, debugfs-Testschalter `panel-s6e3fc3/power`. Host-Übersetzung W=1 ohne Warnungen, KUnit 11/11.
+- **Start-Reihenfolge (monoton):** Rootfs 14,7 s → gs101-drm 15,8 s → Panel 16,0 s → greetd 17,0 s (Uhrzeit-Sprung im Journal ist nur Zeitverschiebung).
+- **DCS-Lesen:** Panel-ID **3a 80 40**, Power-Mode 0x9f (an).
+- **Helligkeit** per sysfs (100 → 2047 → 1023): sichtbar dunkel/hell/normal, keine DSI-Fehler – DSI-Befehle laufen über die Bootloader-Strecke, simpledrm zeigt weiter das Bild.
+- **Panel wirklich aus** (Testschalter, `~/panelaus.sh`, Akkubetrieb): Panel an (schwarz) **319 mA**, Panel aus (Display-Off, Sleep-In, Reset low, VCI aus) **≈ 240 mA** (ohne Umschaltwert; mit: 247 mA), Power-Mode **0x08 = Sleep**. Wieder an (eigene Init-Folge inkl. DSC/PPS): Power-Mode 0x9d, **Bild fehlerfrei** (Nutzer).
+- **Stand:** r14 RAM-gebootet, geflasht ist r12.

@@ -1,7 +1,7 @@
 # Pixel 6 (google-oriole) – Phase 5d: Energiedomänen
 
 Datum: 2026-10-13
-Status: Entwurf; 5d.1 ausgearbeitet, 5d.2 als Rahmen (Details nach den Vorab-Messungen in Abschnitt 6.2)
+Status: 5d.1 umgesetzt und abgenommen (r26, Abschluss-Review „With fixes“, nur Doku); 5d.2 als Rahmen (Details nach den Vorab-Messungen in Abschnitt 6.2)
 Roadmap: `docs/roadmap.md` (Teil D „Display richtig“, Vorarbeit Suspend). Vorgänger: Spec 5c `docs/superpowers/specs/2026-10-13-pixel6-phase5c-decon-dsc-dpp-design.md`, Ledger 5c `docs/phase5/2026-10-13-phase5c-ledger.md`
 Grundlagen: Domänen-Bestandsaufnahme `docs/phase5/2026-10-13-pmu-domaenen-r25.txt` (Logbuch 2026-10-13 21:25), Linaro-Serie „pmdomain: samsung: add support for Google GS101“ v8 (André Draszik, 2026-03-18, nicht gemergt; Patchwork-Serie 1068717, lokal `quellen/gs101-pd-v8/`), Android `kernel/google-modules/soc/gs` + `kernel/devices/google/gs101` Zweig `android-gs-raviole-6.1-android16` (lokal `quellen/`, gitignored)
 
@@ -57,7 +57,7 @@ Gelesen per SMC über die PMU-Regmap (`/sys/kernel/debug/regmap/17460000.system-
 | **0x2880** | **BO** | keiner | 0x1CA10000 | – |
 | **0x2900** | **TPU** | keiner | 0x1CC10000 | – |
 
-Fett: Domänen von 5d.1. Quellen: Offsets aus `flexpmu_cal_local_gs101.h` und `exynos-regs-pmu.h` (Mainline), DTZPC und Eltern aus Android `gs101-pm-domains.dtsi`. Android nennt für HSI2 fälschlich 0x2080; richtig ist 0x2180 (Mainline-Header, gelesener Status).
+Fett: Domänen von 5d.1. Quellen: Offsets aus `flexpmu_cal_local_gs101.h` und `exynos-regs-pmu.h` (Mainline), DTZPC und Eltern aus Android `gs101-pm-domains.dtsi`. Android benennt den HSI2-Knoten fälschlich `pd-hsi2@17462080`; sein `reg` ist mit 0x17462180 richtig (Mainline-Header, gelesener Status).
 
 ### 2.2 Wie Android eine Domäne schaltet
 
@@ -77,7 +77,7 @@ Verhalten:
 - `samsung,dtzpc` zeigt auf einen Knoten mit der DTZPC-Basisadresse; der Treiber ruft den SMC mit Basis + 0x204. Beim Probe schickt er einen Test-SMC „sichern“; antwortet EL3 mit `-ENOENT` (Domäne kennt den SMC nicht, laut Linaro z. B. HSI2), wird die Domäne `GENPD_FLAG_ALWAYS_ON`.
 - Reihenfolge wie Android: SMC vor dem Aus, SMC nach dem An.
 - Unterdomänen über `power-domains` im Domänenknoten (`of_genpd_add_subdomain`); fw_devlink sorgt dafür, dass das Elternteil zuerst probt.
-- genpd schaltet Domänen ohne Nutzer nach `sync_state` ab (Kern 7.3: `stay_on` bis `sync_state`, danach Abschalt-Arbeit). Kernel-Parameter `pd_ignore_unused` verhindert das.
+- genpd schaltet Domänen ohne Nutzer in `sync_state` ab (Kern 7.3: `stay_on` bis `sync_state`; `of_genpd_sync_state()` ruft `genpd_power_off()` direkt, schon in `late_initcall`). Der Kernel-Parameter `pd_ignore_unused` wirkt nur auf `genpd_power_off_unused()` (`late_initcall_sync`) und verhindert das Abschalten hier **nicht** (Review 5d.1, I1).
 
 ### 2.4 Weitere Befunde (für 5d.2)
 
@@ -89,7 +89,7 @@ Verhalten:
 
 ### 3.1 Treiber
 
-- Linaro-Patches 5–10 unverändert in den Kernel-Arbeitsbaum `linux/` (ein Commit je Patch, Autor und `Signed-off-by` der Linaro-Patches bleiben erhalten, Betreff mit Zusatz „(Linaro v8, lokal)“). Bindings (Patches 1–4) und `MAINTAINERS` werden nicht übernommen.
+- Linaro-Patches 5–10 unverändert in den Kernel-Arbeitsbaum `linux/` (per `git am`, ein Commit je Patch mit Original-Betreff, Autor und `Signed-off-by`; die Herkunft nennt der Betreff des pmaports-Patches 0009). Bindings (Patches 1–4) und `MAINTAINERS` werden nicht übernommen.
 - Neuer pmaports-Patch **0009-pmdomain-gs101.patch** (Export von `drivers/pmdomain/samsung`), `scripts/export-gs101-display.sh` bekommt die Zeile dazu. Config `CONFIG_EXYNOS_PM_DOMAINS=y` ist schon gesetzt, ebenso `PM_GENERIC_DOMAINS(_OF)`.
 - Kein eigener Code außer DT. Abweichungen vom Linaro-Stand nur, wenn der Bau oder das Gerät es erzwingen; jede Abweichung als eigener Commit mit Begründung.
 
@@ -107,7 +107,7 @@ Probe je Domäne: Test-SMC „sichern“ (Domäne an) → Status lesen (an) → 
 ### 3.4 Notschalter, Rückfall
 
 - **RAM-Boot:** Ein Neustart ohne RAM-Boot startet den geflashten r25. Ein Hänger beim Start oder Neustart: Power-Taste lang (Hard-Reset) → r25.
-- **Ohne Abschalten testen:** Kernel-Parameter `pd_ignore_unused` (über `kernel-cmdline.conf` im Gerätepaket, nur falls nötig) – Treiber probt, schaltet aber nichts ab.
+- **Ohne Abschalten testen:** `pd_ignore_unused` wirkt hier nicht (Abschnitt 2.3). Stattdessen alle Domänenknoten `status = "disabled"` (Neubau) oder, ungeprüft, `initcall_blacklist=exynos4_pm_init_power_domain` über `kernel-cmdline.conf` (Treiber startet gar nicht, Domänen bleiben an).
 - **Einzelne Domäne ausnehmen:** Knoten im DT `status = "disabled"` (Neubau).
 
 ## 4. Abnahmekriterien 5d.1

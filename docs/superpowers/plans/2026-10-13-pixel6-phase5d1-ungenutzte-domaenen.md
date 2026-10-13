@@ -61,4 +61,4 @@ ph "echo <PIN> | sudo -S -p '' cat /sys/kernel/debug/pm_genpd/pm_genpd_summary"
 - [ ] **Schritt 2: 30 min Nutzung** (Nutzer), danach FZ und `journalctl -k -b | grep -ci "pd\b.*fail"` = 0.
 - [ ] **Schritt 3: Abschluss-Review** (frischer Subagent: DT gegen Spec-Tabelle, Export, Ledger).
 - [ ] **Schritt 4: Freigabe** „ja, flash r26“ → Slot a `fastboot flash boot_a`/`vendor_boot_a`, `fastboot reboot`; Prüfung wie Schritt 3 von Task 3 (kurz).
-- [ ] **Schritt 5:** Logbuch, CLAUDE.md (Status + Fakten: Domänen, `pd_ignore_unused`, PD-Lesebefehl), Roadmap (5d.1 erledigt, 5d.2 offen), patches/pmaports, Commit + Push.
+- [ ] **Schritt 5:** Logbuch, CLAUDE.md (Status + Fakten: Domänen, Notschalter `status = "disabled"` – nicht `pd_ignore_unused`, Review I1 –, PD-Lesebefehl), Roadmap (5d.1 erledigt, 5d.2 offen), patches/pmaports, Commit + Push.

@@ -17,3 +17,15 @@ Task 4: Rettung bei an ok (fertig (0), Stopps/Inits +1 mit Reset); Rettung bei a
 Task 4: Ruling: erster Versuch „3× recover während glmark2“ mit glmark2 per nohup … & aus einer sich schließenden SSH-Sitzung → Score 0 (FPS 0 in der ersten Szene); Gegenprobe ohne Rettung mit derselben Startart ebenfalls FPS 0, mit offener SSH-Sitzung + 3 Rettungen Score 851 → Artefakt der Startart, kein Treiberfehler; Plan Task 4 Schritt 2 korrigiert — Kosten falls falsch: keine
 Task 4: Ruling: Stabilität (Abnahme 8) nur ~1 min Nutzung statt 15 min (Journal 20:22:10–20:23:06, 1× an) – Nutzer: […]; dahinter ~50 Zyklen, Belastungstest, Rettungen unter Last ohne Fehler — Kosten falls falsch: seltene Fehler (Wächter, CMA-Leck) zeigen sich erst im Alltag → Journal später prüfen
 Task 4: Neustart/Ausschalten (a)(b)(c) → Fastboot-Bild jedes Mal; Notbremse ok; Abnahme 0–10 ✅; r24 geflasht (#25, card1-DSI-1, übernommen)
+Final review: opus-Reviewer, Kernel b564dca3b..59bbd38f3 — 1 Important, 8 Minor; Verdikt „With fixes“; Nutzer: Review laufen lassen, r25 mit Fixes
+Final: Important I1 (DPP-Reset auch nach gescheitertem DECON-Stopp; atomic_enable setzt aus aus-ohne-reset ohne erneuten Stopp zurück) → behoben: gs101_decon_may_reset_dpp() (kein DPP-Reset bei aus-ohne-reset), gs101_decon_enable_act() (aus-ohne-reset: erst Stopp sofort, nur bei Erfolg Reset + Init, sonst bleibt es ohne Start); KUnit gs101_test_decon_noreset_on + gs101_test_decon_decisions
+Final: Minor M1 (Start/IRQs im Zustand fehler) → behoben: gs101_decon_may_start() (nur übernommen/an + DPP bereit), irq_seq nur übernommen/an; Meldung „kein Start (DECON …, Ebene …)“
+Final: Minor M2 (DPP „an“ vor Commit-Werten) → behoben: Commit-Ablauf zuerst bauen, „an“ erst nach gelungenem Commit
+Final: Minor M3 (isolierte D-PHY im DSIM-Stopp angefasst) → behoben: bei phy_isolated Stopp-Ablauf und log_stop übersprungen
+Final: Minor M4 (kein synchronize_irq vor Stopp) → behoben; Kommentar „Modeset-Sperren“ → „Commit-Ablauf je CRTC der Reihe nach“
+Final: Minor M5 (ein Ratelimit für alle Blöcke) → behoben: ratelimit_state je gs101_seq_ctx (gs101_seq_ctx_init)
+Final: Minor M6 (EXTRA-IRQ nicht gezählt) → behoben: debugfs decon „EXTRA-IRQs n (zuletzt 0x…)“
+Final: Minor M7 (KUnit-Lücken) → teils behoben: Entscheidungen als reine Helfer mit Tests, Weg aus-ohne-reset → an im Modell, SRAM_EN_OF_PRI_1 in der Reset-Tabelle; offen (deferred): Schattenregister im Modell, Hardware-Semantik der Resets bei offenen AXI-Transaktionen → 5d
+Final: Minor M8 → Korrektur: 5b-Rest 2 (recover/Work-Lebensdauer) ist „unerreichbar“ (kein module_exit, suppress_bind_attrs), nicht „korrekt“: request_recover kann nach cancel_work_sync neu einplanen, der DSI-Host wird nie abgemeldet
+Final: Ruling: USB-Netz-Aussetzer beim Kopieren des r25-Pakets (bekannt seit Phase 4, „transmit queue timed out“ ab 20:54:04) → Kabel neu gesteckt, Kopie gedrosselt (scp -l 48000) — Kosten falls falsch: keine
+Final: complete — r25 (Kernel ef8ae32c3 Baurechner / 5772c4d39 Laptop, pmaports 856867dffb / 54728da62f, KUnit 37/37, W=1 sauber; Gerät RAM: 8 Aus/An, 3 Rettungen während glmark2 Score 838, EXTRA-IRQs 0) geflasht (#26)

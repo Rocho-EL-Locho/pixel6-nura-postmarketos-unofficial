@@ -1,6 +1,7 @@
 #!/bin/sh
 # Exportiert die gs101-Anzeige-Änderungen aus dem Kernel-Arbeitsbaum linux/
-# als pmaports-Patches 0006–0009 (Spec 5a, Abschnitt 4.1; 0009 Spec 5d, Abschnitt 3.1). Leere Patches
+# als pmaports-Patches 0006–0010 (Spec 5a, Abschnitt 4.1; 0009 Spec 5d, Abschnitt 3.1;
+# 0010 Spec 5d.2, Abschnitt 3.2). Leere Patches
 # werden nicht geschrieben (abuild bricht an leeren Patches ab).
 set -eu
 R="$(cd "$(dirname "$0")/.." && pwd)"	# Repo-Wurzel (Baurechner ~/Projekte/Pixel6, x1 ~/Projekte/pixel6)
@@ -28,3 +29,5 @@ out 0008-dts-gs101-display.patch "arm64: dts: gs101: Anzeigekette, Panel und Ene
 	arch/arm64/boot/dts
 out 0009-pmdomain-gs101.patch "pmdomain: samsung: gs101 mit TZPC-SMC (Linaro-Serie v8 von André Draszik, Patches 5–10)" \
 	drivers/pmdomain
+out 0010-clk-gs101-cmu-dpu-pm.patch "clk: samsung: gs101: CMU_DPU mit Runtime-PM (Phase 5d.2)" \
+	drivers/clk/samsung

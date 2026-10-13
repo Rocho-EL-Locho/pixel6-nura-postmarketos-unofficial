@@ -5,7 +5,7 @@
 - Phase 1 (Booten + SSH): ✅ abgeschlossen 2026-10-12
 - Phase 2 (Phosh + Touch): ✅ abgeschlossen 2026-10-12 – Spec/Plan unter `docs/superpowers/`
 - Phase 3 (Akku/Laden, Roadmap B): ✅ abgeschlossen 2026-10-12 – Ladestand, Laden, Ausschalten funktionieren (Kernel 7.3-r2). Paralleler Phase-3-Stand auf Branch `phase3` (Baurechner) noch nicht zusammengeführt.
-- Phase 4 (GPU, Roadmap D1): **in Arbeit** – Stand 2026-10-13 10:20: Kernel **r10** installiert und RAM-gebootet (geflasht ist noch **r2**): G78 + AArch64-PT, simpledrm-Cache-Pflege (Streifen/Blöcke behoben), GPU-Takte über ACPM fest (g3d 572, g3dl2 572, MIF 1716 MHz; vorher 151/151/421) → glmark2 onscreen 447 statt 206, Nutzer: […]. Mesa-Fork r101. Offen: Taktregelung statt fester Werte (Akku), r10 dauerhaft flashen. Details: letzter Logbuch-Eintrag.
+- Phase 4 (GPU, Roadmap D1): **in Arbeit** – Stand 2026-10-13 10:35: Kernel **r11** installiert und RAM-gebootet (geflasht ist noch **r2**): G78 + AArch64-PT, simpledrm-Cache-Pflege (Streifen/Blöcke behoben), GPU-devfreq über ACPM (G3D 151–572 MHz, L2/MIF mitgezogen; Leerlauf 151/302/421 MHz, Last 572/750/1716) → glmark2 onscreen 488 statt 206. Mesa-Fork r101. Offen: Abnahme Flüssigkeit durch Nutzer, r11 dauerhaft flashen. Details: letzter Logbuch-Eintrag.
 - Baurechner seit 2026-10-13 wieder auf `main` (Laptop-Stand übernommen). pmaports hier: Branch `local/x1-akku` = alle Commits aus `patches/pmaports/`. Builds in tmux-Session `pixel6-build` mit `pmbootstrap log`-Bereich. Suspend ist gesperrt (Gerätepaket r5), GPU-Tests trotzdem nur am Kabel.
 - Rechner: Baurechner + Laptop `x1` (siehe `docs/laptop-setup.md`)
 - Git-Branch: `main` (Branch `phase3` = alter paralleler Stand des Baurechners, nicht gemergt)

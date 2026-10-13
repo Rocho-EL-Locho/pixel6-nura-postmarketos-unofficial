@@ -184,3 +184,9 @@ Format je Eintrag:
 - **Nachteil:** MIF fest auf 1716 MHz kostet im Leerlauf Akku → Regelung (devfreq für G3D/G3DL2, MIF-Anforderung nur bei GPU-Last) als eigene Aufgabe.
 - **Hinweis:** glmark2 direkt nach dem Boot liefert keine Werte, solange die Phosh-Sitzung noch startet.
 - **Stand Gerät:** r10 installiert und RAM-gebootet, geflasht ist weiterhin r2.
+
+## 2026-10-13 10:20–10:35 – Phase 4: GPU-Taktregelung (devfreq)
+- **Quelle der Stufen:** Android `kernel/devices/google/gs101` (Zweig `android-gs-raviole-6.1-android16`) `dts/gs101-gpu.dtsi`: `gpu0` = G3DL2, `gpu1` = G3D, `gpu_dvfs_table_v2` mit 12 Paaren (G3D 151…848 MHz ↔ G3DL2 302…996 MHz), MIF-Mindestwert 845 MHz nur in den obersten 3 Stufen (unter Android regelt MIF sonst eine eigene devfreq), Android-Grenzen min 250/max 800 MHz.
+- **Kernel r11** (pmaports `99a8974dcd`): DT-Patch 0003 neu – GPU-`clocks` = ACPM G3D/G3DL2/MIF mit `clock-names = "core", "l2", "mif"`, `operating-points-v2` mit 9 Stufen 151–572 MHz (ohne Spannungen; Stufe 151 `opp-suspend`, damit beim Runtime-Suspend der GPU auch L2/MIF herunterfallen). Neuer Patch `0004-panfrost-devfreq-gs101.patch`: devfreq trotz mehrerer Versorgungen für `google,gs101-mali` (keine OPP-Regler, Spannung macht ACPM); nach jedem Stufenwechsel L2 nach Android-Tabelle und MIF nach eigener Zuordnung (≥572 → 1716, 471/510 → 1352, 351/400 → 1014, 251/302 → 845, ≤202 → 421 MHz). Obergrenze vorerst 572 MHz (getestet; keine GPU-Temperaturüberwachung).
+- **Ergebnis:** `/sys/class/devfreq/1c500000.gpu`, Regler `simple_ondemand`. glmark2 onscreen: sofort 572 MHz, Score **488** (r10 fest: 447), danach zurück auf 151 MHz, 25 Wechsel, 0 GPU-Fehler. Leerlauf laut `clk_summary`: g3d 151, g3dl2 302, mif 421 MHz (= Ausgangswerte) → kein Mehrverbrauch im Leerlauf.
+- **Stand Gerät:** r11 installiert und RAM-gebootet, geflasht ist weiterhin r2.

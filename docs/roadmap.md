@@ -1,6 +1,6 @@
 # Roadmap – Pixel 6 (google-oriole) mit postmarketOS als Alltagshandy
 
-Stand: 2026-10-13 (nach Phase 5b)
+Stand: 2026-10-13 (nach Phase 5c)
 
 ## Langfristiges Ziel
 In einigen Monaten bis etwa einem Jahr ist das Pixel 6 mit postmarketOS (Nura) das **nutzbare Alltagshandy** des Nutzers. Der Weg dorthin besteht aus vielen einzelnen Phasen; jede Phase hat ein klares, auf dem Gerät prüfbares Ergebnis und bekommt eigene Spec, eigenen Plan und eigene Umsetzung.
@@ -18,8 +18,8 @@ Rahmen: privates Projekt, nichts wird upstream eingereicht (postmarketOS verbiet
 | – | **C – WLAN/Bluetooth** (Broadcom am PCIe) | keine Schnittstelle, kein PCIe-Gerät | schwer: PCIe-Unterstützung gs101 nötig | offen |
 | 5a | **D – Display richtig: Kern + Panel** (gs101-drm, Panel S6E3FC3) | nur simpledrm, keine Helligkeit, Panel nie aus | erledigt: Bild ohne Kopie, Übertragung nur bei Änderung, Panel aus (243 statt 321 mA), Helligkeit, glmark2 668 | ✅ erledigt 2026-10-13 |
 | 5b | D – DSIM/D-PHY selbst initialisieren (PLL aus) | Bootloader-Zustand übernommen | erledigt: eigener Stopp/Init bei Aus/An (PLL aus, PHY isoliert), Register nach Init = Bootloader-Dump, Display aus 237 mA (−6), Rettung nach DSI-Hänger; ULPS/Hibernation mit 5d | ✅ erledigt 2026-10-13 |
-| 5c | D – DECON/DSC/DPP selbst initialisieren | Bootloader-Zustand übernommen | mittel | offen (nächste) |
-| 5d | D – Takte (CMU_DISP) + Energiedomänen DISP/DPU, Display-Block stromlos | PMU/CMU_DISP nur per SMC/gesperrt | hoch, Vorarbeit für Suspend | offen |
+| 5c | D – DECON/DSC/DPP selbst initialisieren | Bootloader-Zustand übernommen | erledigt: Stopp + Software-Reset von DECON/DSC/DPP bei Aus, eigene Init bei An (Register = Bootloader-Dump), Display aus 233 mA, glmark2 853; Reset-Messung zeigt, welche Register erst ein Domänen-Aus löscht (5d-Kandidaten, Spec 5c 3.4) | ✅ erledigt 2026-10-13 |
+| 5d | D – Takte (CMU_DISP) + Energiedomänen DISP/DPU, Display-Block stromlos | PMU/CMU_DISP nur per SMC/gesperrt; Init aller Blöcke nach Reset seit 5c vorhanden | hoch, Vorarbeit für Suspend; prüfen, welche Register (TRIG_CON-Bits, DSIMIF, TZPC/Security) ein Domänen-Aus löscht und ob EL3 sie per SMC herstellt | offen (nächste) |
 | 5e | D – 90 Hz, weitere Ebenen, ggf. SysMMU | – | mittel | offen |
 | – | **E – Audio, Kamera, Sensoren** | unbekannt | schwer bis sehr schwer | offen |
 | – | **F – Telefonie/Mobilfunk** (Exynos-Modem) | – | sehr wahrscheinlich nicht machbar; Fernziel ohne Versprechen | offen |

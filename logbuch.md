@@ -349,3 +349,11 @@ Format je Eintrag:
 - **Belastung:** Helligkeitsschleife (zufällig, 2×/s) + Leseschleife (`decon-regs`, `dpp-regs`, `dsim`) als root-Units, dabei ~28 Aus/An (Nutzer: Bild jedes Mal normal): Units `success`, DECON Inits = Stopps = 32, Resets 32, sofort 0, Starts ohne RUN 0; DPP 32/32; DSIM 35/35; 0 Fehlerzeilen, 0 `DECON-Fehler`.
 - **Phosh-Leerlauf** (idle-delay 30 s): Display ging selbst aus, Stopp mit Reset. **Notschalter bei zurückgesetztem DECON:** `decon_keep=1` im Zustand aus → An führt die Init trotzdem aus (Inits +1), 2 weitere Aus/An ohne Reset (Stopps blieb 33), Bild normal; zurück auf `decon_keep=0`, idle-delay 300; weitere Zyklen mit Reset (Stopps 40, Inits 39, Fehler 0).
 - **Stand:** r24 RAM-gebootet, geflasht ist r22 (Rootfs hat r24-Module).
+
+## 2026-10-13 20:13–20:32 – Phase 5c: Task 4, Abnahme, r24 geflasht
+- **Rettung (r24, RAM):** bei Display an `Rettung fertig (0)`, DECON Stopps/Inits/Resets je +1 (voller Reset). **3× während glmark2** (offene SSH-Sitzung): 3× `fertig (0)`, glmark2 lief durch (**Score 851**), phoc lebt, 0 Fehler. Erster Versuch mit `nohup glmark2 … &` ergab Score 0 – Gegenprobe ohne Rettung mit derselben Startart ebenfalls FPS 0 → Artefakt der Startart. Bei Display aus: `Rettung übersprungen`, bleibt aus.
+- **Stabilität:** CMA frei 116276 → 108580 kB (Apps), 0 Fehlerzeilen, 0 GPU-Fehler; Nutzung laut Journal nur ~1 min – **Ruling Nutzer: verkürzt akzeptiert**.
+- **Neustart/Ausschalten:** (a) Display aus (DECON zurückgesetzt) → `reboot bootloader` → Fastboot-Bild sichtbar; (b) Display aus → `poweroff` nach 30 s, Kabel gezogen → aus, Power+Leiser → Fastboot sichtbar; (c) Display an → `reboot bootloader` → sichtbar.
+- **Notbremse:** Blacklist → RAM-Boot r24 → `gs101_drm` nicht geladen, `card1-Unknown-1` (simpledrm), phoc läuft. Datei entfernt.
+- **Abnahme 0–10:** alle ✅ (8 mit verkürzter Nutzung, 10 Code-Teil im Abschluss-Review).
+- **Befehl (Freigabe „ja, flash r24“):** Slot a, `fastboot flash boot_a` (`5cee222b…`) + `vendor_boot_a` (`ee6c31f1…`), `fastboot reboot` → `#25-postmarketOS`, `card1-DSI-1`, DECON/DPP `übernommen`, keine BTF-/Modulfehler.

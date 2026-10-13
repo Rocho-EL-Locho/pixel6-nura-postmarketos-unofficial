@@ -50,7 +50,7 @@ Neustart von greetd beendet die Sitzung → neu entsperren, USB „Developer“ 
 ## Display wird dunkel
 Leerlauf dimmt/schaltet ab; kurz Power drücken → Sperrbildschirm (verifiziert).
 
-## Anzeige (gs101-drm) – verifiziert 2026-10-13 (r18, DSIM-Teil r22)
+## Anzeige (gs101-drm) – verifiziert 2026-10-13 (r18, DSIM-Teil r22, DECON/DPP-Teil r24)
 - **Prüfen (ohne root):**
   `ssh user@172.16.42.1 'ls /sys/class/drm; journalctl -k -b --no-pager | grep -E "gs101-drm angemeldet|s6e3fc3.*(an|aus):|DSI-Senden|kein Bildende|DECON-Fehler"'`
   → `cardN-DSI-1`, „gs101-drm angemeldet“, Panel-Zeilen mit `Power-Mode 0x9d`/`0x9f` (an) bzw. `0x08` (Sleep), keine Fehlerzeilen.
@@ -66,6 +66,11 @@ Leerlauf dimmt/schaltet ab; kurz Power drücken → Sperrbildschirm (verifiziert
 - **Registervergleich mit dem Bootloader-Dump:** `sudo cat /sys/kernel/debug/gs101-drm/dsim-regs > /tmp/r.txt`, holen, dann
   `awk 'NR == FNR { if ($1 == "DSIM0" || $1 == "DCPHY") d[$2] = $NF; next } ($2 in d) && d[$2] != $NF { printf "%-6s %s %s  Dump %s  jetzt %s\n", $1, $2, $3, d[$2], $NF }' docs/phase5/2026-10-13-regdump-2.txt r.txt`
   Erwartet bei Display an: nur LINK_STATUS1 (+0x0C) und INTSRC (+0x50). Bei Display aus wird die D-PHY nicht gelesen (isoliert).
+- **DECON/DSC/DPP (ab r24, Phase 5c):** Bei „Display aus“ werden DECON0, DSC0/1 und DPP L0 gestoppt und zurückgesetzt, bei „an“ selbst initialisiert. Journal (erstes Mal als Info): `gs101-decon … Stopp (0): Zustand aus, GLOBAL_CON 0x00000020 …`, `gs101-dpp … Stopp (0): RDMA_IN_CTRL_0 0x00400000 BASEADDR_Y8 0x00000000 …`, `eigene Init (0): Zustand an …`. Zustand: `sudo head -4 /sys/kernel/debug/gs101-drm/decon` (Inits = Stopps, `Starts ohne RUN 0`), `sudo head -3 /sys/kernel/debug/gs101-drm/dpp`.
+- **Bild schwarz/kaputt nach Aus/An (DECON-Teil):** `decon`/`dpp` lesen (Zustand `fehler`/`aus-ohne-reset`? `Starts ohne RUN` > 0?), Journal auf `DECON-Init`, `DECON-Stopp`, `Ebene nicht eingerichtet`, `kein RUN_STATUS`, `DECON-Fehler`. Notschalter `echo 1 | sudo tee /sys/module/gs101_drm/parameters/decon_keep` wirkt erst ab dem nächsten Aus – ist der DECON schon zurückgesetzt, hilft nur ein Neustart (bzw. RAM-Boot) mit gesetztem Schalter (`/etc/modprobe.d/gs101-drm.conf`: `options gs101_drm decon_keep=1`).
+- **Registervergleich DECON/DPP:** `sudo sh -c 'cat /sys/kernel/debug/gs101-drm/decon-regs /sys/kernel/debug/gs101-drm/dpp-regs' > /tmp/r.txt`, holen, dann
+  `awk 'NR == FNR { if ($1 ~ /^(DECON0|DECON_WIN|DECON0_WINCON|DECON_SUB|DPU_DMA_L0|DPP_L0)$/) d[$2] = $NF; next } ($2 in d) && d[$2] != $NF { printf "%-14s %s %s  Vorlage %s  jetzt %s\n", $1, $2, $3, d[$2], $NF }' docs/phase5/2026-10-13-regdump-2.txt r.txt`
+  Erwartet bei Display an (übernommen wie nach eigener Init): nur FRAME_COUNT, GLOBAL_CON 0x133 (IDLE), TRIG_CON 0x3070, HW_TE_CNT, INT_EN 0x3011, OF_LEVEL, RDMA_ENABLE-Bit 2, XRGB-Format (IN_CTRL_0 0xFF400400, SRC_SIZE 0x09600440), BASEADDR (CMA), DMA-Debug +0x304, DPP_IO_CON 0, Schatten. Bei Display aus gegen `docs/phase5/2026-10-13-reset-probe/reset-probe-D-dpp-reset.txt`: nur HW_TE_CNT und DMA-Debug.
 - **Nicht** `/dev/mem` auf PMU, SysMMU-DPU oder CMU_DISP – das Gerät hängt sofort (siehe `CLAUDE.md`).
 
 ## Deutsch (nach jeder Neuinstallation nötig, Nutzer)

@@ -357,3 +357,4 @@ Format je Eintrag:
 - **Notbremse:** Blacklist → RAM-Boot r24 → `gs101_drm` nicht geladen, `card1-Unknown-1` (simpledrm), phoc läuft. Datei entfernt.
 - **Abnahme 0–10:** alle ✅ (8 mit verkürzter Nutzung, 10 Code-Teil im Abschluss-Review).
 - **Befehl (Freigabe „ja, flash r24“):** Slot a, `fastboot flash boot_a` (`5cee222b…`) + `vendor_boot_a` (`ee6c31f1…`), `fastboot reboot` → `#25-postmarketOS`, `card1-DSI-1`, DECON/DPP `übernommen`, keine BTF-/Modulfehler.
+- **Nach dem Flashen:** Aus (20:33:16, `Stopp (0)` mit Reset) → An (20:36:44, `eigene Init (0)`, Panel `an`), Inits = Stopps = 1, 0 Fehler; Nutzer: Bild normal.

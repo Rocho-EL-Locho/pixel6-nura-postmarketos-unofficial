@@ -3,7 +3,7 @@
 # als pmaports-Patches 0006–0008 (Spec 5a, Abschnitt 4.1). Leere Patches
 # werden nicht geschrieben (abuild bricht an leeren Patches ab).
 set -eu
-R="$HOME/Projekte/Pixel6"
+R="$(cd "$(dirname "$0")/.." && pwd)"	# Repo-Wurzel (Baurechner ~/Projekte/Pixel6, x1 ~/Projekte/pixel6)
 K="$R/linux"
 P="$R/pmaports/device/testing/linux-postmarketos-gs101"
 

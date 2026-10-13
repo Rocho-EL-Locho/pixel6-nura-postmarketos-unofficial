@@ -15,10 +15,11 @@
 Diese Werte gelten für jeden Task; sie stammen aus Spec und `CLAUDE.md`.
 
 **Projektregeln:**
-- Privat: **nichts upstream**, im pmaports-Klon nie `git push`. Kernel-Änderungen kommen als `local:`-Patches in pmaports (Branch `local/x1-akku`); danach `patches/pmaports/` neu exportieren.
+- **Pfade:** `R` = Wurzel des Pixel6-Repos auf dem ausführenden Rechner – Baurechner `~/Projekte/Pixel6`, Laptop x1 `~/Projekte/pixel6` (klein!). In jeder Shell zuerst setzen, z. B. `R=~/Projekte/pixel6`. Alle Befehle unten nutzen `$R`.
+- Privat: **nichts upstream**, im pmaports-Klon nie `git push`. Kernel-Änderungen kommen als `local:`-Patches in pmaports (aktueller Zweig des Klons: Baurechner `local/x1-akku`, Laptop nach Task 0 `local/5b`); danach `patches/pmaports/` neu exportieren.
 - Schreibende Gerätebefehle (`fastboot flash/erase`) nur nach ausdrücklicher Freigabe. `fastboot stage` und `fastboot boot` (RAM-Boot) schreiben nicht.
 - Jeder Geräteversuch kommt ins `logbuch.md`. Nach jedem Task den Abschnitt „Status“ in `CLAUDE.md` aktualisieren. Das Pixel6-Repo nach jedem Task pushen.
-- **Bauen:** nur auf dem Baurechner, in der tmux-Sitzung `pixel6-build` (Fenster 0, Bereich 0 = Befehle, Bereich 1 = `pmbootstrap log`), immer `pmbootstrap build --lax`, pmbootstrap außerhalb der Claude-Sandbox.
+- **Bauen:** in der tmux-Sitzung `pixel6-build` des ausführenden Rechners (Fenster 0, Bereich 0 = Befehle, Bereich 1 = `pmbootstrap log`, Anlage siehe Task 0), immer `pmbootstrap build --lax`, pmbootstrap außerhalb der Claude-Sandbox. Kernelbau: Baurechner ≈ 7 min, Laptop x1 ≈ 53 min – Wartezeit dem Nutzer vorher sagen und Zwischenstände melden.
 - Interaktive Befehle (sudo auf dem Handy, Passwort) führt der Nutzer mit `! …` aus.
 - **`/dev/mem` auf dem Handy:** niemals PMU (`0x1746xxxx`), SysMMU DPU (`0x1C10_0000`…) oder CMU_DISP (`0x1C20_0000`) lesen – das Gerät hängt. SYSREG_DISP (`0x1C22xxxx`) nur im Einzeltest von Task 1, genau ein Register.
 - **PMU** nur über `regmap_update_bits` (SMC-RMW), nie lesen.
@@ -69,26 +70,26 @@ Fünf Eingaben bzw. Fehlerfälle, die die Spec impliziert, die aber kein Unit-Te
 
 **KUnit (K):**
 ```bash
-cd ~/Projekte/Pixel6/linux && ./tools/testing/kunit/kunit.py run --arch=arm64 --make_options LLVM=1 \
-	--build_dir=../linux-kunit --kunitconfig=drivers/gpu/drm/gs101 --jobs=24
+cd $R/linux && ./tools/testing/kunit/kunit.py run --arch=arm64 --make_options LLVM=1 \
+	--build_dir=../linux-kunit --kunitconfig=drivers/gpu/drm/gs101 --jobs=$(nproc)
 ```
 Scheitert QEMU mit `Failed to initialize io_uring: Cannot allocate memory` (memlock durch MCP-Prozesse erschöpft, Ledger 5a), denselben Befehl mit `--arch=um` statt `--arch=arm64` und ohne `--make_options LLVM=1` versuchen; geht auch das nicht, Logbuch-Eintrag und Nutzer fragen. Kein Task gilt mit rotem oder nicht gelaufenem KUnit als fertig.
 
 **W=1-Build (W):**
 ```bash
-cd ~/Projekte/Pixel6/linux
+cd $R/linux
 make ARCH=arm64 LLVM=1 O=../linux-out olddefconfig >/dev/null
-make ARCH=arm64 LLVM=1 O=../linux-out -j24 modules_prepare >/dev/null
-make ARCH=arm64 LLVM=1 O=../linux-out -j24 W=1 drivers/gpu/drm/gs101/ drivers/gpu/drm/panel/panel-samsung-s6e3fc3.o 2>&1 | grep -E "warning|error"; echo "exit=${PIPESTATUS[0]}"
+make ARCH=arm64 LLVM=1 O=../linux-out -j$(nproc) modules_prepare >/dev/null
+make ARCH=arm64 LLVM=1 O=../linux-out -j$(nproc) W=1 drivers/gpu/drm/gs101/ drivers/gpu/drm/panel/panel-samsung-s6e3fc3.o 2>&1 | grep -E "warning|error"; echo "exit=${PIPESTATUS[0]}"
 make ARCH=arm64 LLVM=1 O=../linux-out exynos/google/gs101-oriole.dtb 2>&1 | tail -3
 ```
 Erwartet: keine `warning`/`error`-Zeile, `exit=0`, DTB gebaut.
 
-**Registervergleich (R):** vergleicht eine `dsim-regs`-Ausgabe mit dem Bootloader-Dump und zeigt nur abweichende Register.
+**Registervergleich (RV):** vergleicht eine `dsim-regs`-Ausgabe mit dem Bootloader-Dump und zeigt nur abweichende Register.
 ```bash
 awk 'NR == FNR { if ($1 == "DSIM0" || $1 == "DCPHY") d[$2] = $NF; next }
      ($2 in d) && d[$2] != $NF { printf "%-6s %s %s  Dump %s  jetzt %s\n", $1, $2, $3, d[$2], $NF }' \
-    ~/Projekte/Pixel6/docs/phase5/2026-10-13-regdump-2.txt "$DATEI"
+    $R/docs/phase5/2026-10-13-regdump-2.txt "$DATEI"
 ```
 
 ## Gerätetest-Ablauf (G1–G9)
@@ -96,14 +97,14 @@ awk 'NR == FNR { if ($1 == "DSIM0" || $1 == "DCPHY") d[$2] = $NF; next }
 Gilt überall, wo ein Task „Gerätetest-Ablauf mit r<N>“ sagt. `<N>` ist die pkgrel des Kernelpakets. `S` ist das Scratchpad der ausführenden Sitzung (steht im Systemprompt), `P` der Kernel-Paketordner:
 ```bash
 S=<Scratchpad dieser Sitzung>
-P=~/Projekte/Pixel6/pmaports/device/testing/linux-postmarketos-gs101
+P=$R/pmaports/device/testing/linux-postmarketos-gs101
 ```
 
-- **G1 Export:** `~/Projekte/Pixel6/scripts/export-gs101-display.sh` (vorher im Kernel-Baum committen – das Skript exportiert `git diff gs101-basis HEAD`). Prüfen, dass `0006`–`0008` geschrieben wurden.
-- **G2 Prüfsummen** (außerhalb der Sandbox): `cd ~/Projekte/Pixel6/pmaports && pmbootstrap checksum linux-postmarketos-gs101`
+- **G1 Export:** `$R/scripts/export-gs101-display.sh` (vorher im Kernel-Baum committen – das Skript exportiert `git diff gs101-basis HEAD`). Prüfen, dass `0006`–`0008` geschrieben wurden.
+- **G2 Prüfsummen** (außerhalb der Sandbox): `cd $R/pmaports && pmbootstrap checksum linux-postmarketos-gs101`
 - **G3 Bauen:**
   ```bash
-  tmux send-keys -t pixel6-build:0.0 'cd ~/Projekte/Pixel6/pmaports && pmbootstrap build --lax linux-postmarketos-gs101' Enter
+  tmux send-keys -t pixel6-build:0.0 "cd $R/pmaports && pmbootstrap build --lax linux-postmarketos-gs101" Enter
   ```
   Dem Nutzer sagen, dass der Fortschritt im Log-Bereich zu sehen ist. Fertig, wenn `~/.local/var/pmbootstrap/packages/edge/aarch64/linux-postmarketos-gs101-7.3-r<N>.apk` existiert und `tmux capture-pane -p -t pixel6-build:0.0 | tail -3` wieder einen Prompt zeigt. Zwischendurch von sich aus Stand melden. Bricht der Build ab: Fehler aus `pmbootstrap log` lesen, im Kernel-Baum beheben, ab G1 wiederholen.
 - **G4 Kopieren:** `scp ~/.local/var/pmbootstrap/packages/edge/aarch64/linux-postmarketos-gs101-7.3-r<N>.apk user@172.16.42.1:/tmp/`
@@ -127,10 +128,39 @@ Hinweis: Ein Neustart nach einem RAM-Boot startet wieder den geflashten Kernel (
 
 **Paketschritt (PK) für r<N>:** In `$P/APKBUILD` `pkgrel=<N-1>` → `pkgrel=<N>`. Dann G1, G2, G3. Danach:
 ```bash
-cd ~/Projekte/Pixel6/pmaports && git add -A device/testing/linux-postmarketos-gs101 && git commit -q -m "local: linux-postmarketos-gs101: <Inhalt>, pkgrel <N>"
-cd ~/Projekte/Pixel6 && find patches/pmaports -name "*.patch" -delete && git -C pmaports format-patch -q origin/main..local/x1-akku -o "$PWD/patches/pmaports/"
+cd $R/pmaports && git add -A device/testing/linux-postmarketos-gs101 && git commit -q -m "local: linux-postmarketos-gs101: <Inhalt>, pkgrel <N>"
+cd $R && find patches/pmaports -name "*.patch" -delete && git -C pmaports format-patch -q origin/main..HEAD -o "$PWD/patches/pmaports/"
 ls patches/pmaports | wc -l
 ```
+
+---
+
+### Task 0: Rechner vorbereiten (nur auf einem Rechner ohne Kernel-Arbeitsbaum, z. B. Laptop x1)
+
+Auf dem Baurechner `baurechner` ist alles vorhanden – dort diesen Task überspringen. Kein Code, keine Gerätebefehle.
+
+**Dateien:** keine im Repo (nur `linux/`, `linux-out/`, `linux-kunit/`, `pmaports/`, alle ignoriert)
+
+- [ ] **Schritt 1: Repo aktualisieren**
+
+```bash
+R=~/Projekte/pixel6        # Laptop x1; auf anderen Rechnern anpassen
+git -C $R pull --ff-only && git -C $R log --oneline -1
+```
+Erwartet: oberster Commit ist dieser Plan oder neuer.
+
+- [ ] **Schritt 2: pmaports, Kernel-Arbeitsbaum, Build-Ordner, tmux**
+
+`docs/laptop-setup.md` Schritte 4b, 7 und 8 ausführen (pmaports auf den Patchstand bringen, `linux/` aus Tarball + Patches 0001–0008 anlegen, `linux-out/` und `linux-kunit/`, tmux-Sitzung `pixel6-build`).
+Erwartet:
+- `git -C $R/pmaports log --oneline ec98dddc8d..HEAD | wc -l` = `ls $R/patches/pmaports | wc -l` (32)
+- Export-Gegenprobe in Schritt 7: `git -C $R/pmaports status --short device/testing/linux-postmarketos-gs101` zeigt nichts – `linux/` entspricht genau den Patches 0006–0008 (Stand r18)
+- KUnit (K): 13/13 bestanden
+- `tmux ls` zeigt `pixel6-build`
+
+- [ ] **Schritt 3: USB-Netz und SSH**
+
+Skill `oriole-ssh` (Laptop: kein Virenscanner, eigener Schnittstellenname). `ssh user@172.16.42.1 'uname -v'` → `#19-postmarketOS` (r18 geflasht).
 
 ---
 
@@ -155,7 +185,7 @@ Eintrag in `logbuch.md`:
 - **Bei Hänger:** Power-Taste lang halten (bis zum Neustart), r18 startet aus dem Flash.
 ```
 ```bash
-cd ~/Projekte/Pixel6 && git add logbuch.md && git commit -q -m "Phase 5b: Logbuch – SYSREG_DISP-Einzeltest angekündigt" && git push -q
+cd $R && git add logbuch.md && git commit -q -m "Phase 5b: Logbuch – SYSREG_DISP-Einzeltest angekündigt" && git push -q
 ssh user@172.16.42.1 sync
 ```
 
@@ -172,7 +202,7 @@ Dem Nutzer vorher sagen: Das Gerät kann hängen; dann Power-Taste lang halten. 
 
 Logbuch-Eintrag ergänzen (`- **Ergebnis:** …`, Fall A mit Wert und Bitdeutung, Fall B mit Hänger). In `CLAUDE.md` unter „Fakten“ beim Eintrag `/dev/mem auf gs101` ergänzen: Fall A „SYSREG_DISP 0x1C221008 lesbar (Wert 0x…)“, Fall B „SYSREG_DISP 0x1C221008 hängt ebenfalls“. Status-Zeile 5b: „Task 1 erledigt: SYSREG ja/nein“.
 ```bash
-cd ~/Projekte/Pixel6 && git add logbuch.md CLAUDE.md && git commit -q -m "Phase 5b: SYSREG_DISP-Einzeltest – <lesbar 0x…|hängt>" && git push -q
+cd $R && git add logbuch.md CLAUDE.md && git commit -q -m "Phase 5b: SYSREG_DISP-Einzeltest – <lesbar 0x…|hängt>" && git push -q
 ```
 
 ---
@@ -1117,12 +1147,12 @@ Erwartet: keine Warnungen, `exit=0`.
 - [ ] **Schritt 8: Commit**
 
 ```bash
-cd ~/Projekte/Pixel6/linux && git add -A drivers/gpu/drm/gs101 && git commit -q -m "drm/gs101: DSIM/D-PHY-Init und -Stopp als Daten, KUnit gegen den Bootloader-Dump (Phase 5b)"
+cd $R/linux && git add -A drivers/gpu/drm/gs101 && git commit -q -m "drm/gs101: DSIM/D-PHY-Init und -Stopp als Daten, KUnit gegen den Bootloader-Dump (Phase 5b)"
 git log --oneline -1
 ```
 Im Pixel6-Repo: `CLAUDE.md` Status 5b „Task 2 erledigt (KUnit 21/21)“, dann
 ```bash
-cd ~/Projekte/Pixel6 && git add CLAUDE.md && git commit -q -m "Phase 5b: Abläufe DSIM/D-PHY mit KUnit (Kernel-Baum)" && git push -q
+cd $R && git add CLAUDE.md && git commit -q -m "Phase 5b: Abläufe DSIM/D-PHY mit KUnit (Kernel-Baum)" && git push -q
 ```
 
 ---
@@ -1455,7 +1485,7 @@ Erwartet: 21/21 bestanden; keine Warnungen, `exit=0`; DTB gebaut.
 - [ ] **Schritt 8: Kernel-Commit und Paket r19**
 
 ```bash
-cd ~/Projekte/Pixel6/linux && git add -A && git commit -q -m "drm/gs101: DSIM holt D-PHY, Bias, PMU, SYSREG, TE-pinctrl; debugfs dsim-regs (Phase 5b, ohne Verhaltensänderung)"
+cd $R/linux && git add -A && git commit -q -m "drm/gs101: DSIM holt D-PHY, Bias, PMU, SYSREG, TE-pinctrl; debugfs dsim-regs (Phase 5b, ohne Verhaltensänderung)"
 ```
 Dann Paketschritt (PK) mit `<N>` = 19, Inhalt „gs101-drm DSIM-Ressourcen und dsim-regs (5b)“, inklusive G1–G3.
 
@@ -1475,7 +1505,7 @@ Registervergleich (Nutzer, root):
 ```
 ```bash
 scp user@172.16.42.1:/tmp/dsim-regs-r19.txt $S/
-DATEI=$S/dsim-regs-r19.txt   # dann Registervergleich (R)
+DATEI=$S/dsim-regs-r19.txt   # dann Registervergleich (RV)
 wc -l $S/dsim-regs-r19.txt
 ```
 Erwartet: 581 Zeilen (69 DSIM + 64 Bias + 448 D-PHY). Abweichungen höchstens in Status-Registern: DSIM `+0x0008`–`+0x001C` (LINK_STATUS0–3, MIPI_STATUS, DPHY_STATUS), `+0x0050` (INTSRC), `+0x0068` (FIFOCTRL), `+0x011C` (FIFO_STATUS), D-PHY `+0x0140`/`+0x0144` (PLL_STAT). Weicht ein Konfigurationsregister ab (z. B. `+0x0020`, `+0x004C`, `+0x0100`–`+0x0740`): stoppen und dem Nutzer melden – dann stimmt die Annahme „Bootloader-Zustand = Dump“ nicht und der Test in Task 2 vergleicht gegen falsche Werte.
@@ -1486,7 +1516,7 @@ Regression (Nutzer): 3× Power-Taste aus/an, Bild jedes Mal korrekt, `cat /sys/k
 
 Logbuch-Eintrag (G9) mit Probe-Zeile, Anzahl Zeilen, Abweichungsliste. `CLAUDE.md` Status 5b „Task 3: r19 RAM-getestet, dsim-regs = Dump“. Ergebnisdatei `$S/dsim-regs-r19.txt` nach `docs/phase5/2026-10-13-dsim-regs-r19.txt` kopieren.
 ```bash
-cd ~/Projekte/Pixel6 && cp $S/dsim-regs-r19.txt docs/phase5/2026-10-13-dsim-regs-r19.txt
+cd $R && cp $S/dsim-regs-r19.txt docs/phase5/2026-10-13-dsim-regs-r19.txt
 git add logbuch.md CLAUDE.md docs/phase5 patches/pmaports && git commit -q -m "Phase 5b: r19 – DSIM-Ressourcen, dsim-regs gleich Bootloader-Dump" && git push -q
 ```
 
@@ -1799,7 +1829,7 @@ Erwartet: 21/21; keine Warnungen, `exit=0`.
 - [ ] **Schritt 7: Kernel-Commit und Paket r20**
 
 ```bash
-cd ~/Projekte/Pixel6/linux && git add -A && git commit -q -m "drm/gs101: DSIM stoppt bei Display aus und initialisiert sich selbst (PLL aus, PHY isoliert); Panel-Reset in enable (Phase 5b)"
+cd $R/linux && git add -A && git commit -q -m "drm/gs101: DSIM stoppt bei Display aus und initialisiert sich selbst (PLL aus, PHY isoliert); Panel-Reset in enable (Phase 5b)"
 ```
 Paketschritt (PK) mit `<N>` = 20, Inhalt „gs101-drm DSIM-Stopp/-Init bei Aus/An (5b)“.
 
@@ -1825,7 +1855,7 @@ Erwartet: `Stopp (0): PLL_CON0 0x00000202 PLL_STAT0 0x00000000 MC_GNR_CON0 0x000
 ```
 ! ssh -t user@172.16.42.1 'sudo cat /sys/kernel/debug/gs101-drm/dsim | head -3; sudo cat /sys/kernel/debug/gs101-drm/dsim-regs > /tmp/dsim-regs-r20-aus.txt'
 ```
-Erwartet: `Zustand aus`, `Stopps 1`; die Datei endet mit `# D-PHY isoliert …`. Datei holen (`scp … $S/`); sie zeigt die DSIM-Reset-Werte – im Logbuch die Register notieren, die sich vom Dump unterscheiden (Registervergleich R).
+Erwartet: `Zustand aus`, `Stopps 1`; die Datei endet mit `# D-PHY isoliert …`. Datei holen (`scp … $S/`); sie zeigt die DSIM-Reset-Werte – im Logbuch die Register notieren, die sich vom Dump unterscheiden (Registervergleich RV).
 
 - [ ] **Schritt 10: Erstes eigenes An und Registervergleich (Abnahme 3)**
 
@@ -1838,7 +1868,7 @@ Erwartet: `erste eigene Init: PLL_STAT0 0x00000001 …`, `s6e3fc3 …: an: ID �
 ! ssh -t user@172.16.42.1 'sudo cat /sys/kernel/debug/gs101-drm/dsim-regs > /tmp/dsim-regs-r20-an.txt'
 ```
 ```bash
-scp user@172.16.42.1:/tmp/dsim-regs-r20-an.txt $S/ && DATEI=$S/dsim-regs-r20-an.txt   # Registervergleich (R)
+scp user@172.16.42.1:/tmp/dsim-regs-r20-an.txt $S/ && DATEI=$S/dsim-regs-r20-an.txt   # Registervergleich (RV)
 ```
 Erwartet: Abweichungen nur in den Status-Registern aus Task 3, Schritt 9, und in Registern, die die CAL nicht schreibt (Spec 5b Abschnitt 3: VIDEO_TIMER `+0x0090`, BIST `+0x0094`, `+0x00AC`, PLL_GUARD_TIMER `+0x0100`, VFP_DETAIL `+0x0108`, VT_HTIMING `+0x0110`/`+0x0114`, D-PHY-Bereich `+0x03E0`–`+0x07F4` außerhalb der Tabelle). Jede Abweichung ins Logbuch. Weicht ein Register aus der Tabelle in Spec Abschnitt 3 ab: stoppen, Ursache suchen (Ruling).
 
@@ -1892,7 +1922,7 @@ Erwartet: `Stillstand: 0 Bilder` (Gerät dabei nicht berühren); glmark2-Score �
 
 Logbuch (G9) mit allen Messwerten, Abweichungsliste der Register (an/aus), Strom. `cp $S/dsim-regs-r20-an.txt $S/dsim-regs-r20-aus.txt docs/phase5/` (Dateinamen mit Präfix `2026-10-13-`). `CLAUDE.md` Status 5b „Task 4: r20, eigenes Aus/An läuft, Display aus <X> mA“.
 ```bash
-cd ~/Projekte/Pixel6 && git add logbuch.md CLAUDE.md docs/phase5 patches/pmaports && git commit -q -m "Phase 5b: r20 – eigenes DSIM-Aus/An, PLL aus bei Display aus" && git push -q
+cd $R && git add logbuch.md CLAUDE.md docs/phase5 patches/pmaports && git commit -q -m "Phase 5b: r20 – eigenes DSIM-Aus/An, PLL aus bei Display aus" && git push -q
 ```
 
 ---
@@ -2152,7 +2182,7 @@ Erwartet: 21/21; keine Warnungen, `exit=0`. Typische Fehlerquelle: Funktionsreih
 - [ ] **Schritt 5: Kernel-Commit und Paket r21**
 
 ```bash
-cd ~/Projekte/Pixel6/linux && git add -A && git commit -q -m "drm/gs101: Rettung nach DSI-Hänger (suspend/resume, debugfs recover); drm/panel: s6e3fc3 Status-debugfs, Helligkeit 0 → 4, Probe-Reihenfolge (Phase 5b)"
+cd $R/linux && git add -A && git commit -q -m "drm/gs101: Rettung nach DSI-Hänger (suspend/resume, debugfs recover); drm/panel: s6e3fc3 Status-debugfs, Helligkeit 0 → 4, Probe-Reihenfolge (Phase 5b)"
 ```
 Paketschritt (PK) mit `<N>` = 21, Inhalt „gs101-drm Rettung, Panel-Diagnose (5b)“.
 
@@ -2206,7 +2236,7 @@ Erwartet: Bildschirm **bleibt aus** (Nutzer schaut hin), `Zustand aus`. Journal 
 
 Logbuch (G9). `CLAUDE.md` Status 5b „Task 5: r21, Rettung + Panel-Status“.
 ```bash
-cd ~/Projekte/Pixel6 && git add logbuch.md CLAUDE.md patches/pmaports && git commit -q -m "Phase 5b: r21 – Rettung nach DSI-Hänger, Panel-Status" && git push -q
+cd $R && git add logbuch.md CLAUDE.md patches/pmaports && git commit -q -m "Phase 5b: r21 – Rettung nach DSI-Hänger, Panel-Status" && git push -q
 ```
 
 ---
@@ -2264,11 +2294,11 @@ Dem Nutzer eine Tabelle der Abnahmekriterien 0–9 (Spec 5b, Abschnitt 5) mit Me
 - `.claude/skills/oriole-ui/SKILL.md`, Abschnitt „Anzeige (gs101-drm)“ ergänzen:
   - „Bild schwarz nach Aus/An“: zuerst `sudo cat /sys/kernel/debug/gs101-drm/dsim` (Zustand `fehler`? Journal `Init: Schritt …`), Panel-Status; Notschalter `dsim_keep=1` zur Laufzeit (`echo 1 | sudo tee /sys/module/gs101_drm/parameters/dsim_keep`), dann aus/an
   - Rettung von Hand: `echo 1 | sudo tee /sys/kernel/debug/gs101-drm/recover`
-  - Registervergleich: `dsim-regs` + awk-Befehl (R)
+  - Registervergleich: `dsim-regs` + awk-Befehl (RV)
 - `docs/roadmap.md`: Zeile 5b ✅ mit Datum und Ergebnis; „Stand“ oben aktualisieren.
 - Logbuch-Eintrag zur Abnahme.
 - Patches exportieren und alles committen:
   ```bash
-  cd ~/Projekte/Pixel6 && find patches/pmaports -name "*.patch" -delete && git -C pmaports format-patch -q origin/main..local/x1-akku -o "$PWD/patches/pmaports/"
+  cd $R && find patches/pmaports -name "*.patch" -delete && git -C pmaports format-patch -q origin/main..HEAD -o "$PWD/patches/pmaports/"
   git add -A CLAUDE.md docs .claude/skills/oriole-ui logbuch.md patches/pmaports && git commit -q -m "Phase 5b abgeschlossen: DSIM/D-PHY selbst initialisiert, r21 geflasht" && git push -q
   ```

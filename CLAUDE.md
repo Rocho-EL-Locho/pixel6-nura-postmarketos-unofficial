@@ -7,7 +7,7 @@
 - Phase 3 (Akku/Laden, Roadmap B): ✅ abgeschlossen 2026-10-12 – Ladestand, Laden, Ausschalten funktionieren (Kernel 7.3-r2). Paralleler Phase-3-Stand auf Branch `phase3` (Baurechner) noch nicht zusammengeführt.
 - Phase 4 (GPU, Roadmap D1): ✅ abgeschlossen 2026-10-13 – Kernel **r11 geflasht**: Mali-G78 über panfrost + Mesa-Fork r101, AArch64-Seitentabellen, simpledrm-Cache-Pflege (keine Streifen/Blöcke), GPU-devfreq über ACPM (G3D 151–572 MHz, L2/MIF mitgezogen, Leerlauf = Ausgangstakte). glmark2 onscreen 488 (llvmpipe: 49). Nutzer: […]. Offen: >572 MHz erst mit Temperaturüberwachung, USB-Netz-Aussetzer bei großen Übertragungen.
 - **Akku-Verbrauch (2026-10-13):** Kernel **r12** + Gerätepaket **r6 geflasht/installiert** (ohne `*_ignore_unused`, Gauge-Kapazität 4524 mAh – Bootloader setzt sie bei jedem Boot auf 3000 zurück, Patch korrigiert). Grundlast ohne Suspend ~313 mA (Panel ~76 mA, Rest Display-Controller/SoC). Offen: Suspend.
-- **Phase 5 (nächste, eigene Sitzung mit max effort): echter Display-Treiber** (DECON/DSIM + Panel S6E3FC3) – Übergabe: `docs/phase5-display-uebergabe.md`
+- **Phase 5 (in Arbeit): Display-Volltreiber** (Nutzerentscheidung 2026-10-13, Vorrang Akku). Zerlegt in 5a Kern+Panel (Übernahme Bootloader-Zustand, Bild ohne Kopie, Übertragung nur bei Änderung, Panel wirklich aus, Helligkeit) → 5b DSIM/D-PHY selbst → 5c DECON/DSC/DPP selbst → 5d Takte+Energiedomänen → 5e 90 Hz/Ebenen. **Spec 5a:** `docs/superpowers/specs/2026-10-13-pixel6-phase5a-display-treiber-design.md` (zur Durchsicht). Register-Dumps: `docs/phase5/`.
 - Baurechner seit 2026-10-13 wieder auf `main` (Laptop-Stand übernommen). pmaports hier: Branch `local/x1-akku` = alle Commits aus `patches/pmaports/`. Builds in tmux-Session `pixel6-build` mit `pmbootstrap log`-Bereich. Suspend ist gesperrt (Gerätepaket r5), GPU-Tests trotzdem nur am Kabel.
 - Rechner: Baurechner + Laptop `x1` (siehe `docs/laptop-setup.md`)
 - Git-Branch: `main` (Branch `phase3` = alter paralleler Stand des Baurechners, nicht gemergt)
@@ -35,6 +35,8 @@
 - Rootfs liegt auf `userdata` (Nura/postmarketOS edge). **UI: Phosh** (`pmbootstrap config ui phosh`, extra_packages `evtest,libinput-tools,mesa-utils`), Gerätepaket pkgrel 4 (phoc.ini scale 2.5, Stevia-Override). Gerät: Locale de_DE per `localectl` (nach Neuinstallation wiederholen). OS-Name in os-release: „Nura“.
 - In den Fastboot-Modus aus laufendem pmOS: Nutzer führt `ssh -t user@172.16.42.1 sudo systemctl reboot --reboot-argument=bootloader` aus (sudo braucht Passwort); aus der Initramfs-Debug-Shell: Lautstärke-runter halten + `reboot -f`
 - Phosh: phoc liest `/etc/phosh/phoc.ini` (falls vorhanden) statt `/usr/share/phosh/phoc.ini`; Skalierung `[output:Unknown-1] scale = 2.5` (simpledrm meldet falsche 285×635 mm). Im Gerätepaket ab pkgrel 3.
+- **`/dev/mem` auf gs101:** PMU (0x1746xxxx, nur per SMC), SysMMU DPU0–2 (0x1C10_0000…) und CMU_DISP (0x1C20_0000) hängen das Gerät schon beim **Lesen** auf (Hard-Reset nötig). Lesbar: DECON, DECON_SUB, DSIM, D-PHY, DPU_DMA, DPP (`scripts/dpu-regdump.py`).
+- Anzeige-Hardware (Bootloader-Zustand): DECON0 Command-Mode, HW-Trigger per TE (Bootloader 0x3070 maskiert, `soc-google-gs101`-Hook `00-enable-fb.sh` setzt 0x3061 = Dauerübertragung), Fenster 5 → DPP L0, Bild physisch 0xFAC00000 (SysMMU umgangen), DSC 2×540, DSIM0 4 Lanes HS-Befehle. Panel: Reset gpp24-1, VCI ldo22m, VDDI bucka (immer an), TE gpp0-3.
 - Bekannte harmlose Fehler: `plymouth-start.service`, `systemd-firstboot.service` (console=null)
 
 ## Regeln

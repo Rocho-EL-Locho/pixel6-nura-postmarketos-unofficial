@@ -207,3 +207,8 @@ Format je Eintrag:
 - **Kernel r12 + Gerätepaket r6** (pmaports `b01e68c1f1`): Optionen entfernt; neuer Patch `0005-max17042-kapazitaet-oriole.patch`: DT `simple-battery` 4524 mAh + `monitored-battery` am Gauge, Treiber schreibt einmalig (bei >10 % Abweichung) DesignCap/FullCapNom/FullCap/FullCap0 = 4524, dQacc = /32, dPacc = 44138/32, RepCap/MixCap aus VFSOC. Boot-Log: „Kapazität 3000 -> 4524 (Register), Ladestand aus VFSOC 95 %“.
 - **Panel-Versuch (r12):** Grundlast 313 mA; `simple-framebuffer` gelöst (→ `vci_disp` aus) 237 mA → Panel (schwarz, nie wirklich aus) ≈ 76 mA. Rest ~240 mA: Display-Controller (liest weiter 60 Hz aus dem RAM) und übrige SoC-Blöcke ohne Suspend.
 - **Stand Gerät:** r12 + Gerätepaket r6 installiert und RAM-gebootet, Bildschirm nach Versuch dunkel (Neustart nötig). Geflasht ist r11.
+
+## 2026-10-13 11:31 – r12 dauerhaft geflasht
+- **Freigabe Nutzer:** […]. `fastboot flash boot_a/vendor_boot_a` (boot `3fcde08e…`, vendor_boot `bd377adf…`), Slot a → OKAY. Boot `#13` (r12), `ignore_unused` 0×, GPU 151 MHz, Anzeige 96 %, Design 4524 mAh.
+- **Befund:** „Kapazität 3000 -> 4524“ erscheint bei jedem Boot erneut → Bootloader schreibt DesignCap bei jedem Start zurück. Der Patch korrigiert zuverlässig, setzt aber jedes Mal RepCap aus VFSOC neu (Lernen über Neustarts geht verloren). Offen.
+- **Nächstes:** Nutzer will echten Display-Treiber (eigene Sitzung, max effort) → Übergabe `docs/phase5-display-uebergabe.md`.

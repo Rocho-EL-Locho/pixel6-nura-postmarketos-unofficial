@@ -8,9 +8,9 @@ description: Phosh-Oberfläche und Touch auf dem Pixel 6 (google-oriole) prüfen
 Verifiziert am 2026-10-12 (siehe `logbuch.md`, Phase 2). Gerätepaket `device-google-oriole` ab pkgrel 4 enthält die Korrekturen.
 
 ## Grundlagen
-- Display: simpledrm (`/dev/dri/card0`, Anschluss `Unknown-1`, 1080×2400), Software-Rendering (llvmpipe) – „etwas zäh“ ist normal, besser erst mit GPU-Treiber (Roadmap D).
+- Display (ab Kernel r18, 2026-10-13): **gs101-drm** – Anschluss `DSI-1`, 1080×2400@60, GPU (panfrost) rendert, DECON zeigt den Puffer direkt an; Übertragung nur bei Bildänderung; Panel wird bei „Display aus“ wirklich abgeschaltet. Rückfall: simpledrm (`Unknown-1`), siehe „Anzeige (gs101-drm)“.
 - simpledrm meldet eine **falsche Panelgröße (285 × 635 mm)**. Folgen und Korrekturen (im Gerätepaket):
-  - zu kleine Darstellung → `/etc/phosh/phoc.ini` mit `[output:Unknown-1] scale = 2.5` (phoc liest `/etc/phosh/phoc.ini` statt `/usr/share/phosh/phoc.ini`, siehe `phosh-session`).
+  - zu kleine Darstellung → `/etc/phosh/phoc.ini` mit `[output:Unknown-1] scale = 2.5` (und `[output:DSI-1] scale = 2.5` für gs101-drm, Gerätepaket ab pkgrel 7) (phoc liest `/etc/phosh/phoc.ini` statt `/usr/share/phosh/phoc.ini`, siehe `phosh-session`).
   - gequetschte Bildschirmtastatur (Stevia) → `mobi.phosh.osk scaling=[]` per `/usr/share/glib-2.0/schemas/90_google-oriole.gschema.override`.
 - Touch: `fts` = `/dev/input/event1`, Koordinaten exakt 0–1079 × 0–2399, keine Kalibrierung nötig.
 - Login: greetd + phrog; PIN = Passwort von `user` (= sudo-Passwort).
@@ -49,6 +49,18 @@ Neustart von greetd beendet die Sitzung → neu entsperren, USB „Developer“ 
 
 ## Display wird dunkel
 Leerlauf dimmt/schaltet ab; kurz Power drücken → Sperrbildschirm (verifiziert).
+
+## Anzeige (gs101-drm) – verifiziert 2026-10-13 (r18)
+- **Prüfen (ohne root):**
+  `ssh user@172.16.42.1 'ls /sys/class/drm; journalctl -k -b --no-pager | grep -E "gs101-drm angemeldet|s6e3fc3.*(an|aus):|DSI-Senden|kein Bildende|DECON-Fehler"'`
+  → `cardN-DSI-1`, „gs101-drm angemeldet“, Panel-Zeilen mit `Power-Mode 0x9d`/`0x9f` (an) bzw. `0x08` (Sleep), keine Fehlerzeilen.
+- **Bildzähler** (steht im Stillstand): `cat /sys/bus/platform/devices/1c300000.display-controller/frame_count`.
+- **Details (Nutzer, sudo):** `sudo cat /sys/kernel/debug/gs101-drm/{decon,dpp,dsim}` – Bildadresse (`RDMA_BASEADDR_Y8`, im CMA-Bereich um 0xf08…–0xf88…), Trigger, Zähler `frame_starts/frame_dones/timeouts`.
+- **Helligkeit:** `/sys/class/backlight/s6e3fc3/brightness` (0–2047, Werte 1–3 → 4; HBM gesperrt). Phosh-Regler wirkt direkt.
+- **Bildschirm schwarz / Google-Logo bleibt stehen:** zuerst `uname -v` und Journal auf `failed to validate module … BTF` prüfen – Kernel (boot_a) und Module (Rootfs) passen nicht zusammen → Kernel zum installierten Paket flashen bzw. passendes Paket installieren (Skill `oriole-flash`).
+- **Display geht nach „aus“ nicht wieder an:** Journal `s6e3fc3` / `DSI-Senden hängt`. Hintergrund: Nach „TE an“ sperrt der DSIM Befehle bis zum ersten Bild; jeder Befehl in diesem Fenster hängt 80 ms. Notschalter LP-Befehle: `echo 1 | sudo tee /sys/module/gs101_drm/parameters/lp_cmds` (umgeht die Sperre NICHT, nur für andere Panel-Probleme).
+- **Notbremse** (zurück zu simpledrm, Nutzer): `printf "blacklist gs101_drm\nblacklist panel_samsung_s6e3fc3\n" | sudo tee /etc/modprobe.d/gs101-drm-aus.conf`, Neustart; rückgängig: Datei löschen, Neustart.
+- **Nicht** `/dev/mem` auf PMU, SysMMU-DPU oder CMU_DISP – das Gerät hängt sofort (siehe `CLAUDE.md`).
 
 ## Deutsch (nach jeder Neuinstallation nötig, Nutzer)
 ```

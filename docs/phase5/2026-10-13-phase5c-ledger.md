@@ -9,3 +9,4 @@ Task 1: complete (Kernel 108b7eb31 Baurechner / 5be2d9b19 Laptop, pmaports d6335
 Task 1: Ruling: 2 statt 3 zusätzliche Aus/An-Zyklen (Nutzer […]) — Kosten falls falsch: keine; Task 3 fährt 20 Zyklen
 Task 1: Ruling: FZ-Muster „WARNING“ trifft die harmlose Bootzeile „'bootconfig' found on the kernel command line“ → im Plan ausgefiltert — Kosten falls falsch: keine
 Task 1: Ruling: Warteschleife auf das Bauende erkannte den tmux-Prompt nicht (lief bis Zeitlimit) → künftig auf „DONE!“ im Bereich 0 und die apk-Datei warten — Kosten falls falsch: keine
+Task 2: complete (Kernel 363780337 Baurechner / a2e13d73d Laptop, Inhalt gleich (sha256 bc73b41c…); tests: KUnit RED „gs101_decon_seq.h file not found“ + „gs101_decon_stop_state undeclared“ → GREEN 35/35; Gegenprobe OF_TH_TYPE per RMW → genau gs101_test_decon_poison rot (Bereich 4 +0x029c), zurück → 35/35; W=1 sauber; kein Paket, kein Gerät)

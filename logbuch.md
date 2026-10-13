@@ -278,3 +278,11 @@ Format je Eintrag:
 - **Vorhaben:** genau ein 32-Bit-Lesezugriff auf `0x1C221008` (DISP_DPU_MIPI_PHY_CON) mit `devmem2`, r18. Android liest/schreibt das Register aus EL1 (`dsim_reg_init`), wir noch nie. Nachbar CMU_DISP (0x1C200000) hat beim Lesen das Gerät aufgehängt.
 - **Bei Hänger:** Power-Taste lang halten (bis zum Neustart), r18 startet aus dem Flash.
 - **Ergebnis:** Fall A – `Read at address 0x1C221008: 0x00000001`, kein Hänger. Bit 0 `M_RESETN_M0` = 1 (D-PHY nicht im Reset, Bild läuft), Bit 4 `SEL_RESET_DPHY0` = 0 (Reset kommt aus dem SYSREG). → Task 3 mit SYSREG-Knoten (`samsung,disp-sysreg`).
+
+## 2026-10-13 16:55–17:05 – Phase 5b: Task 2 + 3, r19
+- **Task 2 (Kernel-Baum):** `gs101_dsim_seq.{h,c}` (Init/Stopp als Daten) + `gs101_dsim_seq_test.c`. KUnit (Baurechner): vor `gs101_dsim_seq.c` Build-Fehler `No rule … gs101_dsim_seq.o` (erwartet), danach **21/21** (gs101-drm-hw 13, gs101-drm-dsim-seq 8) im ersten Anlauf. W=1 ohne Warnungen.
+- **Task 3:** DSIM holt D-PHY, Bias, PMU-Regmap (`samsung,pmu-syscon`), SYSREG_DISP (neuer Knoten `sysreg_disp: syscon@1c221000`, `samsung,disp-sysreg`), TE-pinctrl (`hw_te_on`/`hw_te_off` = `disp_te_pri_on/off`); debugfs `dsim` erweitert, neu `dsim-regs`. Vorab geprüft: PMU 0x3eb8 liegt im schreibbaren Regmap-Bereich (`GS101_PHY_CTRL_USB20`…`UFS`). KUnit 21/21, W=1 + DTB sauber. pmaports `0dc1ac48c3` (Baurechner) / `515f118f23` (Laptop), pkgrel 19, Build ~1 min.
+- **Gerät:** r19 per apk installiert (sudo jetzt durch Claude), Images geholt (sha256 gleich), RAM-Boot → `#20-postmarketOS`. Probe: `DSIM0 Version 0x02060000 übernommen (Command-Mode), D-PHY 0x000000001c2e0100, PMU ja, SYSREG ja, TE-pinctrl ja, Init 119/Stopp 22 Schritte`; kein `SMC failed`.
+- **Registervergleich** (`dsim-regs`, 581 Zeilen = 69 DSIM + 64 Bias + 448 D-PHY, `docs/phase5/2026-10-13-dsim-regs-r19.txt`): nur Status-Register weichen ab – DSIM `+0x000C` LINK_STATUS1 (Dump 0x04000000, jetzt 0), `+0x0050` INTSRC (0x61000000 → 0x73140000). **Alle Konfigurationsregister = Bootloader-Dump.**
+- **Regression (Nutzer):** 3× Power-Taste aus/an, Bild jedes Mal korrekt; `dsim`: übernommen, Inits 0, Stopps 0; 4× `an:`, keine Fehlerzeilen.
+- **Stand:** r19 RAM-gebootet, geflasht ist r18 (Rootfs hat r19-Module – normaler Neustart startet r18 mit r19-Modulen, vgl. Stolperfalle 5a).

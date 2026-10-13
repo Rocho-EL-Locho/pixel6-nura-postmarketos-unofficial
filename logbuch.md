@@ -387,3 +387,9 @@ Format je Eintrag:
 - **(c) `reboot`** aus r26 → geflashter r25 (`#26`) startet, SSH da. PMU unter r25 gelesen: alle Domänen wieder **an** (Bootloader/Reset stellt sie her) – saubere Übergabe.
 - Danach wieder RAM-Boot r26 (`#27`, 21:54) für die Nutzungsphase.
 - **Nutzung (21:54–21:57, r26):** Nutzer […]; laut Uhren nur ~2,5 min statt 30 → **Ruling Nutzer: verkürzt akzeptiert**. Journal: keine Fehlerzeilen, 0 GPU-Fehler, 13 Domänen aus, CmaFree 98380 kB; nur bekannte `plymouthd`-SEGV (auch unter r25).
+
+## 2026-10-13 22:00–22:10 – Phase 5d.1: Abschluss-Review, r26 geflasht
+- **Review (frischer Kontext):** „With fixes“, nur Doku. Linaro-Commits = Originalpatches, 0009 = Baum-Diff, DT-Werte = Android/Mainline, sha512 ok, Messung nachgerechnet. **I1:** `pd_ignore_unused` wirkt in 7.3 nicht (genpd schaltet in `of_genpd_sync_state()` direkt ab) – in `core.c` nachgeprüft, Spec/Plan korrigiert; Notschalter ist `status = "disabled"` im DT. Minor-Punkte in Spec/Ledger.
+- **Befehl (Freigabe „ja, flash r26“):** Slot a, `fastboot flash boot_a` (`fa2337e1…`) + `vendor_boot_a` (`51a53acd…`), `fastboot reboot` → `#27-postmarketOS`, `card1-DSI-1`, 13 Domänen `off-0`, 0 Fehlerzeilen, keine Modulfehler.
+- **Kurz-Check:** Touch (PIN-Eingabe) ok, Akku 96 %, Lader `Charging` → `Full`. glmark2 erst „Could not initialize canvas“ (Phosh-Sitzung noch nicht gestartet), dann **858** (wie r25) → die 1163 aus dem RAM-Test waren ein nicht wiederholbarer Ausreißer. 0 GPU-Fehler.
+- **Stand:** r26 geflasht. 5d.1 abgeschlossen, nächste Phase 5d.2.

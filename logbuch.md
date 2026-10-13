@@ -233,3 +233,9 @@ Format je Eintrag:
 - **A – Display schwarz (Phosh-Blank, Panel an):** 22 Werte, Mittel **321 mA** (früher 313 mA).
 - **B – Display an, Stillstand (Startbildschirm):** 24 Werte, Mittel **318 mA** – praktisch wie A: das AMOLED-Panel läuft in beiden Fällen voll, dunkler Inhalt kostet kaum mehr als Schwarz.
 - **Bildrate der Dauerübertragung:** wird in Aufgabe 3 ohne root über `frame_count` (sysfs) gemessen statt per `devmem2`.
+
+## 2026-10-13 13:06–13:20 – Phase 5a, Aufgabe 2+3: Helfer (KUnit) und Bausteine, r13 RAM-Boot
+- **Kernel-Arbeitsbaum** `linux/` (Tarball `e8f42849` + Patches 0001–0005, Tag `gs101-basis`). KUnit (arm64/QEMU, LLVM): erst 12 fehlende Symbole (rot), dann **11/11 Tests grün**.
+- **r13** (pmaports `d1e1ebc902`): Patches `0006-drm-gs101-display` (Bausteine DECON/DPP/DSIM), `0008-dts-gs101-display` (Knoten `decon0`/`dpp0`/`dsim0`); `CONFIG_DRM_GS101=m`. Gerätepaket **r7**: `cma=128M`, phoc `[output:DSI-1] scale = 2.5`. Installiert per apk, Images vom Handy geholt (sha256 gleich), **RAM-Boot** (`fastboot stage`/`boot`).
+- **Ergebnis:** `gs101-dpp: DPP L0 Version 0x06010000/0x06010000 übernommen, Bild bei 0xfac00000`, `gs101-decon: DECON0 Version 0x06010000 übernommen (TRIG_CON 0x00003061)`, `gs101-dsim: DSIM0 Version 0x02060000 übernommen (Command-Mode)`. **CMA 128 MiB bei 0xf0800000** (< 4 GiB). Bildzähler (`/sys/bus/platform/devices/1c300000.display-controller/frame_count`, ohne root) +301 in 5 s = **60 Bilder/s Dauerübertragung** (Hook). debugfs `gs101-drm/{decon,dpp,dsim}` = Werte wie im Dump. Bild und Touch unverändert.
+- **Stand:** r13 RAM-gebootet, geflasht ist r12.

@@ -190,3 +190,9 @@ Format je Eintrag:
 - **Kernel r11** (pmaports `99a8974dcd`): DT-Patch 0003 neu – GPU-`clocks` = ACPM G3D/G3DL2/MIF mit `clock-names = "core", "l2", "mif"`, `operating-points-v2` mit 9 Stufen 151–572 MHz (ohne Spannungen; Stufe 151 `opp-suspend`, damit beim Runtime-Suspend der GPU auch L2/MIF herunterfallen). Neuer Patch `0004-panfrost-devfreq-gs101.patch`: devfreq trotz mehrerer Versorgungen für `google,gs101-mali` (keine OPP-Regler, Spannung macht ACPM); nach jedem Stufenwechsel L2 nach Android-Tabelle und MIF nach eigener Zuordnung (≥572 → 1716, 471/510 → 1352, 351/400 → 1014, 251/302 → 845, ≤202 → 421 MHz). Obergrenze vorerst 572 MHz (getestet; keine GPU-Temperaturüberwachung).
 - **Ergebnis:** `/sys/class/devfreq/1c500000.gpu`, Regler `simple_ondemand`. glmark2 onscreen: sofort 572 MHz, Score **488** (r10 fest: 447), danach zurück auf 151 MHz, 25 Wechsel, 0 GPU-Fehler. Leerlauf laut `clk_summary`: g3d 151, g3dl2 302, mif 421 MHz (= Ausgangswerte) → kein Mehrverbrauch im Leerlauf.
 - **Stand Gerät:** r11 installiert und RAM-gebootet, geflasht ist weiterhin r2.
+
+## 2026-10-13 10:29 – r11 dauerhaft geflasht, Phase 4 abgeschlossen
+- **Nutzer:** […] (Freigabe). Prüfsummen der vom Handy erzeugten Images geprüft, Slot `a`.
+- **Befehl:** `fastboot flash boot_a boot.img && fastboot flash vendor_boot_a vendor_boot.img && fastboot reboot` (boot sha256 `08a19de4…`, vendor_boot `9eaa0fa9…`) → OKAY.
+- **Normaler Boot aus dem Flash:** `#12-postmarketOS` (r11), devfreq `simple_ondemand`, Leerlauf 151 MHz, 0 GPU-Fehler, Akku 100 %.
+- **Offen (eigene Aufgaben):** GPU-Obergrenze über 572 MHz erst mit Temperaturüberwachung; USB-Netz-Aussetzer bei großen Übertragungen; Suspend weiterhin gesperrt.

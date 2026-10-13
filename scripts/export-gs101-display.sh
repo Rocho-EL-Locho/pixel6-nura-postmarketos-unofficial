@@ -1,0 +1,28 @@
+#!/bin/sh
+# Exportiert die gs101-Anzeige-Änderungen aus dem Kernel-Arbeitsbaum linux/
+# als pmaports-Patches 0006–0008 (Spec 5a, Abschnitt 4.1). Leere Patches
+# werden nicht geschrieben (abuild bricht an leeren Patches ab).
+set -eu
+R="$HOME/Projekte/Pixel6"
+K="$R/linux"
+P="$R/pmaports/device/testing/linux-postmarketos-gs101"
+
+out() { # Datei Betreff Pfade…
+	f="$P/$1"; s="$2"; shift 2
+	d=$(git -C "$K" diff gs101-basis HEAD -- "$@")
+	if [ -z "$d" ]; then rm -f "$f"; return; fi
+	{
+		printf 'From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>\n'
+		printf 'Subject: [PATCH] %s (lokal)\n\n' "$s"
+		printf 'Lokal für das Pixel 6, nicht für upstream.\n\n'
+		printf '%s\n' "$d"
+	} > "$f"
+	echo "$f: $(grep -c '^+' "$f") Zeilen +"
+}
+
+out 0006-drm-gs101-display.patch "drm/gs101: Anzeigetreiber DECON/DPP/DSIM" \
+	drivers/gpu/drm/gs101 drivers/gpu/drm/Kconfig drivers/gpu/drm/Makefile
+out 0007-drm-panel-samsung-s6e3fc3.patch "drm/panel: Samsung S6E3FC3 (Pixel 6)" \
+	drivers/gpu/drm/panel
+out 0008-dts-gs101-display.patch "arm64: dts: gs101: Anzeigekette und Panel" \
+	arch/arm64/boot/dts

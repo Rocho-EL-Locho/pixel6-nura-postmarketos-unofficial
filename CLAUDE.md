@@ -6,6 +6,7 @@
 - Phase 2 (Phosh + Touch): ✅ abgeschlossen 2026-10-12 – Spec/Plan unter `docs/superpowers/`
 - Phase 3 (Akku/Laden, Roadmap B): ✅ abgeschlossen 2026-10-12 – Ladestand, Laden, Ausschalten funktionieren (Kernel 7.3-r2). Paralleler Phase-3-Stand auf Branch `phase3` (Baurechner) noch nicht zusammengeführt.
 - Phase 4 (GPU, Roadmap D1): ✅ abgeschlossen 2026-10-13 – Kernel **r11 geflasht**: Mali-G78 über panfrost + Mesa-Fork r101, AArch64-Seitentabellen, simpledrm-Cache-Pflege (keine Streifen/Blöcke), GPU-devfreq über ACPM (G3D 151–572 MHz, L2/MIF mitgezogen, Leerlauf = Ausgangstakte). glmark2 onscreen 488 (llvmpipe: 49). Nutzer: […]. Offen: >572 MHz erst mit Temperaturüberwachung, USB-Netz-Aussetzer bei großen Übertragungen.
+- **Akku-Verbrauch (in Arbeit, 2026-10-13):** Grundlast ohne Suspend ~313 mA (Panel ~76 mA, Rest Display-Controller/SoC). Kernel **r12** + Gerätepaket **r6** installiert (ohne `*_ignore_unused`, Gauge-Kapazität 4524 mAh), nur RAM-gebootet. Nächster großer Hebel: Suspend (gs101 kommt bisher nicht zurück). Details: Logbuch.
 - Baurechner seit 2026-10-13 wieder auf `main` (Laptop-Stand übernommen). pmaports hier: Branch `local/x1-akku` = alle Commits aus `patches/pmaports/`. Builds in tmux-Session `pixel6-build` mit `pmbootstrap log`-Bereich. Suspend ist gesperrt (Gerätepaket r5), GPU-Tests trotzdem nur am Kabel.
 - Rechner: Baurechner + Laptop `x1` (siehe `docs/laptop-setup.md`)
 - Git-Branch: `main` (Branch `phase3` = alter paralleler Stand des Baurechners, nicht gemergt)

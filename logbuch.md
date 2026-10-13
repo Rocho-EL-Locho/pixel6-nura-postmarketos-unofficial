@@ -196,3 +196,14 @@ Format je Eintrag:
 - **Befehl:** `fastboot flash boot_a boot.img && fastboot flash vendor_boot_a vendor_boot.img && fastboot reboot` (boot sha256 `08a19de4…`, vendor_boot `9eaa0fa9…`) → OKAY.
 - **Normaler Boot aus dem Flash:** `#12-postmarketOS` (r11), devfreq `simple_ondemand`, Leerlauf 151 MHz, 0 GPU-Fehler, Akku 100 %.
 - **Offen (eigene Aufgaben):** GPU-Obergrenze über 572 MHz erst mit Temperaturüberwachung; USB-Netz-Aussetzer bei großen Übertragungen; Suspend weiterhin gesperrt.
+
+## 2026-10-13 10:30–11:30 – Akku: Verbrauch über Nacht
+- **Anlass (Nutzer):** über Nacht ohne Kabel 93 % → 13 % (07:30).
+- **upower-Verlauf** (`/var/lib/upower/history-*.dat`): konstant ~1,2 W die ganze Nacht (1 % alle 6 min), kein Suspend (gesperrt). 07:28 13 % → nach Neustart 08:13 **42 %** ohne Laden.
+- **Fuel Gauge falsch kalibriert:** `charge_full_design` 3000 mAh (Register `DesignCap`, vom Bootloader/Android hinterlassen), Pixel 6 hat ~4500 mAh. Strommessung stimmt (integrierte Nachtladung passt zum echten Verlust 93 → ~42 %), nur die Kapazität ist falsch → Prozent fallen ~1,5× zu schnell.
+- **Messmethode:** Logger-Skripte auf dem Handy (`~/stromlog.sh`, `~/stromtest.sh`, `~/stromkurz.sh`, `~/paneltest.sh`) per `systemd-run` (überleben das Abziehen), `current_now` alle 5 s im Akkubetrieb, danach per SSH auswerten.
+- **Ergebnisse (r11, Display aus = schwarz):** Grundlast 342 mA (1,44 W); Display an +40 mA. CPU-Kerne 4–7 bzw. 1–7 offline: unverändert (344/346 mA); phoc/phosh angehalten: unverändert (343 mA) → CPU/Prozesse sind nicht die Ursache (Kerne schlafen ~90 % im tiefsten Zustand).
+- **Ursache Teil 1:** `clk_ignore_unused regulator_ignore_unused` aus `kernel-cmdline.conf` des Gerätepakets → unbenutzte Takte und Schienen (PCIe ×4, NFC, UDFPS, Prox) blieben an. Ohne beide Optionen (Test über bearbeitetes `/usr/lib/kernel-cmdline.d` + `mkinitfs`, RAM-Boot): Display läuft weiter (simple-framebuffer hält vci/vddi), 326 mA (−16 mA).
+- **Kernel r12 + Gerätepaket r6** (pmaports `b01e68c1f1`): Optionen entfernt; neuer Patch `0005-max17042-kapazitaet-oriole.patch`: DT `simple-battery` 4524 mAh + `monitored-battery` am Gauge, Treiber schreibt einmalig (bei >10 % Abweichung) DesignCap/FullCapNom/FullCap/FullCap0 = 4524, dQacc = /32, dPacc = 44138/32, RepCap/MixCap aus VFSOC. Boot-Log: „Kapazität 3000 -> 4524 (Register), Ladestand aus VFSOC 95 %“.
+- **Panel-Versuch (r12):** Grundlast 313 mA; `simple-framebuffer` gelöst (→ `vci_disp` aus) 237 mA → Panel (schwarz, nie wirklich aus) ≈ 76 mA. Rest ~240 mA: Display-Controller (liest weiter 60 Hz aus dem RAM) und übrige SoC-Blöcke ohne Suspend.
+- **Stand Gerät:** r12 + Gerätepaket r6 installiert und RAM-gebootet, Bildschirm nach Versuch dunkel (Neustart nötig). Geflasht ist r11.

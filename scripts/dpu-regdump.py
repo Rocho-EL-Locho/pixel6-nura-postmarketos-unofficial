@@ -7,6 +7,8 @@
 # FIFO-Register (DSIM PKTHDR/PAYLOAD/RXFIFO) und Secure-Register werden ausgelassen.
 # NICHT aufnehmen: PMU (0x1746xxxx) – auf gs101 auch lesend nur per SMC, ein
 # direkter Zugriff löst eine Kernel-Panik aus (2026-10-13 passiert).
+# Ebenso NICHT: SysMMU DPU0–2 (0x1C10_0000…) und CMU_DISP (0x1C20_0000) – Lesen
+# hängt das Gerät auf (2026-10-13).
 # Jeder Block wird vor dem Lesen angekündigt und danach per fsync gesichert:
 # hängt das Gerät, zeigt die letzte „# BEGIN“-Zeile ohne „# END“ den Schuldigen.
 import mmap
@@ -26,9 +28,6 @@ REGIONS = [
     ("DSIM0", 0x1C2C0000, [(0x000, 0x058), (0x064, 0x120)]),
     ("DSIM1", 0x1C2D0000, [(0x000, 0x058), (0x064, 0x120)]),
     ("DCPHY", 0x1C2E0000, [(0x000, 0x800)]),
-    ("SYSMMU_DPU0", 0x1C100000, [(0x000, 0x040), (0x870, 0x878), (0x8000, 0x8010)]),
-    ("SYSMMU_DPU1", 0x1C110000, [(0x000, 0x040), (0x870, 0x878), (0x8000, 0x8010)]),
-    ("SYSMMU_DPU2", 0x1C120000, [(0x000, 0x040), (0x870, 0x878), (0x8000, 0x8010)]),
 ]
 for n in range(6):
     REGIONS.append((f"DPU_DMA_L{n}", 0x1C0B0000 + 0x1000 * n,
@@ -37,7 +36,6 @@ for n in range(6):
     REGIONS.append((f"DPP_L{n}", 0x1C0D0000 + 0x1000 * n, [(0x000, 0x200)]))
 # zuletzt: Blöcke, deren Zugriffsschutz am wenigsten sicher ist
 REGIONS += [
-    ("CMU_DISP", 0x1C200000, [(0x0600, 0x0620), (0x0800, 0x0830), (0x1800, 0x1840), (0x2000, 0x2100)]),
     ("CMU_DPU", 0x1C000000, [(0x0600, 0x0610), (0x0800, 0x0810), (0x2000, 0x2100)]),
     ("SYSREG_DISP", 0x1C220000, [(0x0000, 0x0010), (0x0100, 0x0110), (0x1000, 0x1010)]),
     ("SYSREG_DPU", 0x1C020000, [(0x0100, 0x0110)]),

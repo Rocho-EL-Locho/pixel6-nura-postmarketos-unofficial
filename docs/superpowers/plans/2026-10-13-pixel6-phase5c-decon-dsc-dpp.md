@@ -142,7 +142,7 @@ Jede andere Abweichung: stoppen, Ursache suchen (Ruling).
   ```bash
   ar 'tmux send-keys -t pixel6-build:0.0 "cd ~/Projekte/Pixel6/pmaports && pmbootstrap build --lax linux-postmarketos-gs101" Enter'
   ```
-  Fertig, wenn `ar 'ls ~/.local/var/pmbootstrap/packages/edge/aarch64/linux-postmarketos-gs101-7.3-r<N>.apk'` die Datei zeigt und `ar 'tmux capture-pane -p -t pixel6-build:0.0 | tail -3'` wieder einen Prompt zeigt. Bricht der Build ab: `pmbootstrap log` lesen, im Laptop-Baum beheben, SY, ab G1 wiederholen (Kernel-Commit dann mit `--amend`).
+  Fertig, wenn `ar 'ls ~/.local/var/pmbootstrap/packages/edge/aarch64/linux-postmarketos-gs101-7.3-r<N>.apk'` die Datei zeigt und `ar 'tmux capture-pane -p -t pixel6-build:0.0 | tail -3'` `DONE!` zeigt (Kernelbau mit wenigen geänderten Dateien ≈ 70 s). Warten z. B. mit `ar 'for i in $(seq 1 90); do tmux capture-pane -p -t pixel6-build:0.0 | tail -3 | grep -q "DONE!" && break; sleep 5; done; ls -la <apk>'`. Bricht der Build ab: `pmbootstrap log` lesen, im Laptop-Baum beheben, SY, ab G1 wiederholen (Kernel-Commit dann mit `--amend`).
 - **G4 pmaports-Commit (Baurechner):**
   ```bash
   ar 'cd ~/Projekte/Pixel6/pmaports && git add -A device/testing/linux-postmarketos-gs101 && git commit -q -m "local: linux-postmarketos-gs101: <Inhalt>, pkgrel <N>" && git log --oneline -1'
@@ -182,7 +182,7 @@ ph "echo <PIN> | sudo -S -p '' sh -c 'cat /sys/kernel/debug/gs101-drm/decon-regs
 
 **Fehlerzeilen (FZ):**
 ```bash
-ph 'journalctl -k -b --no-pager | grep -E "fehlgeschlagen|DSI-Senden hängt|keine DSI-Antwort|kein Bildende|Bild läuft nach|DECON-Fehler|Ebene nicht eingerichtet|kein RUN_STATUS|WARNING|Oops" | tail -8'
+ph 'journalctl -k -b --no-pager | grep -E "fehlgeschlagen|DSI-Senden hängt|keine DSI-Antwort|kein Bildende|Bild läuft nach|DECON-Fehler|Ebene nicht eingerichtet|kein RUN_STATUS|WARNING|Oops" | grep -v bootconfig | tail -8'
 ```
 
 ---
@@ -191,7 +191,7 @@ ph 'journalctl -k -b --no-pager | grep -E "fehlgeschlagen|DSI-Senden hängt|kein
 
 Kein Code, keine Gerätebefehle. Spec 5b/5c-Vorarbeit liegt im Repo.
 
-- [ ] **Schritt 1: Repo und Bäume**
+- [x] **Schritt 1: Repo und Bäume**
 
 ```bash
 git -C $R pull --ff-only && git -C $R log --oneline -1

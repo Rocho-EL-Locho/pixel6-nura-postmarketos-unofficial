@@ -1,7 +1,7 @@
-From 99a8974dcd41fcf7ffe1290e1ed7c7ba0d5c9816 Mon Sep 17 00:00:00 2001
+From 65e4745825ce02abc7d28acc293455b9de5bac1c Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 00:00:00 +0000
-Subject: [PATCH 26/36] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20GPU-?=
+Subject: [PATCH 26/37] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20GPU-?=
  =?UTF-8?q?devfreq=20=C3=BCber=20ACPM=20(151=E2=80=93572=20MHz,=20L2/MIF?=
  =?UTF-8?q?=20mitgezogen),=20pkgrel=2011?=
 MIME-Version: 1.0
@@ -280,5 +280,5 @@ index b326c2e884..2e8317e55a 100644
 +1cd119ecb7ac5591076e34467be3db3551662e377c6c204be5d43d51864449dfb753f2416372668f04d12ecd303525a1dfdbd9eae8c742ae169cfe1e65b684fd  0004-panfrost-devfreq-gs101.patch
  "
 -- 
-2.55.0
+2.56.0
 

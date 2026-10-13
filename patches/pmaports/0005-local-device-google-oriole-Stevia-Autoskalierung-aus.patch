@@ -1,7 +1,7 @@
-From 178c39ed14c3ecc5f7c2626d89253d4f488681a3 Mon Sep 17 00:00:00 2001
+From d3bd5836b941ac0a925b03fbd8fdef9fea521e65 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 12 Oct 2026 00:00:00 +0000
-Subject: [PATCH 05/36] local: device-google-oriole: Stevia-Autoskalierung aus
+Subject: [PATCH 05/37] local: device-google-oriole: Stevia-Autoskalierung aus
  (gschema-Override)
 
 Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
@@ -59,5 +59,5 @@ index 5c8191cc2a..0bbb8cfae7 100644
 +72b86434432b8107594d88ccb24fa22a53233ef81d25983f267f506c646f27d2ae6c0f7f52110395d8775da1e890ef1dcc6d75642e9b9b0b713a785f3b36eb27  90_google-oriole.gschema.override
  "
 -- 
-2.55.0
+2.56.0
 

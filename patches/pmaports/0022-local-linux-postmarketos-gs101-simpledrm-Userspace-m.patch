@@ -1,7 +1,7 @@
-From 60176dd420b32da0b0dcac8f87f258f637acaf22 Mon Sep 17 00:00:00 2001
+From 1cb1de294df1c611e6725c5e219cfd15f1e73f81 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 00:00:00 +0000
-Subject: [PATCH 22/36] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20simp?=
+Subject: [PATCH 22/37] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20simp?=
  =?UTF-8?q?ledrm=20Userspace-mmap=20write-combined=20(Bl=C3=B6cke=20in=20A?=
  =?UTF-8?q?pp-=C3=9Cbersicht),=20pkgrel=207?=
 MIME-Version: 1.0
@@ -123,5 +123,5 @@ index 3d6fec3609..b9ae118b5f 100644
 +25ef1fadbda4f5464334f06eab383d9a1a3699b4c346e8a41ac931afcd2d36eebef1de2b0a2592737975e8491461be77877ec92016782101a00cc80a1196eaa5  0002-drm-sysfb-cache-sync.patch
  "
 -- 
-2.55.0
+2.56.0
 

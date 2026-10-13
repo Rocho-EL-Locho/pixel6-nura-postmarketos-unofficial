@@ -272,3 +272,8 @@ Format je Eintrag:
 - **Reviewer (frischer Kontext, opus):** keine kritischen Funde; Commit-/IRQ-/Sperrlogik und simpledrm-Rückfall als schlüssig bewertet. Wichtig: Nachweis Abnahme 6 auf r18 → Journal über alle r18-Boots: **15 Zyklen, 0 Fehler**; Nutzer bestätigt Helligkeit bleibt über Aus/An, Regler-Bereich, Touch.
 - **Aufgeschoben (r19 bzw. 5b):** Helligkeit 0 wird im Betrieb als 0 gesendet (Spec: < 4 → 4); `ctx->on` doppelt belegt, `enable` ohne `powered`-Prüfung; Probe-Reihenfolge Regler/Reset-GPIO; `atomic_disable` wartet nicht auf laufendes Bild; keine FIFO-Erholung nach DSI-Timeout; Fremd-dma-buf-Import über DPP (swiotlb-Meldungen); Kleinkram (debugfs devm, Kconfig-Selects, INT_EN defensiv, log_state → dev_dbg). Für 5d: frame_count/debugfs lesen MMIO → bei abschaltbaren Domänen absichern.
 - **Offen:** Journal nach einigen Tagen Alltag auf `kein Bildende`, `DSI-Senden hängt`, `DECON-Fehler` und CmaFree prüfen.
+
+## 2026-10-13 16:52 – Phase 5b: SYSREG_DISP-Einzeltest
+- **Vorbereitung (Laptop x1):** pmaports-Zweig `local/5b` (32 Patches), Kernel-Baum `linux/` aus Tarball + Patches 0001–0008 (Export identisch, nachdem `core.abbrev=9` gesetzt war – sonst nur kürzere `index`-Hashes). Code wird auf dem Laptop geschrieben, KUnit/Build/Commit laufen per SSH auf dem Baurechner (`user@192.0.2.1`, Schlüssel `~/.ssh/baurechner`). Das Handy hängt am Laptop.
+- **Vorhaben:** genau ein 32-Bit-Lesezugriff auf `0x1C221008` (DISP_DPU_MIPI_PHY_CON) mit `devmem2`, r18. Android liest/schreibt das Register aus EL1 (`dsim_reg_init`), wir noch nie. Nachbar CMU_DISP (0x1C200000) hat beim Lesen das Gerät aufgehängt.
+- **Bei Hänger:** Power-Taste lang halten (bis zum Neustart), r18 startet aus dem Flash.

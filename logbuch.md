@@ -227,3 +227,9 @@ Format je Eintrag:
   - DSIM0 aktiv (4 Lanes, Kompression an, RESOL 2400×360), DSIM1 Reset-Werte; D-PHY-PLL an (PLL_CON0 0x1202, K 0x4AAB, M 0xB6).
 - **Upstream-Recherche:** kein gs101-Display-Treiber, pmdomain-Serie (v8, März 2026) nicht gemergt, kein CMU_DISP, SysMMU v8 nicht unterstützt. Out-of-tree: M8 `gs101-mainline` (7.2, Übernahme-Treiber DECON/DPP/DSIM + Panel, kein echtes Panel-Aus) – nur Referenz.
 - **Entscheidung Nutzer:** Phase 5 = **Volltreiber (Downstream-Port)**, nicht nur Übernahme.
+
+## 2026-10-13 12:57–13:03 – Phase 5a, Aufgabe 1: Ausgangswerte r12
+- **Gerät:** r12 (`#13-postmarketOS`), Akku 96 %, Messung mit `~/stromkurz.sh` (Akkubetrieb, 5-s-Takt, Kabel gezogen).
+- **A – Display schwarz (Phosh-Blank, Panel an):** 22 Werte, Mittel **321 mA** (früher 313 mA).
+- **B – Display an, Stillstand (Startbildschirm):** 24 Werte, Mittel **318 mA** – praktisch wie A: das AMOLED-Panel läuft in beiden Fällen voll, dunkler Inhalt kostet kaum mehr als Schwarz.
+- **Bildrate der Dauerübertragung:** wird in Aufgabe 3 ohne root über `frame_count` (sysfs) gemessen statt per `devmem2`.

@@ -63,6 +63,9 @@ fastboot erase dtbo
    - Nutzer: `ssh -t user@172.16.42.1 sudo apk add --no-network --allow-untrusted /tmp/<paket>.apk` (ohne `--no-network` bricht apk ohne Internet ab; `--allow-untrusted`, weil mit dem Schlüssel des Bau-Rechners signiert).
    - Das Handy erzeugt per `boot-deploy` neue `/boot/boot.img` + `/boot/vendor_boot.img` (richtige UUID). Per `scp` holen, `sha256sum` vergleichen.
    - Testen ohne Schreiben: `fastboot stage vendor_boot.img && fastboot boot boot.img`; danach mit Freigabe `fastboot flash boot_a boot.img && fastboot flash vendor_boot_a vendor_boot.img && fastboot reboot`.
+   - Hängt apk an „Unable to lock database“: `pkill gnome-software; sudo pkill -f "[a]pk-polkit-server"` – die eckigen Klammern sind Pflicht, sonst trifft `pkill -f` die eigene SSH-Shell.
+   - **Nicht** nur den Kernel in ein altes `boot.img` tauschen (mkbootimg): Die Module auf dem Rootfs gehören dann zu einem anderen Build → `failed to validate module … BTF`, USB-Gadget fehlt, Handy erscheint gar nicht am USB (verifiziert 2026-10-13).
+   - Pixelgenaue Screenshots (z. B. für Darstellungsfehler): `gdbus call --session --dest org.gnome.Shell.Screenshot --object-path /org/gnome/Shell/Screenshot --method org.gnome.Shell.Screenshot.Screenshot false false /tmp/x.png` (mit `DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus`); `grim` funktioniert mit phoc nicht.
    `pmbootstrap flasher flash_vbmeta` NICHT verwenden (schreibt leeres vbmeta; vbmeta-noverify reicht).
 
 ## In den Fastboot-Modus kommen

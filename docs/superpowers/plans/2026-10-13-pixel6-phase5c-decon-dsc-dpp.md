@@ -537,7 +537,7 @@ r24 aktiv (sonst G7–G8). `ph "echo <PIN> | sudo -S -p '' sh -c 'echo 1 > /sys/
 
 - [ ] **Schritt 2: Rettung während glmark2 (Review-Fokus 5)**
 
-glmark2 wie Task 3 Schritt 11 im Hintergrund (`ph '… glmark2-es2-wayland --fullscreen > /tmp/glmark.log 2>&1 &'`), währenddessen 3× `recover` im Abstand von 15 s. Erwartet: 3× `Rettung fertig (0)`, kein `WARNING`/`Oops` (FZ), glmark2 läuft durch (`tail -3 /tmp/glmark.log`), phoc lebt, Bild jedes Mal korrekt.
+glmark2 wie Task 3 Schritt 11 in einer **offenen** SSH-Sitzung (Bash-Werkzeug mit `run_in_background`, Ausgabe in eine Datei), währenddessen über eine zweite Sitzung 3× `recover` im Abstand von 15 s. Nicht per `nohup … &` aus einer sich schließenden Sitzung starten: Dann hängt glmark2 schon ohne Rettung mit `FPS: 0` (Gegenprobe 2026-10-13). Erwartet: 3× `Rettung fertig (0)`, kein `WARNING`/`Oops` (FZ), glmark2 läuft durch (`tail -3 /tmp/glmark.log`), phoc lebt, Bild jedes Mal korrekt.
 
 - [ ] **Schritt 3: Rettung bei Display aus**
 

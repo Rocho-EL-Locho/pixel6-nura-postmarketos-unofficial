@@ -1,6 +1,6 @@
 #!/bin/sh
 # Exportiert die gs101-Anzeige-Änderungen aus dem Kernel-Arbeitsbaum linux/
-# als pmaports-Patches 0006–0008 (Spec 5a, Abschnitt 4.1). Leere Patches
+# als pmaports-Patches 0006–0009 (Spec 5a, Abschnitt 4.1; 0009 Spec 5d, Abschnitt 3.1). Leere Patches
 # werden nicht geschrieben (abuild bricht an leeren Patches ab).
 set -eu
 R="$(cd "$(dirname "$0")/.." && pwd)"	# Repo-Wurzel (Baurechner ~/Projekte/Pixel6, x1 ~/Projekte/pixel6)
@@ -24,5 +24,7 @@ out 0006-drm-gs101-display.patch "drm/gs101: Anzeigetreiber DECON/DPP/DSIM" \
 	drivers/gpu/drm/gs101 drivers/gpu/drm/Kconfig drivers/gpu/drm/Makefile
 out 0007-drm-panel-samsung-s6e3fc3.patch "drm/panel: Samsung S6E3FC3 (Pixel 6)" \
 	drivers/gpu/drm/panel
-out 0008-dts-gs101-display.patch "arm64: dts: gs101: Anzeigekette und Panel" \
+out 0008-dts-gs101-display.patch "arm64: dts: gs101: Anzeigekette, Panel und Energiedomänen" \
 	arch/arm64/boot/dts
+out 0009-pmdomain-gs101.patch "pmdomain: samsung: gs101 mit TZPC-SMC (Linaro-Serie v8 von André Draszik, Patches 5–10)" \
+	drivers/pmdomain

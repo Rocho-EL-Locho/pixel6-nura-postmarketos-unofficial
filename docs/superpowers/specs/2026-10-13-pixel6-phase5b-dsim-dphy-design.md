@@ -110,7 +110,7 @@ Quelle: `docs/phase5/2026-10-13-regdump-2.txt`. Grundlage der Berechnung: Panel-
 
 Alle übrigen DSIM-Register (VIDEO_TIMER, BIST, PLL_GUARD_TIMER, VFP_DETAIL, VT_HTIMING, OPTION_SUITE) betreffen den Video-Mode oder werden von der CAL nicht geschrieben. Sie bleiben auf dem Wert nach dem Software-Reset; die Geräteprüfung (Abnahme 3) dokumentiert, ob dieser dem Bootloader entspricht.
 
-**Regel:** Ziel ist Registergleichheit mit dem Bootloader-Dump. Wo die CAL-Formel abweicht, gilt der Bootloader-Wert als benannte Konstante mit Kommentar (Quelle, CAL-Wert). Die Werte stammen aus reinen Funktionen in `gs101_hw.c`; KUnit vergleicht jeden einzelnen mit dem Dump.
+**Regel:** Ziel ist Registergleichheit mit dem Bootloader-Dump. Wo die CAL-Formel abweicht, gilt der Bootloader-Wert als benannte Konstante mit Kommentar (Quelle, CAL-Wert). Die Abläufe entstehen als Daten in `gs101_dsim_seq.c`; KUnit spielt sie gegen ein Registermodell ab und vergleicht jedes einzelne Register mit dem Dump.
 
 ## 4. Design
 
@@ -118,11 +118,10 @@ Alle übrigen DSIM-Register (VIDEO_TIMER, BIST, PLL_GUARD_TIMER, VFP_DETAIL, VT_
 
 | Datei | Inhalt in 5b |
 |---|---|
-| `gs101_hw.c/.h` | neue reine Funktionen: Escape-Teiler, `b_dphyctl`, D-PHY-Timing-Zeile, PLL-Werte, D-PHY-Registerliste, DSIM-Konfigurationsliste (je `{Offset, Wert}`) |
-| `gs101_hw_test.c` | neue KUnit-Fälle: jede Liste gegen die Dump-Werte aus Abschnitt 3 |
+| **`gs101_dsim_seq.c/.h` (neu, rein)** | Init- und Stoppablauf als Daten (`{Bereich, Art, Offset, Maske, Wert}`, Arten Schreiben/RMW/Warten) nach `dsim_reg_init`/`dsim_reg_start`/`dsim_reg_stop`; Escape-Teiler, `b_dphyctl`, D-PHY-Timing-Zeile, PLL-Werte |
+| **`gs101_dsim_seq_test.c` (neu)** | KUnit: Abläufe gegen ein Registermodell abspielen (PLL-Lock, Lane-Bereit, Stop-Zustand, Software-Reset nachgebildet), danach jedes Register gegen die Dump-Werte aus Abschnitt 3; Reihenfolge-Prüfungen |
 | `gs101_regs.h` | DSIM-Register für Init/Stopp (SWRST, DPHY_STATUS, CLK_CTRL, CONFIG, …), D-PHY-Register |
-| **`gs101_dphy.c` (neu)** | D-PHY: PMU-Isolation, SYSREG-Reset (falls verfügbar), Bias/PLL/Timings/Analog schreiben, PLL an/aus mit Lock-Warten, PHY-Lanes an/aus mit Ready-Warten |
-| `gs101_dsim.c` | Zustandsmaschine, `gs101_dsim_init` (nach `dsim_reg_init` + `dsim_reg_start`), `gs101_dsim_stop` (nach `dsim_reg_stop`), Encoder `atomic_enable/disable`, TE-pinctrl, Rettung, debugfs |
+| `gs101_dsim.c` | führt die Abläufe aus (`readl`/`writel`/`readl_poll_timeout`, SYSREG per `regmap_update_bits`); PMU-Isolation; Zustandsmaschine, Encoder `atomic_enable/disable`, TE-pinctrl, Rettung, debugfs |
 | `gs101_decon.c` | `gs101_decon_quiesce()` (Trigger maskieren, auf laufendes Bild warten), `atomic_disable` setzt `frame_active` zurück |
 | `panel-samsung-s6e3fc3.c` | Reset von `prepare` nach `enable`; Status in debugfs; r19-Punkte (Abschnitt 4.6) |
 | DT `gs101.dtsi` | DSIM-Knoten: `samsung,pmu-syscon`, `pinctrl-names = "hw_te_on", "hw_te_off"`, ggf. `samsung,disp-sysreg` + SYSREG-Knoten |

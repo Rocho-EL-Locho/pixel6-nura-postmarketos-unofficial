@@ -176,3 +176,11 @@ Format je Eintrag:
 - **Stolperfalle `pkill -f`:** `sudo pkill -f apk-polkit-server` in `ssh '…'` trifft die eigene Shell (Befehlszeile enthält das Muster) → Sitzung beendet, `apk add` lief nie. Richtig: `pkill -f "[a]pk-polkit-server"`. gnome-software startet apk-polkit-server neu → vorher `pkill gnome-software`.
 - **USB-Netz-Aussetzer:** zweimal brach `scp` von `/boot/*.img` mitten drin ab (Ping weg, Gadget bleibt angemeldet), nach ~1–2 min wieder da. Ursache offen; Dateien einzeln mit `timeout` holen und `sha256sum` vergleichen.
 - **Stand Gerät:** r8 installiert und RAM-gebootet, geflasht ist weiterhin r2. Mesa r101, Suspend gesperrt.
+
+## 2026-10-13 10:00–10:20 – Phase 4: GPU-Takt (Ruckeln)
+- **Befund:** Nutzer: r8 „immer noch ziemlich ruckelig“. glmark2 offscreen (ohne Display-Kopie) nur texture 246 / phong 237 / refract 26 FPS, glmark2 dabei 2 % CPU → GPU-gebunden. DT: GPU hängt an `ext_24_5m` (panfrost meldet 24,6 MHz), devfreq bricht ab („More than 1 supply is not supported yet“). `clk_summary` (sudo): ACPM-Takt **g3d = 151 MHz** (unterste Stufe), g3dl2 151 MHz, **mif 421 MHz**, int 200 MHz, disp 400 MHz.
+- **r9** (`0003-dts-gs101-gpu-acpm-takt.patch`): GPU-`clocks` = `<&acpm_ipc GS101_CLK_ACPM_DVFS_G3D>`, `assigned-clock-rates` 572 MHz → panfrost meldet 572 MHz, clk_summary g3d 572 MHz. glmark2 **unverändert** (205/257/23).
+- **r10:** zusätzlich g3dl2 572 MHz und MIF 1716 MHz per `assigned-clocks` im GPU-Knoten (Messversuch). glmark2 offscreen **688/621/64** (Score 456), onscreen Score 447 (vorher 206), 0 GPU-Fehler, Akku 22 °C. Nutzer: […]. Engpass war der Speicher-/L2-Takt.
+- **Nachteil:** MIF fest auf 1716 MHz kostet im Leerlauf Akku → Regelung (devfreq für G3D/G3DL2, MIF-Anforderung nur bei GPU-Last) als eigene Aufgabe.
+- **Hinweis:** glmark2 direkt nach dem Boot liefert keine Werte, solange die Phosh-Sitzung noch startet.
+- **Stand Gerät:** r10 installiert und RAM-gebootet, geflasht ist weiterhin r2.

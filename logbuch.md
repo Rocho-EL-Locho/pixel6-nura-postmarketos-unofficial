@@ -380,3 +380,9 @@ Format je Eintrag:
 - **Rückschritte:** keine neuen Kernel-Fehlermeldungen gegenüber dem r25-Boot; Bild normal (Nutzer); 5× Aus/An: DECON Inits = Stopps = 5, Fehler 0; Stillstand 1 Bild/10 s; **glmark2 1163** (r25: 838–857; Ursache des Anstiegs offen), 0 GPU-Fehler.
 - **Strom r26, Display aus** (gleiche Methode): **33 Werte, Mittel 201 mA, Median 199 mA** (183–218) → **−34 mA (−14 %)** gegenüber r25 (`docs/phase5/2026-10-13-strom-r26-aus.log`).
 - **Stand:** r26 RAM-gebootet, geflasht ist r25 (Rootfs hat r26-Module).
+
+## 2026-10-13 21:50–21:55 – Phase 5d.1: Neustart/Ausschalten mit r26
+- **(a) `reboot bootloader`** aus r26 (13 Domänen aus) → Fastboot-Bild sichtbar (Nutzer), Slot a.
+- **(b) `poweroff`** aus r26 (RAM, `#27`) → Handy aus (Nutzer, Kabel gezogen), Power+Leiser → Fastboot-Bild sichtbar.
+- **(c) `reboot`** aus r26 → geflashter r25 (`#26`) startet, SSH da. PMU unter r25 gelesen: alle Domänen wieder **an** (Bootloader/Reset stellt sie her) – saubere Übergabe.
+- Danach wieder RAM-Boot r26 (`#27`, 21:54) für die Nutzungsphase.

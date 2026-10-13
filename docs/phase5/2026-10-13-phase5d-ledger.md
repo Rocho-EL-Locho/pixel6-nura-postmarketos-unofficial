@@ -8,3 +8,5 @@ Task 0: Ruling: Messung mit neuem Logger `~/stromlog5d.sh` (10 min, mit `dpms`) 
 Task 1: complete (Linaro v8 Patches 5–10 per git am auf beiden Bäumen, W=1 sauber)
 Task 2: complete (DT 13 Domänen + 13 DTZPC, dtb W=1 0 Warnungen, 13 gs101-pd-Knoten; Kernel 88ba54b28 / 3c9e7d454, GL 903e809f…)
 Task 3: complete (r26: 13 Domänen off laut genpd und PMU, kein -ENOENT, keine neuen Fehler, 5× Aus/An ok, glmark2 1163, Display aus 201 mA statt 235 mA)
+Task 4: Neustart/Ausschalten (a) reboot bootloader, (b) poweroff + Power/Leiser, (c) reboot → r25 – alle ok; Bootloader schaltet die Domänen beim Warmstart wieder an
+Task 4: Ruling: Nutzung verkürzt akzeptiert (Nutzer 2026-10-13: […]; laut Uhren ~2,5 min statt 30 min, Journal sauber, 13 Domänen weiter aus, CMA frei 98 MB) — Kosten falls falsch: seltene Spätfehler erst im Alltag sichtbar

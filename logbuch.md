@@ -386,3 +386,4 @@ Format je Eintrag:
 - **(b) `poweroff`** aus r26 (RAM, `#27`) → Handy aus (Nutzer, Kabel gezogen), Power+Leiser → Fastboot-Bild sichtbar.
 - **(c) `reboot`** aus r26 → geflashter r25 (`#26`) startet, SSH da. PMU unter r25 gelesen: alle Domänen wieder **an** (Bootloader/Reset stellt sie her) – saubere Übergabe.
 - Danach wieder RAM-Boot r26 (`#27`, 21:54) für die Nutzungsphase.
+- **Nutzung (21:54–21:57, r26):** Nutzer […]; laut Uhren nur ~2,5 min statt 30 → **Ruling Nutzer: verkürzt akzeptiert**. Journal: keine Fehlerzeilen, 0 GPU-Fehler, 13 Domänen aus, CmaFree 98380 kB; nur bekannte `plymouthd`-SEGV (auch unter r25).

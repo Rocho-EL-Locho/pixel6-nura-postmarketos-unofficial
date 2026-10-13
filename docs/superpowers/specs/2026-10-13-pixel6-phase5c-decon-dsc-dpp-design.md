@@ -61,7 +61,7 @@ Der direkte Akku-Nutzen ist klein. Ein gestoppter DECON spart höchstens wenige 
 Folgerungen:
 - **TE-Polarität geht nicht verloren:** TRIG_CON überlebt den Reset. Der Treiber schreibt trotzdem den ganzen Ruhewert 0x3070 (Abschnitt 3.2).
 - **DSC_CONTROL_0 = 0xE gibt es nur vom Bootloader.** Die CAL schreibt es nie; nach dem DSC-Reset steht 0 darin. Der Treiber schreibt 0xE.
-- **PPS36–75 sind Reset-Werte.** Die CAL schreibt sie zu Recht nicht, der Treiber auch nicht.
+- **PPS36–75 überleben den DSC-Reset** (VESA-Standardwerte, gleich der Panel-PPS). Die CAL schreibt sie nie, auch nicht nach einem Domänen-Aus. Vermutlich sind es also Reset-Werte; gemessen ist nur, dass der Software-Reset sie stehen lässt. 5c schreibt sie nicht (Abschnitt 3.4).
 - **Die TZPC-/Security-Register überleben alle drei Resets.** Bliebe der DMA „secure“, würde er nicht mehr lesen; das passiert in 5c nicht. Erst ein Domänen-Aus (5d) kann sie löschen.
 - **Nach dem Reset kann der Bootloader wieder übernehmen:** Neustart aus dem Reset-Zustand brachte das Bild zurück, r22 bootete normal und übernahm.
 
@@ -74,6 +74,8 @@ Regel wie in 5b: Ziel ist Registergleichheit mit dem Bootloader-Dump `docs/phase
 | Register (+Off) | Wert | Herkunft |
 |---|---|---|
 | CLOCK_CON (+0x5000), Maske 0x11011111 | 0 | CAL `set_clkgate_mode(0)`; gemessen 0 |
+
+**Schreibregel:** Register, die ein Software-Reset löscht (Abschnitt 3.1), schreibt die Init vollständig (Schreiben statt Lesen-Ändern-Schreiben). Ausgenommen ist nur GLOBAL_CON mit seinen Statusbits. So hängt das Ergebnis nicht von Reset-Werten ab; das prüft der Vergiftungslauf (4.8).
 | SRAM_EN_OF_PRI_0 (+0x210) | **0x00001111** | **Bootloader** (CAL 0x11111111) |
 | SRAM_EN_OF_PRI_1 (+0x214) | **0** | **Bootloader** (CAL 0x00011111) |
 | SRAM_EN_OF_SEC_0 (+0x218) | 0x00001111 | CAL = Bootloader |
@@ -84,7 +86,7 @@ Regel wie in 5b: Ziel ist Registergleichheit mit dem Bootloader-Dump `docs/phase
 | OF_PIXEL_ORDER (+0x2A0), Maske 0x70 | 0 (RGB, weil DSC) | CAL |
 | DATA_PATH_CON_0 (+0x200) | 0xB1 (DSCC, DSC1, DSC0, DSIMIF0; Dither/DQE aus) | CAL |
 | OF_SIZE_0 / OF_SIZE_1 / OF_SIZE_2 (+0x290/0x294/0x298) | 0x096000B4 / 0xB4 / 0x003000B4 | CAL |
-| OF_TH_TYPE (+0x29C), Maske 0x7 | 5 (1H) | CAL |
+| OF_TH_TYPE (+0x29C) | 5 (1H) | CAL (dort Maske 0x7; hier ganz geschrieben, Schreibregel) |
 | GLOBAL_CON, Maske 0x1 | EN_F 0 (per-frame aus, wie `configure_lcd`) | CAL |
 | INT_PEND / INT_PEND_EXTRA (+0x70/0x74) | 0x00303000 / 0x11 (löschen) | CAL |
 | INT_EN (+0x60) | **0x00003011** (FRAME_DONE, FRAME_START, EXTRA, INT_EN) | CAL ohne DQE-Bits; Bootloader 0x3000 (IRQs aus), 5a/5b 0x3001 |
@@ -126,7 +128,7 @@ PPS-Herleitung (`dsc_calc_pps_info`, 2 Encoder à 1 Slice von 540 × 48, 8 bpp) 
 | RDMA_IRQ (+0x004) | **0** (Masken 0, IRQ_ENABLE 0) | **Bootloader** (CAL IRQ_ENABLE 1; der Treiber fordert die DMA-IRQ nicht an; Reset 0xFF6) |
 | RDMA_QOS_LUT_LOW/HIGH (+0x130/0x134) | 0x44444444 | CAL |
 | RDMA_DYNAMIC_GATING_EN (+0x140) | 0 | CAL |
-| RDMA_IN_CTRL_0 (+0x008), Maske 0xFFFF0000 | 0xFF400000 (Alpha 0xFF, IC_MAX 0x40) | CAL |
+| RDMA_IN_CTRL_0 (+0x008) | 0xFF400000 (Alpha 0xFF, IC_MAX 0x40, Rest 0; ganz geschrieben) | CAL |
 | RDMA_ENABLE (+0x000), Maske 0xFF000000 | 0x40000000 (ASSIGNED_MO 0x40) | CAL |
 | RDMA_RECOVERY_CTRL (+0x070) | **0x001339E0** | **Bootloader** (CAL: Laufzeit-Takt `rcv_num`, hier 630000 fest) |
 | RDMA_DEADLOCK_CTRL (+0x100) | **0x03D487A1** | **Bootloader** (EN 1, 630000 × 51) |
@@ -134,11 +136,11 @@ PPS-Herleitung (`dsc_calc_pps_info`, 2 Encoder à 1 Slice von 540 × 48, 8 bpp) 
 | DPP_COM_IRQ_CON (+0x010) | **0** | **Bootloader** (CAL IRQ_EN 1) |
 | DPP_COM_LC_CON (+0x020) | 0x1 | CAL |
 
-**Je Commit (`dpp_reg_configure_params`, wie 5a ergänzt):** RDMA_SRC_OFFSET 0; RDMA_SRC_SIZE (pitch/4 × Höhe, wie 5a); RDMA_IMG_SIZE; **DPP_COM_IMG_SIZE** (neu); RDMA_IN_CTRL_0 Maske 0x3F77 (Format, keine Drehung, kein Block, keine Kompression); RDMA_BASEADDR_Y8; **RDMA_BASEADDR_C8 = 0** (neu); **DPP_COM_IO_CON** (neu): ARGB8888 → 0x80 (Alpha je Pixel), XRGB8888 → 0 (CAL `dma_dpp_reg_set_format`). Die Formatcodes bleiben die gemessenen aus 5a: ARGB8888 → 0, XRGB8888 → 4 (die Android-Tabelle 3/7 stimmt hier nicht).
+**Je Commit (`dpp_reg_configure_params`, wie 5a ergänzt):** RDMA_SRC_OFFSET 0; RDMA_SRC_SIZE (pitch/4 × Höhe, wie 5a); RDMA_IMG_SIZE; **DPP_COM_IMG_SIZE** (neu); RDMA_IN_CTRL_0 Maske 0x7F7F (Format, SBWC-Lossy aus, keine Drehung, CSET aus, keine Kompression, kein Block); RDMA_BASEADDR_Y8; **RDMA_BASEADDR_C8 = 0** (neu); **DPP_COM_IO_CON** (neu): ARGB8888 → 0x80 (Alpha je Pixel), XRGB8888 → 0 (CAL `dma_dpp_reg_set_format`). Die Formatcodes bleiben die gemessenen aus 5a: ARGB8888 → 0, XRGB8888 → 4 (die Android-Tabelle 3/7 stimmt hier nicht).
 
 ### 3.4 Was 5c bewusst nicht schreibt
 
-Diese Register überleben die Software-Resets und werden von der CAL nicht geschrieben: DECON TRIG_CON_SECURE, INT_TIMEOUT_VAL, OF_WM_CON, WAIT_CYCLE_AFTER_SFR_UPDATE; DSIMIF0/1 TE_TIMEOUT_CON, DSIMIF1_SEL; WIN0–5 SECURE_CON; DSC TZ_CONTROL, CRC_0; RDMA_BUS_CTRL, MST/SLV_SECURITY; DPP_COM_TZPC. In 5c bleiben sie unverändert. Ihre Werte stehen als **5d-Kandidaten** in der Spec von 5d: Dort zeigt erst ein Domänen-Aus, welche davon verloren gehen und ob sie non-secure überhaupt schreibbar sind. Für die TZPC-Register hat Android `need_smc` an den Energiedomänen; die stellt EL3 wieder her.
+Diese Register überleben die Software-Resets und werden von der CAL nicht geschrieben: DSC PPS36_39 … PPS72_75 und das obere Halbwort von PPS56_59 (vermutlich Reset-Werte); DECON TRIG_CON_SECURE, INT_TIMEOUT_VAL, OF_WM_CON, WAIT_CYCLE_AFTER_SFR_UPDATE; DSIMIF0/1 TE_TIMEOUT_CON, DSIMIF1_SEL; WIN0–5 SECURE_CON; DSC TZ_CONTROL, CRC_0; RDMA_BUS_CTRL, MST/SLV_SECURITY; DPP_COM_TZPC. In 5c bleiben sie unverändert. Ihre Werte stehen als **5d-Kandidaten** in der Spec von 5d: Dort zeigt erst ein Domänen-Aus, welche davon verloren gehen und ob sie non-secure überhaupt schreibbar sind. Für die TZPC-Register hat Android `need_smc` an den Energiedomänen; die stellt EL3 wieder her.
 
 ## 4. Design
 
@@ -147,7 +149,7 @@ Diese Register überleben die Software-Resets und werden von der CAL nicht gesch
 | Datei | Inhalt in 5c |
 |---|---|
 | **`gs101_seq.{c,h}` (neu, aus `gs101_dsim_seq.h` herausgelöst)** | gemeinsames Schrittformat `{Bereich, Art, Offset, Maske, Wert}`; Bereiche DSIM, DPHY, BIAS, SYSREG, **DECON, WIN, WINCON, SUB, DMA, DPP**; Arten Schreiben/RMW/Warten (≤ 2 ms) und **Warten auf Bild** (≤ 25 ms); gemeinsamer Ausführer `gs101_seq_run()` (bisher `gs101_dsim_run()`), auch für DECON und DPP |
-| **`gs101_decon_seq.{c,h}` (neu, rein)** | DECON-Init, Fenster 5, Stopp per-frame, Stopp sofort, Reset (DECON + DSC); DPP-Init und DPP-Stopp (Deinit + Resets); alle Konstanten aus Abschnitt 3.2/3.3 |
+| **`gs101_decon_seq.{c,h}` (neu, rein)** | DECON-Init mit Fenster 5, IRQs an, Start, Stopp per-frame, Stopp sofort, Reset (DECON + DSC); DPP-Init, DPP-Commit (aus Puffergröße, Adresse, Format), DPP-Stopp (Deinit + Resets); alle Konstanten aus Abschnitt 3.2/3.3 |
 | **`gs101_decon_seq_test.c` (neu)** | KUnit: Registermodell mit **gemessenen** Reset-Werten (Abschnitt 4.8); Stopp → Reset → Init → Commit-Werte; jedes Konfigurationsregister gegen den Bootloader-Dump; Reihenfolge-Prüfungen |
 | **`gs101_seq_test.c` (neu)** | KUnit für `gs101_seq_run()` auf Speicherpuffern statt MMIO: Schreiben, RMW, Warten erfüllt, Warten mit Zeitlimit, „best effort“ läuft nach einem Zeitlimit weiter (5b-Rest „STOPSTATE bleibt 0“) |
 | `gs101_dsim_seq_test.c` | Modell mit den gemessenen DSIM-Resetwerten aus `docs/phase5/2026-10-13-dsim-regs-r20-aus.txt` statt 0 (5b-Rest) |

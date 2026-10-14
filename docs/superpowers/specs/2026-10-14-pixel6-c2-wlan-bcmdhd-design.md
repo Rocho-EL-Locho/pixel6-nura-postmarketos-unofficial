@@ -132,7 +132,9 @@ Rückfall auf 32 Bit (ein Schalter im bcmdhd-Patch) und S2MPU-Untersuchung als e
   wieder her (wie C.1).
 - **Fehlende Firmware/NVRAM:** Modul lädt, `wlan0` erscheint nicht, klare Meldung im Log;
   kein Hänger.
-- **Notschalter:** `blacklist bcmdhd4389` in `/etc/modprobe.d/`; `pcie-gs101` läuft dann wie C.1.
+- **Notschalter:** `install bcmdhd4389 /bin/false` in `/etc/modprobe.d/` (`blacklist` wirkt nicht gegen
+  `modules-load.d`, das per Namen lädt); von Hand dann `modprobe --ignore-install bcmdhd4389`.
+  `pcie-gs101` läuft ohne bcmdhd wie C.1.
 
 ## 5. Tests und Abnahme
 
@@ -169,5 +171,5 @@ Rückfall auf 32 Bit (ein Schalter im bcmdhd-Patch) und S2MPU-Untersuchung als e
 
 ## 7. Rückweg
 
-Kernel ohne bcmdhd-Unterpaket (r32-Stand) bzw. `blacklist bcmdhd4389`; Firmware-Paket
+Kernel r32 (ohne bcmdhd) bzw. Notschalter `install bcmdhd4389 /bin/false`; Firmware-Paket
 deinstallieren. C.1-Funktion bleibt unberührt.

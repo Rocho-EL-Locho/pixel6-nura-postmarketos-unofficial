@@ -84,6 +84,10 @@ Kanal `ch` = 1 ist unsere einzige Instanz; andere Kanäle → `-ENODEV`.
   Endgeräts nur ohne gebundenen Treiber, also nie aus dessen eigenem Kontext.
 - Zusätzlich debugfs `pcie-gs101/wlan` (`aus`/`an`) ruft dieselben Funktionen – zum Testen ohne
   bcmdhd.
+- **Konfigurationswächter:** Im Zustand „aus“ liefern Konfigzugriffe auf den Root-Port (Bus 0,
+  sonst DBI ohne Takt → Hänger) `~0` statt eines Registerzugriffs – eigene Root-Bus-`pci_ops` mit
+  geprüftem `map_bus` (wie Samsungs `skip_config`). Bus 1 schützt der DW-Kern schon über
+  `link_up()`.
 - Zustandslogik (an/aus, idempotent, Abonnent) als reine Funktionen in `pcie-gs101-seq.c`,
   KUnit-getestet; die Hardware-Aufrufe bleiben im Treiber.
 - C.1-Verhalten ohne bcmdhd bleibt gleich (Ab Boot an).
@@ -91,8 +95,9 @@ Kanal `ch` = 1 ist unsere einzige Instanz; andere Kanäle → `-ENODEV`.
 ### 3.4 Strom und Device Tree
 
 - **WLAN_EN gehört allein `pcie-gs101`** (Regler `wlan_en`). bcmdhd bekommt kein GPIO.
-- DT: Unterknoten von `&pcie_1` `wlan { compatible = "android,bcmdhd_wlan"; ch-num = <1>; }`
-  ohne `wl_reg_on`/`wl_host_wake`.
+- DT: Knoten auf Wurzelebene (`gs101-pixel-common.dtsi`) `wlan { compatible =
+  "android,bcmdhd_wlan"; ch-num = <1>; }` ohne `wl_reg_on`/`wl_host_wake` – bcmdhd sucht ihn mit
+  `of_find_compatible_node()` im ganzen Baum; unter `&pcie_1` verlangte dtc ein PCI-`reg`.
 - bcmdhd-Patch in `dhd_custom_google.c`: `dhd_wlan_init_gpio()` akzeptiert fehlendes
   `wl_reg_on`; `dhd_wlan_power(1)` tut nichts (Strom kommt mit `pm_resume` über
   `set_carddetect(1)` bzw. `dhd_plat_pcie_resume`), `dhd_wlan_power(0)` ruft

@@ -54,7 +54,7 @@ Vorhanden: CMU_HSI2 mit allen `CLK_GOUT_HSI2_PCIE_GEN4_1_*`-Gates, PMU-Regmap pe
 
 **`gs101.dtsi`** – `pcie_1: pcie@14520000`, `compatible = "google,gs101-pcie"`, `status = "disabled"`:
 - `reg` + `reg-names`: `elbi`, `phy`, `pcs`, `dbi`, `config` (Werte 2.1) und `cmu` = 0x14400800 (4 Byte, nur OSCCLK-Auto-Gating, `devm_ioremap` ohne Anforderung wie `cmu-disp` in 5d.2).
-- `ranges = <0x82000000 0 0x60000000 0 0x60000000 0 0xff0000>`, `bus-range = <0x00 0xff>`, `device_type = "pci"`, `#address-cells = <3>`, `#size-cells = <2>`, `num-lanes = <1>`, `max-link-speed = <2>`.
+- `ranges = <0x82000000 0 0x60000000 0x60000000 0 0xff0000>` (6 Zellen: PCI 3, Eltern 1, Größe 2), `bus-range = <0x00 0xff>`, `device_type = "pci"`, `#address-cells = <3>`, `#size-cells = <2>`, `num-lanes = <1>`, `max-link-speed = <2>`.
 - `interrupts = <GIC_SPI 509 IRQ_TYPE_LEVEL_HIGH 0>`, `#interrupt-cells = <1>`, `interrupt-map-mask = <0 0 0 0>`, `interrupt-map = <0 0 0 0 &gic 0 509 IRQ_TYPE_LEVEL_HIGH 0>`.
 - `clocks`/`clock-names`: GEN4A-Instanz 003 (`PHY_REFCLK_IN`, `DBI_ACLK_UG`, `MSTR_ACLK_UG`, `SLV_ACLK_UG`, `I_DRIVER_APB`), PCS/PMA (`PHY_UDBG_I_APB`, `PIPE_PAL_PCIE_I_APB`, `PCIEPHY210X2_QCH_I_APB`), `MOUT_HSI2_PCIE_USER`, `UASC_PCIE_GEN4A_DBI/SLV_1` (ACLK+PCLK), `QE_PCIE_GEN4A_HSI2` (ACLK+PCLK), `SSMT_PCIE_IA_GEN4A_1` (ACLK+PCLK). GEN4B (004) bleibt außen vor (Rückfallebene 5).
 - `samsung,pmu-syscon = <&pmu_system_controller 0x3ec4>`.
@@ -160,4 +160,6 @@ Beim Schreiben und Prüfen des Codes (KUnit 6/6 mit Gegenprobe, W=1 und dtb ohne
 10. Erwartbare, harmlose Meldung beim Probe: `Invalid eDMA IRQs found` (DW-Kern findet ggf. eDMA ohne „dma“-IRQ; nicht fatal).
 11. **Spec-Abgleich (Reviewer, 2026-10-14) – behoben:** (a) `p->pci.elbi_base` wird vor `dw_pcie_host_init` belegt, sonst fordert `dw_pcie_get_resources()` „elbi“ ein zweites Mal an (`-EBUSY`, Probe scheitert immer). (b) `post_init` quittiert erst alte ELBI-Statusbits (W1C, ELBI überlebt das Aus), setzt dann „an“ und gibt erst danach frei – sonst Interrupt-Sturm beim erneuten bind.
 12. **IRQ-Handler wie Android statt Spec 3.5:** Er quittiert alle Statusbits in IRQ0–2, auch INTx, und meldet `IRQ_HANDLED`, sobald eines gesetzt war (Android `exynos_pcie_rc_irq_handler`). Die INTx-Verarbeitung macht in C.2 der WLAN-Treiber auf derselben Leitung.
+13. **`soc@0`-ranges (Gerät r30):** `soc@0` übersetzte nur 0x0–0x3FFFFFFF; das Config-/MEM-Fenster 0x60000000 lag außerhalb, `of_address_count()` brach beim 5. `reg`-Eintrag ab („config“/„cmu“ fehlten, Probe -EINVAL ohne Hardwarezugriff). Fix: zweiter Eintrag `<0x60000000 0x0 0x60000000 0x1000000>` in `soc@0` (r31).
+14. **Abschluss-Review (r32):** Der IRQ-Handler meldet `IRQ_HANDLED` nur noch bei gesetzten **und** freigegebenen Bits (`gs101_pcie_irq_owned()`, KUnit) – IRQ2 meldet dauerhaft 0x30000000, sonst erkennte Linux eine hängende Leitung nie; Link-Abbruch wird einmal gemeldet und seine Freigabe dann abgeschaltet. `core_up` schaltet zuerst LTSSM aus (`gs101_pcie_core_pre`, KUnit), damit ein nach Warmstart stehengebliebenes LTSSM-Enable nicht vorzeitig trainiert und `rc_setup` (ASPM aus) übersprungen wird.
 

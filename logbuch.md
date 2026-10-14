@@ -458,3 +458,8 @@ Format je Eintrag:
 - **Strom Display aus** (Logger als root-Unit per `systemd-run`, `nohup` überlebt das Sitzungsende nicht): **Chip an 274,6 mA** (Median 272,5, 103 Werte) – **Chip aus (modprobe -r, Regler aus) 192,1 mA** (Median 191,6, 109 Werte) → **WLAN-Chip + Link L0 ohne ASPM ≈ +82 mA**. Logs `docs/wlan/2026-10-14-strom-r31-chip-{an,aus}.log`.
 - **Abschluss-Review:** kein kritischer Befund; Fixes r32 (IRQ nur eigene Bits, Link-Abbruch einmalig, LTSSM vor Aufbau aus), KUnit 8/8; Kernel `0b051f8c0`, pmaports `e033eedaf9`, APK sha256 `daea7cb7…`.
 - **r32 (10:32, RAM, `#33`):** Autoload, Link Gen2 x1 im 1. Versuch; IRQ2 weiter 0x30000000 (nicht freigegeben, zählt jetzt nicht mehr als eigen); Kurzlauf 3× unbind/bind unter UFS-Last + debugfs, 3× modprobe -r/modprobe, Chip-ID 0x10034389 – 7 Link-Aufbauten, IRQ-Zähler 0, keine Fehlerzeilen. **Stand:** r32 RAM-gebootet, geflasht ist r29.
+
+## 2026-10-14 10:40–11:05 – C.1 Nutzungsphase (r32 RAM) / C.2 Spike vorbereitet
+- **C.2 Brainstorming:** Ziel WPA2, WPA3, Enterprise, Hotspot (Hotspot als C.2b). Entscheidung Nutzer: erst **brcmfmac-Spike** (Wegwerfcode), dann Treiberwahl.
+- **Spike vorbereitet (ohne Gerät):** Kernel-Zweig `spike-brcmfmac` (`5afe049c4`: BCM4389 `0x4389`/PCIe `0x4441`, RAM-Basis 0x200000, `WCC_SEED`), pmaports-Zweig `spike/brcmfmac` (`1822cec321`: Patch 0012, `BRCMFMAC=m`, `BRCMFMAC_PCIE=y`, `BRCMDBG=y`, pkgrel 33). Firmware aus Stock unter brcmfmac-Namen in `stock/fw-wlan-bt/brcm/` (Firmware `fw_bcmdhd.bin`, NVRAM `bcmdhd.cal_ROW`, CLM `bcmdhd_clm.blob_ROW`). Beide Bäume danach zurück auf `master` bzw. `local/x1-akku` (r32).
+- **Freigabe Nutzer:** […] (bedingt: Nutzungsphase bis 11:05 ohne Befund).

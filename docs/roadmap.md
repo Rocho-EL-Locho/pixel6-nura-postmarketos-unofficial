@@ -1,6 +1,6 @@
 # Roadmap – Pixel 6 (google-oriole) mit postmarketOS als Alltagshandy
 
-Stand: 2026-10-13 (nach Phase 5d.1)
+Stand: 2026-10-14 (nach Phase 5d)
 
 ## Langfristiges Ziel
 In einigen Monaten bis etwa einem Jahr ist das Pixel 6 mit postmarketOS (Nura) das **nutzbare Alltagshandy** des Nutzers. Der Weg dorthin besteht aus vielen einzelnen Phasen; jede Phase hat ein klares, auf dem Gerät prüfbares Ergebnis und bekommt eigene Spec, eigenen Plan und eigene Umsetzung.
@@ -20,7 +20,8 @@ Rahmen: privates Projekt, nichts wird upstream eingereicht (postmarketOS verbiet
 | 5b | D – DSIM/D-PHY selbst initialisieren (PLL aus) | Bootloader-Zustand übernommen | erledigt: eigener Stopp/Init bei Aus/An (PLL aus, PHY isoliert), Register nach Init = Bootloader-Dump, Display aus 237 mA (−6), Rettung nach DSI-Hänger; ULPS/Hibernation mit 5d | ✅ erledigt 2026-10-13 |
 | 5c | D – DECON/DSC/DPP selbst initialisieren | Bootloader-Zustand übernommen | erledigt: Stopp + Software-Reset von DECON/DSC/DPP bei Aus, eigene Init bei An (Register = Bootloader-Dump), Display aus 233 mA, glmark2 853; Reset-Messung zeigt, welche Register erst ein Domänen-Aus löscht (5d-Kandidaten, Spec 5c 3.4) | ✅ erledigt 2026-10-13 |
 | 5d.1 | D – ungenutzte Energiedomänen aus (Kamera ×9, TPU, G2D, MFC, BO) | Bootloader lässt alle Domänen an | erledigt: Linaro-pmdomain-Serie v8 (TZPC-SMC) + DT, 13 Domänen aus, **Display aus 201 statt 235 mA** | ✅ erledigt 2026-10-13 |
-| 5d.2 | D – Anzeige stromlos: DPU/DISP bei Display aus | Treiber aus 5d.1, Init aller Blöcke seit 5c | hoch: S2MPU blockiert nach Strom-An (kein pKVM), CMU_DISP-Wiederherstellung, Takte nur bei Display an; zuerst Vorab-Messungen (Spec 5d 6.2) | offen (nächste) |
+| 5d.2 | D – Anzeige stromlos: DPU/DISP bei Display aus | Treiber aus 5d.1, Init aller Blöcke seit 5c | erledigt: genpd + Runtime-PM (DECON/DPP/DSIM, CMU_DPU), CMU_DISP-Rückschreiben; S2MPU kein Hindernis; Domänen bei Display aus wirklich aus, ~20 Zyklen unter Last fehlerfrei; **Strom-Gewinn im Messrauschen** – Grundlage für Suspend | ✅ erledigt 2026-10-14 |
+| – | **Suspend (s2idle/deep)** | Anzeige-Domänen schaltbar, Gerätepaket sperrt Suspend | mittel bis hoch: Wecken (Power-Taste, USB, RTC), CMU-System-Sleep-Ops (Review 5d.2 M3), Modem/AOC-Verhalten | offen |
 | – | D – GPU-Domänen G3D/EMBEDDED_G3D per Runtime-PM; AOC, EH, HSI1 prüfen | in 5d.1 bewusst ausgelassen | mittel (EMBEDDED_G3D braucht PLL-Schritte in CMU_G3D) | offen |
 | 5e | D – 90 Hz, weitere Ebenen, ggf. SysMMU | – | mittel | offen |
 | – | **E – Audio, Kamera, Sensoren** | unbekannt | schwer bis sehr schwer | offen |

@@ -423,3 +423,9 @@ Format je Eintrag:
 - **Review (frischer Kontext):** „With fixes“. **I1:** Scheitert das Domänen-An, greifen beim nächsten Display-aus `quiesce`, CRTC-Abschalten und DSIM-Stopp ungeschützt auf Register zu → SError. **M1:** `gs101_pd_init` ohne devm-Rückgabe. M2–M7: Doku (Lesewege außerhalb gs101-drm, System-Sleep-Ops, Restore-Reihenfolge, DT-Bindung, Helfer-Namen, ungeprüfte CMU_DISP-Gates).
 - **Fixes r29:** `pd.held`-Prüfung in quiesce/atomic_disable/DSIM-Stopp; devm-Aktion in `gs101_pd_init`. KUnit 39/39, W=1 sauber. (Zwischendurch scheinbar rot: veraltetes Objekt aus der Gegenprobe, `rsync -a` übernahm die ältere mtime → `touch` + Neubau.) Kernel `2719d9f59` / `863bdadd3`, GL `9fbaf3d2…`; pmaports `d4a3d53ef1` / `483838a6ae`, pkgrel 29. Spec 5d.2 Abschnitt 6, CLAUDE.md (Warnhinweise Display aus) ergänzt.
 - **Stand:** r28 RAM-gebootet (Nutzungsphase ab 23:15), r29 gebaut, geflasht ist r26.
+
+## 2026-10-14 07:40–08:05 – Phase 5d.2: Nutzung, r29 RAM-Test, r29 geflasht
+- **r28 über Nacht:** lief 8½ h (23:13–07:42, `#29`), Display meist aus (Domänen aus), 2× an; 0 Fehlerzeilen, 0 GPU-Fehler, CmaFree 108592 kB. Nutzer: […].
+- **r29 (RAM, `#30`):** Bild beim Start normal, 3× Aus/An (Nutzer: Bild normal) → DECON Inits 4 / Stopps 5, Domäne an 4 / aus 5, CMU_DISP 4× zurückgeschrieben, 0 Fehler, `dpu`/`disp` off bei Display aus.
+- **Befehl (Freigabe „ja, flash r29“):** Slot a, `fastboot flash boot_a` (`8a5ccd7a…`) + `vendor_boot_a` (`000b357d…`), `fastboot reboot` → `#30-postmarketOS`, `card1-DSI-1`, DECON `übernommen`, 13 Domänen off, `dpu`/`disp` on (Display an), keine Modulfehler.
+- **Stand:** r29 geflasht. Phase 5d (5d.1 + 5d.2) abgeschlossen.

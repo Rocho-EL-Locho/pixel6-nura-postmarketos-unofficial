@@ -24,3 +24,5 @@ Ruling: Abnahme 8 – Schwelle „≤ 201 mA“ formal erfüllt (194,4), im glei
 Lehre: Nach einer KUnit-Gegenprobe auf dem Baurechner die Quellen anfassen (`touch`) – rsync -a übernimmt die ältere Laptop-mtime, make hielt das Gegenprobe-Objekt für aktuell (KUnit zeigte scheinbar rot)
 Review: „With fixes“ – I1 (Registerzugriff nach gescheitertem Domänen-An beim nächsten Aus) behoben in r29; M1 (devm-Aufräumen) behoben; M2–M7 in Spec 5d.2 Abschnitt 6 und CLAUDE.md dokumentiert (M3 System-Sleep-Ops → Suspend-Phase)
 r29: gebaut (Kernel 2719d9f59/863bdadd3, GL 9fbaf3d2…, KUnit 39/39, W=1 sauber; pmaports d4a3d53ef1 / 483838a6ae, pkgrel 29)
+Ruling: Nutzung – r28 lief 8½ h über Nacht ohne Fehler (Display meist aus), aktive Nutzung kurz; Nutzer […] — Kosten falls falsch: Fehler bei aktiver Nutzung erst im Alltag
+r29: complete (RAM-Test 3 Zyklen ok; Freigabe „ja, flash r29“, geflasht boot_a 8a5ccd7a… / vendor_boot_a 000b357d…, #30 ok). 5d abgeschlossen 2026-10-14.

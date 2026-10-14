@@ -41,8 +41,11 @@ dump('apexrt', '/bin/linker64', ROOT + '/apex/com.android.runtime/bin/linker64')
 os.makedirs(ROOT + '/system/bin', exist_ok=True)
 if not os.path.lexists(ROOT + '/system/bin/linker64'):
     os.symlink('/apex/com.android.runtime/bin/linker64', ROOT + '/system/bin/linker64')
-for lib in ('libc.so', 'libm.so', 'libdl.so'):
-    l = ROOT + '/system/lib64/' + lib
-    if not os.path.lexists(l): os.symlink('/apex/com.android.runtime/lib64/bionic/' + lib, l)
+# Ohne /linkerconfig sucht der Linker nur in /system/lib64 und /vendor/lib64:
+# alles aus der Runtime-APEX dort verlinken (libc, libm, libdl, libdl_android …)
+for lib, src in done.items():
+    if src.startswith('apexrt:'):
+        l = ROOT + '/system/lib64/' + lib
+        if not os.path.lexists(l): os.symlink('/apex/com.android.runtime' + src.split(':', 1)[1] + '/' + lib, l)
 print('Bibliotheken:', len(done)); print('fehlend:', missing)
 for k, v in sorted(done.items()): print('  ', v, k)

@@ -1,6 +1,7 @@
 # Pixel 6 (google-oriole) – Phase C.3: Bluetooth (Design)
 
 Stand 2026-10-14 · Roadmap C (WLAN/BT) · unabhängig von PCIe (C.1/C.2), Chip BCM4389 C1 (Kombichip mit dem WLAN aus C.2).
+**Umsetzung (2026-10-14):** Kernel r52 geflasht, Gerät r11 – Bluetooth nutzbar. Abweichungen von dieser Spec: Die Annahme „APM-Takt = Oszillator“ (2.2/3.3) war falsch – clk-gs101 las die APM-Mux-Felder falsch, die Hardware läuft schon auf 393,216 MHz (Korrektur in Patch 0010); „keine Treiberänderung“ (3.2) hielt nicht – der BCM4389C1-ROM nutzt Fast Download (Patch 0012). Details im Ledger.
 Entscheidungen des Nutzers (2026-10-14): **zuerst 1,5 Mbaud** (UART-Takt aus dem Oszillator, kein Eingriff in den APM-Takt; 4 Mbaud später als eigener Schritt), Testgeräte: Kopfhörer/Lautsprecher, Tastatur/Maus, anderes Handy/Laptop, BLE-Band/Uhr.
 
 ## 1. Ziel und Rahmen

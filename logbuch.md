@@ -565,3 +565,9 @@ Format je Eintrag:
 - **Ergebnis r51 (19:30, `#52`):** Patch-Download fehlerfrei, aber `0xfc18` danach zu früh → Timeout: `hci_uart_wait_until_sent()` kehrte sofort zurück (`HCI_UART_SENDING` fällt zwischen zwei TTY-Wakeups ab).
 - **r52 (19:33, RAM, `#53`):** Warten auf leere `bcm->txq`/`hu->tx_skb` + `serdev_device_wait_until_sent` + 250 ms → **Bluetooth läuft:** Firmware „BCM4389C1 ES1PX_GG_06 FW:a13e154d3f CFG:e0eb07b9ce [Baseline: 0395]“, Build 0203, **BD_ADDR `00:11:22:33:44:55` (public)**, `bluetoothctl show`: Powered yes, Name „Google Pixel 6“. Scan 12 s → 42 Geräte (BLE + klassisch). `bluetoothctl power off/on` 3× ok (BT_REG_ON bleibt an, kein Neuladen). Harmlos: 6× „Failed to read codec capabilities (-22)“. Log `docs/bt/2026-10-14-c3-geraet/r52-bt-laeuft.log`. Geflasht weiter r49; Rootfs r52.
 - **Task 4 (19:38, r52 RAM):** Nutzer: […]. Gekoppelt/gebondet/verbunden: **Pixel 10** (00:11:22:33:44:55, Profile AVRCP-Target/-Controller, HFP-AG), Kernel legt `input: Pixel 10 (AVRCP)` an. Kopfhörer (A2DP), Tastatur/Maus, BLE-Band noch nicht einzeln gemeldet.
+
+## 2026-10-14 19:45 – C.3: r52 dauerhaft flashen (Nutzer: […]), angekündigt
+- **Vorhaben:** `fastboot flash boot_a` (r52, sha256 `c9348830…`) + `vendor_boot_a` (`dc7149d2…`), `fastboot reboot`; prüfen: `#53`, Bluetooth (Firmware, BD_ADDR, Powered) und WLAN automatisch, A/B-Merker.
+- **Risiko:** gering (r52 im RAM erprobt); Rückweg RAM-Boot r52/r49.
+- **19:39 geflasht:** `fastboot flash boot_a`/`vendor_boot_a` (r52) OKAY, `fastboot reboot` → `#53`, Bluetooth automatisch (Firmware Baseline 0395, BD_ADDR, Powered, Kopplung Pixel 10 erhalten), WLAN verbunden, A/B-Merker `status=0/SUCCESS`.
+- **Gerätepaket r11** (pmaports `4175a835a0`, Patch 0060): Abhängigkeiten `firmware-google-oriole-bt`, `pipewire-spa-bluez`; installiert, Boot-Images bitgleich mit dem geflashten r52. **Stand: r52 geflasht, Gerät r11, WLAN + Bluetooth im Alltag nutzbar.**

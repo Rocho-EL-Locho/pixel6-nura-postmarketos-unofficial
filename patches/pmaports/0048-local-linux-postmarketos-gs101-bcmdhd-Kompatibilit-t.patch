@@ -1,4 +1,4 @@
-From 88759e60a75245ecdf3a2e6a80ce438b7c37431f Mon Sep 17 00:00:00 2001
+From ee294ce0c338cc66c2f8fa6e121cdea1988e57b5 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
 Subject: [PATCH 48/48] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20bcmd?=
@@ -10,9 +10,9 @@ Content-Transfer-Encoding: 8bit
 
 ---
  .../0008-dts-gs101-display.patch              |  18 +-
- .../0011-pci-gs101.patch                      | 740 ++++++++++++++++--
+ .../0011-pci-gs101.patch                      | 782 ++++++++++++++++--
  .../testing/linux-postmarketos-gs101/APKBUILD |   6 +-
- 3 files changed, 699 insertions(+), 65 deletions(-)
+ 3 files changed, 741 insertions(+), 65 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 index 39b51722bd..fefd176428 100644
@@ -78,7 +78,7 @@ index 39b51722bd..fefd176428 100644
   };
   
 diff --git a/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch b/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch
-index 008bb1b74d..75a314c66b 100644
+index 008bb1b74d..624d43266c 100644
 --- a/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch
 +++ b/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch
 @@ -17,10 +17,10 @@ index 000000000..99564b5fa
@@ -125,11 +125,11 @@ index 008bb1b74d..75a314c66b 100644
  diff --git a/drivers/pci/controller/dwc/pcie-gs101-drv.c b/drivers/pci/controller/dwc/pcie-gs101-drv.c
  new file mode 100644
 -index 000000000..2d42943cf
-+index 000000000..ace4b31a6
++index 000000000..6d67e0c11
  --- /dev/null
  +++ b/drivers/pci/controller/dwc/pcie-gs101-drv.c
 -@@ -0,0 +1,715 @@
-+@@ -0,0 +1,705 @@
++@@ -0,0 +1,711 @@
  +// SPDX-License-Identifier: GPL-2.0-only
  +/*
  + * PCIe-Controller des Google gs101 (Pixel 6), Kanal 1 (HSI2, „GEN4_1“,
@@ -204,7 +204,21 @@ index 008bb1b74d..75a314c66b 100644
  +static u32 elbi_r(struct gs101_pcie *p, u32 off)
  +{
  +	return readl(p->base[GS101_PCIE_RG_ELBI] + off);
-@@ -648,7 +609,7 @@ index 000000000..2d42943cf
+@@ -408,8 +369,13 @@ index 000000000..2d42943cf
+ +
+ +static void gs101_pcie_set_state(struct gs101_pcie *p, enum gs101_pcie_state s)
+ +{
+++	unsigned long flags;
+++
+ +	guard(mutex)(&p->lock);
+++	/* kein Root-Port-Konfigzugriff überlappt den Wechsel (Wächter, pcie-gs101-exynos.c) */
+++	raw_spin_lock_irqsave(&p->cfg_lock, flags);
+ +	WRITE_ONCE(p->state, s);
+++	raw_spin_unlock_irqrestore(&p->cfg_lock, flags);
+ +}
+ +
+ +/* OSCCLK-Auto-Gating in CMU_HSI2 (Android: aus während des Link-Aufbaus) */
+@@ -648,7 +614,7 @@ index 000000000..2d42943cf
  +}
  +
  +/* Link-Aus (Spec 3.4); auch bei endgültigem Scheitern und beim Shutdown */
@@ -213,7 +227,7 @@ index 008bb1b74d..75a314c66b 100644
  +{
  +	u32 v;
  +
-@@ -735,6 +696,30 @@ index 000000000..2d42943cf
+@@ -735,6 +701,30 @@ index 000000000..2d42943cf
  +	elbi_w(p, ELBI_IRQ2_EN, p->irq_en[2]);
  +}
  +
@@ -244,7 +258,7 @@ index 008bb1b74d..75a314c66b 100644
  +static void gs101_pcie_host_deinit(struct dw_pcie_rp *pp)
  +{
  +	gs101_pcie_link_off(to_gs101_pcie(to_dw_pcie_from_pp(pp)));
-@@ -788,10 +773,12 @@ index 000000000..2d42943cf
+@@ -788,10 +778,12 @@ index 000000000..2d42943cf
  +		elbi_w(p, ELBI_IRQ1_EN, p->irq_en[1]);
  +		dev_err(p->dev, "Link-Abbruch (IRQ0 0x%08x IRQ1 0x%08x IRQ2 0x%08x), Meldung abgeschaltet\n",
  +			st[0], st[1], st[2]);
@@ -257,7 +271,7 @@ index 008bb1b74d..75a314c66b 100644
  +	}
  +	return IRQ_HANDLED;
  +}
-@@ -932,9 +919,13 @@ index 000000000..2d42943cf
+@@ -932,9 +924,13 @@ index 000000000..2d42943cf
  +	if (ret)
  +		return ret;
  +
@@ -271,24 +285,26 @@ index 008bb1b74d..75a314c66b 100644
  +	return 0;
  +}
  +
-@@ -942,6 +933,7 @@ index 000000000..2d42943cf
+@@ -942,7 +938,9 @@ index 000000000..2d42943cf
  +{
  +	struct gs101_pcie *p = platform_get_drvdata(pdev);
  +
 ++	gs101_pcie_compat_detach(p);
  +	dw_pcie_host_deinit(&p->pci.pp);	/* ruft gs101_pcie_host_deinit() */
+++	gs101_pcie_compat_release(p);	/* erst jetzt: IRQ ist still, keine neue Ereignis-Arbeit */
  +}
  +
-@@ -973,12 +965,302 @@ index 000000000..2d42943cf
+ +/* vor Neustart/Ausschalten: Chip aus, PHY isoliert (Bootloader-Ausgangszustand) */
+@@ -973,12 +971,336 @@ index 000000000..2d42943cf
  +
  +MODULE_DESCRIPTION("Google gs101 PCIe-Controller (Pixel 6, WLAN-Kanal) – lokal");
  +MODULE_LICENSE("GPL");
 +diff --git a/drivers/pci/controller/dwc/pcie-gs101-exynos.c b/drivers/pci/controller/dwc/pcie-gs101-exynos.c
 +new file mode 100644
-+index 000000000..6896e37be
++index 000000000..8e4131b17
 +--- /dev/null
 ++++ b/drivers/pci/controller/dwc/pcie-gs101-exynos.c
-+@@ -0,0 +1,284 @@
++@@ -0,0 +1,318 @@
 ++// SPDX-License-Identifier: GPL-2.0-only
 ++/*
 ++ * gs101-PCIe, Kanal 1: Kompatibilitätsschicht für Googles bcmdhd (Phase C.2,
@@ -329,22 +345,46 @@ index 008bb1b74d..75a314c66b 100644
 ++
 ++/*
 ++ * Wie Samsungs skip_config: im Zustand „aus“ kein DBI-Zugriff auf den
-++ * Root-Port (Takte aus → Hänger), Lesen liefert ~0. Bus 1 schützt der
-++ * DW-Kern über link_up().
+++ * Root-Port (Takte aus → Hänger), Lesen liefert ~0. Prüfung und Zugriff
+++ * unter cfg_lock, den auch gs101_pcie_set_state() nimmt – so überlappt kein
+++ * Zugriff den Wechsel nach „aus“. Bus 1 schützt der DW-Kern über link_up().
 ++ */
-++static void __iomem *gs101_pcie_own_map_bus(struct pci_bus *bus, unsigned int devfn, int where)
+++static int gs101_pcie_own_read(struct pci_bus *bus, unsigned int devfn, int where,
+++			       int size, u32 *val)
 ++{
 ++	struct gs101_pcie *p = to_gs101_pcie(to_dw_pcie_from_pp(bus->sysdata));
+++	unsigned long flags;
+++	int ret;
 ++
-++	if (READ_ONCE(p->state) != GS101_PCIE_AN)
-++		return NULL;
-++	return dw_pcie_own_conf_map_bus(bus, devfn, where);
+++	raw_spin_lock_irqsave(&p->cfg_lock, flags);
+++	if (p->state == GS101_PCIE_AN) {
+++		ret = pci_generic_config_read(bus, devfn, where, size, val);
+++	} else {
+++		PCI_SET_ERROR_RESPONSE(val);
+++		ret = PCIBIOS_DEVICE_NOT_FOUND;
+++	}
+++	raw_spin_unlock_irqrestore(&p->cfg_lock, flags);
+++	return ret;
+++}
+++
+++static int gs101_pcie_own_write(struct pci_bus *bus, unsigned int devfn, int where,
+++				int size, u32 val)
+++{
+++	struct gs101_pcie *p = to_gs101_pcie(to_dw_pcie_from_pp(bus->sysdata));
+++	unsigned long flags;
+++	int ret = PCIBIOS_DEVICE_NOT_FOUND;
+++
+++	raw_spin_lock_irqsave(&p->cfg_lock, flags);
+++	if (p->state == GS101_PCIE_AN)
+++		ret = pci_generic_config_write(bus, devfn, where, size, val);
+++	raw_spin_unlock_irqrestore(&p->cfg_lock, flags);
+++	return ret;
 ++}
 ++
 ++static struct pci_ops gs101_pcie_root_ops = {
-++	.map_bus = gs101_pcie_own_map_bus,
-++	.read = pci_generic_config_read,
-++	.write = pci_generic_config_write,
+++	.map_bus = dw_pcie_own_conf_map_bus,
+++	.read = gs101_pcie_own_read,
+++	.write = gs101_pcie_own_write,
 ++};
 ++
 ++static void gs101_pcie_rescan(struct gs101_pcie *p)
@@ -500,6 +540,10 @@ index 008bb1b74d..75a314c66b 100644
 ++	struct pci_dev *rp, *ep;
 ++
 ++	guard(mutex)(&gs101_pcie_pm_lock);
+++	if (gs101_pcie_inst != p) {	/* Remove läuft: Bus nicht mehr anfassen */
+++		seq_puts(s, "Zustand    abgemeldet\n");
+++		return 0;
+++	}
 ++	rp = gs101_pcie_rp(p);
 ++	ep = gs101_pcie_ep(rp);
 ++	seq_printf(s, "Zustand    %s\n", READ_ONCE(p->state) == GS101_PCIE_AN ? "an" : "aus");
@@ -552,6 +596,7 @@ index 008bb1b74d..75a314c66b 100644
 ++
 ++int gs101_pcie_compat_init(struct gs101_pcie *p)
 ++{
+++	raw_spin_lock_init(&p->cfg_lock);
 ++	spin_lock_init(&p->event_lock);
 ++	INIT_WORK(&p->event_work, gs101_pcie_event_work);
 ++	return devm_mutex_init(p->dev, &p->event_mutex);
@@ -567,8 +612,13 @@ index 008bb1b74d..75a314c66b 100644
 ++
 ++void gs101_pcie_compat_detach(struct gs101_pcie *p)
 ++{
-++	scoped_guard(mutex, &gs101_pcie_pm_lock)
-++		gs101_pcie_inst = NULL;
+++	guard(mutex)(&gs101_pcie_pm_lock);
+++	gs101_pcie_inst = NULL;
+++}
+++
+++/* nach dw_pcie_host_deinit(): link_off hat die IRQ-Freigaben gelöscht, der Handler meldet nichts mehr */
+++void gs101_pcie_compat_release(struct gs101_pcie *p)
+++{
 ++	cancel_work_sync(&p->event_work);
 ++	kfree(p->rp_state);
 ++	p->rp_state = NULL;
@@ -584,7 +634,7 @@ index 008bb1b74d..75a314c66b 100644
  +// SPDX-License-Identifier: GPL-2.0-only
  +/*
  + * KUnit-Tests für pcie-gs101-seq.c und die erzeugten PHY-Abläufe in
-@@ -993,6 +1275,7 @@ index 000000000..95bda6e8d
+@@ -993,6 +1315,7 @@ index 000000000..95bda6e8d
  +#include <kunit/test.h>
  +#include <linux/bits.h>
  +#include <linux/errno.h>
@@ -592,7 +642,7 @@ index 008bb1b74d..75a314c66b 100644
  +
  +#include "pcie-gs101-seq.h"
  +
-@@ -1236,6 +1519,82 @@ index 000000000..95bda6e8d
+@@ -1236,6 +1559,82 @@ index 000000000..95bda6e8d
  +	KUNIT_EXPECT_EQ(test, reg(f, GS101_PCIE_RG_ELBI, 0x018), 0U);
  +}
  +
@@ -675,7 +725,7 @@ index 008bb1b74d..75a314c66b 100644
  +static struct kunit_case gs101_pcie_cases[] = {
  +	KUNIT_CASE(gs101_pcie_test_irq_owned),
  +	KUNIT_CASE(gs101_pcie_test_core_pre),
-@@ -1245,6 +1604,11 @@ index 000000000..95bda6e8d
+@@ -1245,6 +1644,11 @@ index 000000000..95bda6e8d
  +	KUNIT_CASE(gs101_pcie_test_pwrdn_pair),
  +	KUNIT_CASE(gs101_pcie_test_next_step),
  +	KUNIT_CASE(gs101_pcie_test_ltssm),
@@ -687,7 +737,7 @@ index 008bb1b74d..75a314c66b 100644
  +	{}
  +};
  +
-@@ -1255,10 +1619,10 @@ index 000000000..95bda6e8d
+@@ -1255,10 +1659,10 @@ index 000000000..95bda6e8d
  +kunit_test_suite(gs101_pcie_suite);
  diff --git a/drivers/pci/controller/dwc/pcie-gs101-seq.c b/drivers/pci/controller/dwc/pcie-gs101-seq.c
  new file mode 100644
@@ -700,7 +750,7 @@ index 008bb1b74d..75a314c66b 100644
  +// SPDX-License-Identifier: GPL-2.0-only
  +/*
  + * gs101-PCIe, Kanal 1 (WLAN): Ausführer für die Registerabläufe aus
-@@ -1270,6 +1634,7 @@ index 000000000..436304e48
+@@ -1270,6 +1674,7 @@ index 000000000..436304e48
  + */
  +#include <linux/delay.h>
  +#include <linux/errno.h>
@@ -708,7 +758,7 @@ index 008bb1b74d..75a314c66b 100644
  +#include <linux/io.h>
  +#include <linux/kernel.h>
  +
-@@ -1349,12 +1714,64 @@ index 000000000..436304e48
+@@ -1349,12 +1754,64 @@ index 000000000..436304e48
  +		return GS101_PCIE_NEXT_UP;
  +	return GS101_PCIE_NEXT_RETRY;
  +}
@@ -775,7 +825,7 @@ index 008bb1b74d..75a314c66b 100644
  +/* SPDX-License-Identifier: GPL-2.0-only */
  +/*
  + * gs101-PCIe, Kanal 1 (WLAN): Registerabläufe als Daten und ihr Ausführer,
-@@ -1450,4 +1867,215 @@ index 000000000..f3d4c5f08
+@@ -1450,4 +1907,217 @@ index 000000000..f3d4c5f08
  +enum gs101_pcie_next gs101_pcie_next_step(u32 ltssm, u32 speed, u32 max_speed,
  +					  unsigned int tries);
  +
@@ -805,10 +855,10 @@ index 008bb1b74d..75a314c66b 100644
 ++#endif
 +diff --git a/drivers/pci/controller/dwc/pcie-gs101.h b/drivers/pci/controller/dwc/pcie-gs101.h
 +new file mode 100644
-+index 000000000..7dfc4962f
++index 000000000..bf04d3f7c
 +--- /dev/null
 ++++ b/drivers/pci/controller/dwc/pcie-gs101.h
-+@@ -0,0 +1,86 @@
++@@ -0,0 +1,88 @@
 ++/* SPDX-License-Identifier: GPL-2.0-only */
 ++/*
 ++ * gs101-PCIe, Kanal 1 (WLAN): gemeinsame Struktur von pcie-gs101-drv.c und
@@ -859,6 +909,7 @@ index 008bb1b74d..75a314c66b 100644
 ++	struct dentry *debugfs;
 ++
 ++	struct mutex lock;		/* state; debugfs liest Register nur im Zustand „an“ */
+++	raw_spinlock_t cfg_lock;	/* Root-Port-Konfigzugriffe gegen Zustandswechsel (C.2); unter pci_lock */
 ++	enum gs101_pcie_state state;	/* der IRQ liest es mit READ_ONCE */
 ++	bool powered;			/* Regler, Isolation, Takte an */
 ++
@@ -892,6 +943,7 @@ index 008bb1b74d..75a314c66b 100644
 ++int gs101_pcie_compat_init(struct gs101_pcie *p);	/* Probe, vor dw_pcie_host_init() */
 ++void gs101_pcie_compat_attach(struct gs101_pcie *p);	/* Probe, nach dw_pcie_host_init() */
 ++void gs101_pcie_compat_detach(struct gs101_pcie *p);	/* Remove, vor dw_pcie_host_deinit() */
+++void gs101_pcie_compat_release(struct gs101_pcie *p);	/* Remove, nach dw_pcie_host_deinit() */
 ++void gs101_pcie_event_raise(struct gs101_pcie *p, u32 event);	/* aus dem IRQ */
 ++
 ++#endif
@@ -992,7 +1044,7 @@ index 008bb1b74d..75a314c66b 100644
 ++};
  +#endif
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index 6cc3ff842a..9c9921be54 100644
+index 6cc3ff842a..f345a12305 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@
@@ -1013,7 +1065,7 @@ index 6cc3ff842a..9c9921be54 100644
  786b4c1a9bc891d2e28b83a9f65d79385d155f41cb5c74965b49ef3ba3f03dc6a2ae8cdfd3450f0d992886663b6d6e550e41c66963bcbf60497be0a6b16cade2  0009-pmdomain-gs101.patch
  d280ed6dd2981af20ebedd05a9de6f50e8803e69b96a129315b600786ee6e1c32149ad60b974830fc2d7095dcc1352b70867c5e72068a3202b0b140cbaf66b39  0010-clk-gs101-cmu-dpu-pm.patch
 -3a5b9c0a66fc2d39d40265b4a52580cfcab6757c2dfa50c2469cb23c5d53878a6123165e4bde63c12a75cdb16c961295e2f155a28b5b43a873dcd12ea7efcc93  0011-pci-gs101.patch
-+24cdbf4d89e9e8da601afa7b018068c85770a8c69d1f118c4e70cadf521ce7835780cffe51e033e13055866ff2cb31b8d9528113b5c3651dcfb67cadfbe698b0  0011-pci-gs101.patch
++86abae96f6f6708d9a01aab5faa89415fab83744cb1b776cd1209d5b03d55e641c02750e86ead59de3654f73911fc865936419566a9fe5b116ca1bc23ceab492  0011-pci-gs101.patch
  "
 -- 
 2.55.0

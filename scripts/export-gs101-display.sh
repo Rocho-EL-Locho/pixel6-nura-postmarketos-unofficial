@@ -29,7 +29,7 @@ out 0008-dts-gs101-display.patch "arm64: dts: gs101: Anzeigekette, Panel, Energi
 	arch/arm64/boot/dts
 out 0009-pmdomain-gs101.patch "pmdomain: samsung: gs101 mit TZPC-SMC (Linaro-Serie v8 von André Draszik, Patches 5–10)" \
 	drivers/pmdomain
-out 0010-clk-gs101-cmu-dpu-pm.patch "clk: samsung: gs101: CMU_DPU mit Runtime-PM (Phase 5d.2)" \
+out 0010-clk-gs101-cmu-dpu-pm.patch "clk: samsung: gs101: CMU_DPU mit Runtime-PM (Phase 5d.2), APM-Mux-Felder wie CAL (Phase C.3)" \
 	drivers/clk/samsung
 out 0011-pci-gs101.patch "PCI: gs101: PCIe-Kanal 1 (WLAN), DesignWare-Glue (Phase C.1)" \
 	drivers/pci/controller/dwc include/linux/exynos-pci-ctrl.h include/linux/exynos-pci-noti.h

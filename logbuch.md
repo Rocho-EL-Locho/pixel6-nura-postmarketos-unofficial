@@ -587,3 +587,12 @@ Format je Eintrag:
 - **19:58:** Handy vom USB getrennt (Nutzer), weiter über WLAN (`192.0.2.1`, Host-Schlüssel = USB-Schlüssel geprüft). Wurzelverzeichnis nach `/opt/android-gnss` (21 MB). **Start von `lhd` in der Chroot von der Claude-Code-Freigabe blockiert** („Code from External“: proprietäre Android-Programme als root) → Entscheidung beim Nutzer. Bericht `docs/gps/2026-10-14-gps-spike.md`, Werkzeug `scripts/android-mkroot.py`.
 - **20:00–20:10 (Nutzer: […], WLAN):** `lhd` läuft in der Chroot (nach Verweis `libdl_android.so`), wartet aber auf den Dienstverwalter an `/dev/vndbinder`. Wurzelverzeichnis um `vndservicemanager`/`servicemanager` ergänzt (24 MB). `vndservicemanager` bricht ab: `Check failed: selinux_status_open(true) >= 0` (kein SELinux). Einmal `pkill` mit Suchbegriff im eigenen Befehl → eigene SSH-Sitzung beendet (keine Reste). Befunde im Spike-Bericht.
 - **20:20 Review-Fixes C.3 gebaut:** Kernel r54 (`ce92e1c97`), `firmware-google-oriole-bt` r1 (Name `BCM4389C1.google,gs101-oriole.hcd`), pmaports `a1f6b14eea`, Patches 62. Test per RAM-Boot steht aus (Handy nur per WLAN verbunden, fastboot braucht USB).
+
+## 2026-10-14 20:25 – C.3 Review-Fixes r54 im RAM (angekündigt)
+- **Vorhaben:** r54 + `firmware-google-oriole-bt` r1 per apk, Boot-Images holen, RAM-Boot r54; prüfen: Firmware-Name `BCM4389C1.google,gs101-oriole.hcd`, Download/Wartezeit, BD_ADDR über `public_addr`, Powered, Scan, Kopplung Pixel 10. Geflasht r53.
+- **Ergebnis r54 (20:13, RAM, `#55`):** Firmware `brcm/BCM4389C1.google,gs101-oriole.hcd`, Download 2,1 s, `BD_ADDR 00:11:22:33:44:55 from /chosen/config` (über `public_addr`), Powered, Kopplung Pixel 10 erhalten. Review-Fixes funktionieren.
+
+## 2026-10-14 20:15 – GPS G.0: SELinux im Kernel (Nutzer: […]), r55 angekündigt
+- **Änderung (nur Config, 17 Zeilen, per olddefconfig-Differenz ermittelt und gegengeprüft):** `SECURITY_NETWORK=y`, `SECURITY_SELINUX=y` (+ `DEVELOP`, ohne `BOOTPARAM`), `NETWORK_SECMARK=y`; `selinux` stand schon in `CONFIG_LSM`. Ohne geladene Richtlinie erlaubt SELinux alles; pmOS lädt keine.
+- **Vorbereitet:** `*service_contexts` (vendor/system) in `/opt/android-gnss`.
+- **Vorhaben:** r55 per apk, RAM-Boot; prüfen: Boot/Phosh/WLAN/BT unverändert, `/sys/fs/selinux` vorhanden; in der Chroot selinuxfs einhängen, `vndservicemanager` starten (Meldungen über `/dev/kmsg`), dann `lhd` unter strace.

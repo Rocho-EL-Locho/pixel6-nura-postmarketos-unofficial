@@ -1,7 +1,8 @@
 #!/bin/sh
 # Exportiert die gs101-Anzeige-Änderungen aus dem Kernel-Arbeitsbaum linux/
 # als pmaports-Patches 0006–0011 (Spec 5a, Abschnitt 4.1; 0009 Spec 5d, Abschnitt 3.1;
-# 0010 Spec 5d.2, Abschnitt 3.2; 0011 Spec C.1, Abschnitt 7, ab C.2 mit Kompatibilitätsschicht). Leere Patches
+# 0010 Spec 5d.2, Abschnitt 3.2 (+ APM-Mux C.3); 0011 Spec C.1, Abschnitt 7, ab C.2 mit Kompatibilitätsschicht;
+# 0012 Spec C.3, Bluetooth). Leere Patches
 # werden nicht geschrieben (abuild bricht an leeren Patches ab).
 set -eu
 R="$(cd "$(dirname "$0")/.." && pwd)"	# Repo-Wurzel (Baurechner ~/Projekte/Pixel6, x1 ~/Projekte/pixel6)
@@ -33,3 +34,5 @@ out 0010-clk-gs101-cmu-dpu-pm.patch "clk: samsung: gs101: CMU_DPU mit Runtime-PM
 	drivers/clk/samsung
 out 0011-pci-gs101.patch "PCI: gs101: PCIe-Kanal 1 (WLAN), DesignWare-Glue (Phase C.1)" \
 	drivers/pci/controller/dwc include/linux/exynos-pci-ctrl.h include/linux/exynos-pci-noti.h
+out 0012-bluetooth-bcm4389.patch "Bluetooth: hci_bcm/btbcm: BCM4389C1 (Pixel 6) – Fast Download, Normalmodus, BD_ADDR aus /chosen (Phase C.3)" \
+	drivers/bluetooth

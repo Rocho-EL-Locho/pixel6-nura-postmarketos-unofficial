@@ -23,7 +23,7 @@ Rahmen: privates Projekt, nichts wird upstream eingereicht (postmarketOS verbiet
 | 5d.2 | D – Anzeige stromlos: DPU/DISP bei Display aus | Treiber aus 5d.1, Init aller Blöcke seit 5c | erledigt: genpd + Runtime-PM (DECON/DPP/DSIM, CMU_DPU), CMU_DISP-Rückschreiben; S2MPU kein Hindernis; Domänen bei Display aus wirklich aus, ~20 Zyklen unter Last fehlerfrei; **Strom-Gewinn im Messrauschen** – Grundlage für Suspend | ✅ erledigt 2026-10-14 |
 | – | **Suspend (s2idle/deep)** | Anzeige-Domänen schaltbar, Gerätepaket sperrt Suspend | mittel bis hoch: Wecken (Power-Taste, USB, RTC), CMU-System-Sleep-Ops (Review 5d.2 M3), Modem/AOC-Verhalten | offen |
 | – | D – GPU-Domänen G3D/EMBEDDED_G3D per Runtime-PM; AOC, EH, HSI1 prüfen | in 5d.1 bewusst ausgelassen | mittel (EMBEDDED_G3D braucht PLL-Schritte in CMU_G3D) | offen |
-| 5e | D – 90 Hz, weitere Ebenen, ggf. SysMMU | – | mittel | offen |
+| 5e | D – 90 Hz, weitere Ebenen, ggf. SysMMU | – | mittel; geteilt in 5e.1 (90 Hz, wählbar, nahtlos), 5e.2 Ebenen, 5e.3 SysMMU – Vorarbeit `docs/phase5/2026-10-14-phase5e1-90hz-notizen.md` | offen (zurückgestellt zugunsten C) |
 | – | **E – Audio, Kamera, Sensoren** | unbekannt | schwer bis sehr schwer | offen |
 | – | **F – Telefonie/Mobilfunk** (Exynos-Modem) | – | sehr wahrscheinlich nicht machbar; Fernziel ohne Versprechen | offen |
 

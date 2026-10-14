@@ -429,3 +429,9 @@ Format je Eintrag:
 - **r29 (RAM, `#30`):** Bild beim Start normal, 3× Aus/An (Nutzer: Bild normal) → DECON Inits 4 / Stopps 5, Domäne an 4 / aus 5, CMU_DISP 4× zurückgeschrieben, 0 Fehler, `dpu`/`disp` off bei Display aus.
 - **Befehl (Freigabe „ja, flash r29“):** Slot a, `fastboot flash boot_a` (`8a5ccd7a…`) + `vendor_boot_a` (`000b357d…`), `fastboot reboot` → `#30-postmarketOS`, `card1-DSI-1`, DECON `übernommen`, 13 Domänen off, `dpu`/`disp` on (Display an), keine Modulfehler.
 - **Stand:** r29 geflasht. Phase 5d (5d.1 + 5d.2) abgeschlossen.
+
+## 2026-10-14 08:20–08:45 – Roadmap C (WLAN/BT): Machbarkeits-Spike (nur lesend)
+- **Vorher:** Phase 5e.1 (90 Hz) im Brainstorming begonnen, auf Wunsch des Nutzers zurückgestellt; Befunde in `docs/phase5/2026-10-14-phase5e1-90hz-notizen.md`.
+- **Gerät (r29, `#30`, ohne root, nur lesend):** Regler `vdd085_pcie1`/`vdd18_pcie1` (und pcie0) `disabled`, keine PCI-Geräte (`/sys/bus/pci` vorhanden). Keine Schreibzugriffe.
+- **Quellen:** Android `soc/gs` + `devices/gs101` (android-gs-raviole-6.1-android16), `bcmdhd/bcm4389`, nach `quellen/` geklont; Stock-`vendor.img` per `debugfs` gelesen, WLAN/BT-Firmware nach `stock/fw-wlan-bt/`.
+- **Ergebnis:** BCM4389 C1 an PCIe1 (HSI2), BT über APM-USI1-UART; Mainline hat Takte/Pinctrl/Regler/PMU-SMC/DWC, aber keinen gs101-PCIe-Treiber; pmaports-MR !9368 zeigt WLAN auf dem Pixel 6a mit Downstream-Code. Bericht `docs/wlan/2026-10-14-wlan-spike.md`.

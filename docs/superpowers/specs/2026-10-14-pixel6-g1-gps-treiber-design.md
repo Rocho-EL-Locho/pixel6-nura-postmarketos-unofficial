@@ -1,5 +1,6 @@
 # Pixel 6 – Phase G.1: GPS-Kerneltreiber (Design)
 
+**Umsetzung: erledigt (2026-10-14), Kernel r58 geflasht – Treiber, DT mit GPIO-CS, lhd lädt den Patch (ESW:READY).**
 Stand 2026-10-14 · Roadmap G (GPS) · nach Spike G.0 (`docs/gps/2026-10-14-gps-spike.md`): Userspace (`lhd`/`gpsd`) läuft in der bionic-Chroot, es fehlt der Treiber.
 
 ## 1. Ziel

@@ -39,9 +39,10 @@ Vorgeschichte: Spike `docs/wlan/2026-10-14-c2-brcmfmac-spike.md` (brcmfmac verwo
 - **Bereitstellung:** deterministischer `git archive --format=tar.gz`-Tarball dieses Commits als
   lokale Quelle im Kernel-Paketverzeichnis (googlesource-Archive liefern bei jedem Abruf eine
   andere Prüfsumme). Lokale Kopie unter `quellen/bcmdhd4389-a17/` (gitignored).
-- **Bau:** Unterpaket **`linux-postmarketos-gs101-bcmdhd`** des Kernelpakets; `build()` baut nach
-  dem Kernel `make -C $builddir M=<bcmdhd> modules` → `bcmdhd4389.ko` nach
-  `/lib/modules/<ver>/extra/`. Kernel und Modul entstehen immer gemeinsam.
+- **Bau:** im Kernelpaket selbst (kein Unterpaket, damit `modules.dep` immer zum Modul passt):
+  `build()` baut nach dem Kernel `make -C $builddir M=<bcmdhd> modules`, `package()` installiert
+  mit `modules_install` (inkl. `depmod`) → `bcmdhd4389.ko` unter `/usr/lib/modules/<ver>/extra/`.
+  Kernel und Modul entstehen und kommen immer gemeinsam.
 - **Eigener Patch auf bcmdhd** (`0001-bcmdhd-…` im Paket): Build-Schalter (3.2), Anpassungen an
   Kernel 7.3, Strom über die Kompatibilitätsschicht (3.4). Kein `-Werror`.
 - **Kernel-Config:** `BRCMFMAC` aus (Spike entfernt), `CFG80211=m` bleibt.
@@ -59,7 +60,8 @@ Vorgeschichte: Spike `docs/wlan/2026-10-14-c2-brcmfmac-spike.md` (brcmfmac verwo
 
 ### 3.3 Kompatibilitätsschicht in `pcie-gs101`
 
-bcmdhd ruft sieben Funktionen des Samsung-RC-Treibers. `pcie-gs101` stellt sie in einer neuen
+bcmdhd ruft sechs Funktionen des Samsung-RC-Treibers (`exynos_pcie_register_dump` nur mit
+`EXYNOS_PCIE_DEBUG`, aus). `pcie-gs101` stellt sie in einer neuen
 Datei **`pcie-gs101-exynos.c`** bereit (`EXPORT_SYMBOL_GPL`), Prototypen wie in Googles
 `include/linux/exynos-pci-noti.h` und `exynos-pci-ctrl.h` (beide Header kommen in den Kernelbaum;
 in `exynos-pci-ctrl.h` wird die Bedingung `IS_ENABLED(CONFIG_PCI_EXYNOS_GS)` durch
@@ -68,16 +70,20 @@ Kanal `ch` = 1 ist unsere einzige Instanz; andere Kanäle → `-ENODEV`.
 
 | Funktion | Verhalten |
 |---|---|
-| `exynos_pcie_pm_resume(ch)` | Ist der Controller aus: Regler an, Link aufbauen (C.1-Ablauf `host_init`), Bus neu scannen → Endgerät erscheint. Ist er an: nichts tun, 0. |
-| `exynos_pcie_pm_suspend(ch)` | Geräte unter dem Root-Port entfernen, Link aus, Regler aus (C.1-Ablauf `host_deinit`). Schon aus: 0. |
+| `exynos_pcie_pm_resume(ch)` | Ist der Controller aus: Strom an, Link aufbauen (C.1-Abläufe `power_on`, `core_up`, `dw_pcie_setup_rc`, `start_link`, `post_init`), Root-Port-Konfiguration wiederherstellen. Gibt es kein Endgerät auf Bus 1: Bus neu scannen. Ist alles an: 0. |
+| `exynos_pcie_pm_suspend(ch)` | Root-Port-Konfiguration sichern, Link aus, Strom aus (C.1-Ablauf `link_off`). Das Endgerät bleibt bestehen, wenn ein Treiber gebunden ist (bcmdhd stellt seine Konfiguration selbst wieder her); ohne Treiber (nach `rmmod`) wird es entfernt. Schon aus: nur diese Prüfung. |
 | `exynos_pcie_l1_exit(ch)` | 0 (kein ASPM/L1SS). |
 | `exynos_pcie_rc_l1ss_ctrl(enable, id, ch)` | ohne Wirkung (kein L1SS). |
 | `exynos_pcie_register_event(reg)` / `_deregister_event(reg)` | genau ein Abonnent; Ereignisse `LINKDOWN` (IRQ1 Link-Abbruch) und `CPL_TIMEOUT` (IRQ2) werden per Workqueue an dessen Rückruf gemeldet. |
-| `exynos_pcie_register_dump(ch)` | ELBI/PCS/PHY-Status ins Kernel-Log (wie debugfs `regs`). |
 
-- An/Aus läuft über **dieselben Abläufe wie unbind/bind in C.1**, ausgeführt in einer eigenen
-  Workqueue mit Warten auf Abschluss und unter einer Sperre – so kann bcmdhd sie auch aus
-  Pfaden aufrufen, die selbst an einem PCI-Gerät unter unserem Bus hängen, ohne Verklemmung.
+- **Semantik wie Samsungs `exynos_pcie_rc_poweron/poweroff`** (Android): bcmdhd lädt die
+  Firmware erst bei „wlan0 up“ (`ENABLE_INSMOD_NO_FW_LOAD`) und schaltet bei „down“ über
+  `pm_suspend` ab, bei „up“ über `pm_resume` an – das PCI-Gerät bleibt dabei bestehen.
+- Aufruf direkt (kein Workqueue-Umweg) unter einer Sperre des Treibers; die Abläufe nutzen keine
+  `devm`-Neuzuteilung (anders als unbind/bind), daher beliebig oft wiederholbar. Entfernen des
+  Endgeräts nur ohne gebundenen Treiber, also nie aus dessen eigenem Kontext.
+- Zusätzlich debugfs `pcie-gs101/wlan` (`aus`/`an`) ruft dieselben Funktionen – zum Testen ohne
+  bcmdhd.
 - Zustandslogik (an/aus, idempotent, Abonnent) als reine Funktionen in `pcie-gs101-seq.c`,
   KUnit-getestet; die Hardware-Aufrufe bleiben im Treiber.
 - C.1-Verhalten ohne bcmdhd bleibt gleich (Ab Boot an).
@@ -89,8 +95,8 @@ Kanal `ch` = 1 ist unsere einzige Instanz; andere Kanäle → `-ENODEV`.
   ohne `wl_reg_on`/`wl_host_wake`.
 - bcmdhd-Patch in `dhd_custom_google.c`: `dhd_wlan_init_gpio()` akzeptiert fehlendes
   `wl_reg_on`; `dhd_wlan_power(1)` tut nichts (Strom kommt mit `pm_resume` über
-  `set_carddetect(1)`), `dhd_wlan_power(0)` ruft `exynos_pcie_pm_suspend(ch)`. Damit ist der Chip
-  nach `rmmod` stromlos und nach `modprobe` frisch gestartet.
+  `set_carddetect(1)` bzw. `dhd_plat_pcie_resume`), `dhd_wlan_power(0)` ruft
+  `exynos_pcie_pm_suspend(ch)`. Damit ist der Chip bei „wlan0 down“ und nach `rmmod` stromlos.
 
 ### 3.5 Firmware, NVRAM, MAC, Netzwerk
 
@@ -126,8 +132,10 @@ Rückfall auf 32 Bit (ein Schalter im bcmdhd-Patch) und S2MPU-Untersuchung als e
 ## 5. Tests und Abnahme
 
 **Ohne Gerät**
-- KUnit (arm64-QEMU, wie C.1): Zustandslogik der Kompatibilitätsschicht – resume/suspend
-  idempotent, falscher Kanal, Abonnent an/ab, Ereignis ohne Abonnent; vorhandene C.1-Tests grün.
+- KUnit (arm64-QEMU, wie C.1): Zustandslogik der Kompatibilitätsschicht – Aktion für
+  resume/suspend je Zustand (an/aus, Endgerät da/weg, Treiber gebunden), falscher Kanal,
+  Abonnent an/ab/fremd, Ereignisfilter; vorhandene C.1-Tests grün.
+- Gerät ohne bcmdhd: debugfs `wlan` 10× aus/an – Link, Regler, Endgerät wie erwartet.
 - Bau von Kernel + `bcmdhd4389.ko` ohne Fehler; Warnungen in `pcie-gs101` keine.
 
 **Auf dem Gerät (RAM-Boot, dann Flashen nach Freigabe)**
@@ -137,7 +145,8 @@ Rückfall auf 32 Bit (ein Schalter im bcmdhd-Patch) und S2MPU-Untersuchung als e
 4. **Datenverkehr:** 100-MB-Download ohne Abbruch, Durchsatz notiert; Firefox lädt Seiten;
    10 min Dauerverkehr ohne Firmware-Trap.
 5. WPA3-SAE und Firmen-WLAN, soweit Netze verfügbar (sonst als offen vermerkt).
-6. 10× `rmmod`/`modprobe`: jedes Mal `wlan0` zurück, Verbindung wieder da, Regler nach `rmmod` aus.
+6. 10× „WLAN aus/an“ (NetworkManager bzw. `ip link set wlan0 down/up`) und 10× `rmmod`/`modprobe`:
+   jedes Mal Verbindung wieder da; im Aus-Zustand Link aus und Regler aus.
 7. Strom: verbunden im Leerlauf, Display aus (wie bisherige Messungen).
 8. Rückschritte: Display an/aus, UFS-Lesen/Schreiben, Neustart (A/B-Merker), Ausschalten.
 
@@ -146,8 +155,9 @@ Rückfall auf 32 Bit (ein Schalter im bcmdhd-Patch) und S2MPU-Untersuchung als e
 - **Portierung auf 7.3:** 6.18-Stand ist nah, einzelne API-Änderungen (cfg80211, netdev, timer)
   sind wahrscheinlich – im Patch, je Fehler ein Ruling.
 - **36-Bit-DMA/S2MPU:** siehe 3.6.
-- **Aufrufkontexte der Kompatibilitätsschicht:** bcmdhd ruft `pm_resume/suspend` aus Probe/Remove
-  und Fehlerpfaden – daher Workqueue + Warten (3.3).
+- **Aufrufkontexte der Kompatibilitätsschicht:** bcmdhd ruft `pm_resume/suspend` aus
+  `dhd_open/stop` (unter RTNL), Probe/Remove und Fehlerpfaden – die Abläufe dürfen daher keine
+  PCI-Gerätesperre des Endgeräts nehmen (Entfernen nur ohne gebundenen Treiber, 3.3).
 - **Firmware-Rechte:** Blobs nur privat, nicht in öffentliche Repos (Paket bleibt lokal).
 - **Rootfs/Kernel-Gleichstand:** Modul liegt im Kernelpaket-Unterpaket – immer zusammen
   installieren und booten.

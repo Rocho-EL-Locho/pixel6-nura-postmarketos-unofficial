@@ -1,7 +1,7 @@
 # Pixel 6 (google-oriole) – Phase C.1: PCIe-Link zum WLAN-Chip
 
 Datum: 2026-10-14
-Status: Entwurf zur Durchsicht
+Status: vom Nutzer abgenommen (2026-10-14); Ergänzungen aus dem Planen in Abschnitt 7
 Vorgänger: Spike `docs/wlan/2026-10-14-wlan-spike.md` (Roadmap C machbar; Schnitt C.1 PCIe-Link, C.2 WLAN-Treiber, C.3 Bluetooth)
 Grundlagen: Android `kernel/google-modules/soc/gs` (`drivers/pci/controller/dwc-whi/pcie-exynos-rc.c`, `pcie-exynos-gs101-rc-cal.c`) und `kernel/devices/google/gs101` (`gs101-pcie.dtsi`, `gs101-common.dtsi`, `gs101-pmic.dtsi`), Zweig android-gs-raviole-6.1-android16, lokal unter `quellen/`; pmaports-MR !9368 (`quellen/mr9368/`); Vorab-Tests 2026-10-14 (Logbuch 09:10, `docs/wlan/2026-10-14-vorab-c1/`)
 
@@ -143,3 +143,19 @@ Mit Aufzeichnungs-Regmap (wie 5b/5c):
 ## 6. Umsetzung
 
 Ablauf wie 5a–5d: Plan (writing-plans), Code und KUnit auf dem Baurechner (`linux-kunit`), Kernel-Commit im Baum `linux/`, Export als pmaports-Patches 0011 (Treiber) + 0012 (DT) per neuem Skript `scripts/export-gs101-pcie.sh`, pkgrel hoch, `pmbootstrap build --lax`, RAM-Boot, Abnahme, Ledger `docs/wlan/2026-10-14-c1-ledger.md`, Review mit frischem Kontext, Flashen nach Freigabe.
+
+## 7. Ergänzungen beim Planen (2026-10-14, Spike-Patch `docs/wlan/2026-10-14-c1-spike.patch`)
+
+Beim Schreiben und Prüfen des Codes (KUnit 6/6 mit Gegenprobe, W=1 und dtb ohne Warnung, checkpatch ohne Befund) ergaben sich diese Abweichungen von den Abschnitten 3–6:
+
+1. **Dateien/Modul:** Glue heißt `pcie-gs101-drv.c`, das Modul `pcie-gs101` (Blacklist-Name `pcie_gs101`) – Kbuild erlaubt kein Objekt mit dem Namen des Moduls. Die PHY-Tabellen stehen in `pcie-gs101-cal.c`, **erzeugt** von `scripts/gen-pcie-gs101-cal.py` aus Googles CAL (streng: unbekannte Zeilen brechen ab); `pcie-gs101-seq.c` enthält nur Ausführer und Helfer.
+2. **Patches:** Die DT-Knoten kommen in den bestehenden Patch **0008** (statt eines eigenen 0012: dieselben zwei Dateien hätten ein Hilfs-Tag und Sonderlogik im Export gebraucht). Neu ist nur **0011-pci-gs101.patch** (`drivers/pci/controller/dwc`), Export im bestehenden `scripts/export-gs101-display.sh`.
+3. **Wiederholung auch bei zu niedriger Geschwindigkeit** (Android `establish_link`, zweite Prüfung): L0 erreicht, aber LNKSTA langsamer als `max-link-speed` → erneut; nach dem zehnten Versuch wird der langsamere Link genommen (Android meldet es nur). KUnit deckt das ab.
+4. **ASPM:** Kernel 7.3 schaltet auf DT-Plattformen L0s/L1 von selbst ein (`pcie_aspm_override_default_link_state`). Damit C.1 wirklich ohne ASPM läuft, meldet der Root-Port in LNKCAP keine ASPM-Unterstützung (`PCI_EXP_LNKCAP_ASPMS` gelöscht); L1SS blendet der DW-Kern ohnehin aus (`l1ss_support` = 0).
+5. **MSI:** ein leeres `msi_init` – sonst nähme der DW-Kern die einzige (mit INTx geteilte) SPI als iMSI-RX-Leitung.
+6. **IRQ erst nach `core_up` anfordern** (in `host_init`), weil dann die ELBI-Freigaben gelöscht sind; beim Link-Aus erst Freigaben löschen und `synchronize_irq`, dann Zustand „aus“. Sonst könnte ein vom Bootloader hinterlassener Pegel während der 200 ms WL_REG_ON-Verzögerung als unbehandelt gelten.
+7. **Zustand „fehler“ entfällt:** Scheitert der Aufbau, bricht der Probe ab und debugfs verschwindet mit; es bleiben „aus“/„an“.
+8. **Link-Timeout in 7.3 ist fatal** (`dw_pcie_host_init` bricht bei `-ETIMEDOUT` ab): Die Wiederholungen laufen deshalb vollständig in `start_link` (inkl. erneutem `dw_pcie_setup_rc`).
+9. **Abnahme 9:** `dt-validate` ist auf dem Baurechner nicht installiert → statt `dtbs_check` gilt „dtb mit W=1 ohne Warnung“.
+10. Erwartbare, harmlose Meldung beim Probe: `Invalid eDMA IRQs found` (DW-Kern findet ggf. eDMA ohne „dma“-IRQ; nicht fatal).
+

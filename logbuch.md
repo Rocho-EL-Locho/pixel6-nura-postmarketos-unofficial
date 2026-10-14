@@ -577,3 +577,5 @@ Format je Eintrag:
 - **Vorhaben:** r52-Kernel (geflasht) + neue DTB im RAM; prüfen: Setup ohne Timeout, btmon zeigt `0xfc18` 3000000 ok, Scan, Verbindung Pixel 10. Parallel Bau r53 (gleiche DT, Patchköpfe mit neuer Adresse).
 - **Ergebnis (19:45, RAM: r52-Kernel + DTB `3132f2c2…`):** Setup fehlerfrei, Download 2,1 s (vorher 3,6 s), `dout_apm_usi1_uart` 196,608 MHz; btmon: `Broadcom Update UART Baud Rate` **3000000 → Success** (vor Download und nach Launch); Scan 57 Geräte; Kopplung Pixel 10 erhalten.
 - **r53** gebaut (pmaports `a818c22a43`, Patch 0061; Patchköpfe 0006–0012 jetzt mit `user@example.org`), per apk installiert, Boot-Images `96a7d39f…`/`70641311…`, DTB darin = getestete DTB. Rootfs r53, geflasht r52 → Flashen von r53 steht an (Freigabe).
+- **Freigabe Nutzer (19:50): […] → `fastboot flash boot_a` (`96a7d39f…`) + `vendor_boot_a` (`70641311…`).
+- **19:47 geflasht r53** (OKAY), `#54`: Bluetooth automatisch (Baseline 0395, BD_ADDR, Powered, Pixel 10 gekoppelt), WLAN verbunden, A/B-Merker ok. **Stand: r53 geflasht (3 Mbaud), Gerät r11.**

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Exportiert die gs101-Anzeige-Änderungen aus dem Kernel-Arbeitsbaum linux/
 # als pmaports-Patches 0006–0011 (Spec 5a, Abschnitt 4.1; 0009 Spec 5d, Abschnitt 3.1;
-# 0010 Spec 5d.2, Abschnitt 3.2; 0011 Spec C.1, Abschnitt 7). Leere Patches
+# 0010 Spec 5d.2, Abschnitt 3.2; 0011 Spec C.1, Abschnitt 7, ab C.2 mit Kompatibilitätsschicht). Leere Patches
 # werden nicht geschrieben (abuild bricht an leeren Patches ab).
 set -eu
 R="$(cd "$(dirname "$0")/.." && pwd)"	# Repo-Wurzel (Baurechner ~/Projekte/Pixel6, x1 ~/Projekte/pixel6)
@@ -32,4 +32,4 @@ out 0009-pmdomain-gs101.patch "pmdomain: samsung: gs101 mit TZPC-SMC (Linaro-Ser
 out 0010-clk-gs101-cmu-dpu-pm.patch "clk: samsung: gs101: CMU_DPU mit Runtime-PM (Phase 5d.2)" \
 	drivers/clk/samsung
 out 0011-pci-gs101.patch "PCI: gs101: PCIe-Kanal 1 (WLAN), DesignWare-Glue (Phase C.1)" \
-	drivers/pci/controller/dwc
+	drivers/pci/controller/dwc include/linux/exynos-pci-ctrl.h include/linux/exynos-pci-noti.h

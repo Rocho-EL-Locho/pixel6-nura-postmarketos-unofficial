@@ -571,3 +571,9 @@ Format je Eintrag:
 - **Risiko:** gering (r52 im RAM erprobt); Rückweg RAM-Boot r52/r49.
 - **19:39 geflasht:** `fastboot flash boot_a`/`vendor_boot_a` (r52) OKAY, `fastboot reboot` → `#53`, Bluetooth automatisch (Firmware Baseline 0395, BD_ADDR, Powered, Kopplung Pixel 10 erhalten), WLAN verbunden, A/B-Merker `status=0/SUCCESS`.
 - **Gerätepaket r11** (pmaports `4175a835a0`, Patch 0060): Abhängigkeiten `firmware-google-oriole-bt`, `pipewire-spa-bluez`; installiert, Boot-Images bitgleich mit dem geflashten r52. **Stand: r52 geflasht, Gerät r11, WLAN + Bluetooth im Alltag nutzbar.**
+
+## 2026-10-14 19:50 – C.3: 3 Mbaud (Nutzer: […]), DTB-Test im RAM (angekündigt)
+- **Änderung (Kernel `63cfa1153`, nur DT):** `max-speed` 3000000, USI1-UART-Takt 196,608 MHz (÷2 wie Bootloader; Samsung-Teiler `floor(Takt/Baud)`/16 → 3 Mbaud +0,8 %, 4 Mbaud +0,3 %, 98,304 MHz hätte +2,4 %).
+- **Vorhaben:** r52-Kernel (geflasht) + neue DTB im RAM; prüfen: Setup ohne Timeout, btmon zeigt `0xfc18` 3000000 ok, Scan, Verbindung Pixel 10. Parallel Bau r53 (gleiche DT, Patchköpfe mit neuer Adresse).
+- **Ergebnis (19:45, RAM: r52-Kernel + DTB `3132f2c2…`):** Setup fehlerfrei, Download 2,1 s (vorher 3,6 s), `dout_apm_usi1_uart` 196,608 MHz; btmon: `Broadcom Update UART Baud Rate` **3000000 → Success** (vor Download und nach Launch); Scan 57 Geräte; Kopplung Pixel 10 erhalten.
+- **r53** gebaut (pmaports `a818c22a43`, Patch 0061; Patchköpfe 0006–0012 jetzt mit `user@example.org`), per apk installiert, Boot-Images `96a7d39f…`/`70641311…`, DTB darin = getestete DTB. Rootfs r53, geflasht r52 → Flashen von r53 steht an (Freigabe).

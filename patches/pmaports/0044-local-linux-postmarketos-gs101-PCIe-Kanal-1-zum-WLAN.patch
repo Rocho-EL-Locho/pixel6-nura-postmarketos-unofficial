@@ -1,7 +1,7 @@
 From e2d82e0b2a1a0636377720456893fcc26a832368 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 44/60] local: linux-postmarketos-gs101: PCIe-Kanal 1 zum
+Subject: [PATCH 44/61] local: linux-postmarketos-gs101: PCIe-Kanal 1 zum
  WLAN-Chip (Treiber pcie-gs101, DT, CONFIG_PCIE_GS101=m), pkgrel 30
 
 ---

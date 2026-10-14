@@ -1,1 +1,29 @@
-Bluetooth monitor ver 5.87
+# btmon-Mitschnitt r50 (2026-10-14 19:20), Treiber per unbind/bind neu gestartet (gekürzt übernommen aus der Sitzung)
+= New Index: 00:00:00:00:00:00 (Primary,UART,hci0)              [hci0] 2.511275
+= Open Index: 00:00:00:00:00:00                                 [hci0] 2.511443
+< HCI Command: Broadcom Update UART... (0x3f|0x0018) plen 6  #1 [hci0] 2.511846
+        Explicit baud rate: 1536000 Mbps
+> HCI Event: Command Complete (0x0e) plen 4                  #2 [hci0] 2.519910
+      Broadcom Update UART Baud Rate (0x3f|0x0018) ncmd 1  Status: Success (0x00)
+< HCI Command: Reset (0x03|0x0003) plen 0                    #3 [hci0] 2.520512
+> HCI Event: Command Complete (0x0e) plen 4                  #4 [hci0] 2.524662   Status: Success
+< HCI Command: Read Local Version In.. (0x04|0x0001) plen 0  #5 [hci0] 2.630739
+> HCI Event: Command Complete (0x0e) plen 12                 #6 [hci0] 2.631298
+        HCI version: Bluetooth 5.1 (0x0a) - Revision 8192 (0x2000)
+        LMP version: Bluetooth 5.1 (0x0a) - Subversion 25097 (0x6209)
+        Manufacturer: Broadcom Corporation (15)  Firmware: 003.002.009 Build: 0000
+< HCI Command: Broadcom Read Verbose.. (0x3f|0x0079) plen 0  #7 [hci0] 2.632156
+> HCI Event: Command Complete (0x0e) plen 10                 #8 [hci0] 2.632549
+        Chip ID: 170 (0xaa)  Build target: Invalid (254)  Build baseline: 9999 (0x270f)
+< HCI Command: Broadcom Read Control.. (0x3f|0x006e) plen 0  #9 [hci0] 2.632726
+> HCI Event: Command Complete (0x0e) plen 12                #10   Features: 0x0f
+< HCI Command: Read Local Name (0x03|0x0014) plen 0         #11 [hci0] 2.633221
+> HCI Event: Command Complete (0x0e) plen 252               #12   Name: BCM4389C1
+< HCI Command: Broadcom Download Mi.. (0x3f|0x002e) plen 0  #13 [hci0] 2.638883
+> HCI Event: Command Complete (0x0e) plen 4                 #14 [hci0] 2.639213   Status: Success
+< HCI Command: Broadcom Write RAM (0x3f|0x004c) plen 8      #15 [hci0] 2.694689
+        Address: 0x002c23e8   99 92 02 00
+  (keine Antwort)
+< HCI Command: Broadcom Update UART.. (0x3f|0x0018) plen 6  #16 [hci0] 4.703217
+< HCI Command: Reset (0x03|0x0003) plen 0                   #17 [hci0] 6.718792
+= Close Index: 00:00:00:00:00:00                                [hci0] 8.734857

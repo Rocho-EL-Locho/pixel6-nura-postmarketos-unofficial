@@ -1,7 +1,7 @@
-From b50ca5090989236a5caf347aef43b9c106c5a28e Mon Sep 17 00:00:00 2001
+From f085f0c4a74b6ede7aaea8280a9eb46aee47303b Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 00:00:00 +0000
-Subject: [PATCH 38/43] local: linux-postmarketos-gs101: gs101-drm
+Subject: [PATCH 38/44] local: linux-postmarketos-gs101: gs101-drm
  DECON/DSC/DPP-Reset und -Init bei Aus/An (5c), pkgrel 24
 
 ---
@@ -1917,5 +1917,5 @@ index 647031e9e2..85195886fd 100644
  88a1e9f8c984556200553314efb5fe4665ebd7b15d3250efa911d1ca5f9e3a20ff585c27c3ca36ad50487a79b48b1a8a8f316bccf3cc118fb077d85d32c3c3ef  0008-dts-gs101-display.patch
  "
 -- 
-2.56.0
+2.55.0
 

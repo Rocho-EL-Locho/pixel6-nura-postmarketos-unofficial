@@ -1,7 +1,7 @@
-From ef66b9965016709285fc0c8dd0d8d10b5d5bd538 Mon Sep 17 00:00:00 2001
+From 2b89d9452515fd3e59fece81a0b9c6405ce7721b Mon Sep 17 00:00:00 2001
 From: Lukas Timmermann <foss@timmermann.space>
 Date: Sun, 11 Oct 2026 00:00:00 +0000
-Subject: [PATCH 09/43] linux-postmarketos-gs101: Update kernel kconfig
+Subject: [PATCH 09/44] linux-postmarketos-gs101: Update kernel kconfig
 
 Update the kernel configuration to pass Nuras kconfig requirements.
 
@@ -314,5 +314,5 @@ index 8a0baf9247..d3b826f382 100644
  # CONFIG_CORESIGHT is not set
  # end of arm64 Debugging
 -- 
-2.56.0
+2.55.0
 

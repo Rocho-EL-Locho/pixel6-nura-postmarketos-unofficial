@@ -1,7 +1,7 @@
-From 401356979bbb51a6b824401701ae53bc19b2677e Mon Sep 17 00:00:00 2001
+From fb6d995ba593012874e15297c447ffca3ee48c78 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 12 Oct 2026 00:00:00 +0000
-Subject: [PATCH 14/43] local: linux-postmarketos-gs101: panfrost Mali-G78
+Subject: [PATCH 14/44] local: linux-postmarketos-gs101: panfrost Mali-G78
  (gs101) erkennen
 
 ---
@@ -95,5 +95,5 @@ index 3b1e8c676d..554abff522 100644
 +b49c6ad3b15ac25427495c30126001a304e9a7a87210474c604f897cf78165f52bebec69e847377d0b1c29a2fb571f7f9b88bf748a65b3d6adaf8be980be7f33  0001-drm-panfrost-add-Mali-G78.patch
  "
 -- 
-2.56.0
+2.55.0
 

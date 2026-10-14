@@ -1,7 +1,7 @@
-From b5ad518282ebcf8ebb1f09753b59df36e9d48b98 Mon Sep 17 00:00:00 2001
+From fcb1fa936e184ac74a43f25e0f76fadae3719722 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 00:00:00 +0000
-Subject: [PATCH 32/43] local: linux-postmarketos-gs101: s6e3fc3 Backlight
+Subject: [PATCH 32/44] local: linux-postmarketos-gs101: s6e3fc3 Backlight
  nicht an drm_panel koppeln, pkgrel 18
 
 ---
@@ -65,5 +65,5 @@ index dbb788c698..c04d6b94f9 100644
  bbb7f87f1f66f7da7666463253abdf5439f12b21fedbb28078b8ec3a307091cbd1891c493cc91af22ae80d04878bef60dd9f2697dd8fb21d223a809106d77b47  0008-dts-gs101-display.patch
  "
 -- 
-2.56.0
+2.55.0
 

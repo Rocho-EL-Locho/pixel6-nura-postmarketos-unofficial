@@ -1,7 +1,7 @@
-From e037cf667deb29c201e1ccf1d8a4d3037869d541 Mon Sep 17 00:00:00 2001
+From 148417587ff260851634689b69d7c3342506127f Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 00:00:00 +0000
-Subject: [PATCH 41/43] local: linux-postmarketos-gs101: Messhilfe pd-test
+Subject: [PATCH 41/44] local: linux-postmarketos-gs101: Messhilfe pd-test
  (Phase 5d.2, Vorab-Test 3), pkgrel 27
 
 ---
@@ -483,5 +483,5 @@ index c8683c7b9a..51fe4e0993 100644
  9183193ba0b0d807fbd0a18d70c3fc249da2c4bee8d794f43e1e7e70b9455df28e50df31cf489d19f76d83ecf27d80ac8d0e077174aca9200164d23388d7fc9e  0008-dts-gs101-display.patch
  786b4c1a9bc891d2e28b83a9f65d79385d155f41cb5c74965b49ef3ba3f03dc6a2ae8cdfd3450f0d992886663b6d6e550e41c66963bcbf60497be0a6b16cade2  0009-pmdomain-gs101.patch
 -- 
-2.56.0
+2.55.0
 

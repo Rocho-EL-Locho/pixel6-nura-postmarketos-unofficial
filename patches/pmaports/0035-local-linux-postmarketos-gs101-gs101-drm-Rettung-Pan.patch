@@ -1,7 +1,7 @@
-From 204aaa4bf121f3ca327f20cb0d86e1de77e8d97a Mon Sep 17 00:00:00 2001
+From b30480e146f8ad4cae96e184aa9085fc9a0e168e Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 00:00:00 +0000
-Subject: [PATCH 35/43] local: linux-postmarketos-gs101: gs101-drm Rettung,
+Subject: [PATCH 35/44] local: linux-postmarketos-gs101: gs101-drm Rettung,
  Panel-Diagnose (5b), pkgrel 21
 
 ---
@@ -414,5 +414,5 @@ index 056381f552..bd32f9152e 100644
  88a1e9f8c984556200553314efb5fe4665ebd7b15d3250efa911d1ca5f9e3a20ff585c27c3ca36ad50487a79b48b1a8a8f316bccf3cc118fb077d85d32c3c3ef  0008-dts-gs101-display.patch
  "
 -- 
-2.56.0
+2.55.0
 

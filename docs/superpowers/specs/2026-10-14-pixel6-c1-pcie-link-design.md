@@ -158,4 +158,6 @@ Beim Schreiben und Prüfen des Codes (KUnit 6/6 mit Gegenprobe, W=1 und dtb ohne
 8. **Link-Timeout in 7.3 ist fatal** (`dw_pcie_host_init` bricht bei `-ETIMEDOUT` ab): Die Wiederholungen laufen deshalb vollständig in `start_link` (inkl. erneutem `dw_pcie_setup_rc`).
 9. **Abnahme 9:** `dt-validate` ist auf dem Baurechner nicht installiert → statt `dtbs_check` gilt „dtb mit W=1 ohne Warnung“.
 10. Erwartbare, harmlose Meldung beim Probe: `Invalid eDMA IRQs found` (DW-Kern findet ggf. eDMA ohne „dma“-IRQ; nicht fatal).
+11. **Spec-Abgleich (Reviewer, 2026-10-14) – behoben:** (a) `p->pci.elbi_base` wird vor `dw_pcie_host_init` belegt, sonst fordert `dw_pcie_get_resources()` „elbi“ ein zweites Mal an (`-EBUSY`, Probe scheitert immer). (b) `post_init` quittiert erst alte ELBI-Statusbits (W1C, ELBI überlebt das Aus), setzt dann „an“ und gibt erst danach frei – sonst Interrupt-Sturm beim erneuten bind.
+12. **IRQ-Handler wie Android statt Spec 3.5:** Er quittiert alle Statusbits in IRQ0–2, auch INTx, und meldet `IRQ_HANDLED`, sobald eines gesetzt war (Android `exynos_pcie_rc_irq_handler`). Die INTx-Verarbeitung macht in C.2 der WLAN-Treiber auf derselben Leitung.
 

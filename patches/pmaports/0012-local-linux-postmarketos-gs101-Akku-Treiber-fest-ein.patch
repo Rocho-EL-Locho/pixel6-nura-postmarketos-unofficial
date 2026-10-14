@@ -1,7 +1,7 @@
-From 690c77d683577ee3ab523a7d4d319b3a6efc44b1 Mon Sep 17 00:00:00 2001
+From a3cb3e12466d2281e349370f43ddae89abe78852 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 12 Oct 2026 00:00:00 +0000
-Subject: [PATCH 12/43] local: linux-postmarketos-gs101: Akku-Treiber fest
+Subject: [PATCH 12/44] local: linux-postmarketos-gs101: Akku-Treiber fest
  einbauen (MAX17042/MAX77759-FG, MAX77759-Lader, TCPCI-Maxim)
 
 ---
@@ -54,5 +54,5 @@ index d3b826f382..2971f62819 100644
  # CONFIG_TYPEC_UCSI is not set
  CONFIG_TYPEC_TPS6598X=m
 -- 
-2.56.0
+2.55.0
 

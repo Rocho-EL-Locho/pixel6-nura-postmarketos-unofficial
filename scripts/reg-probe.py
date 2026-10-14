@@ -4,7 +4,8 @@
 # zeigt die letzte „LESE“-Zeile ohne folgendes „=“ das schuldige Register.
 # Phase 5d.2, Vorab-Messungen (Spec 5d, Abschnitt 6.2). Ausführen als root:
 #   sudo python3 ~/reg-probe.py ~/reg-probe.log BLOCK [BLOCK ...]
-# Blöcke: CMU_DISP, SYSREG_DISP, S2MPU_DPU0, S2MPU_DPU1, S2MPU_DPU2
+# Blöcke: CMU_DISP, SYSREG_DISP, S2MPU_DPU0, S2MPU_DPU1, S2MPU_DPU2,
+#         CMU_HSI2, S2MPU_HSI2 (C.1 Vorab-Test, 2026-10-14)
 # Nur Register, die laut Android-Quellen existieren und aus EL1 gelesen werden.
 import mmap
 import os
@@ -34,12 +35,29 @@ S2MPU = [
     ("INFO", 0x0064), ("STATUS", 0x0068),
 ]
 
+# CMU_HSI2 (0x14400000): nur PCIe-bezogene Register laut clk-gs101.c (CMU ist
+# wegen UFS aktiv; gelesen werden nur vorhandene Adressen, Lehre aus 5a/5d.2).
+CMU_HSI2 = [
+    ("HSI2_CMU_HSI2_CONTROLLER_OPTION", 0x0800),
+    ("PLL_CON0_MUX_CLKCMU_HSI2_PCIE_USER", 0x0620),
+    ("PLL_CON1_MUX_CLKCMU_HSI2_PCIE_USER", 0x0624),
+] + [(f"CLK_CON_GAT_{o:#06x}", o) for o in
+     list(range(0x2000, 0x2018, 4)) + list(range(0x203C, 0x2070, 4))
+     + list(range(0x2080, 0x2090, 4)) + list(range(0x20B0, 0x20D0, 4))] \
+  + [(f"QCH_CON_{o:#06x}", o) for o in
+     [0x3000] + list(range(0x302C, 0x3058, 4)) + [0x3060, 0x3064, 0x3070, 0x3074]
+     + list(range(0x3080, 0x3090, 4))]
+
 BLOCKS = {
     "CMU_DISP": (0x1C200000, CMU_DISP),
     "SYSREG_DISP": (0x1C220000, SYSREG_DISP),
     "S2MPU_DPU0": (0x1C160000, S2MPU),
     "S2MPU_DPU1": (0x1C170000, S2MPU),
     "S2MPU_DPU2": (0x1C180000, S2MPU),
+    "CMU_HSI2": (0x14400000, CMU_HSI2),
+    # google,gs101-s2mpu-v1 (Android-DT). STATUS (+0x68) NICHT lesen: hängt bei
+    # HSI2 das Gerät auf (2026-10-14 09:00, Watchdog-Neustart), anders als bei DPU.
+    "S2MPU_HSI2": (0x14480000, [r for r in S2MPU if r[0] != "STATUS"]),
 }
 
 

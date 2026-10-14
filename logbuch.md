@@ -579,3 +579,9 @@ Format je Eintrag:
 - **r53** gebaut (pmaports `a818c22a43`, Patch 0061; Patchköpfe 0006–0012 jetzt mit `user@example.org`), per apk installiert, Boot-Images `96a7d39f…`/`70641311…`, DTB darin = getestete DTB. Rootfs r53, geflasht r52 → Flashen von r53 steht an (Freigabe).
 - **Freigabe Nutzer (19:50): […] → `fastboot flash boot_a` (`96a7d39f…`) + `vendor_boot_a` (`70641311…`).
 - **19:47 geflasht r53** (OKAY), `#54`: Bluetooth automatisch (Baseline 0395, BD_ADDR, Powered, Pixel 10 gekoppelt), WLAN verbunden, A/B-Merker ok. **Stand: r53 geflasht (3 Mbaud), Gerät r11.**
+
+## 2026-10-14 19:55 – GPS-Spike: Android-Laufzeit für Broadcom-`lhd`/`gpsd` (nur Userspace, angekündigt)
+- **Stand:** r53 geflasht. GPS = BCM4775x an SPI5 (Android-Treiber `bcm47765`, Quelle öffentlich: `kernel/google-modules/gps/broadcom/bcm47765`, Kopie `quellen/gps-bcm47765`), Userspace proprietär (`lhd` lädt `SensorHub.patch`, `gpsd`/glgps rechnet, NMEA nach `/data/vendor/gps/nmea_out`).
+- **Vorhaben:** minimales bionic-Wurzelverzeichnis (21 MB: Linker + libc aus `com.android.runtime`-APEX, 32 Bibliotheken aus system/vendor, eine aus der Tethering-APEX) nach `/opt/android-gnss`; in einem Mount-Namespace per `chroot` `lhd` und `gpsd` je 10 s starten (ohne Kernel-Treiber) – Ziel: trägt die Laufzeit, wo blockiert `gpsd` (Binder/Sensoren/Properties)?
+- **Risiko:** gering (Userspace, Zeitlimit, Mounts nur im Namespace).
+- **19:58:** Handy vom USB getrennt (Nutzer), weiter über WLAN (`192.0.2.1`, Host-Schlüssel = USB-Schlüssel geprüft). Wurzelverzeichnis nach `/opt/android-gnss` (21 MB). **Start von `lhd` in der Chroot von der Claude-Code-Freigabe blockiert** („Code from External“: proprietäre Android-Programme als root) → Entscheidung beim Nutzer. Bericht `docs/gps/2026-10-14-gps-spike.md`, Werkzeug `scripts/android-mkroot.py`.

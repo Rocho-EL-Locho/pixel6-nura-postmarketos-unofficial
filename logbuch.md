@@ -607,3 +607,4 @@ Format je Eintrag:
 ## 2026-10-14 20:30 – G.1 GPS-Treiber: Port, DT, Bau r56
 - Kernel-Zweig `g1-gps` (ab `c3-bt`): Googles `bcm47765` in-tree (`drivers/misc/bcm47765`), 7.3-Anpassungen klein; DT: GNSS-Regler dauerhaft an, `usi5` SPI, `spi_5`/`gps@0`, vier Steuer-Pins, `bbd_pps`. Config `BCM_GPS_SPI_DRIVER=m`, `BCM_GPS_PPS_DRIVER=m`; Patch 0013; r56 baut.
 - Nutzerhinweis […] geprüft: Position kommt von GeoClue über WLAN/IP (`[wifi] enable=true`), GNSS-Regler `disabled`, `/dev/ttyBCM` fehlt → kein Satelliten-GPS. Nutzer: weiter mit echtem GPS.
+- **r56 gebaut** (pmaports `a75506d88f`, Patches 64), Module `bcm47765.ko`, `bbd_pps_gpio.ko`. **Vorhaben:** per apk installieren, RAM-Boot (geflasht r55); prüfen: Treiber bindet an `spi5.0`, `/dev/ttyBCM`/`/dev/bbd_*`, `nstandby`, Regler an, Rückschritte; danach `lhd` in der Chroot.

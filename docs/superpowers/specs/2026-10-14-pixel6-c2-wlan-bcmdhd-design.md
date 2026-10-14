@@ -1,6 +1,7 @@
 # Pixel 6 – Phase C.2: WLAN mit bcmdhd (Design)
 
 Stand 2026-10-14 · Roadmap C (WLAN/BT) · baut auf C.1 (`pcie-gs101`, Link Gen2 x1) auf.
+**Umsetzung (2026-10-14):** Kernel r49 + Gerätepaket r10 geflasht/installiert, WLAN im Alltag nutzbar; Task 7 (Belastungsproben) vom Nutzer übersprungen, Abschluss-Review offen – siehe Ledger.
 Vorgeschichte: Spike `docs/wlan/2026-10-14-c2-brcmfmac-spike.md` (brcmfmac verworfen).
 
 ## 1. Ziel und Umfang

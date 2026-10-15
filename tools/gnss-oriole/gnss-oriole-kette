@@ -27,7 +27,7 @@ aufraeumen() {
 trap 'aufraeumen; exit 0' TERM INT
 
 rm -f "$D/nmea_out"
-mkfifo -m 666 "$D/nmea_out"
+mkfifo -m 600 "$D/nmea_out"
 cat "$D/nmea_out" > /dev/null &
 PIDS="$PIDS $!"
 c /vendor/bin/vndservicemanager /dev/vndbinder &

@@ -169,7 +169,7 @@ def logdw_socket(pfad):
         pass
     s = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
     s.bind(pfad)
-    os.chmod(pfad, 0o666)
+    os.chmod(pfad, 0o600)   # nur die Kette (root) schreibt; sonst ließe sich NMEA fälschen
     s.settimeout(1.0)
     return s
 

@@ -1,0 +1,10 @@
+[Unit]
+Description=GPS (Broadcom-Kette) bei Bedarf – NMEA-Socket für GeoClue
+
+[Socket]
+ListenStream=/run/gnss-share.sock
+SocketMode=0666
+Accept=no
+
+[Install]
+WantedBy=sockets.target

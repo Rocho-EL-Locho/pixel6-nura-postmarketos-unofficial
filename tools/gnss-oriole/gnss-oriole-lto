@@ -1,0 +1,14 @@
+#!/bin/sh
+# gnss-oriole-lto – lädt die Broadcom-LTO-Datei (Bahnvorhersage, 4 Tage gültig).
+D=/var/lib/gnss-oriole
+URL=http://gllto2.glpals.com/4day/v5/latest/lto2.dat
+rm -f $D/lto2.dat.neu
+wget -q -T 60 -O $D/lto2.dat.neu "$URL" || { rm -f $D/lto2.dat.neu; echo "gnss-oriole-lto: Download fehlgeschlagen" >&2; exit 1; }
+GR=$(stat -c %s $D/lto2.dat.neu)
+if [ "$GR" -le 50000 ]; then
+	rm -f $D/lto2.dat.neu
+	echo "gnss-oriole-lto: Datei zu klein ($GR Byte)" >&2
+	exit 1
+fi
+mv $D/lto2.dat.neu $D/lto2.dat
+echo "gnss-oriole-lto: lto2.dat aktualisiert ($GR Byte)"

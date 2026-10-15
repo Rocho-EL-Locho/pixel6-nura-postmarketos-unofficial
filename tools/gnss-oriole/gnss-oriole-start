@@ -1,0 +1,65 @@
+#!/bin/sh
+# gnss-oriole-start – Pixel 6 (lokal, G.3): Hauptprozess von gnss-oriole.service.
+# Lädt die SELinux-Dummy-Richtlinie, startet den Empfänger (übernimmt den Socket
+# von systemd über LISTEN_FDS) und die Android-Kette im eigenen Mount-Namespace.
+# Endet der Empfänger (Leerlauf) → Kette stoppen, Code 0; endet die Kette → Fehler.
+L=/usr/lib/gnss-oriole
+D=/var/lib/gnss-oriole
+B=/run/gnss-oriole/lhd-bereit
+XML=/vendor/etc/gnss/gps.xml
+ERSATZ_POSITION=
+[ -r /etc/gnss-oriole.conf ] && . /etc/gnss-oriole.conf
+
+mountpoint -q /sys/fs/selinux || mount -t selinuxfs selinuxfs /sys/fs/selinux || exit 1
+[ "$(cat /sys/fs/selinux/deny_unknown)" = 0 ] || cat $L/dummy.pol > /sys/fs/selinux/load || exit 1
+
+POS=
+if [ -r $D/letzte-position ] && read BR LA < $D/letzte-position && [ -n "$LA" ]; then
+	POS="$BR $LA 50000"
+elif [ -n "$ERSATZ_POSITION" ]; then
+	POS=$ERSATZ_POSITION
+fi
+
+rm -f $B
+if [ "${GNSS_LOG:-}" = voll ]; then
+	XML=/vendor/etc/gnss/gps-diagnose.xml
+	mkdir -p $D/log
+	python3 $L/logdw_empfaenger.py /dev/socket/logdw /run/gnss-share.sock \
+		--position $D/letzte-position --bereit $B > $D/log/logcat-$(date +%Y%m%d-%H%M%S).txt 2>&1 &
+else
+	python3 $L/logdw_empfaenger.py /dev/socket/logdw /run/gnss-share.sock \
+		--position $D/letzte-position --bereit $B &
+fi
+EMPF=$!
+unset LISTEN_FDS LISTEN_PID LISTEN_FDNAMES
+i=0
+while [ ! -S /dev/socket/logdw ] && [ $i -lt 20 ]; do sleep 0.25; i=$((i + 1)); done
+
+unshare -m $L/gnss-oriole-kette $L/root $D $B "$XML" "$POS" 3>&- &
+KETTE=$!
+echo "gnss-oriole: Kette gestartet (Position: ${POS:-keine})"
+
+stopp() {
+	kill -TERM $KETTE 2>/dev/null
+	wait $KETTE
+	kill -TERM $EMPF 2>/dev/null
+	wait $EMPF
+}
+trap 'stopp; exit 0' TERM INT
+
+while kill -0 $EMPF 2>/dev/null && kill -0 $KETTE 2>/dev/null; do sleep 1; done
+if kill -0 $KETTE 2>/dev/null; then
+	wait $EMPF
+	RC=$?
+	echo "gnss-oriole: Leerlauf (Empfänger $RC), Kette wird gestoppt"
+	kill -TERM $KETTE
+	wait $KETTE
+	exit $RC
+fi
+wait $KETTE
+RC=$?
+echo "gnss-oriole: Kette beendet mit $RC" >&2
+kill -TERM $EMPF 2>/dev/null
+wait $EMPF
+[ $RC = 0 ] && exit 1
+exit $RC

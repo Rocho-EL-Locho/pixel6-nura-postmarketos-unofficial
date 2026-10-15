@@ -1,0 +1,69 @@
+#!/bin/sh
+# gnss-oriole-kette – läuft per unshare -m im eigenen Mount-Namespace:
+# Aufruf: gnss-oriole-kette <chroot> <datenverz> <bereit-datei> <gps.xml in der chroot> "<breite länge genauigkeit>"
+# Bindet /dev, /proc, /sys, selinuxfs und das Datenverzeichnis ein, startet
+# vndservicemanager, fake-sensorservice, lhd (wartet ≤ 20 s auf „bereit“), gpsd und
+# gnss-bridge. SIGTERM → Bridge per SIGINT (stop/cleanup), dann Rest, Code 0.
+# Stirbt ein Teil → Rest stoppen, Code 1; lhd nicht bereit → Code 2.
+R=$1 D=$2 B=$3 XML=$4 POS=$5
+mount --bind /dev "$R/dev" && mount -t proc proc "$R/proc" && mount --bind /sys "$R/sys" &&
+	mount -t selinuxfs selinuxfs "$R/sys/fs/selinux" && mount --bind "$D" "$R/data/vendor/gps" || exit 9
+
+c() { chroot "$R" "$@"; }
+PIDS=
+BRIDGE=
+
+aufraeumen() {
+	if [ -n "$BRIDGE" ] && kill -0 $BRIDGE 2>/dev/null; then
+		kill -INT $BRIDGE
+		i=0
+		while kill -0 $BRIDGE 2>/dev/null && [ $i -lt 40 ]; do sleep 0.25; i=$((i + 1)); done
+	fi
+	kill -TERM $BRIDGE $PIDS 2>/dev/null
+	sleep 1
+	kill -KILL $BRIDGE $PIDS 2>/dev/null
+	wait
+}
+trap 'aufraeumen; exit 0' TERM INT
+
+rm -f "$D/nmea_out"
+mkfifo -m 666 "$D/nmea_out"
+cat "$D/nmea_out" > /dev/null &
+PIDS="$PIDS $!"
+c /vendor/bin/vndservicemanager /dev/vndbinder &
+PIDS="$PIDS $!"
+sleep 1
+c /vendor/bin/fake-sensorservice &
+PIDS="$PIDS $!"
+c /vendor/bin/hw/lhd /vendor/etc/gnss/lhd.conf &
+PIDS="$PIDS $!"
+i=0
+while [ ! -e "$B" ]; do
+	i=$((i + 1))
+	if [ $i -gt 80 ]; then
+		echo "gnss-oriole: lhd nach 20 s nicht bereit" >&2
+		aufraeumen
+		exit 2
+	fi
+	sleep 0.25
+done
+c /vendor/bin/preload-exec /vendor/lib64/libgnss-shim.so /vendor/bin/hw/gpsd -c "$XML" &
+PIDS="$PIDS $!"
+sleep 3
+# $POS absichtlich ohne Anführungszeichen: leer = keine Position, sonst drei Argumente
+c /vendor/bin/gnss-bridge /data/vendor/gps/nmea.sock 1000 $POS &
+BRIDGE=$!
+
+while kill -0 $BRIDGE 2>/dev/null; do
+	for p in $PIDS; do
+		if ! kill -0 $p 2>/dev/null; then
+			echo "gnss-oriole: Prozess $p der Kette beendet" >&2
+			aufraeumen
+			exit 1
+		fi
+	done
+	sleep 1
+done
+echo "gnss-oriole: gnss-bridge beendet" >&2
+aufraeumen
+exit 1

@@ -1,0 +1,11 @@
+[Unit]
+Description=GPS: LTO-Bahndaten täglich laden
+
+[Timer]
+OnCalendar=daily
+OnBootSec=5min
+Persistent=true
+RandomizedDelaySec=1h
+
+[Install]
+WantedBy=timers.target

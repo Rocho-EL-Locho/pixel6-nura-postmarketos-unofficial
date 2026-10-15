@@ -40,9 +40,9 @@ Nach dem Muster von `firmware-google-oriole-bt`: `license="proprietary"`, `optio
 | GeoClue-Drop-in `90-oriole-gnss.conf` | `/etc/geoclue/conf.d/` |
 | `tmpfiles.d`-Eintrag | `/var/lib/gnss-oriole` (root, 0755) |
 
-Die Chroot bleibt im Paket schreibgeschützt; Laufzeitdaten liegen in `/var/lib/gnss-oriole` (wird in der Chroot als `/data/vendor/gps` eingebunden). Abhängigkeiten: `python3`, `geoclue`, `curl`, `util-linux` (`unshare`). Socket und Timer werden per `post-install`/systemd-Preset aktiviert. Das Gerätepaket bekommt `gnss-google-oriole` als Abhängigkeit (pkgrel +1), damit es bei `pmbootstrap install` mitkommt.
+Die Chroot bleibt im Paket schreibgeschützt; Laufzeitdaten liegen in `/var/lib/gnss-oriole` (wird in der Chroot als `/data/vendor/gps` eingebunden). Abhängigkeiten: `python3`, `geoclue` (`wget`, `unshare`, `chroot`, `mountpoint` sind auf dem Gerät vorhanden; LTO per `wget`). Socket und Timer werden per `post-install`/systemd-Preset aktiviert. Das Gerätepaket bekommt `gnss-google-oriole` als Abhängigkeit (pkgrel +1), damit es bei `pmbootstrap install` mitkommt.
 
-Bauweg für den Tarball und die NDK-Programme: neues Skript `scripts/export-gnss.sh` (Baurechner) – baut die NDK-Programme, nimmt die Chroot aus den Stock-Abbildern (`android-mkroot.py`), packt deterministisch (`--sort=name --mtime=@0 --owner=0 --group=0`) und legt alles ins Paketverzeichnis.
+Bauweg für den Tarball und die NDK-Programme: neues Skript `scripts/export-gnss.sh` (Baurechner) – baut die NDK-Programme, nimmt die Chroot als **Abzug der erprobten `/opt/android-gnss` vom Handy** (einmalig nach `stock/gnss-root.tar`; sie entstand per `android-mkroot.py` plus Handarbeit – Tethering-APEX-Bibliothek, `*service_contexts`, Konfigurationen –, ein Neuaufbau aus den Abbildern wäre fehleranfällig), ersetzt die eigenen Programme und Konfigurationen, packt deterministisch (`--sort=name --mtime=@0 --owner=0 --group=0`, `gzip -n`) und legt alles ins Paketverzeichnis. Wie bei den Firmware-Paketen landen die Blobs damit auch in `patches/pmaports/` (privates Forgejo-Repo).
 
 ### 3.2 Ablauf (systemd)
 - **`gnss-oriole.socket`:** `ListenStream=/run/gnss-share.sock`, `SocketMode=0666`, `Accept=no`, `WantedBy=sockets.target`. systemd hält den Socket ab dem Systemstart offen.
@@ -50,7 +50,7 @@ Bauweg für den Tarball und die NDK-Programme: neues Skript `scripts/export-gnss
 - **Startskript** (Nachfolger von `gnss-test.sh`):
   1. SELinux: `selinuxfs` einhängen, falls nicht vorhanden; Dummy-Richtlinie laden, falls `deny_unknown` ≠ 0.
   2. `logdw-empfaenger.py` starten (übernimmt den Socket von systemd über `LISTEN_FDS`, legt `/dev/socket/logdw` an).
-  3. Im eigenen Mount-Namespace (`unshare -m`): `/dev`, `/proc`, `/sys`, `selinuxfs` und `/var/lib/gnss-oriole` → `/data/vendor/gps` in die Chroot einbinden; `vndservicemanager`, `fake-sensorservice`, `lhd` starten; warten, bis `lhd` bereit ist (statt fester 12 s: bis `/data/vendor/gps/.lhd.lock`/„ESW:READY“ im Log, höchstens 20 s); `gpsd` per `preload-exec` mit Shim; `gnss-bridge` mit gespeicherter Position (3.4).
+  3. Im eigenen Mount-Namespace (`unshare -m`): `/dev`, `/proc`, `/sys`, `selinuxfs` und `/var/lib/gnss-oriole` → `/data/vendor/gps` in die Chroot einbinden; `vndservicemanager`, `fake-sensorservice`, `lhd` starten; warten, bis `lhd` bereit ist (statt fester 12 s: der Empfänger legt `/run/gnss-oriole/lhd-bereit` an, sobald `lhd` „OnLhReady“ ins Log schreibt; höchstens 20 s); `gpsd` per `preload-exec` mit Shim; `gnss-bridge` mit gespeicherter Position (3.4).
   4. Beendet sich der Empfänger (Leerlauf, 3.3) oder stirbt ein Teil der Kette, stoppt das Skript die Bridge mit `SIGINT` (→ `stop`/`cleanup`, Chip geht über `nstandby` in Standby), danach `gpsd`, `lhd`, `fake-sensorservice`, `vndservicemanager`, und beendet sich (Leerlauf → Code 0, Fehler → Code ≠ 0).
 
 ### 3.3 Empfänger (`logdw-empfaenger.py`, erweitert)
@@ -63,10 +63,10 @@ Bauweg für den Tarball und die NDK-Programme: neues Skript `scripts/export-gnss
 Das Startskript liest `/var/lib/gnss-oriole/letzte-position`; vorhanden → `gnss-bridge … <breite> <länge> 50000`. Fehlt sie, gilt optional `/etc/gnss-oriole.conf` (`ERSATZ_POSITION="breite länge genauigkeit"`), sonst Start ohne Position. Bewusst kein Rückgriff auf GeoClue (wäre ein Kreis: GeoClue fragt gerade uns).
 
 ### 3.5 LTO
-`gnss-oriole-lto.timer` (täglich, `Persistent=true`, `RandomizedDelaySec=1h`) → `gnss-oriole-lto.service` lädt `http://gllto2.glpals.com/4day/v5/latest/lto2.dat` per `curl --fail` in eine temporäre Datei, prüft die Mindestgröße (> 50 KB) und ersetzt `/var/lib/gnss-oriole/lto2.dat` atomar. Ohne Netz scheitert der Dienst still; der Timer versucht es beim nächsten Mal. Die Datei gilt 4 Tage.
+`gnss-oriole-lto.timer` (täglich, `Persistent=true`, `RandomizedDelaySec=1h`) → `gnss-oriole-lto.service` lädt `http://gllto2.glpals.com/4day/v5/latest/lto2.dat` per `wget` in eine temporäre Datei, prüft die Mindestgröße (> 50 KB) und ersetzt `/var/lib/gnss-oriole/lto2.dat` atomar. Ohne Netz scheitert der Dienst still; der Timer versucht es beim nächsten Mal. Die Datei gilt 4 Tage.
 
 ### 3.6 Logs und Diagnose
-`gps.xml`: `Log="LOGCAT"`, `LogPriMask="LOG_WARNING"`, `LogFacMask="LOG_NMEA"`. `lhd.conf`: `LogEnabled=false`. Diagnose: Drop-in mit `Environment=GNSS_LOG=voll` für den Empfänger; für ein ausführliches gpsd-Log eine zweite `gps.xml` (`gps-diagnose.xml`) im Paket, die das Startskript bei `GNSS_LOG=voll` nimmt.
+`gps.xml`: `Log="LOGCAT"`, `LogPriMask="LOG_WARNING"`, `LogFacMask="LOG_NMEA"`. `lhd.conf`: `Log=LOGCAT` statt `FILE` (keine Dateilogs; seine Meldungen braucht der Empfänger für „OnLhReady“, ins Journal geht nur `E`/`F`). Diagnose: Drop-in mit `Environment=GNSS_LOG=voll`: das Startskript nimmt dann `gps-diagnose.xml` (weiter `Log="LOGCAT"`, damit NMEA ankommt, aber `LOG_DEBUG`/`LOG_DEFAULT_FULL`), der Empfänger gibt alles aus, und das Startskript leitet seine Ausgabe nach `/var/lib/gnss-oriole/log/logcat-<Zeit>.txt` statt ins Journal (bis ~23 MB/min).
 
 ### 3.7 Notschalter und Übergang
 - Aus: `systemctl mask --now gnss-oriole.socket` (GeoClue fällt dann auf WLAN/IP-Ortung zurück).

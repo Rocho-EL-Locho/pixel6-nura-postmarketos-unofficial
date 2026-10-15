@@ -651,3 +651,10 @@ Format je Eintrag:
 - **App bekommt GPS über GeoClue:** `where-am-i -a 8` (WLAN aus) → nach 74 s 0.0000…°, Genauigkeit 300 → 100 m.
 - **Fehlerfälle:** `pkill lhd` → `Result=exit-code`, Code 1, keine Restprozesse, nächste Anfrage startet neu; `modprobe -r bcm47765` → „lhd nach 20 s nicht bereit“, Code 2 nach 23 s. LTO-Dienst ohne Netz scheitert sauber, Datei bleibt; Timer nächster Lauf 00:15.
 - Befund für die Schlussprüfung: gpsd legt `glgpsctrl` (Steuer-Pipe, 0666) und `nmea.sock` im Datenverzeichnis an, das 0755 ist → Verzeichnis auf 0700.
+
+## 2026-10-15 11:20–13:55 – G.3 Task 4: Gerätepaket r12, Neustart, Karten-App, Empfangsschwankungen
+- `device-google-oriole` r12 (`depends` + `gnss-google-oriole`) gebaut und installiert; **Neustart 11:22:** Socket und LTO-Timer von selbst aktiv, A/B-Merker `success`, erste Anfrage lädt die SELinux-Richtlinie und startet die Kette mit gespeicherter Position.
+- **11:23–12:12 kein Fix** (gleicher Platz am Fenster): normal 2 Sat., fünf Diagnose-Läufe 1–9 Sat.; L1-DAGC 21–22 dB (gestern ~25), Diagnosebetrieb drosselt gpsd (24–43 statt 120 GGA in 2 min). Ausgeschlossen: Uhr (Abweichung 0,2–0,5 s), Display (aus), Laden (Akku voll, −9 mA). Kabeltest: ohne Kabel 12:14 20 Sat., Fix nach 40 s (30/235); mit Kabel 13:34 23 Sat. bis 38 dB-Hz, Fix nach 31 s (210/234) → **Kabel nicht die Ursache**, Schwankung kommt vom Empfang am Fenster (Himmelsausschnitt/Umgebung). Werkzeug `scripts/gnss-zaehl.py` (Fix-Quote/Signal am Socket).
+- **Karten-App (Nutzer: […]):** Kette 13:40:05 gestartet (gespeicherte Position), nach Schließen 13:42:24 aus.
+- Zweite automatische Sicherheitsprüfung: `/var/lib/gnss-oriole` 0755 (gpsd-Steuerpipe `glgpsctrl` 0666 erreichbar) und LTO per HTTP → in der Schlussrunde (HTTPS des Servers geprüft: 200, Zertifikat gültig).
+- Strommessung zurückgestellt.

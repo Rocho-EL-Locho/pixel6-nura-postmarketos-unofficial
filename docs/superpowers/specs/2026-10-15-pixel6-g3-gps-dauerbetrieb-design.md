@@ -1,6 +1,6 @@
 # Pixel 6 – Phase G.3: GPS im Alltag (Design)
 
-**Umsetzung: offen.**
+**Umsetzung: erledigt (2026-10-15) – Paket `gnss-google-oriole` r2, Gerätepaket r12; Karten-App zeigt GPS. Offen: Strommessung, Draußen-Test.**
 Stand 2026-10-15 · Roadmap G (GPS) · nach G.2: Die Broadcom-Kette (`lhd`, `gpsd`, `gnss-bridge`) liefert am Fenster einen Fix nach ~33 s (Logbuch 2026-10-15). Bisher startet sie nur von Hand über `/opt/gnss-test.sh`.
 
 ## 1. Ziel

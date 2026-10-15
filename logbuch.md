@@ -658,3 +658,7 @@ Format je Eintrag:
 - **Karten-App (Nutzer: […]):** Kette 13:40:05 gestartet (gespeicherte Position), nach Schließen 13:42:24 aus.
 - Zweite automatische Sicherheitsprüfung: `/var/lib/gnss-oriole` 0755 (gpsd-Steuerpipe `glgpsctrl` 0666 erreichbar) und LTO per HTTP → in der Schlussrunde (HTTPS des Servers geprüft: 200, Zertifikat gültig).
 - Strommessung zurückgestellt.
+
+## 2026-10-15 13:55–14:05 – G.3 Task 5 + Schlussprüfung
+- `/opt` auf dem Handy geräumt (Chroot gesichert in `stock/gnss-root.tar`), `scripts/gnss-test.sh` und alter Empfänger entfernt.
+- Schlussprüfung (frischer Reviewer): **kritisch** – SIGINT erreichte `gnss-bridge` nie (busybox: `c … &` = Subshell, die SIGINT ignoriert; `$!` = Subshell), systemd beendete lhd/gpsd/Bridge stets per SIGKILL (Gerät: 0× „gnss-bridge: beendet“). Fix `exec chroot` → „gnss-bridge: beendet“, kein SIGKILL, Stopp 2 s statt 11 s; Fehlerpfad (pkill lhd) ebenso. Außerdem `/var/lib/gnss-oriole` 0700, `letzte-position` 0600, LTO per HTTPS (python3, User-Agent nötig – Server gibt Python-Standard 403), 5 s Pause bei schnellen Startfehlern (gegen start-limit → toter Socket). Paket r2 installiert. Kleinere Befunde zurückgestellt (Ledger/Abschlussmeldung).

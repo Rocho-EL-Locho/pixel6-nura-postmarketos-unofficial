@@ -75,7 +75,8 @@ class PositionsSpeicher:
             return False
         tmp = self.pfad + '.neu'
         try:
-            with open(tmp, 'w') as f:
+            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, 'w') as f:
                 f.write('%.6f %.6f\n' % pos)
             os.replace(tmp, self.pfad)
         except OSError as fehler:

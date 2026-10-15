@@ -9,7 +9,9 @@ R=$1 D=$2 B=$3 XML=$4 POS=$5
 mount --bind /dev "$R/dev" && mount -t proc proc "$R/proc" && mount --bind /sys "$R/sys" &&
 	mount -t selinuxfs selinuxfs "$R/sys/fs/selinux" && mount --bind "$D" "$R/data/vendor/gps" || exit 9
 
-c() { chroot "$R" "$@"; }
+# exec: mit & wird c zur Subshell, die SIGINT ignoriert – erst exec macht $! zur PID
+# des Programms selbst (sonst erreicht SIGINT gnss-bridge nie, kein stop/cleanup)
+c() { exec chroot "$R" "$@"; }
 PIDS=
 BRIDGE=
 

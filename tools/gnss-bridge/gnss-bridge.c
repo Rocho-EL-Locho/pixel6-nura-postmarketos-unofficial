@@ -7,7 +7,8 @@
  * neben lhd und gpsd (Broadcom).
  *
  * Bau (Android-NDK): aarch64-linux-android30-clang -O2 -o gnss-bridge gnss-bridge.c
- * Aufruf:            gnss-bridge [socket-pfad] [intervall-ms]
+ * Aufruf:            gnss-bridge [socket-pfad] [intervall-ms] [breite länge genauigkeit-m]
+ *                    (Näherungsposition für inject_location, z. B. aus WLAN-Ortung)
  *
  * Strukturen nach AOSP hardware/libhardware (hardware.h, gps.h), nur das Nötige.
  */
@@ -330,6 +331,18 @@ int main(int argc, char **argv)
 		if (gps->inject_time && gps->inject_time((int64_t)rt.tv_sec * 1000 + rt.tv_nsec / 1000000,
 				     (int64_t)bt.tv_sec * 1000 + bt.tv_nsec / 1000000, 500))
 			fprintf(stderr, "gnss-bridge: inject_time fehlgeschlagen\n");
+	}
+	if (argc > 5) {
+		/* Näherungsposition: ohne sie startet die Engine mit Pos[F] und kann
+		 * Höhe/Azimut der Satelliten trotz LTO nicht vorhersagen */
+		double lat = atof(argv[3]), lon = atof(argv[4]);
+		float acc = (float)atof(argv[5]);
+
+		if (!gps->inject_location || gps->inject_location(lat, lon, acc))
+			fprintf(stderr, "gnss-bridge: inject_location fehlgeschlagen\n");
+		else
+			fprintf(stderr, "gnss-bridge: Position %.4f %.4f ±%.0f m eingespeist\n",
+				lat, lon, acc);
 	}
 	if (gps->set_position_mode(GPS_POSITION_MODE_STANDALONE,
 				   GPS_POSITION_RECURRENCE_PERIODIC, interval, 0, 0))

@@ -3,6 +3,7 @@
 # Aufruf: s1-test.sh pmtest <stufe>      (freezer|devices|platform, state=freeze)
 #         s1-test.sh zyklen <anzahl> <s> [wach-s] (rtcwake -m freeze, danach wach-s wach, Standard 8)
 #         s1-test.sh systemd <anzahl> <s> [wach-s] (systemctl suspend mit RTC-Wecker, Hooks greifen)
+#         s1-test.sh wecker <runden> <s> [wach-s] [wege] (je Runde die Wege, Standard "a b c", siehe unten)
 L=/var/tmp/s1-test.log
 zustand() {
 	echo "  WLAN: $(nmcli -t -f DEVICE,STATE dev 2>/dev/null | grep ^wlan0: | cut -d: -f2)" \
@@ -42,6 +43,56 @@ systemd)
 		done
 		echo "$(date +%T) Zyklus $i ENDE rc=$rc ok=$(($(cat $S/success) - n0)) fail=$(($(cat $S/fail) - f0)) Weckgrund: $(cat /sys/power/pm_wakeup_irq 2>/dev/null)" >> $L
 		sleep "${4:-8}"; zustand; sync
+		i=$((i + 1))
+	done ;;
+wecker)
+	# Weckwege vergleichen (Tests K/L): a = rtcwake -m freeze (hält /dev/rtc0 offen),
+	# sonst Wecker per rtcwake -m no und dann: b = echo freeze, c = systemctl suspend
+	# (logind + systemd-sleep), d = user.slice einfrieren + echo freeze, e = systemd-sleep
+	# direkt (ohne logind), f = echo mem, g = echo freeze und C2 sofort danach an (wie der
+	# Hook), p = wie b, Nutzer drückt vor dem Wecker Power. C2 vor jedem Weg aus (Hook
+	# schaltet es nach c/e an). ENDE zählt RTC- und Power-IRQs. Wachphase: alle 5 s
+	# MCT-Wecktimer je CPU und C2-Eintritte ins Log (mit sync).
+	S=/sys/power/suspend_stats
+	alarme() { awk '/rtc-alarm0/ { s = 0; for (k = 2; k <= 9; k++) s += $k; print s }' /proc/interrupts; }
+	power() { awk '/KEY_POWER/ { s = 0; for (k = 2; k <= 9; k++) s += $k; print s }' /proc/interrupts; }
+	mct() { awk '/mct_tick/ { n = substr($NF, 9) + 2; printf "%s ", $n }' /proc/interrupts; }
+	c2n() { cat /sys/devices/system/cpu/cpu*/cpuidle/state1/usage | awk '{ s += $1 } END { print s }'; }
+	i=1
+	while [ $i -le "$2" ]; do
+		for w in ${5:-a b c}; do
+			echo "$(date +%T) Runde $i Weg $w START" >> $L; zustand
+			for d in /sys/devices/system/cpu/cpu*/cpuidle/state1/disable; do echo 1 > "$d"; done
+			n0=$(cat $S/success); f0=$(cat $S/fail); a0=$(alarme); p0=$(power)
+			if [ $w != a ]; then
+				rtcwake -m no -s "$3" >/dev/null 2>&1
+				echo "  wakealarm $(cat /sys/class/rtc/rtc0/wakealarm) jetzt $(date +%s)" >> $L
+			fi
+			sync
+			case $w in
+			a) rtcwake -m freeze -s "$3" >/dev/null 2>&1; rc=$? ;;
+			b|p) echo freeze > /sys/power/state; rc=$? ;;
+			d)	systemctl freeze user.slice
+				echo freeze > /sys/power/state; rc=$?
+				systemctl thaw user.slice ;;
+			e) /usr/lib/systemd/systemd-sleep suspend; rc=$? ;;
+			f) echo mem > /sys/power/state; rc=$? ;;
+			g)	echo freeze > /sys/power/state; rc=$?
+				for d in /sys/devices/system/cpu/cpu*/cpuidle/state1/disable; do echo 0 > "$d"; done ;;
+			c)	systemctl suspend; rc=$?
+				t=0
+				while [ $rc -eq 0 ] && [ $t -lt 180 ] && [ "$(cat $S/success)" = "$n0" ] && [ "$(cat $S/fail)" = "$f0" ]; do
+					sleep 1; t=$((t + 1))
+				done ;;
+			esac
+			echo "$(date +%T) Runde $i Weg $w ENDE rc=$rc ok=$(($(cat $S/success) - n0)) fail=$(($(cat $S/fail) - f0)) Weckgrund: $(cat /sys/power/pm_wakeup_irq 2>/dev/null) rtc-alarm0 +$(($(alarme) - a0)) Power +$(($(power) - p0))" >> $L
+			t=0
+			while [ $t -lt "${4:-8}" ]; do
+				echo "  +${t}s mct $(mct)C2 $(c2n)" >> $L; sync
+				sleep 5; t=$((t + 5))
+			done
+			zustand; sync
+		done
 		i=$((i + 1))
 	done ;;
 esac

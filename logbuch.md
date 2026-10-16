@@ -667,3 +667,9 @@ Format je Eintrag:
 - `scripts/gnss-strom.sh` per `systemd-run` (ohne SSH): 90 s Vorlauf, 10 min ohne GPS, 10 min mit GPS (`gnss-zaehl.py 600` hält die Kette), 4 min danach; alle 5 s Strom/Spannung/Kabel/DPMS/Kette/nstandby. Log `docs/gps/2026-10-16-gnss-strom.log`.
 - Gültige Werte (Kabel 0, `Off`): **ohne GPS 183 mA (Median 182)**, **mit GPS 218 mA (Median 205)**, **nach dem Stopp 186 mA (Median 183)** → GPS ≈ +23–35 mA, Spitzen bis 440 mA (CPU von gpsd/Empfänger); nach dem Stopp zurück auf Grundlast, `nstandby` 0 → Chip im Standby.
 - GPS während der Messung: Fix nach 17 s, 585/596 s mit Fix, 25 Satelliten, beste 42 dB-Hz (bester Empfang bisher).
+
+## 2026-10-16 08:50–09:30 – SUPL-Spike (Nutzer: […])
+- WLAN per root an (`rfkill unblock wlan`, nmcli als Benutzer nicht erlaubt), TLS zu `supl.google.com:7275` vom Handy ok.
+- Befunde der Reihe nach: Bridge-Modus STANDALONE schaltet SUPL in gpsd ab → `MS_BASED`; Spike-Bridge mit AGPS/AGPS-RIL stürzte ab (SIGBUS/SIGSEGV in `thread_tramp`: Broadcoms Rückrufstrukturen rufen den AOSP-Platz `create_thread_cb` mit anderen Argumenten) → Platzhalter; gpsd verbindet über den Android-Dienst **`scd`** (Stock `/vendor/bin/hw/scd`) → in die Chroot, Namensauflösung mit `ANDROID_DNS_MODE=local` + `/system/etc/hosts`; TLS scheiterte an `gps.cer` (GlobalSign Root CA fehlt) → `gps.cer` + System-CA-Liste.
+- **Ergebnis 09:21:** SUPL-Sitzung komplett (Netz/Server ok, SUPL_START…SUPL_END, Ephemeriden für 32 GPS-Satelliten nach ~1 s). Kein Fix in 3 min (Empfangsphase mit 1–2 Satelliten) → Zeitgewinn noch offen.
+- Zurückgebaut (`apk fix gnss-google-oriole`, Spike-Dateien entfernt, Position/LTO/Ersatzposition zurück, Drop-in weg), **WLAN wieder aus**. Bericht `docs/gps/2026-10-16-supl-spike.md`, Belege/Wegwerfcode `docs/gps/2026-10-16-supl-spike/`.

@@ -1,7 +1,7 @@
 From ee294ce0c338cc66c2f8fa6e121cdea1988e57b5 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 48/70] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20bcmd?=
+Subject: [PATCH 48/71] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20bcmd?=
  =?UTF-8?q?hd-Kompatibilit=C3=A4tsschicht=20in=20pcie-gs101,=20DT-Knoten?=
  =?UTF-8?q?=20wlan=20(C.2),=20pkgrel=2045?=
 MIME-Version: 1.0
@@ -1068,5 +1068,5 @@ index 6cc3ff842a..f345a12305 100644
 +86abae96f6f6708d9a01aab5faa89415fab83744cb1b776cd1209d5b03d55e641c02750e86ead59de3654f73911fc865936419566a9fe5b116ca1bc23ceab492  0011-pci-gs101.patch
  "
 -- 
-2.55.0
+2.56.0
 

@@ -1,7 +1,7 @@
 From e033eedaf9bc220c5ea53fe6f21cb662906a43b1 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 46/70] local: linux-postmarketos-gs101: Review C.1 (IRQ nur
+Subject: [PATCH 46/71] local: linux-postmarketos-gs101: Review C.1 (IRQ nur
  eigene Bits, Link-Abbruch einmalig, LTSSM vor Aufbau aus), pkgrel 32
 
 ---
@@ -285,5 +285,5 @@ index 332f0a8b4b..6cc3ff842a 100644
 +3a5b9c0a66fc2d39d40265b4a52580cfcab6757c2dfa50c2469cb23c5d53878a6123165e4bde63c12a75cdb16c961295e2f155a28b5b43a873dcd12ea7efcc93  0011-pci-gs101.patch
  "
 -- 
-2.55.0
+2.56.0
 

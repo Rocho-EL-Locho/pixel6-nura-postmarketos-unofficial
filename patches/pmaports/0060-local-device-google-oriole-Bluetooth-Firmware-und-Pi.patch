@@ -1,7 +1,7 @@
 From 4175a835a066935074ecec2ddc729f112890a555 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 60/70] =?UTF-8?q?local:=20device-google-oriole:=20Bluetoot?=
+Subject: [PATCH 60/71] =?UTF-8?q?local:=20device-google-oriole:=20Bluetoot?=
  =?UTF-8?q?h-Firmware=20und=20PipeWire-BlueZ=20als=20Abh=C3=A4ngigkeit=20(?=
  =?UTF-8?q?C.3),=20pkgrel=2011?=
 MIME-Version: 1.0
@@ -36,5 +36,5 @@ index 94a7e5165e..4599a25f98 100644
  	soc-google-gs101
  "
 -- 
-2.55.0
+2.56.0
 

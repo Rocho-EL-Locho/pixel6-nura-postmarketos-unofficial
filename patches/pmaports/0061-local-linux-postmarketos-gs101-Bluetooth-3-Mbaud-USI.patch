@@ -1,7 +1,7 @@
 From a818c22a43e67f3ff5e15be28bb65d7e77dd6a31 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 61/70] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20Blue?=
+Subject: [PATCH 61/71] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20Blue?=
  =?UTF-8?q?tooth=203=20Mbaud,=20USI1-UART-Takt=20196,608=20MHz;=20Patchk?=
  =?UTF-8?q?=C3=B6pfe=20mit=20neuer=20Adresse=20(C.3),=20pkgrel=2053?=
 MIME-Version: 1.0
@@ -165,5 +165,5 @@ index 51c648bf8b..152e790a6c 100644
  5199c9ae7bba425c4e0a0c7de4d81a89eb768d365115ae41b0f746993c5f37806a058305ec184765f1370e12d37465bc07c1387266ef3b933ddcba8c5f9d8c03  bcmdhd-oriole.diff
  "
 -- 
-2.55.0
+2.56.0
 

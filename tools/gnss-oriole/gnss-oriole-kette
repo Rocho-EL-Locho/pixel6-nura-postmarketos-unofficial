@@ -2,12 +2,20 @@
 # gnss-oriole-kette – läuft per unshare -m im eigenen Mount-Namespace:
 # Aufruf: gnss-oriole-kette <chroot> <datenverz> <bereit-datei> <gps.xml in der chroot> "<breite länge genauigkeit>"
 # Bindet /dev, /proc, /sys, selinuxfs und das Datenverzeichnis ein, startet
-# vndservicemanager, fake-sensorservice, lhd (wartet ≤ 20 s auf „bereit“), gpsd und
+# vndservicemanager, fake-sensorservice, lhd (wartet ≤ 20 s auf „bereit“), scd (SUPL), gpsd und
 # gnss-bridge. SIGTERM → Bridge per SIGINT (stop/cleanup), dann Rest, Code 0.
 # Stirbt ein Teil → Rest stoppen, Code 1; lhd nicht bereit → Code 2.
 R=$1 D=$2 B=$3 XML=$4 POS=$5
 mount --bind /dev "$R/dev" && mount -t proc proc "$R/proc" && mount --bind /sys "$R/sys" &&
 	mount -t selinuxfs selinuxfs "$R/sys/fs/selinux" && mount --bind "$D" "$R/data/vendor/gps" || exit 9
+# SUPL: Namensauflösung für scd (hosts vom Startskript, bionic ohne netd) und
+# CA-Liste = Broadcom-gps.cer + System-CAs (supl.google.com endet bei GlobalSign)
+if [ "${GNSS_SUPL:-}" != aus ]; then
+	cat "$R/vendor/etc/gnss/gps.cer" /etc/ssl/certs/ca-certificates.crt > /run/gnss-oriole/supl-ca.pem &&
+		mount --bind /run/gnss-oriole/supl-ca.pem "$R/vendor/etc/gnss/supl-ca.pem" &&
+		mount --bind /run/gnss-oriole/hosts "$R/system/etc/hosts" ||
+		echo "gnss-oriole: SUPL-Dateien nicht eingebunden" >&2
+fi
 
 # exec: mit & wird c zur Subshell, die SIGINT ignoriert – erst exec macht $! zur PID
 # des Programms selbst (sonst erreicht SIGINT gnss-bridge nie, kein stop/cleanup)
@@ -49,6 +57,13 @@ while [ ! -e "$B" ]; do
 	fi
 	sleep 0.25
 done
+if [ "${GNSS_SUPL:-}" != aus ]; then
+	# scd baut im Auftrag von gpsd die TLS-Verbindung zum SUPL-Server auf
+	ANDROID_DNS_MODE=local
+	export ANDROID_DNS_MODE
+	c /vendor/bin/hw/scd /vendor/etc/gnss/scd.conf &
+	PIDS="$PIDS $!"
+fi
 c /vendor/bin/preload-exec /vendor/lib64/libgnss-shim.so /vendor/bin/hw/gpsd -c "$XML" &
 PIDS="$PIDS $!"
 sleep 3

@@ -24,6 +24,18 @@ elif [ -n "$ERSATZ_POSITION" ]; then
 fi
 
 rm -f $B
+# SUPL: supl.google.com hier auflösen (bionic in der Chroot hat kein netd);
+# ohne Netz bleibt nur localhost → gpsd fällt von selbst auf STANDALONE zurück
+H=/run/gnss-oriole/hosts
+echo "127.0.0.1 localhost" > $H
+if [ "${GNSS_SUPL:-}" != aus ]; then
+	IP=$(timeout 3 getent ahostsv4 supl.google.com 2>/dev/null | awk 'NR == 1 { print $1 }')
+	if [ -n "$IP" ]; then
+		echo "$IP supl.google.com" >> $H
+	else
+		echo "gnss-oriole: supl.google.com nicht auflösbar, ohne SUPL-Server"
+	fi
+fi
 if [ "${GNSS_LOG:-}" = voll ]; then
 	XML=/vendor/etc/gnss/gps-diagnose.xml
 	mkdir -p $D/log

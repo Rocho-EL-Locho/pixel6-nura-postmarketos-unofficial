@@ -9,6 +9,7 @@
  * Bau (Android-NDK): aarch64-linux-android30-clang -O2 -o gnss-bridge gnss-bridge.c
  * Aufruf:            gnss-bridge [socket-pfad] [intervall-ms] [breite länge genauigkeit-m]
  *                    (Näherungsposition für inject_location, z. B. aus WLAN-Ortung)
+ * Umgebung:          GNSS_SUPL=aus → STANDALONE statt MS_BASED (keine SUPL-Assistenz)
  *
  * Strukturen nach AOSP hardware/libhardware (hardware.h, gps.h), nur das Nötige.
  */
@@ -111,6 +112,7 @@ struct gps_device_t {
 };
 
 #define GPS_POSITION_MODE_STANDALONE		0
+#define GPS_POSITION_MODE_MS_BASED		1
 #define GPS_POSITION_RECURRENCE_PERIODIC	0
 #define GPS_LOCATION_HAS_LAT_LONG		0x0001
 #define GPS_HAL_PATH "/vendor/lib64/hw/gps.default.so"
@@ -273,6 +275,111 @@ static GpsCallbacks callbacks = {
 	.gnss_sv_status_cb = cb_gnss_sv,
 };
 
+/* ---- SUPL: AGPS / AGPS-RIL (AOSP gps.h, Broadcom-Abweichungen siehe unten) ----
+ * Bei STANDALONE schaltet gpsd SUPL selbst ab; mit MS_BASED holt es Assistenzdaten
+ * über den Dienst scd. Nötig sind Server, Netzstatus und eine Antwort auf die
+ * SetID-Anfrage (ohne SIM: Typ NONE). Spike: docs/gps/2026-10-16-supl-spike.md */
+#define AGPS_TYPE_SUPL			1
+#define AGPS_SETID_TYPE_NONE		0
+#define AGPS_RIL_NETWORK_TYPE_WIFI	1
+
+typedef struct {
+	size_t size;
+	uint16_t type;
+	uint16_t status;
+	uint32_t ipaddr;
+	struct sockaddr_storage addr;
+} AGpsStatus;
+/* Broadcoms gps.default.so ruft das zweite Feld (AOSP: create_thread_cb) mit
+ * Log-Argumenten ("%s(%d, …)") auf – ein Thread-Erzeuger dort stürzt ab */
+typedef struct {
+	void (*status_cb)(AGpsStatus *status);
+	uintptr_t (*platz2)(uintptr_t, uintptr_t, uintptr_t);
+} AGpsCallbacks;
+typedef struct {
+	size_t size;
+	void (*init)(AGpsCallbacks *callbacks);
+	int (*data_conn_open)(const char *apn);
+	int (*data_conn_closed)(void);
+	int (*data_conn_failed)(void);
+	int (*set_server)(uint16_t type, const char *hostname, int port);
+} AGpsInterface;
+/* ebenso das dritte Feld (AOSP: create_thread_cb), Aufruf mit (1, NULL, NULL) */
+typedef struct {
+	void (*request_setid)(uint32_t flags);
+	void (*request_refloc)(uint32_t flags);
+	uintptr_t (*platz3)(uintptr_t, uintptr_t, uintptr_t);
+} AGpsRilCallbacks;
+typedef struct {
+	size_t size;
+	void (*init)(AGpsRilCallbacks *callbacks);
+	void (*set_ref_location)(const void *ref, size_t sz);
+	void (*set_set_id)(uint16_t type, const char *setid);
+	void (*ni_message)(uint8_t *msg, size_t len);
+	void (*update_network_state)(int connected, int type, int roaming, const char *extra);
+	void (*update_network_availability)(int available, const char *apn);
+} AGpsRilInterface;
+
+static const AGpsRilInterface *agps_ril;
+
+static void cb_agps_status(AGpsStatus *st)
+{
+	fprintf(stderr, "gnss-bridge: AGPS-Status Typ %u Status %u\n", st->type, st->status);
+}
+
+static uintptr_t cb_platzhalter(uintptr_t a, uintptr_t b, uintptr_t c)
+{
+	(void)a; (void)b; (void)c;
+	return 0;
+}
+
+/* set_set_id nicht im Rückruf-Thread der HAL aufrufen (sonst keine SetID/Absturz) */
+static void *setid_thread(void *p)
+{
+	(void)p;
+	agps_ril->set_set_id(AGPS_SETID_TYPE_NONE, "");
+	return NULL;
+}
+
+static void cb_ril_setid(uint32_t flags)
+{
+	pthread_t t;
+
+	(void)flags;
+	/* kommt auch ohne eingerichtete AGPS-RIL-Erweiterung (GNSS_SUPL=aus) */
+	if (agps_ril && !pthread_create(&t, NULL, setid_thread, NULL))
+		pthread_detach(t);
+}
+
+static void cb_ril_refloc(uint32_t flags) { (void)flags; }
+
+static AGpsCallbacks agps_callbacks = {
+	.status_cb = cb_agps_status,
+	.platz2 = cb_platzhalter,
+};
+static AGpsRilCallbacks agps_ril_callbacks = {
+	.request_setid = cb_ril_setid,
+	.request_refloc = cb_ril_refloc,
+	.platz3 = cb_platzhalter,
+};
+
+static int supl_einrichten(const GpsInterface *gps)
+{
+	const AGpsInterface *agps = gps->get_extension("agps");
+
+	agps_ril = gps->get_extension("agps_ril");
+	if (!agps || !agps_ril) {
+		fprintf(stderr, "gnss-bridge: AGPS-Erweiterungen fehlen, ohne SUPL\n");
+		return -1;
+	}
+	agps->init(&agps_callbacks);
+	agps->set_server(AGPS_TYPE_SUPL, "supl.google.com", 7275);
+	agps_ril->init(&agps_ril_callbacks);
+	agps_ril->update_network_state(1, AGPS_RIL_NETWORK_TYPE_WIFI, 0, NULL);
+	agps_ril->update_network_availability(1, "internet");
+	return 0;
+}
+
 static void on_signal(int sig)
 {
 	(void)sig;
@@ -286,6 +393,7 @@ int main(int argc, char **argv)
 	struct hw_module_t *mod;
 	struct hw_device_t *dev = NULL;
 	const GpsInterface *gps;
+	uint32_t modus;
 	void *h;
 
 	signal(SIGTERM, on_signal);
@@ -344,7 +452,16 @@ int main(int argc, char **argv)
 			fprintf(stderr, "gnss-bridge: Position %.4f %.4f ±%.0f m eingespeist\n",
 				lat, lon, acc);
 	}
-	if (gps->set_position_mode(GPS_POSITION_MODE_STANDALONE,
+	{
+		const char *supl = getenv("GNSS_SUPL");
+
+		modus = GPS_POSITION_MODE_STANDALONE;
+		if (!(supl && !strcmp(supl, "aus")) && !supl_einrichten(gps))
+			modus = GPS_POSITION_MODE_MS_BASED;
+		fprintf(stderr, "gnss-bridge: %s\n", modus == GPS_POSITION_MODE_MS_BASED ?
+			"SUPL an (MS_BASED)" : "ohne SUPL (STANDALONE)");
+	}
+	if (gps->set_position_mode(modus,
 				   GPS_POSITION_RECURRENCE_PERIODIC, interval, 0, 0))
 		fprintf(stderr, "gnss-bridge: set_position_mode fehlgeschlagen\n");
 	if (gps->start()) {

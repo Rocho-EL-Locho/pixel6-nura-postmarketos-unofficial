@@ -33,11 +33,24 @@ mkdir -p "$W/root/data/vendor/gps" "$W/root/dev" "$W/root/proc" "$W/root/sys"
 "$CC" -O2 -Wall -o "$W/root/vendor/bin/preload-exec" "$R/tools/gnss-bridge/preload-exec.c"
 "$CC" -O2 -Wall -shared -fPIC -o "$W/root/vendor/lib64/libgnss-shim.so" "$R/tools/gnss-bridge/gnss-shim.c"
 
+# SUPL (G.3b): scd aus dem Stock-Vendor-Abbild, eigene scd.conf, Platzhalter für
+# die Bind-Mounts der Kette (hosts, supl-ca.pem)
+VENDOR=$R/stock/vendor-extrakt/vendor.img
+debugfs -R "dump /bin/hw/scd $W/root/vendor/bin/hw/scd" "$VENDOR" 2>/dev/null
+[ -s "$W/root/vendor/bin/hw/scd" ] || { echo "scd nicht aus $VENDOR geholt" >&2; exit 1; }
+chmod 755 "$W/root/vendor/bin/hw/scd"
+printf 'LogEnabled=true\nLog=LOGCAT\nLogDirectory=/data/vendor/gps/log/\nNvStorageDir=/data/vendor/gps/\nTcpConnectionTimeout=20\n' \
+	> "$W/root/vendor/etc/gnss/scd.conf"
+: > "$W/root/system/etc/hosts"
+: > "$W/root/vendor/etc/gnss/supl-ca.pem"
+
 G=$W/root/vendor/etc/gnss
 # Normalbetrieb: NMEA über das Android-Log (LOGCAT), nur Warnungen
 grep -q 'Log="LOGCAT"' "$G/gps.xml" && grep -q 'LogFacMask="LOG_NMEA"' "$G/gps.xml" &&
 	grep -q 'IgnoreInjectedSystemTime="false"' "$G/gps.xml" && grep -q 'SensorsMask="0x0"' "$G/gps.xml" ||
 	{ echo "gps.xml im Abzug ist nicht im NMEA-Normalbetrieb" >&2; exit 1; }
+sed -i -e 's#SuplTlsCertPath="/vendor/etc/gnss/gps.cer"#SuplTlsCertPath="/vendor/etc/gnss/supl-ca.pem"#' "$G/gps.xml"
+grep -q 'SuplTlsCertPath="/vendor/etc/gnss/supl-ca.pem"' "$G/gps.xml" || { echo "gps.xml: SuplTlsCertPath nicht gesetzt" >&2; exit 1; }
 sed -e 's/LogPriMask="LOG_WARNING"/LogPriMask="LOG_DEBUG"/' \
 	-e 's/LogFacMask="LOG_NMEA"/LogFacMask="LOG_DEFAULT_FULL"/' "$G/gps.xml" > "$G/gps-diagnose.xml"
 # lhd: Log ins Android-Log statt Datei – der Empfänger braucht „OnLhReady“ als Bereit-Meldung

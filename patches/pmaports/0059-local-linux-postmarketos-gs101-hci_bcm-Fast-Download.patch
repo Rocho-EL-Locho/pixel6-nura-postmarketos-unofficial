@@ -1,7 +1,7 @@
 From cb891e325b1e2fad5126d94376d86fb9a37954c0 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 59/75] local: linux-postmarketos-gs101: hci_bcm Fast Download
+Subject: [PATCH 59/76] local: linux-postmarketos-gs101: hci_bcm Fast Download
  wartet auf leere Sendewarteschlange (C.3), pkgrel 52
 
 ---

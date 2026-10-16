@@ -662,3 +662,8 @@ Format je Eintrag:
 ## 2026-10-15 13:55–14:05 – G.3 Task 5 + Schlussprüfung
 - `/opt` auf dem Handy geräumt (Chroot gesichert in `stock/gnss-root.tar`), `scripts/gnss-test.sh` und alter Empfänger entfernt.
 - Schlussprüfung (frischer Reviewer): **kritisch** – SIGINT erreichte `gnss-bridge` nie (busybox: `c … &` = Subshell, die SIGINT ignoriert; `$!` = Subshell), systemd beendete lhd/gpsd/Bridge stets per SIGKILL (Gerät: 0× „gnss-bridge: beendet“). Fix `exec chroot` → „gnss-bridge: beendet“, kein SIGKILL, Stopp 2 s statt 11 s; Fehlerpfad (pkill lhd) ebenso. Außerdem `/var/lib/gnss-oriole` 0700, `letzte-position` 0600, LTO per HTTPS (python3, User-Agent nötig – Server gibt Python-Standard 403), 5 s Pause bei schnellen Startfehlern (gegen start-limit → toter Socket). Paket r2 installiert. Kleinere Befunde zurückgestellt (Ledger/Abschlussmeldung).
+
+## 2026-10-16 08:04–08:31 – G.3 Strommessung (Nutzer: […], Kabel ab, Display aus, Handy am Fenster)
+- `scripts/gnss-strom.sh` per `systemd-run` (ohne SSH): 90 s Vorlauf, 10 min ohne GPS, 10 min mit GPS (`gnss-zaehl.py 600` hält die Kette), 4 min danach; alle 5 s Strom/Spannung/Kabel/DPMS/Kette/nstandby. Log `docs/gps/2026-10-16-gnss-strom.log`.
+- Gültige Werte (Kabel 0, `Off`): **ohne GPS 183 mA (Median 182)**, **mit GPS 218 mA (Median 205)**, **nach dem Stopp 186 mA (Median 183)** → GPS ≈ +23–35 mA, Spitzen bis 440 mA (CPU von gpsd/Empfänger); nach dem Stopp zurück auf Grundlast, `nstandby` 0 → Chip im Standby.
+- GPS während der Messung: Fix nach 17 s, 585/596 s mit Fix, 25 Satelliten, beste 42 dB-Hz (bester Empfang bisher).

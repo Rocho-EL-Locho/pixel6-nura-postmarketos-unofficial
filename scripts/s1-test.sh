@@ -1,7 +1,7 @@
 #!/bin/sh
 # s1-test.sh – Pixel 6 (S.1): Suspend-Tests als root, Ergebnisse nach /var/tmp/s1-test.log
 # Aufruf: s1-test.sh pmtest <stufe>      (freezer|devices|platform, state=freeze)
-#         s1-test.sh zyklen <anzahl> <s> (rtcwake -m freeze)
+#         s1-test.sh zyklen <anzahl> <s> [wach-s] (rtcwake -m freeze, danach wach-s wach, Standard 8)
 L=/var/tmp/s1-test.log
 zustand() {
 	echo "  WLAN: $(nmcli -t -f DEVICE,STATE dev 2>/dev/null | grep ^wlan0: | cut -d: -f2)" \
@@ -22,7 +22,7 @@ zyklen)
 		echo "$(date +%T) Zyklus $i START" >> $L; zustand; sync
 		rtcwake -m freeze -s "$3" >/dev/null 2>&1; rc=$?
 		echo "$(date +%T) Zyklus $i ENDE rc=$rc Weckgrund: $(cat /sys/power/pm_wakeup_irq 2>/dev/null)" >> $L
-		sleep 8; zustand; sync
+		sleep "${4:-8}"; zustand; sync
 		i=$((i + 1))
 	done ;;
 esac

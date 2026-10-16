@@ -2,7 +2,7 @@
 # Exportiert die gs101-Anzeige-Änderungen aus dem Kernel-Arbeitsbaum linux/
 # als pmaports-Patches 0006–0011 (Spec 5a, Abschnitt 4.1; 0009 Spec 5d, Abschnitt 3.1;
 # 0010 Spec 5d.2, Abschnitt 3.2 (+ APM-Mux C.3); 0011 Spec C.1, Abschnitt 7, ab C.2 mit Kompatibilitätsschicht;
-# 0012 Spec C.3, Bluetooth; 0013 Spec G.1, GPS-Treiber). Leere Patches
+# 0012 Spec C.3, Bluetooth; 0013 Spec G.1, GPS-Treiber; 0014 Spec S.1, PMU im s2idle). Leere Patches
 # werden nicht geschrieben (abuild bricht an leeren Patches ab).
 set -eu
 R="$(cd "$(dirname "$0")/.." && pwd)"	# Repo-Wurzel (Baurechner ~/Projekte/Pixel6, x1 ~/Projekte/pixel6)
@@ -38,3 +38,5 @@ out 0012-bluetooth-bcm4389.patch "Bluetooth: hci_bcm/btbcm: BCM4389C1 (Pixel 6) 
 	drivers/bluetooth
 out 0013-gps-bcm47765.patch "misc: bcm47765 – Googles GPS-Treiber (BCM4775x, BBD, PPS), an 7.3 angepasst (Phase G.1)" \
 	drivers/misc
+out 0014-soc-exynos-pmu-s2idle.patch "soc: samsung: exynos-pmu: CPU_INFORM/Weck-Freigabe auch im s2idle (Phase S.1)" \
+	drivers/soc/samsung

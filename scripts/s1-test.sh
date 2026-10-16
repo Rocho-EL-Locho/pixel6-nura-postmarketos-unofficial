@@ -3,7 +3,8 @@
 # Aufruf: s1-test.sh pmtest <stufe>      (freezer|devices|platform, state=freeze)
 #         s1-test.sh zyklen <anzahl> <s> [wach-s] (rtcwake -m freeze, danach wach-s wach, Standard 8)
 #         s1-test.sh systemd <anzahl> <s> [wach-s] (systemctl suspend mit RTC-Wecker, Hooks greifen)
-#         s1-test.sh wecker <runden> <s> [wach-s] [wege] (je Runde die Wege, Standard "a b c", siehe unten)
+#         s1-test.sh wecker <runden> <s> [wach-s] [wege] [anzeige] (je Runde die Wege, Standard "a b c";
+#                    „anzeige“: nach jedem Aufwachen Display per virtueller Power-Taste an und wieder aus)
 L=/var/tmp/s1-test.log
 zustand() {
 	echo "  WLAN: $(nmcli -t -f DEVICE,STATE dev 2>/dev/null | grep ^wlan0: | cut -d: -f2)" \
@@ -58,6 +59,10 @@ wecker)
 	power() { awk '/KEY_POWER/ { s = 0; for (k = 2; k <= 9; k++) s += $k; print s }' /proc/interrupts; }
 	mct() { awk '/mct_tick/ { n = substr($NF, 9) + 2; printf "%s ", $n }' /proc/interrupts; }
 	c2n() { cat /sys/devices/system/cpu/cpu*/cpuidle/state1/usage | awk '{ s += $1 } END { print s }'; }
+	dpms() { cat /sys/class/drm/card*-DSI-1/dpms; }
+	fc() { cat /sys/bus/platform/devices/1c300000.display-controller/frame_count; }
+	taste() { python3 /var/tmp/power-taste.py; }	# Gerät anlegen + Druck ≈ 3 s
+	[ "$6" = anzeige ] && [ "$(dpms)" = On ] && taste
 	i=1
 	while [ $i -le "$2" ]; do
 		for w in ${5:-a b c}; do
@@ -86,6 +91,12 @@ wecker)
 				done ;;
 			esac
 			echo "$(date +%T) Runde $i Weg $w ENDE rc=$rc ok=$(($(cat $S/success) - n0)) fail=$(($(cat $S/fail) - f0)) Weckgrund: $(cat /sys/power/pm_wakeup_irq 2>/dev/null) rtc-alarm0 +$(($(alarme) - a0)) Power +$(($(power) - p0))" >> $L
+			if [ "$6" = anzeige ]; then
+				sync; taste; sleep 4
+				echo "  Display an: $(dpms) Bilder $(fc)" >> $L; sync
+				taste; sleep 2
+				echo "  Display aus: $(dpms)" >> $L; sync
+			fi
 			t=0
 			while [ $t -lt "${4:-8}" ]; do
 				echo "  +${t}s mct $(mct)C2 $(c2n)" >> $L; sync

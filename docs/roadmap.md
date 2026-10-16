@@ -1,6 +1,6 @@
 # Roadmap – Pixel 6 (google-oriole) mit postmarketOS als Alltagshandy
 
-Stand: 2026-10-14 (nach Phase 5d)
+Stand: 2026-10-16 (nach G – GPS)
 
 ## Langfristiges Ziel
 In einigen Monaten bis etwa einem Jahr ist das Pixel 6 mit postmarketOS (Nura) das **nutzbare Alltagshandy** des Nutzers. Der Weg dorthin besteht aus vielen einzelnen Phasen; jede Phase hat ein klares, auf dem Gerät prüfbares Ergebnis und bekommt eigene Spec, eigenen Plan und eigene Umsetzung.
@@ -24,7 +24,7 @@ Rahmen: privates Projekt, nichts wird upstream eingereicht (postmarketOS verbiet
 | – | **Suspend (s2idle/deep)** | Anzeige-Domänen schaltbar, Gerätepaket sperrt Suspend | mittel bis hoch: Wecken (Power-Taste, USB, RTC), CMU-System-Sleep-Ops (Review 5d.2 M3), Modem/AOC-Verhalten | offen |
 | – | D – GPU-Domänen G3D/EMBEDDED_G3D per Runtime-PM; AOC, EH, HSI1 prüfen | in 5d.1 bewusst ausgelassen | mittel (EMBEDDED_G3D braucht PLL-Schritte in CMU_G3D) | offen |
 | 5e | D – 90 Hz, weitere Ebenen, ggf. SysMMU | – | mittel; geteilt in 5e.1 (90 Hz, wählbar, nahtlos), 5e.2 Ebenen, 5e.3 SysMMU – Vorarbeit `docs/phase5/2026-10-14-phase5e1-90hz-notizen.md` | offen (zurückgestellt zugunsten C) |
-| – | **G – GPS** (BCM4775x an SPI5, Broadcom-`lhd`/`gpsd`) | kein Treiber, Userspace proprietär | Spike 2026-10-14: **machbar** – `lhd`/`gpsd` laufen in bionic-Chroot mit SELinux (r55) + Erlaube-alles-Richtlinie; nächster Schritt G.1 Treiber `bcm47765` – `docs/gps/2026-10-14-gps-spike.md` | Spike erledigt |
+| – | **G – GPS** (BCM4775x an SPI5, Broadcom-`lhd`/`gpsd`) | kein Treiber, Userspace proprietär | G.1 Treiber `bcm47765` (r58), G.2 Ortung (LTO, Näherungsposition), **G.3 Alltag**: Paket `gnss-google-oriole`, Start bei Bedarf über GeoClue, Karten-App zeigt GPS, +23–35 mA nur während der Nutzung; **G.3b SUPL** (r4). Offen: Draußen-Test, SUPL-Zeitvergleich (`docs/offene-tests.md`) – `docs/superpowers/specs/2026-10-15-pixel6-g3-gps-dauerbetrieb-design.md`, `docs/gps/2026-10-16-supl-spike.md` | ✅ nutzbar 2026-10-16 |
 | – | **E – Audio, Kamera, Sensoren** | unbekannt | schwer bis sehr schwer | offen |
 | – | **F – Telefonie/Mobilfunk** (Exynos-Modem) | – | sehr wahrscheinlich nicht machbar; Fernziel ohne Versprechen | offen |
 

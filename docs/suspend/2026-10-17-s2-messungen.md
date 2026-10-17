@@ -23,3 +23,11 @@ Die 13 ungenutzten Domänen aus 5d.1 sind aus. MIF steht schon auf 421 MHz, cpuf
 1. GPU-Domänen G3D/embedded_G3D aus, solange die GPU ruht (genpd + panfrost-Runtime-PM; Android tut das). Wirkt auch im Wachzustand.
 2. SICD im s2idle: `CPU_INFORM`=3, Weck-Konfiguration, CPD für CL1/CL2. Setzt C2 im s2idle voraus.
 3. „deep“ über PSCI SYSTEM_SUSPEND (SYS_SLEEP, einstellige mA): Weckquellen/`CPU_INFORM`=4/`enter_sleep`, CMU-Sichern, Zustandsverlust der Treiber, Firmware unbekannt.
+
+## S.2.1 Spike: Shader-Domäne embedded_G3D (Kernel r71, 2026-10-18 00:11–00:26)
+| Variante | r70 | r71 |
+|---|---|---|
+| Schlaf wie im Alltag | 209–219 mA | 189 / 199 mA |
+| wach, Display aus (60 s, ±60 mA) | 300 mA | 240 / 240 mA |
+
+→ embedded_G3D aus bei GPU-Leerlauf spart im Schlaf ≈ 20 mA. Noch an: G3D-top (L2, Job-Manager, MMU, CMU_G3D mit laufenden PLLs G3D/G3D_L2).

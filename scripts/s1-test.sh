@@ -60,8 +60,9 @@ wecker)
 	S=/sys/power/suspend_stats
 	alarme() { awk '/rtc-alarm0/ { s = 0; for (k = 2; k <= 9; k++) s += $k; print s }' /proc/interrupts; }
 	power() { awk '/KEY_POWER/ { s = 0; for (k = 2; k <= 9; k++) s += $k; print s }' /proc/interrupts; }
-	# IRQ-Summen ohne Zeitgeber/IPIs; Vergleich vorher/nachher zeigt die weckende Leitung
-	irqs() { awk '$1 ~ /^[0-9]+:$/ && !/arch_timer|mct_tick|ufs|dwc3|dhd|IPI/ { s = 0; for (k = 2; k <= 9; k++) s += $k; n = $NF; for (k = 11; k < NF; k++) n = $k " " n; print $1, s, $NF }' /proc/interrupts; }
+	# IRQ-Summen ohne Zeitgeber/IPIs/PCIe-Datenverkehr (dhdpcie_host_wake bleibt sichtbar);
+	# Vergleich vorher/nachher zeigt die weckende Leitung
+	irqs() { awk '$1 ~ /^[0-9]+:$/ && !/arch_timer|mct_tick|ufs|dwc3|dhdpcie:|IPI/ { s = 0; for (k = 2; k <= 9; k++) s += $k; n = $NF; for (k = 11; k < NF; k++) n = $k " " n; print $1, s, $NF }' /proc/interrupts; }
 	mct() { awk '/mct_tick/ { n = substr($NF, 9) + 2; printf "%s ", $n }' /proc/interrupts; }
 	c2n() { cat /sys/devices/system/cpu/cpu*/cpuidle/state1/usage | awk '{ s += $1 } END { print s }'; }
 	dpms() { cat /sys/class/drm/card*-DSI-1/dpms; }

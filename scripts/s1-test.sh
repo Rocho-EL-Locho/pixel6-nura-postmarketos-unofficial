@@ -7,7 +7,10 @@
 #                    „anzeige“: nach jedem Aufwachen Display per virtueller Power-Taste an und wieder aus)
 L=/var/tmp/s1-test.log
 zustand() {
+	# S.1b: Adresse und NM-Aktivierungen von wlan0 (steigt die Zahl, hat NM neu verbunden)
 	echo "  WLAN: $(nmcli -t -f DEVICE,STATE dev 2>/dev/null | grep ^wlan0: | cut -d: -f2)" \
+	     "$(ip -4 -o addr show wlan0 2>/dev/null | awk '{print $4}')" \
+	     "NM-Akt $(journalctl -b -q --no-pager -u NetworkManager 2>/dev/null | grep -c 'device (wlan0): state change: .*-> activated')" \
 	     "Display: $(cat /sys/class/drm/card*-DSI-1/dpms)" \
 	     "Module: $(lsmod | grep -c -E '^(bcmdhd4389|pcie_gs101|hci_uart|bcm47765) ')" \
 	     "decon-timeouts: $(grep timeouts /sys/kernel/debug/gs101-drm/decon 2>/dev/null | awk '{print $2}')" >> $L

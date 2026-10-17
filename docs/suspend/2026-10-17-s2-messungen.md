@@ -31,3 +31,12 @@ Die 13 ungenutzten Domänen aus 5d.1 sind aus. MIF steht schon auf 421 MHz, cpuf
 | wach, Display aus (60 s, ±60 mA) | 300 mA | 240 / 240 mA |
 
 → embedded_G3D aus bei GPU-Leerlauf spart im Schlaf ≈ 20 mA. Noch an: G3D-top (L2, Job-Manager, MMU, CMU_G3D mit laufenden PLLs G3D/G3D_L2).
+
+## S.2.1 Stufe 2: zusätzlich G3D-top mit CMU_G3D-Pflege (Kernel r74, 2026-10-18 01:08–01:44)
+| Variante | r71 (Stufe 1) | r74 (Stufe 2) |
+|---|---|---|
+| Schlaf wie im Alltag | 189 / 199 mA | 189 / 189 mA |
+| wach, Display aus | 240 mA (60 s, grob) | 252 mA (300 s), 255/262 mA (480 s) |
+| glmark2 | 807 | 569 (Autosuspend 50 ms), 650 (500 ms) |
+
+→ Der Gewinn kommt fast ganz von den Shader-Kernen (embedded_G3D); G3D-top (L2, PLLs, CMU) liegt unter der Messgenauigkeit, kostet aber GPU-Leistung (L2/PLL-Neustart nach jeder Pause).

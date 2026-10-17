@@ -3,7 +3,7 @@
 # Der Lader wird abgeschaltet (/var/tmp/lader.py aus), das Handy läuft aus dem Akku,
 # USB/SSH bleiben. Verbrauch aus dem Coulomb-Zähler (charge_counter, 1 mAh Auflösung).
 # Aufruf: s2-mess.sh "<varianten>" [schlaf-s]   Varianten: wach A B C (Reihenfolge frei)
-#   wach = 60 s wach, Display aus      A = Schlaf wie im Alltag
+#   wach = 60 s wach, Display aus (wach5 = 300 s)      A = Schlaf wie im Alltag
 #   B = Schlaf mit WLAN_IM_SCHLAF=aus  C = Schlaf mit Bluetooth per rfkill aus
 #   D = Schlaf mit C2_IM_SCHLAF=an (CPU-Leerlauf C2 im Schlaf; selten Hänger, S.1)
 #   E = Schlaf mit allen CPU-Clustern auf dem kleinsten Takt (scaling_max_freq = min)
@@ -37,9 +37,9 @@ mA() {	# $1 µAh verbraucht, $2 s
 	awk -v q="$1" -v t="$2" 'BEGIN { if (t > 0) printf "%.0f", q * 3.6 / t; else print "-" }'
 }
 
-messen_wach() {
+messen_wach() {	# $1 = Sekunden (Standard 60)
 	c0=$(cat $B/charge_counter); t0=$(date +%s)
-	sleep 60
+	sleep "${1:-60}"
 	c1=$(cat $B/charge_counter); t1=$(date +%s)
 	echo "$(date +%T) wach (Display $(cat /sys/class/drm/card*-DSI-1/dpms)): $((t1 - t0)) s, $(((c0 - c1) / 1000)) mAh, $(mA $((c0 - c1)) $((t1 - t0))) mA" >> $L
 }
@@ -49,12 +49,17 @@ messen_schlaf() {	# $1 = Name
 	n0=$(cat /sys/power/suspend_stats/success)
 	c0=$(cat $B/charge_counter); t0=$(date +%s)
 	rtcwake -m no -s "$S" >/dev/null 2>&1
-	systemctl suspend
+	# Eine kurze SSH-Sitzung hält eine logind-Sperre („Active PAM session“) – dann
+	# lehnt logind ab; alle 10 s erneut versuchen, bis der Hook läuft
+	v=0
 	while [ "$(stat -c %Y /run/oriole-aufgewacht 2>/dev/null)" = "$m0" ] && [ $(($(date +%s) - t0)) -lt $((S + 120)) ]; do
+		if [ ! -e /run/oriole-schlaeft ] && [ $(( ($(date +%s) - t0) % 10 )) -eq 0 ]; then
+			systemctl suspend 2>/dev/null; v=$((v + 1))
+		fi
 		sleep 1
 	done
 	c1=$(cat $B/charge_counter); t1=$(date +%s)
-	echo "$(date +%T) $1: $((t1 - t0)) s, $(((c0 - c1) / 1000)) mAh, $(mA $((c0 - c1)) $((t1 - t0))) mA, Schlaf +$(($(cat /sys/power/suspend_stats/success) - n0)), WLAN $(nmcli -t -f DEVICE,STATE dev | grep ^wlan0: | cut -d: -f2)" >> $L
+	echo "$(date +%T) $1: $((t1 - t0)) s, $(((c0 - c1) / 1000)) mAh, $(mA $((c0 - c1)) $((t1 - t0))) mA, Schlaf +$(($(cat /sys/power/suspend_stats/success) - n0)) ($v Anläufe), WLAN $(nmcli -t -f DEVICE,STATE dev | grep ^wlan0: | cut -d: -f2)" >> $L
 	sleep 20
 }
 
@@ -64,6 +69,7 @@ sleep 20
 for v in $1; do
 	case $v in
 	wach) messen_wach ;;
+	wach5) messen_wach 300 ;;
 	A) messen_schlaf "A Alltag" ;;
 	B)	sed -i 's/^WLAN_IM_SCHLAF=an/WLAN_IM_SCHLAF=aus/' $K
 		messen_schlaf "B WLAN aus"

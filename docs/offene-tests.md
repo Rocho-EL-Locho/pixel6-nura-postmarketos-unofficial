@@ -31,3 +31,11 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 - [ ] **HID** – Bluetooth-Tastatur oder -Maus koppeln. Erwartet: Eingaben kommen an.
 - [ ] **BLE** – z. B. `bluetoothctl scan le` bzw. eine BLE-Uhr/-Sensor. Erwartet: Geräte werden gefunden/verbinden.
 - [ ] **Strom** – Display aus, Kabel ab: Bluetooth an (ungekoppelt) vs. `bluetoothctl power off`. Bekannt: `power off` lässt BT_REG_ON an – Mehrverbrauch notieren.
+
+## Suspend (S.1, s2idle) – Stand 2026-10-17
+
+- [ ] **Ausschalten am Kabel** – nach `systemctl poweroff` mit eingestecktem USB-Kabel ging das Handy aus und startete ~30 s später **von selbst** wieder (vermutlich Lademodus des Bootloaders, den postmarketOS nicht kennt). Prüfen: ohne Kabel ausschalten → bleibt aus? Mit Kabel ohne vorherigen Schlaf → auch Selbststart?
+- [ ] **Unklarer Weckgrund** – Test S5 (2026-10-17 08:26) wachte ohne RTC/Taste auf; Kandidat Bluetooth `host_wake`. Bei Gelegenheit mit `s1-test.sh` (IRQ-Differenz im Log) beobachten.
+- [ ] **UFS beim Aufwachen** – bei jedem Aufwachen `hibern8 exit failed` + Host-Reset; einmal hing danach eine Seiten-E/A ≥ 20 s (`khugepaged` D, Test O). Beobachten.
+- [ ] **GPS aktiv beim Einschlafen** (Plan Review-Punkt 3) – Karten-App mit GPS offen lassen, Display aus, Kabel ab, 15 min warten (Schlaf), Power. Erwartet: kein Hänger, GPS liefert danach wieder Positionen.
+- [ ] **Aufwachen per USB-Kabel** (Plan Review-Punkt 4) – im Schlaf (Akkubetrieb) Kabel einstecken. Erwartet: Handy wacht auf (sonst: Ladegerät/tcpm ist keine Weckquelle).

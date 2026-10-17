@@ -64,10 +64,10 @@ wecker)
 	dpms() { cat /sys/class/drm/card*-DSI-1/dpms; }
 	fc() { cat /sys/bus/platform/devices/1c300000.display-controller/frame_count; }
 	taste() { python3 /var/tmp/power-taste.py; }	# Gerät anlegen + Druck ≈ 3 s
-	[ "$6" = anzeige ] && [ "$(dpms)" = On ] && taste
 	i=1
 	while [ $i -le "$2" ]; do
 		for w in ${5:-a b c}; do
+			[ "$6" = anzeige ] && [ "$(dpms)" = On ] && { taste; sleep 2; }	# Schlaf mit Display aus
 			echo "$(date +%T) Runde $i Weg $w START" >> $L; zustand
 			for d in /sys/devices/system/cpu/cpu*/cpuidle/state1/disable; do echo 1 > "$d"; done
 			n0=$(cat $S/success); f0=$(cat $S/fail); a0=$(alarme); p0=$(power)
@@ -96,8 +96,10 @@ wecker)
 			echo "$(date +%T) Runde $i Weg $w ENDE rc=$rc ok=$(($(cat $S/success) - n0)) fail=$(($(cat $S/fail) - f0)) Weckgrund: $(cat /sys/power/pm_wakeup_irq 2>/dev/null) rtc-alarm0 +$(($(alarme) - a0)) Power +$(($(power) - p0))" >> $L
 			irqs | awk 'NR == FNR { v[$1] = $2; next } $2 != v[$1] { printf "  IRQ %s %s +%d\n", $1, $3, $2 - v[$1] }' /run/s1-irq-vorher - >> $L
 			if [ "$6" = anzeige ]; then
-				sync; taste; sleep 4
-				echo "  Display an: $(dpms) Bilder $(fc)" >> $L; sync
+				sync; sleep 4
+				# Nach systemctl suspend schaltet Phosh das Display selbst ein
+				if [ "$(dpms)" = On ]; then v="Phosh"; else v="Taste"; taste; sleep 4; fi
+				echo "  Display an ($v): $(dpms) Bilder $(fc)" >> $L; sync
 				taste; sleep 2
 				echo "  Display aus: $(dpms)" >> $L; sync
 			fi

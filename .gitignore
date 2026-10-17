@@ -5,3 +5,4 @@
 /linux-kunit/
 /quellen/
 bcmdhd/
+__pycache__/

@@ -41,7 +41,7 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 - [ ] **Aufwachen per USB-Kabel** (Plan Review-Punkt 4) – im Schlaf (Akkubetrieb) Kabel einstecken. Erwartet: Handy wacht auf (sonst: Ladegerät/tcpm ist keine Weckquelle).
 
 ## Suspend im Alltag (S.1b/S.1c, WLAN im Schlaf, dunkles Aufwachen) – Stand 2026-10-17 abends
-- [ ] **Akkutest mit `oriole-einschlafen`** – Kabel ab, Display per Power aus; erwartet: nach ~60 s Schlaf, Hintergrund-Wecken (WLAN) bleibt dunkel und schläft nach ~20 s wieder ein, Power weckt mit Display an. Messen: Prozent/Stunde, Schlafanteil (`/sys/power/suspend_stats/success`, Journal `oriole-einschlafen`).
+- [ ] **Nachttest mit `oriole-einschlafen`** (Logger `/var/tmp/akku-s1c.log` läuft) – – Kabel ab, Display per Power aus; erwartet: nach ~60 s Schlaf, Hintergrund-Wecken (WLAN) bleibt dunkel und schläft nach ~20 s wieder ein, Power weckt mit Display an. Messen: Prozent/Stunde, Schlafanteil (`/sys/power/suspend_stats/success`, Journal `oriole-einschlafen`).
 - [ ] **Benachrichtigung im Schlaf** – Chat/ntfy-Nachricht bei Display aus: kommt sie an, geht das Display dafür an (nur bei Dringlichkeit „critical“, Phosh `wakeup-screen-urgency`)?
 - [ ] **Medien/SSH halten wach** – Musik bei Display aus läuft weiter (Sperre über gnome-session?), offene SSH-Sitzung verhindert den Schlaf (logind-Sperre „Active PAM session“).
 - [ ] **Nachtlicht mit automatischem Zeitplan** – einschalten; erwartet: GeoClue-Client kommt wieder (gsd-Fork), ausschalten → Client weg.

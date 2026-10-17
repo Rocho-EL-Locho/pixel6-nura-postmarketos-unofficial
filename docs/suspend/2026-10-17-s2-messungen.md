@@ -1,0 +1,25 @@
+# S.2 Vorarbeit: Wohin gehen die ~210 mA im s2idle? (Messungen 2026-10-17)
+
+**Messaufbau:** Handy am USB-Kabel, Lader per i2c abgeschaltet (`tools/lader/lader.py aus`: MAX77759 `CHG_CNFG_00.MODE` = 0, Bus 1, Adresse 0x69). Das Handy läuft aus dem Akku, SSH über USB bleibt. Verbrauch aus dem Coulomb-Zähler (`charge_counter`, Auflösung 1 mAh ≈ ±10 mA bei 6 min). Skript `scripts/s2-mess.sh "<varianten>" <s>`: Schlaf per `systemctl suspend` (Hook läuft) mit RTC-Wecker. Stand: Kernel r70, Gerät r18/r19, gsd r102, Akku 100 → 98 %.
+
+| Variante | Strom |
+|---|---|
+| wach, Display aus (60 s) | 300 mA (±20 %) |
+| A Schlaf wie im Alltag (WLAN verbunden, BT an, C2 aus) | 219 / 219 / 209 mA |
+| B WLAN aus (`WLAN_IM_SCHLAF=aus`) | 229 mA |
+| C Bluetooth aus (rfkill) | 209 mA |
+| D C2 im Schlaf an (`C2_IM_SCHLAF=an`, kein Hänger) | 209 mA |
+| E alle CPU-Cluster auf Minimaltakt (300/400/500 MHz) | 209 mA |
+
+**Schluss:** Im s2idle bringt keine CPU- oder Funk-Stellschraube etwas messbar. Die ~210 mA liefert der übrige SoC.
+
+**Laut PMU an** (`CONFIGURATION`/`STATUS` = 1, nur lesend über die SMC-Regmap):
+- AOC, BUS1, BUS2, EH, G3D, embedded_G3D, HSI0, HSI2.
+- DPU/DISP (wegen `pd_keep=1`).
+
+Die 13 ungenutzten Domänen aus 5d.1 sind aus. MIF steht schon auf 421 MHz, cpufreq (schedutil) läuft.
+
+**Kandidaten für S.2** (Hintergrund `docs/suspend/2026-10-17-s2-android-analyse.md`):
+1. GPU-Domänen G3D/embedded_G3D aus, solange die GPU ruht (genpd + panfrost-Runtime-PM; Android tut das). Wirkt auch im Wachzustand.
+2. SICD im s2idle: `CPU_INFORM`=3, Weck-Konfiguration, CPD für CL1/CL2. Setzt C2 im s2idle voraus.
+3. „deep“ über PSCI SYSTEM_SUSPEND (SYS_SLEEP, einstellige mA): Weckquellen/`CPU_INFORM`=4/`enter_sleep`, CMU-Sichern, Zustandsverlust der Treiber, Firmware unbekannt.

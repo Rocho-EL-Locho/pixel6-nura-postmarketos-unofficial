@@ -1,0 +1,84 @@
+#!/bin/sh
+# s2-mess.sh – Pixel 6 (S.2): Schlafstrom je Variante am Kabel messen (als root)
+# Der Lader wird abgeschaltet (/var/tmp/lader.py aus), das Handy läuft aus dem Akku,
+# USB/SSH bleiben. Verbrauch aus dem Coulomb-Zähler (charge_counter, 1 mAh Auflösung).
+# Aufruf: s2-mess.sh "<varianten>" [schlaf-s]   Varianten: wach A B C (Reihenfolge frei)
+#   wach = 60 s wach, Display aus      A = Schlaf wie im Alltag
+#   B = Schlaf mit WLAN_IM_SCHLAF=aus  C = Schlaf mit Bluetooth per rfkill aus
+#   D = Schlaf mit C2_IM_SCHLAF=an (CPU-Leerlauf C2 im Schlaf; selten Hänger, S.1)
+#   E = Schlaf mit allen CPU-Clustern auf dem kleinsten Takt (scaling_max_freq = min)
+# Schläft per systemctl suspend (Hook läuft) mit RTC-Wecker; Ende = Marke des post-Hooks.
+L=/var/tmp/s2-mess.log
+B=/sys/class/power_supply/max170xx_battery
+S=${2:-360}
+K=/etc/oriole-s2idle.conf
+
+takt_klein() {	# $1 = an|aus
+	for p in /sys/devices/system/cpu/cpufreq/policy*; do
+		if [ "$1" = an ]; then
+			cat $p/scaling_max_freq > /run/s2-max-$(basename $p)
+			cat $p/scaling_min_freq > $p/scaling_max_freq
+		elif [ -e /run/s2-max-$(basename $p) ]; then
+			cat /run/s2-max-$(basename $p) > $p/scaling_max_freq
+			rm -f /run/s2-max-$(basename $p)
+		fi
+	done
+}
+
+zurueck() {
+	takt_klein aus
+	sed -i 's/^WLAN_IM_SCHLAF=aus/WLAN_IM_SCHLAF=an/; s/^C2_IM_SCHLAF=an/C2_IM_SCHLAF=aus/' $K
+	rfkill unblock bluetooth
+	python3 /var/tmp/lader.py an >> $L
+}
+trap zurueck EXIT
+
+mA() {	# $1 µAh verbraucht, $2 s
+	awk -v q="$1" -v t="$2" 'BEGIN { if (t > 0) printf "%.0f", q * 3.6 / t; else print "-" }'
+}
+
+messen_wach() {
+	c0=$(cat $B/charge_counter); t0=$(date +%s)
+	sleep 60
+	c1=$(cat $B/charge_counter); t1=$(date +%s)
+	echo "$(date +%T) wach (Display $(cat /sys/class/drm/card*-DSI-1/dpms)): $((t1 - t0)) s, $(((c0 - c1) / 1000)) mAh, $(mA $((c0 - c1)) $((t1 - t0))) mA" >> $L
+}
+
+messen_schlaf() {	# $1 = Name
+	m0=$(stat -c %Y /run/oriole-aufgewacht 2>/dev/null)
+	n0=$(cat /sys/power/suspend_stats/success)
+	c0=$(cat $B/charge_counter); t0=$(date +%s)
+	rtcwake -m no -s "$S" >/dev/null 2>&1
+	systemctl suspend
+	while [ "$(stat -c %Y /run/oriole-aufgewacht 2>/dev/null)" = "$m0" ] && [ $(($(date +%s) - t0)) -lt $((S + 120)) ]; do
+		sleep 1
+	done
+	c1=$(cat $B/charge_counter); t1=$(date +%s)
+	echo "$(date +%T) $1: $((t1 - t0)) s, $(((c0 - c1) / 1000)) mAh, $(mA $((c0 - c1)) $((t1 - t0))) mA, Schlaf +$(($(cat /sys/power/suspend_stats/success) - n0)), WLAN $(nmcli -t -f DEVICE,STATE dev | grep ^wlan0: | cut -d: -f2)" >> $L
+	sleep 20
+}
+
+echo "--- $(date '+%F %T') S.2-Messung: $1, Schlaf $S s, Akku $(cat $B/capacity) %" >> $L
+python3 /var/tmp/lader.py aus >> $L
+sleep 20
+for v in $1; do
+	case $v in
+	wach) messen_wach ;;
+	A) messen_schlaf "A Alltag" ;;
+	B)	sed -i 's/^WLAN_IM_SCHLAF=an/WLAN_IM_SCHLAF=aus/' $K
+		messen_schlaf "B WLAN aus"
+		sed -i 's/^WLAN_IM_SCHLAF=aus/WLAN_IM_SCHLAF=an/' $K
+		sleep 20 ;;
+	D)	sed -i 's/^C2_IM_SCHLAF=aus/C2_IM_SCHLAF=an/' $K
+		messen_schlaf "D C2 im Schlaf"
+		sed -i 's/^C2_IM_SCHLAF=an/C2_IM_SCHLAF=aus/' $K ;;
+	E)	takt_klein an; sleep 2
+		echo "  Takte: $(cat /sys/devices/system/cpu/cpufreq/policy*/scaling_cur_freq | tr '\n' ' ')" >> $L
+		messen_schlaf "E CPU-Takt minimal"
+		takt_klein aus ;;
+	C)	rfkill block bluetooth; sleep 5
+		messen_schlaf "C BT aus"
+		rfkill unblock bluetooth ;;
+	esac
+done
+echo "$(date +%T) Ende, Akku $(cat $B/capacity) %" >> $L

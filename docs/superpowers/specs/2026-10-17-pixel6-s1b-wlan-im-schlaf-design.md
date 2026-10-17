@@ -8,7 +8,7 @@ Im s2idle bleibt das WLAN mit dem Zugangspunkt verbunden. Kommen Daten für das 
 
 **Abnahme S.1b:**
 1. **Verbunden durch den Schlaf:** 20× `systemctl suspend` (Alltagsweg mit Hook) à 60 s mit WLAN verbunden – nach jedem Aufwachen ist `wlan0` ohne Neuverbindung weiter verbunden (gleiche BSSID, kein neuer DHCP-Lauf), kein Firmware-Trap/HANG im dmesg. Dazu ein langer Schlaf ≥ 10 min (weit über der bisherigen 30-s-Trap-Grenze).
-2. **Wecken durch WLAN:** Ein Ping bzw. eine TCP-Nachricht von einem anderen Gerät im selben WLAN weckt das Handy (Weckgrund = WLAN-Host-Wake-IRQ) und kommt an; eine über den Schlaf offen gehaltene TCP-Verbindung empfängt eine Nachricht, die während des Schlafs gesendet wurde.
+2. **Wecken durch WLAN:** Eine über den Schlaf offen gehaltene Verbindung zu **ntfy.sh** (zufälliges Thema; Nutzer 2026-10-17: […]) empfängt eine Nachricht, die der Laptop während des Schlafs per `curl` sendet: Das Handy wacht auf (Weckgrund = WLAN-Host-Wake-IRQ), die Nachricht kommt an. Laptop und Handy erreichen sich im WLAN „WLAN-B“ nicht direkt (getrennte Netze 192.0.2.1/192.0.2.1).
 3. **Keine Weckstürme:** 30 min Schlaf im Akkubetrieb ohne gezielten Verkehr – Zahl der WLAN-Weckvorgänge und Wachzeit notiert; Rundsendungen (Broadcast/Multicast) wecken nicht bzw. selten (Richtwert ≤ 10 Weckvorgänge/30 min).
 4. **Strom:** s2idle mit verbundenem WLAN (Kabel ab, Coulomb-Zähler wie S.1) gemessen und mit S.1 (203 mA, WLAN aus) verglichen; Mehrverbrauch notiert.
 5. **Rückschritte:** S.1-Abnahme gilt weiter – Power/Lautstärke/RTC wecken, Display an/aus, Neustart/Ausschalten nach Schlaf, Phosh-Leerlauf.
@@ -52,13 +52,13 @@ Falls OOB-Wecken oder der Trap nicht in den Griff zu bekommen sind: systemd-Time
 ### 3.6 Test- und Entwicklungsweg
 - Kernel/bcmdhd-Änderungen auf dem Baurechner bauen (tmux `pixel6-build`, Befehle in `bash -c`), zuerst nur im RAM booten, geflasht wird nach Abnahme 1–5 nur mit ausdrücklicher Freigabe.
 - Tests mit `scripts/s1-test.sh` (Modus `wecker`, IRQ-Differenz im Log; neuer Weg „c mit WLAN an“ bzw. Hook-Schalter), Wächter per Ping, Strom per `/var/tmp/strom-alltag.sh`.
-- Gegenstelle für Ping/TCP: ein Rechner im selben WLAN wie das Handy (Erreichbarkeit vorher prüfen; das USB-Netz zählt nicht, es ist im Schlaf getrennt).
+- Gegenstelle: ntfy.sh (Handy: `curl -s https://ntfy.sh/<thema>/json` hält die Verbindung; Laptop: `curl -d … https://ntfy.sh/<thema>`). Ein Rechner im selben WLAN steht nicht zur Verfügung; das USB-Netz zählt nicht, es ist im Schlaf getrennt.
 
 ## 4. Tests (Zuordnung zur Abnahme)
 | Abnahme | Test |
 |---|---|
 | 1 | 20× Weg c (Hook mit WLAN an) à 60 s + 1× ≥ 10 min; nach jedem Aufwachen `iw dev wlan0 link`/BSSID, NM-Zustand, dmesg auf TRAP/HANG |
-| 2 | Schlaf (Wecker als Rückfall 120 s), Ping von der Gegenstelle → Weckgrund WLAN-IRQ in der IRQ-Differenz, Antwort kommt; TCP-Verbindung (z. B. `nc`) über den Schlaf offen, Nachricht im Schlaf senden → kommt an |
+| 2 | ntfy-Abo auf dem Handy, Schlaf (Wecker als Rückfall 120 s), Laptop sendet nach 30 s → Weckgrund WLAN-IRQ in der IRQ-Differenz, Nachricht mit Zeitstempel im Abo-Log |
 | 3 | 30 min Kabel ab, Logger: Schlafzähler/Weckvorgänge, IRQ-Zähler der WLAN-IRQ vorher/nachher |
 | 4 | Strom wie S.1 (Coulomb-Zähler), WLAN verbunden vs. 203 mA |
 | 5 | Kurzlauf Test T (Display an/aus) + Power/RTC-Wecken + Neustart nach Schlaf |

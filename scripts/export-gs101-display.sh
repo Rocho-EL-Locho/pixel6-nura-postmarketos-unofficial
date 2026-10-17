@@ -2,7 +2,8 @@
 # Exportiert die gs101-Anzeige-Änderungen aus dem Kernel-Arbeitsbaum linux/
 # als pmaports-Patches 0006–0011 (Spec 5a, Abschnitt 4.1; 0009 Spec 5d, Abschnitt 3.1;
 # 0010 Spec 5d.2, Abschnitt 3.2 (+ APM-Mux C.3); 0011 Spec C.1, Abschnitt 7, ab C.2 mit Kompatibilitätsschicht;
-# 0012 Spec C.3, Bluetooth; 0013 Spec G.1, GPS-Treiber; 0014 Spec S.1, PMU im s2idle; 0015 S.1, RTC S2MPG10; 0016 S.1, EINT-Filter im s2idle). Leere Patches
+# 0012 Spec C.3, Bluetooth; 0013 Spec G.1, GPS-Treiber; 0014 Spec S.1, PMU im s2idle; 0015 S.1, RTC S2MPG10; 0016 S.1, EINT-Filter im s2idle;
+# 0017 S.2.1, GPU-Domänen mit CMU_G3D-Pflege). Leere Patches
 # werden nicht geschrieben (abuild bricht an leeren Patches ab).
 set -eu
 R="$(cd "$(dirname "$0")/.." && pwd)"	# Repo-Wurzel (Baurechner ~/Projekte/Pixel6, x1 ~/Projekte/pixel6)
@@ -44,3 +45,5 @@ out 0015-rtc-s5m-s2mpg10-udr.patch "rtc: s5m: S2MPG10 – Zeit/Wecker mit UDR-Fl
 	drivers/rtc
 out 0016-pinctrl-gs101-s2idle-filter.patch "pinctrl: samsung: gs101 – im s2idle Digitalfilter behalten, sonst wecken die Tasten nicht (Phase S.1)" \
 	drivers/pinctrl
+out 0017-panfrost-gs101-pd.patch "drm/panfrost: gs101 – CMU_G3D/SYSREG_G3D für die GPU-Domänen sichern und zurückschreiben (S.2.1)" \
+	drivers/gpu/drm/panfrost

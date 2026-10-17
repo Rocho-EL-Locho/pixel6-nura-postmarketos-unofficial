@@ -57,6 +57,8 @@ wecker)
 	S=/sys/power/suspend_stats
 	alarme() { awk '/rtc-alarm0/ { s = 0; for (k = 2; k <= 9; k++) s += $k; print s }' /proc/interrupts; }
 	power() { awk '/KEY_POWER/ { s = 0; for (k = 2; k <= 9; k++) s += $k; print s }' /proc/interrupts; }
+	# IRQ-Summen ohne Zeitgeber/IPIs; Vergleich vorher/nachher zeigt die weckende Leitung
+	irqs() { awk '$1 ~ /^[0-9]+:$/ && !/arch_timer|mct_tick|ufs|dwc3|dhd|IPI/ { s = 0; for (k = 2; k <= 9; k++) s += $k; n = $NF; for (k = 11; k < NF; k++) n = $k " " n; print $1, s, $NF }' /proc/interrupts; }
 	mct() { awk '/mct_tick/ { n = substr($NF, 9) + 2; printf "%s ", $n }' /proc/interrupts; }
 	c2n() { cat /sys/devices/system/cpu/cpu*/cpuidle/state1/usage | awk '{ s += $1 } END { print s }'; }
 	dpms() { cat /sys/class/drm/card*-DSI-1/dpms; }
@@ -69,6 +71,7 @@ wecker)
 			echo "$(date +%T) Runde $i Weg $w START" >> $L; zustand
 			for d in /sys/devices/system/cpu/cpu*/cpuidle/state1/disable; do echo 1 > "$d"; done
 			n0=$(cat $S/success); f0=$(cat $S/fail); a0=$(alarme); p0=$(power)
+			irqs > /run/s1-irq-vorher
 			if [ $w != a ]; then
 				rtcwake -m no -s "$3" >/dev/null 2>&1
 				echo "  wakealarm $(cat /sys/class/rtc/rtc0/wakealarm) jetzt $(date +%s)" >> $L
@@ -91,6 +94,7 @@ wecker)
 				done ;;
 			esac
 			echo "$(date +%T) Runde $i Weg $w ENDE rc=$rc ok=$(($(cat $S/success) - n0)) fail=$(($(cat $S/fail) - f0)) Weckgrund: $(cat /sys/power/pm_wakeup_irq 2>/dev/null) rtc-alarm0 +$(($(alarme) - a0)) Power +$(($(power) - p0))" >> $L
+			irqs | awk 'NR == FNR { v[$1] = $2; next } $2 != v[$1] { printf "  IRQ %s %s +%d\n", $1, $3, $2 - v[$1] }' /run/s1-irq-vorher - >> $L
 			if [ "$6" = anzeige ]; then
 				sync; taste; sleep 4
 				echo "  Display an: $(dpms) Bilder $(fc)" >> $L; sync

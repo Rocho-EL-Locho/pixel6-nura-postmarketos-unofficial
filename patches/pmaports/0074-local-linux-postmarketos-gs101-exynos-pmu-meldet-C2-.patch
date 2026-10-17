@@ -1,7 +1,7 @@
 From 1009935b986308c62be3fb2ab89b95965fa213fd Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Fri, 16 Oct 2026 00:00:00 +0000
-Subject: [PATCH 74/78] local: linux-postmarketos-gs101: exynos-pmu meldet C2
+Subject: [PATCH 74/83] local: linux-postmarketos-gs101: exynos-pmu meldet C2
  auch im s2idle (S.1), pkgrel 65
 
 ---

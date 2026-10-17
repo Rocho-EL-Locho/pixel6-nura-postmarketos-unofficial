@@ -7,7 +7,8 @@
 #   - nach dem Aufwachen aus bleibt (Hintergrund-Wecken): nach SCHLAF_NACH_WECKEN s,
 #   - vom Nutzer/Leerlauf ausgeschaltet wurde:            nach SCHLAF_NACH_AUS s,
 # außer ein Programm hält eine logind-Sperre („sleep“, block; z. B. offene SSH-Sitzung,
-# Medienwiedergabe über gnome-session). Am Kabel nie (wie gsd-power).
+# Medienwiedergabe über gnome-session). Am Kabel nie (wie gsd-power; zum Testen
+# SCHLAF_AM_KABEL=ja).
 # Einstellungen in /etc/oriole-s2idle.conf (0 = aus), Notschalter:
 #   systemctl mask --now oriole-einschlafen.service
 import json
@@ -16,20 +17,29 @@ import subprocess
 import time
 
 KONF = '/etc/oriole-s2idle.conf'
+# Marken des Sleep-Hooks (/usr/lib/systemd/system-sleep/oriole-s2idle): „schläft“
+# besteht von pre bis post, „aufgewacht“ wird bei post neu geschrieben
+SCHLAEFT = '/run/oriole-schlaeft'
+AUFGEWACHT = '/run/oriole-aufgewacht'
 TAKT = 2
 ANLAUF = 120		# s nach dem Start: nie (Phosh startet, Display-Zustand unklar)
 
 
 def einstellungen():
-	werte = {'SCHLAF_NACH_WECKEN': 20, 'SCHLAF_NACH_AUS': 60}
+	werte = {'SCHLAF_NACH_WECKEN': 20, 'SCHLAF_NACH_AUS': 60, 'SCHLAF_AM_KABEL': 'nein'}
 	try:
 		with open(KONF) as f:
 			for zeile in f:
 				schluessel, _, wert = zeile.partition('=')
 				schluessel = schluessel.strip()
-				if schluessel in werte:
+				wert = wert.split('#')[0].strip().strip('"')
+				if schluessel not in werte:
+					continue
+				if isinstance(werte[schluessel], str):
+					werte[schluessel] = wert
+				else:
 					try:
-						werte[schluessel] = int(wert.split('#')[0].strip().strip('"'))
+						werte[schluessel] = int(wert)
 					except ValueError:
 						pass
 	except OSError:
@@ -79,12 +89,39 @@ def sperren():
 		if modus == 'block' and 'sleep' in was.split(':')]
 
 
-def schlafdauer():
-	return time.clock_gettime(time.CLOCK_BOOTTIME) - time.monotonic()
+def schlaf_laeuft():
+	# Zwischen pre- und post-Hook nichts entscheiden: nach dem Auftauen läuft der
+	# Dienst kurz vor dem post-Hook (und vor dem Hochzählen von suspend_stats).
+	# Eine liegengebliebene Marke (systemd-sleep abgestürzt) zählt nur, solange
+	# systemd-suspend.service noch läuft.
+	if not os.path.exists(SCHLAEFT):
+		return False
+	r = subprocess.run(['systemctl', 'show', '-p', 'ActiveState', '--value', 'systemd-suspend.service'],
+			   capture_output=True, text=True)
+	return r.stdout.strip() in ('activating', 'active', 'deactivating')	# Oneshot: „activating“
+
+
+def wachmarke():
+	try:
+		return os.stat(AUFGEWACHT).st_mtime_ns
+	except OSError:
+		return 0
+
+
+def schlafversuche():
+	# Nur fürs Protokoll: gelungene/gescheiterte Schlafversuche. (Auf gs101 läuft
+	# CLOCK_MONOTONIC im s2idle weiter – kein Leerlaufzustand mit enter_s2idle,
+	# also kein tick_freeze –, Aufwachen lässt sich nicht über die Uhren erkennen.)
+	werte = []
+	for zaehler in ('success', 'fail'):
+		with open(f'/sys/power/suspend_stats/{zaehler}') as f:
+			werte.append(int(f.read()))
+	return tuple(werte)
 
 
 def main():
-	geschlafen = schlafdauer()
+	versuche = schlafversuche()
+	marke = wachmarke()
 	aus_seit = None		# monotone Zeit, seit der das Display aus ist
 	frist = 0
 	gemeldet = None
@@ -92,17 +129,21 @@ def main():
 		time.sleep(TAKT)
 		jetzt = time.monotonic()
 		konf = einstellungen()
-		dauer = schlafdauer()
-		if dauer > geschlafen + 1:
-			print(f'aufgewacht nach {dauer - geschlafen:.0f} s Schlaf', flush=True)
-			geschlafen = dauer
+		if schlaf_laeuft():
+			continue
+		if wachmarke() != marke:
+			marke = wachmarke()
+			neu = schlafversuche()
+			print(f'aufgewacht (Schlaf +{neu[0] - versuche[0]}, gescheitert +{neu[1] - versuche[1]})',
+			      flush=True)
+			versuche = neu
 			aus_seit, frist = jetzt, konf['SCHLAF_NACH_WECKEN']
 		if jetzt < ANLAUF or not display_aus():
 			aus_seit = None
 			continue
 		if aus_seit is None:
 			aus_seit, frist = jetzt, konf['SCHLAF_NACH_AUS']
-		if frist <= 0 or jetzt - aus_seit < frist or am_kabel():
+		if frist <= 0 or jetzt - aus_seit < frist or (konf['SCHLAF_AM_KABEL'] != 'ja' and am_kabel()):
 			continue
 		hemmer = sperren()
 		if hemmer:
@@ -113,8 +154,10 @@ def main():
 		gemeldet = None
 		print(f'schlafe ein (Display seit {jetzt - aus_seit:.0f} s aus)', flush=True)
 		subprocess.run(['systemctl', 'suspend'])
-		# Scheitert der Schlaf (z. B. Treiber hält eine Wecksperre), nach der
-		# kurzen Frist erneut versuchen
+		# Bis der Schlaf beginnt, vergehen einige Sekunden; danach erkennt die
+		# Wachmarke das Aufwachen (auch nach einem gescheiterten Versuch, z. B. wegen
+		# einer bcmdhd-Wecksperre) und es wird erneut SCHLAF_NACH_WECKEN gewartet.
+		# Lehnt logind ab, gilt die Frist ebenso.
 		aus_seit, frist = time.monotonic(), konf['SCHLAF_NACH_WECKEN']
 
 

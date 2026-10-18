@@ -7,6 +7,7 @@
 #   B = Schlaf mit WLAN_IM_SCHLAF=aus  C = Schlaf mit Bluetooth per rfkill aus
 #   D = Schlaf mit C2_IM_SCHLAF=an (CPU-Leerlauf C2 im Schlaf; selten Hänger, S.1)
 #   E = Schlaf mit allen CPU-Clustern auf dem kleinsten Takt (scaling_max_freq = min)
+#   D1/D2 = wie D, dazu exynos_pmu.gs101_tief=1 (CPD Cluster 1/2) bzw. 2 (+ SICD) (S.2.2)
 # Schläft per systemctl suspend (Hook läuft) mit RTC-Wecker; Ende = Marke des post-Hooks.
 L=/var/tmp/s2-mess.log
 B=/sys/class/power_supply/max170xx_battery
@@ -25,7 +26,16 @@ takt_klein() {	# $1 = an|aus
 	done
 }
 
+T=/sys/module/exynos_pmu/parameters
+tief() {	# $1 = 0/1/2
+	[ -w $T/gs101_tief ] && echo "$1" > $T/gs101_tief
+}
+zaehler() {
+	[ -r $T/gs101_cpd_zahl ] && echo "CPD $(cat $T/gs101_cpd_zahl) SICD $(cat $T/gs101_sicd_zahl)"
+}
+
 zurueck() {
+	tief 0
 	takt_klein aus
 	sed -i 's/^WLAN_IM_SCHLAF=aus/WLAN_IM_SCHLAF=an/; s/^C2_IM_SCHLAF=an/C2_IM_SCHLAF=aus/' $K
 	rfkill unblock bluetooth
@@ -45,6 +55,7 @@ messen_wach() {	# $1 = Sekunden (Standard 60)
 }
 
 messen_schlaf() {	# $1 = Name
+	z0=$(zaehler)
 	m0=$(stat -c %Y /run/oriole-aufgewacht 2>/dev/null)
 	n0=$(cat /sys/power/suspend_stats/success)
 	c0=$(cat $B/charge_counter); t0=$(date +%s)
@@ -59,7 +70,7 @@ messen_schlaf() {	# $1 = Name
 		sleep 1
 	done
 	c1=$(cat $B/charge_counter); t1=$(date +%s)
-	echo "$(date +%T) $1: $((t1 - t0)) s, $(((c0 - c1) / 1000)) mAh, $(mA $((c0 - c1)) $((t1 - t0))) mA, Schlaf +$(($(cat /sys/power/suspend_stats/success) - n0)) ($v Anläufe), WLAN $(nmcli -t -f DEVICE,STATE dev | grep ^wlan0: | cut -d: -f2)" >> $L
+	echo "$(date +%T) $1: $((t1 - t0)) s, $(((c0 - c1) / 1000)) mAh, $(mA $((c0 - c1)) $((t1 - t0))) mA, Schlaf +$(($(cat /sys/power/suspend_stats/success) - n0)) ($v Anläufe), WLAN $(nmcli -t -f DEVICE,STATE dev | grep ^wlan0: | cut -d: -f2)${z0:+, Zähler vorher $z0 nachher $(zaehler)}" >> $L
 	sleep 20
 }
 
@@ -75,8 +86,11 @@ for v in $1; do
 		messen_schlaf "B WLAN aus"
 		sed -i 's/^WLAN_IM_SCHLAF=aus/WLAN_IM_SCHLAF=an/' $K
 		sleep 20 ;;
-	D)	sed -i 's/^C2_IM_SCHLAF=aus/C2_IM_SCHLAF=an/' $K
-		messen_schlaf "D C2 im Schlaf"
+	D|D1|D2)
+		sed -i 's/^C2_IM_SCHLAF=aus/C2_IM_SCHLAF=an/' $K
+		case $v in D1) tief 1 ;; D2) tief 2 ;; esac
+		messen_schlaf "$v C2 im Schlaf, gs101_tief=$(cat $T/gs101_tief 2>/dev/null)"
+		tief 0
 		sed -i 's/^C2_IM_SCHLAF=an/C2_IM_SCHLAF=aus/' $K ;;
 	E)	takt_klein an; sleep 2
 		echo "  Takte: $(cat /sys/devices/system/cpu/cpufreq/policy*/scaling_cur_freq | tr '\n' ' ')" >> $L

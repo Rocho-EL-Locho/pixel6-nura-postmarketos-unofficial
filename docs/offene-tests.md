@@ -45,4 +45,5 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 - [ ] **Benachrichtigung im Schlaf** – Chat/ntfy-Nachricht bei Display aus: kommt sie an, geht das Display dafür an (nur bei Dringlichkeit „critical“, Phosh `wakeup-screen-urgency`)?
 - [ ] **Medien/SSH halten wach** – Musik bei Display aus läuft weiter (Sperre über gnome-session?), offene SSH-Sitzung verhindert den Schlaf (logind-Sperre „Active PAM session“).
 - [ ] **Nachtlicht mit automatischem Zeitplan** – einschalten; erwartet: GeoClue-Client kommt wieder (gsd-Fork), ausschalten → Client weg.
+- [ ] **WLAN nach AP-Ausfall** (Gerät r20, `autoconnect-retries=0`) – WLAN kurz weg (AP aus/Abstand), danach verbindet NM von selbst wieder.
 - [ ] **Notschalter** – `GSD_POWER_RESUME_UNBLANK=1` (gsd-Umgebung) → Display geht nach dem Aufwachen wieder an; `systemctl mask --now oriole-einschlafen.service` → nur noch 15-min-Leerlauf.

@@ -872,3 +872,9 @@ Format je Eintrag:
 - `systemctl reboot --reboot-argument=bootloader` (sudo per SSH), `current-slot: a`, `fastboot flash boot_a`/`vendor_boot_a` OKAY, `fastboot reboot` → normaler Start `#79`, A/B-Merker „Flags 12 → 14“, `mem_sleep` s2idle, `pd_keep=Y`, `oriole-einschlafen` aktiv, BT an; `gs101_tief` 0 bis zum ersten Schlaf (Hook setzt 2).
 - WLAN aus: um 17:58 aus der Phosh-Sitzung abgeschaltet (`radio-control wireless-enabled:off`, uid 10000), Zustand bleibt über den Neustart – nicht verändert, Nutzer schaltet für den Nachttest ein.
 - Logger für den Nachttest: `scripts/akku-nacht.sh` (wie `akku-s1c` + WLAN-Zustand + CPD/SICD-Zähler) → `/var/tmp/akku-nacht.log`, gestartet per `systemd-run --unit=akku-nacht` (läuft bis zum Neustart).
+
+## 2026-10-18 18:25–18:50 – E-Spike: Recherche + lesende Gegenproben (Nutzer: […])
+- Zwei Hilfsagenten (Audio/AoC; Sensoren/Haptik/Kamera) → Bericht `docs/e/2026-10-18-e-spike.md`. Kern: Audio-Datenpfad und alle Sensoren hängen am AoC (Start über GSA + Trusty), Vibration/Taschenlampe/NFC/Verstärker-Steuerung am AP.
+- Gegenproben (r78): Typ-C dual, Regler `chgin-otg` registriert ohne Verbraucher; AoC-Domäne an (PMU 0x1880/0x1884 = 1/1), Carveout `aoc@94000000` reserviert; Sensor-Regler ohne Nutzer; Verstärker-/Haptik-Pins unbelegt.
+- **Oops** (18:3x): `grep … /sys/kernel/debug/pinctrl/*/pins` → synchronous external abort in `samsung_pinconf_rw` beim Lesen von `pinctrl_hsi1` (0x11840000, im DT ohne `clocks`), Prozess starb mit gehaltenem Lock, zweiter Leser (`pinconf-pins`) hing in D. `systemctl reboot` hing ~2 min (Sitzung mit D-Prozess), dann normaler Start (18:40), A/B-Merker ok. Log `docs/e/2026-10-18-oops-pinctrl-debugfs.log`. Logger `akku-nacht` neu gestartet.
+- **Haptik antwortet:** `scripts/i2c-reg32.py 0 0x43 0x0 0x4` (i2c-0 = hsi2c_8) → DEVID 0x0040a25a (CS40L25A), REVID 0xb1.

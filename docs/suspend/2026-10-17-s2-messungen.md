@@ -40,3 +40,14 @@ Die 13 ungenutzten Domänen aus 5d.1 sind aus. MIF steht schon auf 421 MHz, cpuf
 | glmark2 | 807 | 569 (Autosuspend 50 ms), 650 (500 ms) |
 
 → Der Gewinn kommt fast ganz von den Shader-Kernen (embedded_G3D); G3D-top (L2, PLLs, CMU) liegt unter der Messgenauigkeit, kostet aber GPU-Leistung (L2/PLL-Neustart nach jeder Pause).
+
+## S.2.2 CPD und SICD im s2idle (Kernel r77, `exynos_pmu.gs101_tief`, 2026-10-18 11:34–12:28)
+Je 360 s Schlaf, C2 im Schlaf an (`C2_IM_SCHLAF=an`), Lader aus:
+
+| Variante | Messungen |
+|---|---|
+| D: nur C2 | 180, 170 mA |
+| D1: C2 + CPD (Cluster 1/2) | 170, 160, 179, 169 mA |
+| D2: C2 + CPD + SICD | **159, 159 mA** |
+
+Zähler: CPD und SICD werden in jedem Schlaf gemeldet (z. B. 6–8 SICD-Eintritte je 6 min), kein Hänger. Gesamt: Schlaf ~189 mA (r76, ohne C2) → **~159 mA** (−16 %). Hinweis: In der zweiten Reihe war das Display „an“, weil der Nutzer um 12:02 Power drückte; im Schlaf ist das Panel ohnehin aus (gs101-drm schaltet im System-Suspend ab).

@@ -3,7 +3,7 @@
 # als pmaports-Patches 0006–0011 (Spec 5a, Abschnitt 4.1; 0009 Spec 5d, Abschnitt 3.1;
 # 0010 Spec 5d.2, Abschnitt 3.2 (+ APM-Mux C.3); 0011 Spec C.1, Abschnitt 7, ab C.2 mit Kompatibilitätsschicht;
 # 0012 Spec C.3, Bluetooth; 0013 Spec G.1, GPS-Treiber; 0014 Spec S.1, PMU im s2idle; 0015 S.1, RTC S2MPG10; 0016 S.1, EINT-Filter im s2idle;
-# 0017 S.2.1, GPU-Domänen mit CMU_G3D-Pflege). Leere Patches
+# 0017 S.2.1 Stufe 2, GPU-Domänen mit CMU_G3D-Pflege – verworfen 2026-10-18, Diff leer → Datei entfällt; Stand auf Zweig s2.1-stufe2). Leere Patches
 # werden nicht geschrieben (abuild bricht an leeren Patches ab).
 set -eu
 R="$(cd "$(dirname "$0")/.." && pwd)"	# Repo-Wurzel (Baurechner ~/Projekte/Pixel6, x1 ~/Projekte/pixel6)

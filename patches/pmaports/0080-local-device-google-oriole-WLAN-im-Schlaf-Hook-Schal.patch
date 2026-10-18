@@ -1,7 +1,7 @@
 From a49e8647ee2addb53683836f202b40c4710bce77 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sat, 17 Oct 2026 00:00:00 +0000
-Subject: [PATCH 80/89] =?UTF-8?q?local:=20device-google-oriole:=20WLAN=20i?=
+Subject: [PATCH 80/90] =?UTF-8?q?local:=20device-google-oriole:=20WLAN=20i?=
  =?UTF-8?q?m=20Schlaf=20(Hook-Schalter=20WLAN=5FIM=5FSCHLAF,=20NM=20wake-o?=
  =?UTF-8?q?n-wlan),=20C2=20zur=C3=BCckstellen,=20udev=20bind=20(S.1b),=20p?=
  =?UTF-8?q?kgrel=2015?=

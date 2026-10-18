@@ -38,7 +38,7 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 - [ ] **Unklarer Weckgrund** – Test S5 (2026-10-17 08:26) wachte ohne RTC/Taste auf; Kandidat Bluetooth `host_wake`. Bei Gelegenheit mit `s1-test.sh` (IRQ-Differenz im Log) beobachten.
 - [ ] **UFS beim Aufwachen** – bei jedem Aufwachen `hibern8 exit failed` + Host-Reset; einmal hing danach eine Seiten-E/A ≥ 20 s (`khugepaged` D, Test O). Beobachten.
 - [ ] **GPS aktiv beim Einschlafen** (Plan Review-Punkt 3) – Karten-App mit GPS offen lassen, Display aus, Kabel ab, 15 min warten (Schlaf), Power. Erwartet: kein Hänger, GPS liefert danach wieder Positionen.
-- [ ] **Aufwachen per USB-Kabel** (Plan Review-Punkt 4) – im Schlaf (Akkubetrieb) Kabel einstecken. Erwartet: Handy wacht auf (sonst: Ladegerät/tcpm ist keine Weckquelle).
+- [x] **Aufwachen per USB-Kabel** (✅ 2026-10-18: Einstecken weckte nach 10 min Schlaf) (Plan Review-Punkt 4) – im Schlaf (Akkubetrieb) Kabel einstecken. Erwartet: Handy wacht auf (sonst: Ladegerät/tcpm ist keine Weckquelle).
 
 ## Suspend im Alltag (S.1b/S.1c, WLAN im Schlaf, dunkles Aufwachen) – Stand 2026-10-17 abends
 - [ ] **Nachttest mit `oriole-einschlafen`** (Logger `/var/tmp/akku-s1c.log` läuft) – – Kabel ab, Display per Power aus; erwartet: nach ~60 s Schlaf, Hintergrund-Wecken (WLAN) bleibt dunkel und schläft nach ~20 s wieder ein, Power weckt mit Display an. Messen: Prozent/Stunde, Schlafanteil (`/sys/power/suspend_stats/success`, Journal `oriole-einschlafen`).

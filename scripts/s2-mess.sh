@@ -34,10 +34,17 @@ zaehler() {
 	[ -r $T/gs101_cpd_zahl ] && echo "CPD $(cat $T/gs101_cpd_zahl) SICD $(cat $T/gs101_sicd_zahl)"
 }
 
+# Konfiguration sichern und nach jeder Variante unverändert zurückschreiben (früher
+# setzte das Skript C2_IM_SCHLAF fest auf „aus“ zurück und hob so den Standard ab r21 auf)
+cp $K /run/s2-mess-konf
+konf_zurueck() {
+	cp /run/s2-mess-konf $K
+}
+
 zurueck() {
 	tief 0
 	takt_klein aus
-	sed -i 's/^WLAN_IM_SCHLAF=aus/WLAN_IM_SCHLAF=an/; s/^C2_IM_SCHLAF=an/C2_IM_SCHLAF=aus/' $K
+	konf_zurueck
 	rfkill unblock bluetooth
 	python3 /var/tmp/lader.py an >> $L
 }
@@ -84,14 +91,14 @@ for v in $1; do
 	A) messen_schlaf "A Alltag" ;;
 	B)	sed -i 's/^WLAN_IM_SCHLAF=an/WLAN_IM_SCHLAF=aus/' $K
 		messen_schlaf "B WLAN aus"
-		sed -i 's/^WLAN_IM_SCHLAF=aus/WLAN_IM_SCHLAF=an/' $K
+		konf_zurueck
 		sleep 20 ;;
 	D|D1|D2)
 		sed -i 's/^C2_IM_SCHLAF=aus/C2_IM_SCHLAF=an/' $K
 		case $v in D1) tief 1 ;; D2) tief 2 ;; esac
 		messen_schlaf "$v C2 im Schlaf, gs101_tief=$(cat $T/gs101_tief 2>/dev/null)"
 		tief 0
-		sed -i 's/^C2_IM_SCHLAF=an/C2_IM_SCHLAF=aus/' $K ;;
+		konf_zurueck ;;
 	E)	takt_klein an; sleep 2
 		echo "  Takte: $(cat /sys/devices/system/cpu/cpufreq/policy*/scaling_cur_freq | tr '\n' ' ')" >> $L
 		messen_schlaf "E CPU-Takt minimal"

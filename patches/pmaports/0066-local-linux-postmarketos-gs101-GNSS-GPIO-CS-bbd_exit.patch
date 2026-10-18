@@ -1,7 +1,7 @@
 From d54a5f17eb8cd0f33cbeb1793df456ca4f3688b7 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 66/90] local: linux-postmarketos-gs101: GNSS GPIO-CS,
+Subject: [PATCH 66/93] local: linux-postmarketos-gs101: GNSS GPIO-CS,
  bbd_exit-Fix (G.1), pkgrel 58
 
 ---

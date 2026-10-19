@@ -54,3 +54,7 @@ out 0019-i2c-exynos5-zeitlimit.patch "i2c: exynos5: Zeitlimit aus der Nachrichte
 	drivers/i2c
 out 0020-trusty-7.3.patch "trusty: Googles GPL-Trusty-Transport auf 7.3 (AoC-Start über hwmgr, Phase E.2)" \
 	drivers/trusty drivers/Kconfig drivers/Makefile include/linux/trusty include/uapi/linux/trusty
+out 0021-soc-google-aoc.patch "soc: google: aoc – AoC-Treiber (gm-aoc) auf 7.3 + GSA-Shim (Phase E.2)" \
+	drivers/soc/google drivers/soc/Kconfig drivers/soc/Makefile \
+	include/soc/google include/linux/gsa/gsa_aoc.h \
+	include/linux/platform_data/sscoredump.h include/linux/samsung-dma-heap.h

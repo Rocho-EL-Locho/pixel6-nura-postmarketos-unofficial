@@ -956,3 +956,11 @@ Format je Eintrag:
 - Ursache der E.2-Blockade war der Startweg: AoC-START **muss** über Trusty-IPC an hwmgr (programmiert SysMMU + Reset-Freigabe), nicht über die GSA-Mailbox.
 - **Handy-Zustand:** RAM-Boot r84 (Rootfs-Module r84 per apk add installiert; geflasht noch r82 → vor normalem Neustart r82-Module zurück oder r84 flashen). AoC-Firmware bis zum Neustart geladen/gesperrt.
 - **Nächstes:** voller gm-aoc-Treiber + Mailbox-Kanäle + ALSA → Ton aus den Lautsprechern (Phase C).
+
+## 2026-10-19 14:10–14:35 – E.2 Phase C: voller AoC-Treiber läuft, AoC online mit 69 Services (Nutzer: […])
+- gm-aoc + gm-aoc-ipc + mailbox-wc auf 7.3 portiert (`drivers/soc/google/aoc`), **schlanker GSA-Shim** (`drivers/soc/google/gsa-aoc`, Mailbox+tipc-hwmgr) statt des großen GSA-Stacks. Shims `include/soc/google/*` (acpm/dbg-snapshot/cpupm/pmu-if/gs-chipid), sscoredump, minimaler samsung-dma-heap. Gestubt: dma-heaps (nur Heap-Basisadressen), ION-fd-ioctl, IOMMU-Domäne/-IRQs optional (GSA programmiert SysMMU). `SOC_GS101` lokal `def_bool y`. DT: `aoc@19000000`, `mbox@176a0000` (google,mailbox-whitechapel, IRQ 72, 4-Zellen), `gsa` (gs101-gsa-v1).
+- **Kernel r85 gebaut** (pmaports `local/e2-aoc`, Patch 0021 + 0008-DT, Config SOC_GS101/WC_MBOX/GSA_AOC/AOC_DRIVER, pkgrel 85) – Module `aoc_core/mailbox-wc/gsa-aoc` linken sauber.
+- r85 per apk add + RAM-Boot. `modprobe trusty-* gsa-aoc mailbox-wc aoc_core`: **aoc probt** („found aoc … sram 0x19000000 dram 0x94000000", IOMMU/GSA-Shim greift). `echo aoc.bin > /sys/devices/platform/19000000.aoc/firmware`: **„successfully loaded firmware … Loading signed aoc image … did become online with 69 services"**. `/sys/.../aoc/services` da. **Der volle Treiber bringt den AoC online.**
+- Sicherheits-Review (4 Punkte) zu Googles IPC-Vertrauen in AoC-Daten: Vertrauensmodell = GSA-signierte Firmware; nah am Upstream gelassen. Weltschreibbarer Knoten (0666) später im Gerätepaket per udev härten.
+- **Nächstes (Phase D):** gm-aoc/alsa portieren → Soundkarte → Lautsprecher.
+- **Handy:** RAM-Boot r85, Rootfs-Module r85 (apk add), geflasht noch r82 → vor normalem Neustart r85 flashen oder r82-Module zurück.

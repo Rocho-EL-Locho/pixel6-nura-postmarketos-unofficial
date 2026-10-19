@@ -56,10 +56,21 @@ quittiert + GSA-START abgesetzt ist, zeigt `aoc_did_become_online` vs.
 6. [x] **Validierung bestanden:** hwmgr START → Zustand 2 (RUNNING); `aoc_look2.ko` fand
    **AOC_MAGIC 0xA0C00A0C bei Carveout+0x1400000**, IPC-Versionsstrings, Ramdump=0.
    **Der AoC bootet.**
-### Phase C – voller Treiber (erst nach erfolgreicher Validierung)
-7. [ ] gm-aoc + gm-aoc-ipc + mailbox-wc + aoc_firmware portieren (Shims: gsa→Direkt/tipc,
-   cpupm/itmon/gs-chipid/dbg-snapshot/exynos-pmu-if als Stub/Konstanten).
-8. [ ] DT: `aoc_reserve@94000000`, `aoc@19000000`, `mbox_aoc@176a0000`. Dann ALSA/Audio.
+### Phase C – voller Treiber (läuft)
+7. [x] **gm-aoc + gm-aoc-ipc + mailbox-wc auf 7.3 portiert** (`drivers/soc/google/aoc`),
+   kompiliert. **Schlanker GSA-Shim** `drivers/soc/google/gsa-aoc` (Mailbox + tipc-hwmgr,
+   `gsa_load/send/unload`) statt des großen GSA-Stacks. Shims `include/soc/google/*`
+   (acpm/dbg-snapshot/cpupm/pmu-if/gs-chipid), sscoredump, minimaler samsung-dma-heap.
+   Gestubt: dma-heaps (nur Heap-Basisadressen), ION-fd-ioctl, IOMMU-Domäne/-IRQs optional
+   (GSA programmiert die SysMMU). `SOC_GS101` lokal `def_bool y`.
+8. [x] **DT**: `aoc@19000000` (reg/mbox/gsa-device/memory-region/pcu-base, **ohne** iommus),
+   `mbox@176a0000` (google,mailbox-whitechapel, IRQ 72), `gsa` (gs101-gsa-v1). Carveout
+   `aoc_reserve@94000000` existierte schon. DTB baut sauber (4-Zellen-Interrupts).
+9. [ ] **r85 bauen + RAM-Boot:** probt `aoc`? lädt Firmware über GSA-Shim, wird AoC online
+   (`aoc_did_become_online`), legt Service-Geräte an? Reihenfolge modprobe: trusty-*,
+   gsa-aoc, mailbox-wc, aoc_core.
+### Phase D – ALSA
+10. [ ] gm-aoc/alsa portieren → Soundkarte → Wiedergabe auf die Lautsprecher.
 
 ## Nicht anfassen (hängt das Gerät auf / geflaggt)
 - AP-Lesen von 0x17630000 (APM↔AOC), 0x176A0000 roh, AoC-PCU 0x19B00000.

@@ -82,3 +82,34 @@ cam_dovdd: regulator-cam-dovdd{ compatible="regulator-fixed"; regulator-name="ca
    bei Fehler: Regler/Takt/Reset einzeln prüfen (`/sys/kernel/debug/clk/gout_cmu_cis_clk1/clk_rate`,
    `regulator_summary`, GPIO).
 4. Go/No-Go: Chip-ID gelesen → K.1 ✅, weiter K.2 (CSIS+D-PHY).
+
+## Ergebnis K.1 (2026-10-19, Kernel r94, RAM-Boot)
+**Kette funktioniert bis zum Kamera-PMIC; ein isolierter Blocker.** Gebaut (pkgrel 94,
+DT-Patch 0022, Config `VIDEO_IMX355=m`/`REGULATOR_SLG51000=m`), per `apk add` aufs Rootfs,
+sauber RAM-gebootet (vendor_boot mit Kamera-DTB).
+- ✅ **DT greift:** `i2c-2`/`i2c-3` (hsi2c_2/hsi2c_7) kommen hoch; i2c-Geräte entstehen:
+  `imx355`@0x1a und `slg51000`@0x75 (per `/sys/bus/i2c/devices/*/name`).
+- ✅ Module laden (`imx355`, `slg51000-regulator`, v4l2-Stack).
+- ❌ **Blocker: SLG51000 antwortet nicht auf I²C** →
+  `slg51000-regulator 1-0075: Failed to read the MIN register` / `Failed to init regulator(-110)`
+  (−110 = Timeout). Der Kamera-PMIC ist **stromlos**: seine Enable-/CS-Leitung hängt an der
+  Sub-PMIC-GPIO `s2mpg11_gpio 0` (Android: `dlg,cs-gpios = <&s2mpg11_gpio 0>`, dazu pu/buck/bb).
+  Dadurch bekommt `imx355` kein `avdd` (slg51000_ldo1) → Probe deferred, **keine Chip-ID**.
+- **Wichtig:** Mainline hat für `samsung,s2mpg11-gpio` nur die **MFD-Cell** (`sec-common.c`),
+  **keinen GPIO-Treiber** und keinen DT-Knoten. Der mainline-`slg51000`-Treiber treibt nur
+  `dlg,cs` (nicht pu/buck/bb – die werden sonst per I²C-Register gesetzt).
+
+## K.1b – Kamera-PMIC einschalten (nächster Schritt)
+Ziel: SLG51000 antwortet auf I²C (dann sollte K.1 durchlaufen).
+1. **s2mpg11-GPIO-Treiber** verfügbar machen (Google-Downstream `drivers/gpio/` aus `soc-gs`
+   portieren oder minimaler Treiber für `samsung,s2mpg11-gpio`) + CONFIG.
+2. DT: s2mpg11-GPIO-Subknoten/Label `s2mpg11_gpio` am Sub-PMIC; `dlg,cs-gpios =
+   <&s2mpg11_gpio 0 GPIO_ACTIVE_HIGH>` an `slg51000`. Ggf. pu/buck/bb zusätzlich (falls CS allein
+   nicht reicht – erst CS probieren).
+3. **Schnelltest vorab (optional):** s2mpg11-GPIO-Ausgangsregister per sec-acpm-Regmap direkt
+   setzen (CS=high), um zu prüfen, ob der Chip dann auf I²C antwortet – vor dem Treiber-Port.
+4. Rebuild → RAM-Boot → `slg51000` probt? dann `imx355` Chip-ID 0x0355?
+
+**Zustand:** Kernel r94 (k1-kamera, auf e2-aoc) RAM-gebootet; DT/Module validiert; geflasht
+weiterhin r82. Branch `k1-kamera` (linux/ Baurechner), pmaports `local/e2-aoc` pkgrel 94 +
+Patch 0022.

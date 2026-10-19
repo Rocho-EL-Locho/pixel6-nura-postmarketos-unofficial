@@ -116,10 +116,22 @@ amixer -c0 cset numid=24 13    # R Analog PCM Volume
   weil **keine Kalibrierung** eingespielt ist); **lauteste kratzfreie Verstärkung = 12/20**.
   Bei 12 clean + spürbar voller (Nutzer: passt). Kein AoC-Ring-Fehler beim Kratzen → DSP-Pfad,
   nicht Puffer.
-  **Offen für vollen Effekt (Weg 2):** CS35L41-**Kalibrierung** (`cs35l41-dsp1-spk-cali.*`
-  einspielen / Re/f0 messen) → dann sollte auch volle Verstärkung sauber bleiben; danach
-  getrenntes **R-Tuning** (`R-…prot.bin` via `cirrus,firmware-name` o. ä.) und ggf. AoC-seitiges
-  EQ/Bass-Tuning.
+  **Weg 2 Kalibrierung – versucht 2026-10-19, blockiert.** Schutz läuft **unkalibriert**
+  (`L/R DSP1 Protection cd CAL_R`=0, `CAL_STATUS`=0, `CAL_AMBIENT`=0x17/23 °C; `CSPL_ENABLE`=1) –
+  darum übersteuert Verstärkung 13. **CAL_R/CAL_STATUS/CAL_CHECKSUM sind schreibbar** (acc
+  `rw-v`), ließen sich also injizieren. Kalibrier-Firmware `cs35l41-dsp1-spk-cali.{wmfw,bin}`
+  nach `/lib/firmware`, `DSP1 Firmware`=Calibration(10) → lädt (`o6Top_cal_20210323…withRTrace`),
+  eigene Controls `… Calibration cd CAL_*` (L numid 552–556, R 611–615). **Messung scheitert:**
+  Stimulus muss über PipeWire (`speaker-test -D pulse`, nicht `hw:0,0` → „Resource busy", PW hält
+  EP1/pcm0p); dann floss Signal (pcm0p RUNNING, Ton hörbar), aber `CAL_R`/`CAL_STATUS` blieben
+  12 s lang 0. DSP-Routing: nur `L DSP RX1/RX2 Source` (1/2), `ASP TX1/TX2`=3/4 (VMON/IMON zum
+  AoC); VMON/IMON zum DSP ist chip-intern. **Fazit:** Die CSPL-Messung braucht die **proprietäre
+  Cirrus-Startsequenz** (CSPL_COMMAND-Trigger o. ä. aus der Android-Cal-HAL), nicht nur
+  „cali-fw + Ton". Nicht in `quellen/` (das sind Kernel-Module, nicht die HAL). Stock-Per-Unit-
+  Werte stehen in der persist-Partition (NICHT im Factory-Image). **Nächster Anlauf:** Cal-HAL/
+  cs_dsp-Cal-Sequenz recherchieren und die vier `CAL_*` nach der Messung in die Protection-fw
+  schreiben; dann getrenntes **R-Tuning** (`R-…prot.bin`) und ggf. AoC-EQ/Bass. **Bis dahin:
+  Verstärkung 12 = lauteste kratzfreie** (Nutzer: passt).
 - **Persistenz – auf Rootfs-Ebene erledigt, Paket offen.** Bring-up-Skript
   `scripts/audio-oriole-bringup.sh` (volle Kette: Module → `aoc.bin` → auf card0 warten →
   Mixer-Routing + DSP-Preload + Verstärkung 12; idempotent, setzt bei schon laufender Karte nur

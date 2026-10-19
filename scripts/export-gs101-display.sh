@@ -52,3 +52,5 @@ out 0018-input-cs40l2x-haptics.patch "Input: cs40l2x – Googles Haptik-Treiber 
 	drivers/input/misc include/linux/mfd/cs40l2x.h include/linux/mfd/cs40l25-wavetable.h include/linux/platform_data/cs40l2x.h
 out 0019-i2c-exynos5-zeitlimit.patch "i2c: exynos5: Zeitlimit aus der Nachrichtenlänge wie Android (Phase E.1)" \
 	drivers/i2c
+out 0020-trusty-7.3.patch "trusty: Googles GPL-Trusty-Transport auf 7.3 (AoC-Start über hwmgr, Phase E.2)" \
+	drivers/trusty drivers/Kconfig drivers/Makefile include/linux/trusty include/uapi/linux/trusty

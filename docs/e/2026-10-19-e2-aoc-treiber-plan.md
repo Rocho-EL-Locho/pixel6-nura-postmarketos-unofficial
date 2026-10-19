@@ -69,8 +69,61 @@ quittiert + GSA-START abgesetzt ist, zeigt `aoc_did_become_online` vs.
 9. [ ] **r85 bauen + RAM-Boot:** probt `aoc`? lädt Firmware über GSA-Shim, wird AoC online
    (`aoc_did_become_online`), legt Service-Geräte an? Reihenfolge modprobe: trusty-*,
    gsa-aoc, mailbox-wc, aoc_core.
-### Phase D – ALSA
-10. [ ] gm-aoc/alsa portieren → Soundkarte → Wiedergabe auf die Lautsprecher.
+### Phase D – ALSA ✅ (2026-10-19 16:35, RAM-Boot r93)
+10. [x] **gm-aoc/alsa portiert → Soundkarte → Ton aus den Lautsprechern.** YouTube/Firefox
+   spielt klar über die eingebauten Lautsprecher (Firefox → PipeWire → ALSA `hw:0,0` →
+   AoC TDM_0 → CS35L41 L/R). Audio-DT `gs101-oriole-audio.dtsi` (Android gs101-audio +
+   raviole-audio portiert; FE `audio_playback0..N` → `aud_aoc_path` DPCM, BE `TDM_0_RX`
+   → `cs35l41_l/_r` auf SPI13; `dt-bindings/sound/google-aoc.h`), 52 PCM-Geräte, 59 DAIs.
+   **Vier Fehler behoben (r86→r93):**
+   - (1) `CONFIG_SND_DYNAMIC_MINORS=y` – Karte -16/EBUSY (52 PCMs > 8-Geräte-Limit, Minor-Kollision).
+   - (2) `codec_cfg` L/R-Präfixe (`&aoc_snd_card{codec_cfg{cfg_l/cfg_r}}`) – CS35L41-Control-Kollision.
+   - (3) `clks{sys{sys@cs35l41_l/r src="BCLK" id=0 ...}}` – ohne diese findet `aoc_of_parse_clk`
+     keinen Takt, `set_sys_clk` bricht ab, CS35L41 bekommt keinen SCLK → GLOBAL_EN-Timeout
+     `Enable(1) failed: -110`. (clks-Fix r91)
+   - (4) Stottern/Kratzen + `-14 fail to send audio to aoc`: AoC-Dienstring nur **15360 B**,
+     `aoc_audio_write()` verwirft eine ganze Periode (`-EFAULT`), wenn sie nicht komplett in
+     den freien Ringplatz passt; HRTIMER taktet den Lesezeiger nur alle 10 ms. Treiber bewarb
+     aber `period_bytes_max=15360`/`buffer_bytes_max=98304` → PipeWire überlief den Ring.
+     **Fix r92/r93:** `period_bytes_max=4096` UND `buffer_bytes_max=15360` (= Ringgröße).
+
+### Inbetriebnahme (manuell, noch NICHT persistent)
+Nach jedem (RAM-)Boot als root:
+```
+modprobe mailbox_wc                                   # nicht autoloaded; AoC defert sonst mit -517
+echo aoc.bin > /sys/devices/platform/19000000.aoc/firmware   # → "did become online with 69 services"
+# nach Kartenerscheinung (card0):
+amixer -c0 cset numid=267 1    # TDM_0_RX Mixer EP1
+amixer -c0 cset numid=410 1    # L DSP RX1 Source = ASPRX1
+amixer -c0 cset numid=418 1    # R DSP RX1 Source
+amixer -c0 cset numid=6 13     # L Analog PCM Volume (0..20; stand auf 0 = leise!)
+amixer -c0 cset numid=24 13    # R Analog PCM Volume
+```
+
+### Phase E – offen (Fortsetzung auf dem Laptop)
+- **Audio-Tiefe fehlt** (Nutzer: […]). Vermutung:
+  fehlende CS35L41-DSP-Firmware `cs35l41-dsp1-spk-prot…` + Lautsprecher-Kalibrierung
+  (Bass/EQ/Schutz) – Mainline-`cs35l41` läuft sonst nur im einfachen Durchlauf. → Stock-
+  Verstärker-Firmware + Kalibrierwerte aus `vendor.img`/`vendor_dlkm` ziehen und über
+  `cirrus,firmware-name`/wm_adsp bereitstellen.
+- **Persistenz:** Gerätepaket-Startdienst (udev/systemd nach Kartenerscheinung): `mailbox_wc`
+  laden (oder autoload fixen), `aoc.bin` laden, Mixer-Routing+Gain via ALSA-UCM oder
+  `alsactl` restore. Derzeit alles manuell.
+- **`aoc.bin`-Firmware-Quelle** prüfen (liegt in `/lib/firmware`, Paket/Herkunft offen) –
+  für reproduzierbaren `pmbootstrap install` nötig (eigenes `firmware-google-oriole-aoc`?).
+- **Dauerhaft flashen** (r93 + Gerätepaket) – braucht Freigabe; vorher Persistenz, sonst
+  nach Neustart kein Ton.
+- Sicherheit: weltschreibbarer AoC-Knoten (0666) per udev härten.
+
+### Pakete/Branches (Stand 2026-10-19)
+- Kernel `linux/` Zweig `e2-aoc-treiber` (9 E.2-Commits ab `084338a1a`, Tag `gs101-basis`).
+- pmaports `local/e2-aoc`: Patches 0008 (DT +clks +codec_cfg), 0020 (trusty), 0021 (soc google
+  aoc + alsa + shims). Config: TRUSTY*, SOC_GS101, WC_MBOX, GSA_AOC, AOC_DRIVER,
+  SND_SOC_CS35L41_SPI, AOC_ALSA, **SND_DYNAMIC_MINORS**. **pkgrel 93.**
+- Export patches/pmaports: `local:`-Commit + `git format-patch` → 0101-….
+- Geräte-Diagnose: `/sys/devices/platform/19000000.aoc/services` (Ring-Tx/Rx, Größen),
+  `cat /proc/asound/card0/pcm0p/sub0/hw_params` (ausgehandelte period/buffer), dmesg
+  `inconsistent write/read` (= Ring-Überlauf -14).
 
 ## Nicht anfassen (hängt das Gerät auf / geflaggt)
 - AP-Lesen von 0x17630000 (APM↔AOC), 0x176A0000 roh, AoC-PCU 0x19B00000.

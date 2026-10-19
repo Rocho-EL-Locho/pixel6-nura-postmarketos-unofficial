@@ -57,4 +57,4 @@ out 0020-trusty-7.3.patch "trusty: Googles GPL-Trusty-Transport auf 7.3 (AoC-Sta
 out 0021-soc-google-aoc.patch "soc: google: aoc – AoC-Treiber (gm-aoc) auf 7.3 + GSA-Shim (Phase E.2)" \
 	drivers/soc/google drivers/soc/Kconfig drivers/soc/Makefile \
 	include/soc/google include/linux/gsa/gsa_aoc.h \
-	include/linux/platform_data/sscoredump.h include/linux/samsung-dma-heap.h
+	include/linux/platform_data/sscoredump.h include/linux/samsung-dma-heap.h include/dt-bindings/sound/google-aoc.h

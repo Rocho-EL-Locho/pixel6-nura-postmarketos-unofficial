@@ -100,15 +100,37 @@ amixer -c0 cset numid=6 13     # L Analog PCM Volume (0..20; stand auf 0 = leise
 amixer -c0 cset numid=24 13    # R Analog PCM Volume
 ```
 
-### Phase E – offen (Fortsetzung auf dem Laptop)
-- **Audio-Tiefe fehlt** (Nutzer: […]). Vermutung:
-  fehlende CS35L41-DSP-Firmware `cs35l41-dsp1-spk-prot…` + Lautsprecher-Kalibrierung
-  (Bass/EQ/Schutz) – Mainline-`cs35l41` läuft sonst nur im einfachen Durchlauf. → Stock-
-  Verstärker-Firmware + Kalibrierwerte aus `vendor.img`/`vendor_dlkm` ziehen und über
-  `cirrus,firmware-name`/wm_adsp bereitstellen.
-- **Persistenz:** Gerätepaket-Startdienst (udev/systemd nach Kartenerscheinung): `mailbox_wc`
-  laden (oder autoload fixen), `aoc.bin` laden, Mixer-Routing+Gain via ALSA-UCM oder
-  `alsactl` restore. Derzeit alles manuell.
+### Phase E – Audio-Tiefe + Persistenz (2026-10-19, Laptop-Sitzung)
+- **Audio-Tiefe – Ursache bestätigt + behoben (teilweise).** Mainline-`cs35l41` (= wm_adsp)
+  lief im reinen Durchlauf, weil die **CSPL-Schutz-/Tuning-Firmware nicht geladen** war
+  (`L/R DSP1 Preload Switch` = aus, keine `cs35l41-*` in `/lib/firmware`). Firmware-Auswahl
+  steht bereits auf **„Protection"(9)** → Treiber fordert generisch
+  `cs35l41-dsp1-spk-prot.wmfw` + `.bin` an (DT setzt **kein** `cirrus,system-name/firmware-name`,
+  daher Legacy-Pfad, L und R gleich). Stock-Dateien lagen schon extrahiert auf dem
+  **Baurechner** `stock/fw-aoc/` (sogar getrennte L/R-Tunings `cs35l41-dsp1-spk-prot.bin`
+  vs. `R-…`, dazu `-spk-cali`/`-spk-diag`). Nach `/lib/firmware`-Kopie + Preload an lädt die
+  echte Oriole-Firmware sauber (`DSP1 Firmware v0.29.0`, Tuning
+  `o6Top_protect_20210720_120hpf_…17.5dB…`) auf beiden Verstärkern. **Ergebnis:** etwas mehr
+  Bass, aber kein großer Sprung – das „Protection"-Tuning hat einen **120-Hz-Hochpass** und
+  managt v. a. Lautstärke/Exkursion. Bei Stock-Verstärkung 13/20 **kratzt** es (Übersteuerung,
+  weil **keine Kalibrierung** eingespielt ist); **lauteste kratzfreie Verstärkung = 12/20**.
+  Bei 12 clean + spürbar voller (Nutzer: passt). Kein AoC-Ring-Fehler beim Kratzen → DSP-Pfad,
+  nicht Puffer.
+  **Offen für vollen Effekt (Weg 2):** CS35L41-**Kalibrierung** (`cs35l41-dsp1-spk-cali.*`
+  einspielen / Re/f0 messen) → dann sollte auch volle Verstärkung sauber bleiben; danach
+  getrenntes **R-Tuning** (`R-…prot.bin` via `cirrus,firmware-name` o. ä.) und ggf. AoC-seitiges
+  EQ/Bass-Tuning.
+- **Persistenz – auf Rootfs-Ebene erledigt, Paket offen.** Bring-up-Skript
+  `scripts/audio-oriole-bringup.sh` (volle Kette: Module → `aoc.bin` → auf card0 warten →
+  Mixer-Routing + DSP-Preload + Verstärkung 12; idempotent, setzt bei schon laufender Karte nur
+  den Mixer) auf dem Handy nach `/usr/local/bin/`, dazu `scripts/oriole-audio.service`
+  (oneshot, `enabled`) → bringt Audio+Tiefe beim nächsten **E.2-Boot** automatisch hoch, unter
+  r82 folgenlos. **Noch nicht kalt validiert** (kein Reboot ohne RAM-Boot-Verlust möglich).
+  Controls (Namen): `TDM_0_RX Mixer EP1`=1, `L/R DSP RX1 Source`=1, `L/R DSP1 Firmware`=9,
+  `L/R DSP1 Preload Switch`=1, `L/R Analog PCM Volume`=12.
+  **Reproduzierbar/Paket (beim E.2-Flash):** `firmware-google-oriole-speaker` (die `cs35l41-*`
+  aus `stock/fw-aoc/`) + den Dienst ins Gerätepaket (Muster wie `oriole-einschlafen`), dann
+  `aoc.bin` als eigenes Paket (s. u.).
 - **`aoc.bin`-Firmware-Quelle** prüfen (liegt in `/lib/firmware`, Paket/Herkunft offen) –
   für reproduzierbaren `pmbootstrap install` nötig (eigenes `firmware-google-oriole-aoc`?).
 - **Dauerhaft flashen** (r93 + Gerätepaket) – braucht Freigabe; vorher Persistenz, sonst

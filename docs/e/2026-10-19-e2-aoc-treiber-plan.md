@@ -113,7 +113,19 @@ amixer -c0 cset numid=24 13    # R Analog PCM Volume
   für reproduzierbaren `pmbootstrap install` nötig (eigenes `firmware-google-oriole-aoc`?).
 - **Dauerhaft flashen** (r93 + Gerätepaket) – braucht Freigabe; vorher Persistenz, sonst
   nach Neustart kein Ton.
-- Sicherheit: weltschreibbarer AoC-Knoten (0666) per udev härten.
+- **Sicherheit (Funde des automatischen Review, Patch 0021 = Googles Treiber):**
+  - [HIGH] AoC-mmap `remap_pfn_range` ohne Grenzprüfung: vor dem Mappen `vma->vm_pgoff != 0`
+    und `vm_end-vm_start > PAGE_ALIGN(ring_size)` ablehnen, `aoc_ring_base` auf 0/Fehler
+    prüfen, `VM_DONTEXPAND|VM_DONTDUMP` setzen. (Sonst könnte Userspace mehr Phys-Speicher
+    mappen als den Ring – zusammen mit dem 0666-Knoten relevant.)
+  - [MED] Weltschreibbarer AoC-Knoten (0666 im devnode-Callback) → per udev auf 0600/root
+    härten oder zustandsändernde ioctls `capable(CAP_SYS_ADMIN)` prüfen.
+  - [MED] Uninitialisierter Kernelspeicher: `kmalloc_array`→`kzalloc`, und `response` nur
+    bei `err >= cmd_size` füllen (höchstens `min(err, cmd_size)` Byte), auf Timeout vorher
+    mit Fehler raus. (Leck-Risiko beim Watchdog-/Timeout-Pfad.)
+  - Einordnung: privates Einzelnutzer-Handy (Nutzer ist root) → geringe reale Angriffs-
+    fläche, aber bei der Laptop-Fortsetzung mit erledigen (nah am Upstream halten, nur die
+    drei Checks ergänzen).
 
 ### Pakete/Branches (Stand 2026-10-19)
 - Kernel `linux/` Zweig `e2-aoc-treiber` (9 E.2-Commits ab `084338a1a`, Tag `gs101-basis`).

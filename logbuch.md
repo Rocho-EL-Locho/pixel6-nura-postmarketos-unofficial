@@ -891,3 +891,11 @@ Format je Eintrag:
 - **Ergebnis:** Kabel ab 18:52:47 (95 %), Power + Kabel 08:29:55 (36 %) → 13 h 37 min, −2256 mAh, **Ø 166 mA (4,3 %/h, voll ≈ 23–25 h)**, Schlafanteil **98,4 %**, 30 Schlafzyklen ohne Fehler, Display bei Hintergrund-Weckungen aus, Power weckte mit Display an.
 - **WLAN war die ganze Nacht aus** (rfkill soft seit 17:58, nicht eingeschaltet) → Nachttest mit WLAN an bleibt offen.
 - Weckquelle alle ~2 %: Akku-Gauge `max170xx_battery` (IRQ 125, Mainline-SOC-Alarm ±1 % → Schritt 2 %), je ~25 s wach (20 s Einschlafdienst + 5 s Phosh-Delay-Sperre bis zum Timeout), < 1 % des Verbrauchs. Details `docs/suspend/2026-10-17-s2-messungen.md`.
+
+## 2026-10-19 08:40–09:05 – E.1: Haptik-Firmware lädt, Vibration funktioniert (Nutzer: […])
+- Kernel r79 + `firmware-google-oriole-haptics` r1 per `apk add` installiert, Abbilder `stock/e1-r79-r21/` (`boot` `e2c037c0…`, `vendor_boot` `72e77dee…`), RAM-Boot (#80). Chip erkannt („Cirrus Logic CS40L25A revision B1“), aber **„Failed to write XM_PACKED memory“** + `exynos5-hsi2c 10970000.i2c: tx timeout`.
+- Ursache: cs40l2x schreibt die Firmware in 4-KiB-Blöcken (`CS40L2X_MAX_WLEN`); `hsi2c_8` lief ohne `clock-frequency` mit 100 kHz (~370 ms je Block), Mainline-`i2c-exynos5` hat ein festes Zeitlimit von 100 ms. Android: `clock-frequency = <400000>` (`gs101-raviole-audio.dtsi`) und Zeitlimit = Länge × 9 Bit / Takt × 3, mindestens 100 ms (`soc/gs` `i2c-exynos5.c`).
+- Kernel `6f9bb5b7a` (i2c-exynos5: Zeitlimit aus der Länge, **Patch 0019** neu, Exportzeile ergänzt) + `5a748c47c` (DT `hsi2c_8` 400 kHz, Patch 0008); W=1 ohne Warnung. pmaports `8053c87873` **Kernel r80** (Bau 1½ min).
+- r80 installiert, `stock/e1-r80-r21/` (`boot` `ce6e245a…`, `vendor_boot` `3021405a…`), RAM-Boot (#81): **„Loaded 11 waveforms from cs40l20.bin“, Firmware 10.7.9 (ID 0x1400CB)**, LED `vibrator`, Herzschlag läuft, keine HW-Fehler, f0 gespeichert 2514000 (≈ 153 Hz), Boost Ipk 4500 mA.
+- **Test** über `/sys/class/leds/vibrator` (root): `device/cp_trigger_index` 1/2 + `brightness` 255 = Klick, Index 0 = Dauerbrummen bis `brightness` 0 → **Nutzer spürte Klicks und Brummen** ✅ (zweiter Durchgang 09:03).
+- Achtung: Rootfs hat jetzt Module r80, geflasht ist r78 → normaler Neustart ohne RAM-Boot = Module passen nicht (kein Bild). Vor einem Neustart r80 im RAM booten oder flashen.

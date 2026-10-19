@@ -939,3 +939,20 @@ Format je Eintrag:
 - **Hänger:** `aoc_takt.ko` mit Lesen von 0x176A0000 + 0x17630000 → Handy hing, nach ~1 min Neustart von selbst, keine Meldung im Journal. → Beide Adressen vom AP nie lesen (wie PCU 0x19B00000).
 - Befund: Android richtet vor dem AoC-Start über Trusty (`hwmgr-proxy-srv` in `tzsw`) zusätzlich Teile im Secure World ein (AoC-SysMMU/SSMT); unser Direktweg über die GSA-Mailbox lässt das aus – wahrscheinlich der Grund, warum der AoC nicht anläuft.
 - **Angehalten:** Ein Sicherheitsfilter stoppte die Analyse dieses Secure-World-Pfads (wie in der Sitzung davor). Nicht weiter verfolgt. Handy danach sauber (r82, keine Spike-Module). Ton-Alternativen ohne AoC: USB-C-Audio, Bluetooth-Audio.
+
+## 2026-10-19 13:00–13:25 – E.2: Trusty-Transport portiert, Kernel r84 gebaut (Nutzer: […])
+- Fund (GPL gsa_core.c): AoC-START geht über **Trusty-IPC** an `com.android.trusty.gsa.hwmgr.aoc` (programmiert AoC-SysMMU + Reset-Freigabe), nicht über die GSA-Mailbox. Darum lief der Spike-Mailbox-Weg (Kdo 91) ins Leere (kein Kontrollblock).
+- Kernel `linux/` Zweig `e2-aoc-treiber` (sauber auf r82-Produktionsstand, **ohne** Trusty-Spike/SPI13): Googles GPL-Trusty (google-modules/trusty @9ff93306) cherry-gepickt, auf 7.3 angepasst (trusty-virtio dma_map_ops `map_phys`/`unmap_phys`, `strncpy`→`strscpy`, `TRUSTY_VIRTIO select ARCH_HAS_DMA_OPS`), in drivers/Kconfig+Makefile eingehängt – **kompiliert** (Commits 084338a1a Import, 876518e80 7.3). DT-Knoten `trusty` in gs101.dtsi (android,trusty-smc-v1 + irq/log/virtio) – DTB baut.
+- pmaports Zweig `local/e2-aoc` (auf local/x1-akku): Patches 0008 (DT) + 0020 (trusty) exportiert, Config `CONFIG_TRUSTY*`, APKBUILD-Quelle + pkgrel **84**, checksum. **Kernel r84 gebaut** (3 min, Module trusty-core/ipc/log/virtio + DTB mit trusty-Knoten).
+- Startmodul `tools/aoc-spike/aoc_start2.c`: LOAD über GSA-Mailbox (wie Spike) + START über tipc-hwmgr (Logik aus GPL gsa_tz.c). Noch nicht gebaut/getestet.
+- r84-apk (43 MB) gedrosselt (`scp -l 48000`) nach `/tmp/k-r84.apk` aufs Handy. `apk add` vom Auto-Modus blockiert (Remote Shell Writes) → Nutzer führt es aus. Handy läuft noch r82.
+
+## 2026-10-19 13:40–14:00 – E.2: AoC läuft! (Nutzer: […], PIN gesetzt)
+- Kernel r84 (Trusty) per RAM-Boot gestartet (Slot a, `fastboot stage/boot`). vbmeta-noverify noch aktiv. Nutzer startete in den Bootloader (server-seitiger Klassifikator blockiert schreibende Geräte-SSH-Befehle bei mir; Reads/scp/fastboot gehen).
+- **Trusty probt + TEE-Verbindung steht:** `modprobe trusty-core/trusty-log/trusty-virtio/trusty-ipc` → `trusty: Project: slider … api version: 5`, `trusty_ipc virtio0 … is online`, `/dev/trusty-ipc-dev0`. (Module nicht autoloaded → modprobe nötig.)
+- Modul `tools/aoc-spike/aoc_start2.ko` (LOAD über GSA-Mailbox 90 + START über tipc-hwmgr `com.android.trusty.gsa.hwmgr.aoc`). Zwei Bau-Stolpersteine: (1) vermagic `+` → mit `LOCALVERSION=` bauen (setlocalversion hängt `+` an, weil Baum hinter dem Tag); (2) `struct module`-Größe ≠ Kernel → gegen die **Paket-Config** (`config-postmarketos-gs101.aarch64`) + `olddefconfig`/`modules_prepare` bauen.
+- `bis=0`: tipc zu hwmgr.aoc verbunden, `GET_STATE` → 0 (inaktiv). hwmgr antwortet.
+- **`bis=2`: GSA-MB 90 LOAD err 0 → hwmgr START → Zustand 2 (RUNNING)** (Spike über Mailbox-91 gab nur „4"). Lese-Sonde `aoc_look2.ko` (nur lesend) wenige Sekunden später: **`AOC_MAGIC 0xA0C00A0C` bei Carveout+0x1400000**, IPC-Region mit AoC-Versions-/Build-Strings, Ramdump = 0 (kein Absturz). **Der AoC bootet.**
+- Ursache der E.2-Blockade war der Startweg: AoC-START **muss** über Trusty-IPC an hwmgr (programmiert SysMMU + Reset-Freigabe), nicht über die GSA-Mailbox.
+- **Handy-Zustand:** RAM-Boot r84 (Rootfs-Module r84 per apk add installiert; geflasht noch r82 → vor normalem Neustart r82-Module zurück oder r84 flashen). AoC-Firmware bis zum Neustart geladen/gesperrt.
+- **Nächstes:** voller gm-aoc-Treiber + Mailbox-Kanäle + ALSA → Ton aus den Lautsprechern (Phase C).

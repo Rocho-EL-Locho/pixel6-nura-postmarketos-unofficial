@@ -47,14 +47,15 @@ quittiert + GSA-START abgesetzt ist, zeigt `aoc_did_become_online` vs.
 2. [x] **DT**: trusty-Knoten in gs101.dtsi (android,trusty-smc-v1 + irq/log/virtio) – DTB baut.
 3. [x] **pmaports** Zweig `local/e2-aoc`: Patches 0008 (DT) + 0020 (trusty) exportiert,
    Config TRUSTY*=m, APKBUILD-Quelle + pkgrel 84, Checksummen. **Kernelbau läuft.**
-4. [ ] **RAM-Boot + Validierung Trusty:** probt trusty-core? kommt tipc-virtio mit der TEE
-   hoch (`/dev/trusty-ipc-dev0` bzw. Kernel-API nutzbar)? trusty-log lesbar?
-### Phase B – AoC-Start (kleinster Test zuerst)
-5. [ ] **Kleines Startmodul** (statt gleich voller gm-aoc-Port): GSA-Mailbox-LOAD wie im Spike
-   + tipc-Kanal zu `com.android.trusty.gsa.hwmgr.aoc` (Logik aus GPL `gsa_tz.c`), Nachricht
-   HWMGR_CMD_STATE_CMD/START senden. Danach Kontrollblock (Magic 0xA0C00A0C) prüfen.
-6. [ ] **Validierung:** kommt der AoC online (Magic da)? Wenn ja → voller gm-aoc-Port + ALSA.
-   Wenn nein → genaue Fehlerstelle, dann entscheiden.
+4. [x] **RAM-Boot r84 + Validierung Trusty:** `modprobe trusty-core/log/virtio/ipc` →
+   `trusty api version 5`, `trusty_ipc virtio0 is online`, `/dev/trusty-ipc-dev0`. ✓ (nicht
+   autoloaded → modprobe nötig.)
+### Phase B – AoC-Start (kleinster Test zuerst) ✅
+5. [x] **Startmodul `aoc_start2.ko`**: GSA-MB 90 LOAD + tipc-hwmgr-START. Bauhinweise:
+   `LOCALVERSION=` (vermagic-`+`), gegen Paket-Config (`struct module`-Größe).
+6. [x] **Validierung bestanden:** hwmgr START → Zustand 2 (RUNNING); `aoc_look2.ko` fand
+   **AOC_MAGIC 0xA0C00A0C bei Carveout+0x1400000**, IPC-Versionsstrings, Ramdump=0.
+   **Der AoC bootet.**
 ### Phase C – voller Treiber (erst nach erfolgreicher Validierung)
 7. [ ] gm-aoc + gm-aoc-ipc + mailbox-wc + aoc_firmware portieren (Shims: gsa→Direkt/tipc,
    cpupm/itmon/gs-chipid/dbg-snapshot/exynos-pmu-if als Stub/Konstanten).

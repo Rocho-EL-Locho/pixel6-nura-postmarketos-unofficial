@@ -1,10 +1,10 @@
 From 4efa242bb7f498dac210c0140780662747a52cbb Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sat, 17 Oct 2026 00:00:00 +0000
-Subject: [PATCH 85/96] =?UTF-8?q?local:=20temp/gnome-settings-daemon:=20Fo?=
- =?UTF-8?q?rk=20von=20Alpine=2051.0=20=E2=80=93=20Hintergrund-Wecken=20ble?=
- =?UTF-8?q?ibt=20dunkel,=20Nachtlicht=20ohne=20GeoClue=20wenn=20aus=20(S.1?=
- =?UTF-8?q?c),=20pkgrel=20102?=
+Subject: [PATCH 085/100] =?UTF-8?q?local:=20temp/gnome-settings-daemon:=20?=
+ =?UTF-8?q?Fork=20von=20Alpine=2051.0=20=E2=80=93=20Hintergrund-Wecken=20b?=
+ =?UTF-8?q?leibt=20dunkel,=20Nachtlicht=20ohne=20GeoClue=20wenn=20aus=20(S?=
+ =?UTF-8?q?.1c),=20pkgrel=20102?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit

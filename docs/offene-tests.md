@@ -48,3 +48,8 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 - [ ] **Nachtlicht mit automatischem Zeitplan** – einschalten; erwartet: GeoClue-Client kommt wieder (gsd-Fork), ausschalten → Client weg.
 - [ ] **WLAN nach AP-Ausfall** (Gerät r20, `autoconnect-retries=0`) – WLAN kurz weg (AP aus/Abstand), danach verbindet NM von selbst wieder.
 - [ ] **Notschalter** – `GSD_POWER_RESUME_UNBLANK=1` (gsd-Umgebung) → Display geht nach dem Aufwachen wieder an; `systemctl mask --now oriole-einschlafen.service` → nur noch 15-min-Leerlauf.
+
+## Vibration (E.1, Kernel r82 + Gerät r23) – Stand 2026-10-19
+- [ ] **Vibration im Alltag** – Anruf/Wecker/Benachrichtigung in Phosh (z. B. Uhr-App: Wecker in 1 min), Bildschirmtastatur mit Tasten-Haptik (falls im Profil „full“ aktiv). Erwartet: vibriert spürbar, aber nicht zu laut (−10 dB).
+- [ ] **Vibration nach langem Schlaf** – nach einer Nacht mit `oriole-einschlafen`: `fbcli -E message-new-instant` (Sitzung) vibriert noch, keine `cs40l2x`-Fehler in `dmesg`.
+- [ ] **Stärke passend?** – falls zu schwach/stark: zur Laufzeit `echo <n> | sudo tee /sys/class/leds/vibrator/device/dig_scale` (0 = voll, 48 = −6 dB, 80 = −10 dB, 112 = −14 dB), dauerhaft in `71-oriole-haptik.rules` (Gerätepaket).

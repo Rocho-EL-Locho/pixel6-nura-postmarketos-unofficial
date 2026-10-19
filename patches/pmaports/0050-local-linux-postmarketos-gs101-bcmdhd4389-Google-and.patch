@@ -1,7 +1,7 @@
 From 6905917e53b0083feb4246b660a006f0cb1646fb Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 050/101] local: linux-postmarketos-gs101: bcmdhd4389 (Google
+Subject: [PATCH 050/102] local: linux-postmarketos-gs101: bcmdhd4389 (Google
  android17-6.18-gs101) als externes Modul (C.2), pkgrel 47
 
 ---
@@ -13,7 +13,7 @@ Subject: [PATCH 050/101] local: linux-postmarketos-gs101: bcmdhd4389 (Google
  create mode 100644 device/testing/linux-postmarketos-gs101/bcmdhd4389-3c27c64d.tar.gz
 
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index e578d266cc..db9211f1c7 100644
+index e578d266c..db9211f1c 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@
@@ -92,7 +92,7 @@ index e578d266cc..db9211f1c7 100644
  "
 diff --git a/device/testing/linux-postmarketos-gs101/bcmdhd-oriole.diff b/device/testing/linux-postmarketos-gs101/bcmdhd-oriole.diff
 new file mode 100644
-index 0000000000..c7903e789a
+index 000000000..c7903e789
 --- /dev/null
 +++ b/device/testing/linux-postmarketos-gs101/bcmdhd-oriole.diff
 @@ -0,0 +1,334 @@

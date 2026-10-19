@@ -1,7 +1,7 @@
 From b725bf3ad95401755a2c6791b1ea84fc10db678a Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 18 Oct 2026 00:00:00 +0000
-Subject: [PATCH 092/101] =?UTF-8?q?local:=20device-google-oriole:=20CPD/SI?=
+Subject: [PATCH 092/102] =?UTF-8?q?local:=20device-google-oriole:=20CPD/SI?=
  =?UTF-8?q?CD=20im=20Schlaf=20als=20Standard=20(C2=5FIM=5FSCHLAF=3Dan,=20T?=
  =?UTF-8?q?IEF=5FIM=5FSCHLAF=3D2=20=E2=86=92=20exynos=5Fpmu.gs101=5Ftief?=
  =?UTF-8?q?=20im=20Hook)=20(S.2.2),=20pkgrel=2021?=
@@ -16,7 +16,7 @@ Content-Transfer-Encoding: 8bit
  3 files changed, 15 insertions(+), 7 deletions(-)
 
 diff --git a/device/testing/device-google-oriole/APKBUILD b/device/testing/device-google-oriole/APKBUILD
-index 166a0f6efb..57f6132395 100644
+index 166a0f6ef..57f613239 100644
 --- a/device/testing/device-google-oriole/APKBUILD
 +++ b/device/testing/device-google-oriole/APKBUILD
 @@ -2,7 +2,7 @@ maintainer="Ingo Reitz <9l@9lo.re>"
@@ -40,7 +40,7 @@ index 166a0f6efb..57f6132395 100644
  793220b52cee484f6be7a665000c8c3f958d227a7ade0e6fc3c17785139798abc9e7f9ec2561228c8b13ecf300e445018af48fed5b289cf716a893525dae9a46  einschlafen
  8119d55475330c9c1685cca4d57b8cb89e1be2f3ab2a4a36f2fab9f48d2622d368f2d8c1fc0b3d897b95495989696fc27889eb5b7c7bcff3eddcb19afbe30c38  oriole-einschlafen.service
 diff --git a/device/testing/device-google-oriole/oriole-s2idle.conf b/device/testing/device-google-oriole/oriole-s2idle.conf
-index 7e43b3bfc8..5ee3166333 100644
+index 7e43b3bfc..5ee316633 100644
 --- a/device/testing/device-google-oriole/oriole-s2idle.conf
 +++ b/device/testing/device-google-oriole/oriole-s2idle.conf
 @@ -11,5 +11,8 @@ SCHLAF_NACH_WECKEN=20
@@ -55,7 +55,7 @@ index 7e43b3bfc8..5ee3166333 100644
 +# 2 = + System Idle Clock Down (SICD); Notschalter: 0 oder C2_IM_SCHLAF=aus
 +TIEF_IM_SCHLAF=2
 diff --git a/device/testing/device-google-oriole/oriole-s2idle.sleep b/device/testing/device-google-oriole/oriole-s2idle.sleep
-index 85e7b0fd02..49020ecb59 100644
+index 85e7b0fd0..49020ecb5 100644
 --- a/device/testing/device-google-oriole/oriole-s2idle.sleep
 +++ b/device/testing/device-google-oriole/oriole-s2idle.sleep
 @@ -3,7 +3,9 @@

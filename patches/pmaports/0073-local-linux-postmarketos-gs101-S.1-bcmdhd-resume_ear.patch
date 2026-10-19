@@ -1,7 +1,7 @@
 From 2f7a527d5a24e9dc43e0fc21b6d7c623f9f10890 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Fri, 16 Oct 2026 00:00:00 +0000
-Subject: [PATCH 073/101] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20S.?=
+Subject: [PATCH 073/102] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20S.?=
  =?UTF-8?q?1=20=E2=80=93=20bcmdhd=20resume=5Fearly,=20gs101-drm=20System-S?=
  =?UTF-8?q?leep,=20CMU=5FDPU-Sicherung,=20pkgrel=2063?=
 MIME-Version: 1.0
@@ -17,7 +17,7 @@ Content-Transfer-Encoding: 8bit
  5 files changed, 162 insertions(+), 24 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
-index e46de28f1d..8f65638053 100644
+index e46de28f1..8f6563805 100644
 --- a/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
 +++ b/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
 @@ -2433,10 +2433,10 @@ index 000000000..88b7b35e7
@@ -80,7 +80,7 @@ index e46de28f1d..8f65638053 100644
  +};
  +
 diff --git a/device/testing/linux-postmarketos-gs101/0010-clk-gs101-cmu-dpu-pm.patch b/device/testing/linux-postmarketos-gs101/0010-clk-gs101-cmu-dpu-pm.patch
-index e7c1f67d99..e65c81b974 100644
+index e7c1f67d9..e65c81b97 100644
 --- a/device/testing/linux-postmarketos-gs101/0010-clk-gs101-cmu-dpu-pm.patch
 +++ b/device/testing/linux-postmarketos-gs101/0010-clk-gs101-cmu-dpu-pm.patch
 @@ -4,10 +4,18 @@ Subject: [PATCH] clk: samsung: gs101: CMU_DPU mit Runtime-PM (Phase 5d.2), APM-M
@@ -150,7 +150,7 @@ index e7c1f67d99..e65c81b974 100644
   		.of_match_table = gs101_cmu_of_match,
   		.suppress_bind_attrs = true,
 diff --git a/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch b/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch
-index 51048efc20..7656a3ab8e 100644
+index 51048efc2..7656a3ab8 100644
 --- a/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch
 +++ b/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch
 @@ -998,10 +998,10 @@ index 000000000..b463d64e9
@@ -295,7 +295,7 @@ index 51048efc20..7656a3ab8e 100644
  +
  +#endif
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index 92ea4783f3..5231b9ba50 100644
+index 92ea4783f..5231b9ba5 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@
@@ -327,7 +327,7 @@ index 92ea4783f3..5231b9ba50 100644
 +67058f4a2a42ece70806553a064e0e8ee7e8b57fa6d0707c3f730914306ca72d2967bcff074254f200974678d8b76fa5ebf8f7cfb3316f3f55b5aa6a276261b5  bcmdhd-oriole.diff
  "
 diff --git a/device/testing/linux-postmarketos-gs101/bcmdhd-oriole.diff b/device/testing/linux-postmarketos-gs101/bcmdhd-oriole.diff
-index 2b07d4572c..a6c4726dd0 100644
+index 2b07d4572..a6c4726dd 100644
 --- a/device/testing/linux-postmarketos-gs101/bcmdhd-oriole.diff
 +++ b/device/testing/linux-postmarketos-gs101/bcmdhd-oriole.diff
 @@ -102,7 +102,7 @@ index 59d72d3..2fb7e82 100644

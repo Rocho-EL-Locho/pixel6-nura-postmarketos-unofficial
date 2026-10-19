@@ -1,7 +1,7 @@
 From d54a5f17eb8cd0f33cbeb1793df456ca4f3688b7 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 066/101] local: linux-postmarketos-gs101: GNSS GPIO-CS,
+Subject: [PATCH 066/102] local: linux-postmarketos-gs101: GNSS GPIO-CS,
  bbd_exit-Fix (G.1), pkgrel 58
 
 ---
@@ -11,7 +11,7 @@ Subject: [PATCH 066/101] local: linux-postmarketos-gs101: GNSS GPIO-CS,
  3 files changed, 27 insertions(+), 14 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
-index f7b94ad370..1cadd7cbbf 100644
+index f7b94ad37..1cadd7cbb 100644
 --- a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 +++ b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 @@ -36,7 +36,7 @@ index 6df720304..07b820a39 100644
@@ -48,7 +48,7 @@ index f7b94ad370..1cadd7cbbf 100644
  +	status = "okay";
  +
 diff --git a/device/testing/linux-postmarketos-gs101/0013-gps-bcm47765.patch b/device/testing/linux-postmarketos-gs101/0013-gps-bcm47765.patch
-index e5b6b72c5e..2e174a927a 100644
+index e5b6b72c5..2e174a927 100644
 --- a/device/testing/linux-postmarketos-gs101/0013-gps-bcm47765.patch
 +++ b/device/testing/linux-postmarketos-gs101/0013-gps-bcm47765.patch
 @@ -116,10 +116,10 @@ index 000000000..c8a83a0a2
@@ -122,7 +122,7 @@ index e5b6b72c5e..2e174a927a 100644
  +#if IS_ENABLED(CONFIG_SSCOREDUMP)
  +	/* Clean ssr dump driver */
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index c89fc0fee0..d1a3f990f4 100644
+index c89fc0fee..d1a3f990f 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

@@ -1,7 +1,7 @@
 From d1e1ebc9027906ffbca43e2fc117ce2f38f79318 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 00:00:00 +0000
-Subject: [PATCH 028/101] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20gs?=
+Subject: [PATCH 028/102] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20gs?=
  =?UTF-8?q?101-drm=20Bausteine=20(=C3=9Cbernahme),=20pkgrel=2013;=20device?=
  =?UTF-8?q?-google-oriole:=20cma=3D128M,=20phoc=20DSI-1,=20pkgrel=207?=
 MIME-Version: 1.0
@@ -21,7 +21,7 @@ Content-Transfer-Encoding: 8bit
  create mode 100644 device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 
 diff --git a/device/testing/device-google-oriole/APKBUILD b/device/testing/device-google-oriole/APKBUILD
-index 753d8d159f..035b8c172c 100644
+index 753d8d159..035b8c172 100644
 --- a/device/testing/device-google-oriole/APKBUILD
 +++ b/device/testing/device-google-oriole/APKBUILD
 @@ -2,7 +2,7 @@ maintainer="Ingo Reitz <9l@9lo.re>"
@@ -46,7 +46,7 @@ index 753d8d159f..035b8c172c 100644
  e2900aa61b399696e159758ba9aa7d2c483a9c7e282d2f4e4ad14324f75a8e2e8d1a29e4b2dfb9df9696dfdc096dcf6c6e83724db45238e0e09fc58646a53d17  90-google-oriole-kein-suspend.conf
  "
 diff --git a/device/testing/device-google-oriole/kernel-cmdline.conf b/device/testing/device-google-oriole/kernel-cmdline.conf
-index 29f6e020f6..c33fad8988 100644
+index 29f6e020f..c33fad898 100644
 --- a/device/testing/device-google-oriole/kernel-cmdline.conf
 +++ b/device/testing/device-google-oriole/kernel-cmdline.conf
 @@ -1,2 +1,4 @@
@@ -55,7 +55,7 @@ index 29f6e020f6..c33fad8988 100644
 +# Bildpuffer der gs101-Anzeige kommen aus dem CMA-Bereich (Phase 5a)
 +cma=128M
 diff --git a/device/testing/device-google-oriole/phoc.ini b/device/testing/device-google-oriole/phoc.ini
-index 8aa7edf03e..776930f148 100644
+index 8aa7edf03..776930f14 100644
 --- a/device/testing/device-google-oriole/phoc.ini
 +++ b/device/testing/device-google-oriole/phoc.ini
 @@ -1,4 +1,8 @@
@@ -71,7 +71,7 @@ index 8aa7edf03e..776930f148 100644
 +scale = 2.5
 diff --git a/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
 new file mode 100644
-index 0000000000..f693592fd9
+index 000000000..f693592fd
 --- /dev/null
 +++ b/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
 @@ -0,0 +1,1052 @@
@@ -1129,7 +1129,7 @@ index 0000000000..f693592fd9
 ++#endif
 diff --git a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 new file mode 100644
-index 0000000000..217bd1703b
+index 000000000..217bd1703
 --- /dev/null
 +++ b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 @@ -0,0 +1,81 @@
@@ -1215,7 +1215,7 @@ index 0000000000..217bd1703b
 + 			compatible = "google,gs101-cmu-top";
 + 			reg = <0x1e080000 0x10000>;
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index 52bf2d4fae..793f2ad65f 100644
+index 52bf2d4fa..793f2ad65 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@
@@ -1251,7 +1251,7 @@ index 52bf2d4fae..793f2ad65f 100644
 +9c4f3de39184acd1dde7bba114410ecea9609a126917349a440e8cc1eac23c44f64d1fdb33179e6dbca5b742f63786a1cb0faf150b3033c9b5278eef9c66ac91  0008-dts-gs101-display.patch
  "
 diff --git a/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64 b/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
-index 5fd1275414..2d03cc2bf9 100644
+index 5fd127541..2d03cc2bf 100644
 --- a/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
 +++ b/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
 @@ -8003,3 +8003,4 @@ CONFIG_MEMTEST=y

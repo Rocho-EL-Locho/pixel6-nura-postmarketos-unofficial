@@ -1,7 +1,7 @@
 From 5571310fb94992b179985f989d6d61b54f2bbe24 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 12 Oct 2026 00:00:00 +0000
-Subject: [PATCH 019/101] local: linux-postmarketos-gs101: gs101-GPU mit
+Subject: [PATCH 019/102] local: linux-postmarketos-gs101: gs101-GPU mit
  AArch64-Seitentabellen (wie kbase), pkgrel 4
 
 ---
@@ -10,7 +10,7 @@ Subject: [PATCH 019/101] local: linux-postmarketos-gs101: gs101-GPU mit
  2 files changed, 16 insertions(+), 3 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/0001-drm-panfrost-add-Mali-G78.patch b/device/testing/linux-postmarketos-gs101/0001-drm-panfrost-add-Mali-G78.patch
-index 2bc4bfb7c5..d3c5792c8d 100644
+index 2bc4bfb7c..d3c5792c8 100644
 --- a/device/testing/linux-postmarketos-gs101/0001-drm-panfrost-add-Mali-G78.patch
 +++ b/device/testing/linux-postmarketos-gs101/0001-drm-panfrost-add-Mali-G78.patch
 @@ -1,8 +1,21 @@
@@ -37,7 +37,7 @@ index 2bc4bfb7c5..d3c5792c8d 100644
  index 52f9d69f6..ed3fdce7a 100644
  --- a/drivers/gpu/drm/panfrost/panfrost_features.h
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index 554abff522..ac1d906a67 100644
+index 554abff52..ac1d906a6 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

@@ -215,3 +215,60 @@ devm_v4l2_sensor_clk_get prüfen); (2) DFTMUX-Gate sauber als Mainline-Takt mode
 s2mpg11_gpio/cs/hogs), 0024 (imx355 24.576 MHz + reset ACTIVE_LOW + link-freq). Kernel-Branch
 `k1-kamera` (linux/ Baurechner). Repo-Referenz: `docs/kamera/gpio-s2mpg11.c`,
 `docs/kamera/gs101-oriole-camera-k1.dtsi`. **Handy: RAM-Boot r99; geflasht r82.**
+
+## Durchbruch SLG51000 + Versorgung (2026-10-19 23:00–23:35, r108–r110, GEFLASHT)
+Mehrere Blocker gelöst, imx355 probt jetzt **vollständig** – `−6` bleibt aber.
+
+**1. SLG51000-Latch = Kaltstart-Problem (bestätigt).** Das `−110 Failed to read voltage range of
+ldo1 / Failed to init regulator` ist der dokumentierte Latch. **Nur ein echter Kaltstart (Handy
+ganz aus → ~10 s → an) löst ihn** – warme Neustarts/RAM-Boots **nicht**, auch **manuelles
+GPIO-Low** aller Enable-Leitungen (cs/bb/buck/pu per gpiod, `scripts`-Test) **nicht**. Treiber-
+Reihenfolge ist korrekt (pu→bb→buck→cs→10 ms→Registerlesen). Nach Kaltstart probt slg51000 sauber.
+
+**2. slg51000 wurde nie autogeladen (Bug, behoben K.1n/Patch 0031).** Mainline-`slg51000-regulator`
+hatte nur `i2c:`-Alias, das DT-Gerät aber `of:…Cdlg,slg51000`-Modalias → udev lud es nie; in r107
+lief es nur dank manuellem `modprobe`. Fix: `of_device_id` + `MODULE_DEVICE_TABLE(of)`.
+
+**3. ldo_dummy = ldo7 (behoben K.1o/Patch 0032).** Androids Frontsensor nutzt `ldo1` (2,8 V avdd)
++ `ldo_dummy`. **`SLG51000_LDO_DUMMY_VSEL == SLG51000_LDO7_VSEL == 0x3100`** (in BEIDEN Headern) –
+„ldo_dummy" ist nur ein Alias für ldo7 (1,2 V). Der Mainline-Treiber kennt ldo7 (ldo1–7), aber
+kein ldo_dummy → mein erster DT-Knoten `ldo_dummy` wurde nie registriert (imx355 deferred ewig
+„could not get regulators"). Fix: **`dvdd-supply = <&slg51000_ldo7>`** + ldo7-Subknoten (1,2 V).
+(Offen: Androids ldo_dummy nutzt Enable-Bit 7, Mainline-ldo7 Bit 6 bei gleichem VSEL 0x3100 – ob
+die physische 1,2-V-Schiene an Bit 6 oder Bit 7 hängt, ist ungeprüft.)
+
+**4. Ergebnis r110 (nach Kaltstart): imx355 probt vollständig, bleibt bei −6.**
+- slg51000 gebunden; Regler registriert: `cam_ldo1_2v8` (2900 mV), `cam_ldo7_1v2` (1200 mV),
+  `cam_dovdd_1v8` (1800 mV, virtueller always-on). imx355 **nicht mehr deferred** → Regler-Kette
+  komplett, enable (ldo1+ldo7) hat laut Probe-Verlauf geklappt (kam bis zum Chip-ID-Lesen).
+- **MCLK-Kette vollständig bestätigt:** `clk_summary` zeigt `gout_cmu_cis_clk1`
+  **enable_count=1, 24 576 000 Hz** (nur CIS_CLK1 an, dank CLK_IS_CRITICAL auf gout);
+  Register-Dump `gate(0x2038)=0x200000` (Bit21), `dftmux(0x3008)=0x7`; **Pad gpp5-0 gemuxt**
+  (`function sensor-mclk2-fn-pins`, Owner 10910000.i2c). Die frühere „Race"-Beobachtung
+  (enable_count=0) ist damit **widerlegt/überholt** – mit CLK_IS_CRITICAL zählt gout = 1.
+- `imx355 0-001a: Error reading reg 0x0016: -6 / failed to find sensor: -6` (deterministisch).
+
+**5. Manuelles I2C-Poken ist eine Sackgasse.** Direkter i2c-dev-Zugriff auf den SLG (Bus 1 @0x75):
+Lesen von `MATRIX_CONF_A` (0x110d) klappt (=0x00), **Schreiben auf `LDO1_VSEL` (0x2000) timeoutet**
+(−110) – der Chip gibt Register-Bänke nur im richtigen Zustand frei; der Kernel-Regmap-Weg
+funktioniert, Roh-i2c-dev nicht. Sensor-Direktprobe damit nicht machbar.
+
+**Verbleibende Verdächtige (remote nicht lösbar):**
+- **MCLK physisch**: Register + Pad korrekt, aber ob 24,576 MHz physisch am gpp5-0 anliegt →
+  **Scope/Logic-Analyzer** nötig.
+- **dovdd physisch**: `cam_dovdd` ist nur ein virtueller `regulator-fixed`; wenn die reale
+  1,8-V-I/O-Schiene (Sensor-I2C hängt daran) **nicht** board-always-on ist, bleibt I2C tot → −6.
+  (Android listet keine 3. Schiene → vermutlich always-on, aber ungeprüft.)
+- **ldo7 Enable-Bit 6 vs. Androids ldo_dummy Bit 7** (siehe Punkt 3) – ggf. ldo_dummy mit
+  `dlg,op-mode=4` + Treiber-Port (enum/regls_desc) sauber nachziehen.
+- **Reset-Settling** nach dem Lösen länger.
+
+**Nächste konkrete Schritte (morgen):**
+1. MCLK am gpp5-0 messen (Scope) – die eine offene Ja/Nein-Frage.
+2. Reale 1,8-V-dovdd-Schiene auf oriole identifizieren/einschalten (statt virtuell).
+3. ldo_dummy (Bit 7) echt portieren, falls ldo7/Bit 6 nicht die richtige Schiene ist.
+
+**Pakete:** pmaports `local/e2-aoc` **pkgrel 110**, Patches 0022–0032 (neu: 0030 dvdd→ldo_dummy,
+0031 slg51000-Autoload, 0032 dvdd→ldo7). Kernel-Branch `k1-kamera` (Commits …K.1m/n/o).
+**Handy: r110 GEFLASHT** (boot_a+vendor_boot_a, erster Kamera-Flash; Kaltstart nötig, um SLG zu
+entlatchen). Kaltstart-Testskripte im Scratchpad (nicht im Repo).

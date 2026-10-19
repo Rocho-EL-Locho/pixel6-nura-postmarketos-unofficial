@@ -1,7 +1,7 @@
 From cc3754499d062fbf33c7154ce5ea9d7e2eb5b526 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sat, 17 Oct 2026 00:00:00 +0000
-Subject: [PATCH 082/101] local: linux-postmarketos-gs101: bcmdhd Paketfilter
+Subject: [PATCH 082/102] local: linux-postmarketos-gs101: bcmdhd Paketfilter
  im Schlafmodus (S.1b), pkgrel 70
 
 ---
@@ -10,7 +10,7 @@ Subject: [PATCH 082/101] local: linux-postmarketos-gs101: bcmdhd Paketfilter
  2 files changed, 15 insertions(+), 5 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index 79ab675610..0fc31cbb2e 100644
+index 79ab67561..0fc31cbb2 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@
@@ -30,7 +30,7 @@ index 79ab675610..0fc31cbb2e 100644
 +97070e695c0f567ae8619a2902e62ec3d035e5b8676e5fae26f561f3d822d29cfce1553dea33cafd770e7699af8a86a3f4e63bea30d4ef57519b583b9dc84bf8  bcmdhd-oriole.diff
  "
 diff --git a/device/testing/linux-postmarketos-gs101/bcmdhd-oriole.diff b/device/testing/linux-postmarketos-gs101/bcmdhd-oriole.diff
-index a8754d78c3..29b024b667 100644
+index a8754d78c..29b024b66 100644
 --- a/device/testing/linux-postmarketos-gs101/bcmdhd-oriole.diff
 +++ b/device/testing/linux-postmarketos-gs101/bcmdhd-oriole.diff
 @@ -1,5 +1,5 @@

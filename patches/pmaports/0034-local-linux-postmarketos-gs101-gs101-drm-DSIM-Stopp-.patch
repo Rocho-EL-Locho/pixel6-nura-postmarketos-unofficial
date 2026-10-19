@@ -1,7 +1,7 @@
 From f0b0feec6452a27a114ae763216f16a02faf7110 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 00:00:00 +0000
-Subject: [PATCH 034/101] local: linux-postmarketos-gs101: gs101-drm
+Subject: [PATCH 034/102] local: linux-postmarketos-gs101: gs101-drm
  DSIM-Stopp/-Init bei Aus/An (5b), pkgrel 20
 
 ---
@@ -11,7 +11,7 @@ Subject: [PATCH 034/101] local: linux-postmarketos-gs101: gs101-drm
  3 files changed, 206 insertions(+), 14 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
-index b5725cc295..bc7a377f7b 100644
+index b5725cc29..bc7a377f7 100644
 --- a/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
 +++ b/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
 @@ -80,10 +80,10 @@ index 000000000..2e43d88db
@@ -311,7 +311,7 @@ index b5725cc295..bc7a377f7b 100644
  +	bridge = drmm_panel_bridge_add(drm, dsim->panel);
  +	if (IS_ERR(bridge))
 diff --git a/device/testing/linux-postmarketos-gs101/0007-drm-panel-samsung-s6e3fc3.patch b/device/testing/linux-postmarketos-gs101/0007-drm-panel-samsung-s6e3fc3.patch
-index 24276cb054..e81e048729 100644
+index 24276cb05..e81e04872 100644
 --- a/device/testing/linux-postmarketos-gs101/0007-drm-panel-samsung-s6e3fc3.patch
 +++ b/device/testing/linux-postmarketos-gs101/0007-drm-panel-samsung-s6e3fc3.patch
 @@ -38,10 +38,10 @@ index 3b523cf37..324daae32 100644
@@ -350,7 +350,7 @@ index 24276cb054..e81e048729 100644
  +	}
  +	ctx->on = !ret;
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index 700b1a5119..056381f552 100644
+index 700b1a511..056381f55 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

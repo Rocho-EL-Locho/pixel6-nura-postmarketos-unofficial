@@ -1,7 +1,7 @@
 From fab2bc9213acb7438f5b03d2dea459e19748f40c Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sat, 17 Oct 2026 00:00:00 +0000
-Subject: [PATCH 079/101] local: linux-postmarketos-gs101: WLAN-Host-Wake (DT +
+Subject: [PATCH 079/102] local: linux-postmarketos-gs101: WLAN-Host-Wake (DT +
  bcmdhd OOB), drm drvdata nach Anmeldung (S.1b), pkgrel 68
 
 ---
@@ -12,7 +12,7 @@ Subject: [PATCH 079/101] local: linux-postmarketos-gs101: WLAN-Host-Wake (DT +
  4 files changed, 47 insertions(+), 39 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
-index 8f65638053..a81ce090fe 100644
+index 8f6563805..a81ce090f 100644
 --- a/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
 +++ b/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
 @@ -2433,10 +2433,10 @@ index 000000000..88b7b35e7
@@ -50,7 +50,7 @@ index 8f65638053..a81ce090fe 100644
  +	drm_client_setup(drm, NULL);
  +	drm_info(drm, "gs101-drm angemeldet, simpledrm verdrängt\n");
 diff --git a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
-index 1cadd7cbbf..33e82f15f0 100644
+index 1cadd7cbb..33e82f15f 100644
 --- a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 +++ b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 @@ -36,7 +36,7 @@ index 6df720304..07b820a39 100644
@@ -153,7 +153,7 @@ index 1cadd7cbbf..33e82f15f0 100644
   };
   
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index ea7c5881d8..fa04681acf 100644
+index ea7c5881d..fa04681ac 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@
@@ -185,7 +185,7 @@ index ea7c5881d8..fa04681acf 100644
 +e453b02a5d7e99fadad9470c63d2a92943e7e8ff28a49092a56803c7d5987e0b099145a021e50a54566532fdea6848f34a2777cd3d75a51e2543b00925ca8ca6  bcmdhd-oriole.diff
  "
 diff --git a/device/testing/linux-postmarketos-gs101/bcmdhd-oriole.diff b/device/testing/linux-postmarketos-gs101/bcmdhd-oriole.diff
-index a6c4726dd0..3a717d59ae 100644
+index a6c4726dd..3a717d59a 100644
 --- a/device/testing/linux-postmarketos-gs101/bcmdhd-oriole.diff
 +++ b/device/testing/linux-postmarketos-gs101/bcmdhd-oriole.diff
 @@ -1,5 +1,5 @@

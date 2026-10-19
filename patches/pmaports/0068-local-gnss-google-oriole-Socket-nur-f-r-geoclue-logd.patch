@@ -1,7 +1,7 @@
 From 6060b415547e571e5c30aca870bf91b82bd6966f Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Thu, 15 Oct 2026 00:00:00 +0000
-Subject: [PATCH 068/101] =?UTF-8?q?local:=20gnss-google-oriole:=20Socket?=
+Subject: [PATCH 068/102] =?UTF-8?q?local:=20gnss-google-oriole:=20Socket?=
  =?UTF-8?q?=20nur=20f=C3=BCr=20geoclue,=20logdw/nmea=5Fout=20nur=20root,?=
  =?UTF-8?q?=20pkgrel=201?=
 MIME-Version: 1.0
@@ -16,7 +16,7 @@ Content-Transfer-Encoding: 8bit
  4 files changed, 9 insertions(+), 7 deletions(-)
 
 diff --git a/device/testing/gnss-google-oriole/APKBUILD b/device/testing/gnss-google-oriole/APKBUILD
-index 3f0a4de64e..b5c8a0a778 100644
+index 3f0a4de64..b5c8a0a77 100644
 --- a/device/testing/gnss-google-oriole/APKBUILD
 +++ b/device/testing/gnss-google-oriole/APKBUILD
 @@ -4,7 +4,7 @@
@@ -44,7 +44,7 @@ index 3f0a4de64e..b5c8a0a778 100644
  ec4918aea9b5b0c818be3f28adfc0a87353cd334a1a74c56545535400ecc274e5a3d8d56e6ebe62eb8f4e6db1877ffcf36bf0658cf4cedbefd9d54d881d050e9  gnss-oriole-lto.service
  78dfd94cc154395aae565018b63498f0ee85b3edb42ac74cb08f0b576f2b5eb0d539fbf55397099b9bcd27b06239f279de097e379a072af96a994be0f576a9d0  gnss-oriole-lto.timer
 diff --git a/device/testing/gnss-google-oriole/gnss-oriole-kette b/device/testing/gnss-google-oriole/gnss-oriole-kette
-index d1b7394685..8979e7051b 100755
+index d1b739468..8979e7051 100755
 --- a/device/testing/gnss-google-oriole/gnss-oriole-kette
 +++ b/device/testing/gnss-google-oriole/gnss-oriole-kette
 @@ -27,7 +27,7 @@ aufraeumen() {
@@ -57,7 +57,7 @@ index d1b7394685..8979e7051b 100755
  PIDS="$PIDS $!"
  c /vendor/bin/vndservicemanager /dev/vndbinder &
 diff --git a/device/testing/gnss-google-oriole/gnss-oriole.socket b/device/testing/gnss-google-oriole/gnss-oriole.socket
-index a980dba797..2d658f8836 100644
+index a980dba79..2d658f883 100644
 --- a/device/testing/gnss-google-oriole/gnss-oriole.socket
 +++ b/device/testing/gnss-google-oriole/gnss-oriole.socket
 @@ -3,7 +3,9 @@ Description=GPS (Broadcom-Kette) bei Bedarf – NMEA-Socket für GeoClue
@@ -72,7 +72,7 @@ index a980dba797..2d658f8836 100644
  
  [Install]
 diff --git a/device/testing/gnss-google-oriole/logdw_empfaenger.py b/device/testing/gnss-google-oriole/logdw_empfaenger.py
-index 8a653a202b..9b46276aed 100755
+index 8a653a202..9b46276ae 100755
 --- a/device/testing/gnss-google-oriole/logdw_empfaenger.py
 +++ b/device/testing/gnss-google-oriole/logdw_empfaenger.py
 @@ -169,7 +169,7 @@ def logdw_socket(pfad):

@@ -1,7 +1,7 @@
 From b30480e146f8ad4cae96e184aa9085fc9a0e168e Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 00:00:00 +0000
-Subject: [PATCH 035/101] local: linux-postmarketos-gs101: gs101-drm Rettung,
+Subject: [PATCH 035/102] local: linux-postmarketos-gs101: gs101-drm Rettung,
  Panel-Diagnose (5b), pkgrel 21
 
 ---
@@ -11,7 +11,7 @@ Subject: [PATCH 035/101] local: linux-postmarketos-gs101: gs101-drm Rettung,
  3 files changed, 165 insertions(+), 23 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
-index bc7a377f7b..2e992651ec 100644
+index bc7a377f7..2e992651e 100644
 --- a/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
 +++ b/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
 @@ -80,10 +80,10 @@ index 000000000..2e43d88db
@@ -232,7 +232,7 @@ index bc7a377f7b..2e992651ec 100644
  +	/* legt das Panel (DT-Kind panel@0) als DSI-Gerät an */
  +	dsim->host.dev = dev;
 diff --git a/device/testing/linux-postmarketos-gs101/0007-drm-panel-samsung-s6e3fc3.patch b/device/testing/linux-postmarketos-gs101/0007-drm-panel-samsung-s6e3fc3.patch
-index e81e048729..3cdfc7c646 100644
+index e81e04872..3cdfc7c64 100644
 --- a/device/testing/linux-postmarketos-gs101/0007-drm-panel-samsung-s6e3fc3.patch
 +++ b/device/testing/linux-postmarketos-gs101/0007-drm-panel-samsung-s6e3fc3.patch
 @@ -38,10 +38,10 @@ index 3b523cf37..324daae32 100644
@@ -391,7 +391,7 @@ index e81e048729..3cdfc7c646 100644
  +	ctx->on = true;
  +	ctx->adopted = true;
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index 056381f552..bd32f9152e 100644
+index 056381f55..bd32f9152 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

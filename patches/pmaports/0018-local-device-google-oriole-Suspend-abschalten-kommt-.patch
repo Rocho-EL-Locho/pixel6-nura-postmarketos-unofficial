@@ -1,7 +1,7 @@
 From fba63ea3e612ed69d1cd275bc3810ee2ef454014 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 12 Oct 2026 00:00:00 +0000
-Subject: [PATCH 018/101] =?UTF-8?q?local:=20device-google-oriole:=20Suspen?=
+Subject: [PATCH 018/102] =?UTF-8?q?local:=20device-google-oriole:=20Suspen?=
  =?UTF-8?q?d=20abschalten=20(kommt=20auf=20gs101=20nicht=20zur=C3=BCck),?=
  =?UTF-8?q?=20pkgrel=205?=
 MIME-Version: 1.0
@@ -16,7 +16,7 @@ Content-Transfer-Encoding: 8bit
 
 diff --git a/device/testing/device-google-oriole/90-google-oriole-kein-suspend.conf b/device/testing/device-google-oriole/90-google-oriole-kein-suspend.conf
 new file mode 100644
-index 0000000000..110b319acc
+index 000000000..110b319ac
 --- /dev/null
 +++ b/device/testing/device-google-oriole/90-google-oriole-kein-suspend.conf
 @@ -0,0 +1,7 @@
@@ -28,7 +28,7 @@ index 0000000000..110b319acc
 +AllowHybridSleep=no
 +AllowSuspendThenHibernate=no
 diff --git a/device/testing/device-google-oriole/APKBUILD b/device/testing/device-google-oriole/APKBUILD
-index 0bbb8cfae7..ebb7e967f7 100644
+index 0bbb8cfae..ebb7e967f 100644
 --- a/device/testing/device-google-oriole/APKBUILD
 +++ b/device/testing/device-google-oriole/APKBUILD
 @@ -2,7 +2,7 @@ maintainer="Ingo Reitz <9l@9lo.re>"

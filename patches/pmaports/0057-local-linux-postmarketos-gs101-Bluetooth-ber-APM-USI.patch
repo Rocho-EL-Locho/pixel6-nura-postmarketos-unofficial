@@ -1,7 +1,7 @@
 From 16705e88228d278095a8f76bb57caa9f61c872b2 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 057/101] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20Bl?=
+Subject: [PATCH 057/102] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20Bl?=
  =?UTF-8?q?uetooth=20=C3=BCber=20APM-USI1-UART=20(DT),=20clk-gs101=20APM-M?=
  =?UTF-8?q?ux-Felder=20wie=20CAL=20(C.3),=20pkgrel=2050?=
 MIME-Version: 1.0
@@ -15,7 +15,7 @@ Content-Transfer-Encoding: 8bit
  3 files changed, 153 insertions(+), 20 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
-index fefd176428..ba183ca7c1 100644
+index fefd17642..ba183ca7c 100644
 --- a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 +++ b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 @@ -36,10 +36,18 @@ index 6df720304..07b820a39 100644
@@ -239,7 +239,7 @@ index fefd176428..ba183ca7c1 100644
  +		 * Lokal (Phase 5d.2): ohne „clocks“ – sonst hält der Syscon
  +		 * gout_dpu_sysreg_dpu_pclk dauerhaft vorbereitet, cmu_dpu bliebe
 diff --git a/device/testing/linux-postmarketos-gs101/0010-clk-gs101-cmu-dpu-pm.patch b/device/testing/linux-postmarketos-gs101/0010-clk-gs101-cmu-dpu-pm.patch
-index c8f0b35f5d..09c7397295 100644
+index c8f0b35f5..09c739729 100644
 --- a/device/testing/linux-postmarketos-gs101/0010-clk-gs101-cmu-dpu-pm.patch
 +++ b/device/testing/linux-postmarketos-gs101/0010-clk-gs101-cmu-dpu-pm.patch
 @@ -1,13 +1,31 @@
@@ -287,7 +287,7 @@ index c8f0b35f5d..09c7397295 100644
   		.of_match_table = gs101_cmu_of_match,
   		.suppress_bind_attrs = true,
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index f91ea227ac..b9a39e95b8 100644
+index f91ea227a..b9a39e95b 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

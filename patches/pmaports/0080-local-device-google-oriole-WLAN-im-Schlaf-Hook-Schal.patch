@@ -1,7 +1,7 @@
 From a49e8647ee2addb53683836f202b40c4710bce77 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sat, 17 Oct 2026 00:00:00 +0000
-Subject: [PATCH 080/101] =?UTF-8?q?local:=20device-google-oriole:=20WLAN?=
+Subject: [PATCH 080/102] =?UTF-8?q?local:=20device-google-oriole:=20WLAN?=
  =?UTF-8?q?=20im=20Schlaf=20(Hook-Schalter=20WLAN=5FIM=5FSCHLAF,=20NM=20wa?=
  =?UTF-8?q?ke-on-wlan),=20C2=20zur=C3=BCckstellen,=20udev=20bind=20(S.1b),?=
  =?UTF-8?q?=20pkgrel=2015?=
@@ -19,7 +19,7 @@ Content-Transfer-Encoding: 8bit
  create mode 100644 device/testing/device-google-oriole/oriole-s2idle.conf
 
 diff --git a/device/testing/device-google-oriole/90-oriole-wakeup.rules b/device/testing/device-google-oriole/90-oriole-wakeup.rules
-index 7271eee52a..96de8b1720 100644
+index 7271eee52..96de8b172 100644
 --- a/device/testing/device-google-oriole/90-oriole-wakeup.rules
 +++ b/device/testing/device-google-oriole/90-oriole-wakeup.rules
 @@ -1,2 +1,3 @@
@@ -29,7 +29,7 @@ index 7271eee52a..96de8b1720 100644
 +# auch bei bind, sonst setzt fts_probe nach unbind/bind die Weckquelle wieder (Review S.1)
 +ACTION=="add|bind|change", SUBSYSTEM=="spi", DRIVER=="fts", ATTR{power/wakeup}="disabled"
 diff --git a/device/testing/device-google-oriole/90-oriole-wlan.conf b/device/testing/device-google-oriole/90-oriole-wlan.conf
-index da63677f9a..78c2254568 100644
+index da63677f9..78c225456 100644
 --- a/device/testing/device-google-oriole/90-oriole-wlan.conf
 +++ b/device/testing/device-google-oriole/90-oriole-wlan.conf
 @@ -1,3 +1,8 @@
@@ -42,7 +42,7 @@ index da63677f9a..78c2254568 100644
 +[connection]
 +wifi.wake-on-wlan=2
 diff --git a/device/testing/device-google-oriole/APKBUILD b/device/testing/device-google-oriole/APKBUILD
-index 539cc1d3a3..0570791319 100644
+index 539cc1d3a..057079131 100644
 --- a/device/testing/device-google-oriole/APKBUILD
 +++ b/device/testing/device-google-oriole/APKBUILD
 @@ -2,7 +2,7 @@ maintainer="Ingo Reitz <9l@9lo.re>"
@@ -87,7 +87,7 @@ index 539cc1d3a3..0570791319 100644
  "
 diff --git a/device/testing/device-google-oriole/oriole-s2idle.conf b/device/testing/device-google-oriole/oriole-s2idle.conf
 new file mode 100644
-index 0000000000..cb6feb2fc6
+index 000000000..cb6feb2fc
 --- /dev/null
 +++ b/device/testing/device-google-oriole/oriole-s2idle.conf
 @@ -0,0 +1,4 @@
@@ -96,7 +96,7 @@ index 0000000000..cb6feb2fc6
 +# aus = WLAN vor dem Schlaf herunterfahren, danach wieder hoch (Verhalten S.1, Notschalter)
 +WLAN_IM_SCHLAF=an
 diff --git a/device/testing/device-google-oriole/oriole-s2idle.sleep b/device/testing/device-google-oriole/oriole-s2idle.sleep
-index 8209d3628a..6b24de9fe6 100644
+index 8209d3628..6b24de9fe 100644
 --- a/device/testing/device-google-oriole/oriole-s2idle.sleep
 +++ b/device/testing/device-google-oriole/oriole-s2idle.sleep
 @@ -1,29 +1,37 @@

@@ -1,7 +1,7 @@
 From afd95d21c76cc717d7151b0b2de3401590065cc1 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 058/101] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20Bl?=
+Subject: [PATCH 058/102] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20Bl?=
  =?UTF-8?q?uetooth=20BCM4389C1=20=E2=80=93=20btbcm=20Fast=20Download,=20hc?=
  =?UTF-8?q?i=5Fbcm=20brcm,bcm4389-bt=20(Normalmodus,=20BD=5FADDR=20aus=20/?=
  =?UTF-8?q?chosen)=20(C.3),=20pkgrel=2051?=
@@ -17,7 +17,7 @@ Content-Transfer-Encoding: 8bit
  create mode 100644 device/testing/linux-postmarketos-gs101/0012-bluetooth-bcm4389.patch
 
 diff --git a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
-index ba183ca7c1..aa9843fef5 100644
+index ba183ca7c..aa9843fef 100644
 --- a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 +++ b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 @@ -36,7 +36,7 @@ index 6df720304..07b820a39 100644
@@ -65,7 +65,7 @@ index ba183ca7c1..aa9843fef5 100644
   
 diff --git a/device/testing/linux-postmarketos-gs101/0012-bluetooth-bcm4389.patch b/device/testing/linux-postmarketos-gs101/0012-bluetooth-bcm4389.patch
 new file mode 100644
-index 0000000000..f01caa96b7
+index 000000000..f01caa96b
 --- /dev/null
 +++ b/device/testing/linux-postmarketos-gs101/0012-bluetooth-bcm4389.patch
 @@ -0,0 +1,200 @@
@@ -270,7 +270,7 @@ index 0000000000..f01caa96b7
 + 	{ .compatible = "infineon,cyw55572-bt", .data = &cyw55572_device_data },
 + 	{ },
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index b9a39e95b8..1511a9977e 100644
+index b9a39e95b..1511a9977 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

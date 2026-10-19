@@ -1,7 +1,7 @@
 From 0dc1ac48c39608156d69ac75d7e46d353de223c7 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 00:00:00 +0000
-Subject: [PATCH 033/101] local: linux-postmarketos-gs101: gs101-drm
+Subject: [PATCH 033/102] local: linux-postmarketos-gs101: gs101-drm
  DSIM-Ressourcen und dsim-regs (5b), pkgrel 19
 
 ---
@@ -11,7 +11,7 @@ Subject: [PATCH 033/101] local: linux-postmarketos-gs101: gs101-drm
  3 files changed, 1100 insertions(+), 22 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
-index df4107c7e7..b5725cc295 100644
+index df4107c7e..b5725cc29 100644
 --- a/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
 +++ b/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
 @@ -70,13 +70,13 @@ index 000000000..a6a3c38ce
@@ -1229,7 +1229,7 @@ index df4107c7e7..b5725cc295 100644
 ++
  +#endif
 diff --git a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
-index f01314cd45..2616ce4302 100644
+index f01314cd4..2616ce430 100644
 --- a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 +++ b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 @@ -4,10 +4,10 @@ Subject: [PATCH] arm64: dts: gs101: Anzeigekette und Panel (lokal)
@@ -1291,7 +1291,7 @@ index f01314cd45..2616ce4302 100644
  +			#size-cells = <0>;
  +			status = "disabled";
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index c04d6b94f9..700b1a5119 100644
+index c04d6b94f..700b1a511 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

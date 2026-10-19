@@ -1,7 +1,7 @@
 From 3d84103926074421491b79983ec7a1a1b32f3298 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Fri, 16 Oct 2026 00:00:00 +0000
-Subject: [PATCH 072/101] local: linux-postmarketos-gs101: GPS-Treiber meldet
+Subject: [PATCH 072/102] local: linux-postmarketos-gs101: GPS-Treiber meldet
  PM-Notifier ab, pkgrel 61
 
 ---
@@ -10,7 +10,7 @@ Subject: [PATCH 072/101] local: linux-postmarketos-gs101: GPS-Treiber meldet
  2 files changed, 11 insertions(+), 4 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/0013-gps-bcm47765.patch b/device/testing/linux-postmarketos-gs101/0013-gps-bcm47765.patch
-index 2e174a927a..454fafee3a 100644
+index 2e174a927..454fafee3 100644
 --- a/device/testing/linux-postmarketos-gs101/0013-gps-bcm47765.patch
 +++ b/device/testing/linux-postmarketos-gs101/0013-gps-bcm47765.patch
 @@ -116,10 +116,10 @@ index 000000000..c8a83a0a2
@@ -41,7 +41,7 @@ index 2e174a927a..454fafee3a 100644
  +	/* Shutdown SSP first*/
  +	pssp_driver->shutdown(&dummy_spi);
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index d1a3f990f4..92ea4783f3 100644
+index d1a3f990f..92ea4783f 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

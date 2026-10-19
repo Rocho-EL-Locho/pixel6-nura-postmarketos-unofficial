@@ -1,7 +1,7 @@
 From c6932ae747c23be2e244bbe5d973b710326363c1 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 00:00:00 +0000
-Subject: [PATCH 029/101] local: linux-postmarketos-gs101: DSI-Host + Panel
+Subject: [PATCH 029/102] local: linux-postmarketos-gs101: DSI-Host + Panel
  S6E3FC3 (Helligkeit, Aus/An), pkgrel 14
 
 ---
@@ -14,7 +14,7 @@ Subject: [PATCH 029/101] local: linux-postmarketos-gs101: DSI-Host + Panel
  create mode 100644 device/testing/linux-postmarketos-gs101/0007-drm-panel-samsung-s6e3fc3.patch
 
 diff --git a/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
-index f693592fd9..3d5487147f 100644
+index f693592fd..3d5487147 100644
 --- a/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
 +++ b/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
 @@ -399,34 +399,57 @@ index 000000000..53370dfe2
@@ -292,7 +292,7 @@ index f693592fd9..3d5487147f 100644
  +
 diff --git a/device/testing/linux-postmarketos-gs101/0007-drm-panel-samsung-s6e3fc3.patch b/device/testing/linux-postmarketos-gs101/0007-drm-panel-samsung-s6e3fc3.patch
 new file mode 100644
-index 0000000000..a038e48cab
+index 000000000..a038e48ca
 --- /dev/null
 +++ b/device/testing/linux-postmarketos-gs101/0007-drm-panel-samsung-s6e3fc3.patch
 @@ -0,0 +1,445 @@
@@ -742,7 +742,7 @@ index 0000000000..a038e48cab
 ++MODULE_DESCRIPTION("Samsung S6E3FC3 (Pixel 6)");
 ++MODULE_LICENSE("GPL");
 diff --git a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
-index 217bd1703b..f01314cd45 100644
+index 217bd1703..f01314cd4 100644
 --- a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 +++ b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 @@ -4,10 +4,10 @@ Subject: [PATCH] arm64: dts: gs101: Anzeigekette und Panel (lokal)
@@ -774,7 +774,7 @@ index 217bd1703b..f01314cd45 100644
  diff --git a/arch/arm64/boot/dts/exynos/google/gs101.dtsi b/arch/arm64/boot/dts/exynos/google/gs101.dtsi
  index 1ea03e2a6..fa64cb549 100644
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index 793f2ad65f..16e7e74af1 100644
+index 793f2ad65..16e7e74af 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@
@@ -812,7 +812,7 @@ index 793f2ad65f..16e7e74af1 100644
 +bbb7f87f1f66f7da7666463253abdf5439f12b21fedbb28078b8ec3a307091cbd1891c493cc91af22ae80d04878bef60dd9f2697dd8fb21d223a809106d77b47  0008-dts-gs101-display.patch
  "
 diff --git a/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64 b/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
-index 2d03cc2bf9..456f5cd667 100644
+index 2d03cc2bf..456f5cd66 100644
 --- a/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
 +++ b/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
 @@ -8004,3 +8004,4 @@ CONFIG_MEMTEST=y

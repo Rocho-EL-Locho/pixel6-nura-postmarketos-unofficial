@@ -1,7 +1,7 @@
 From 9132537e895ae59e13db8deb9e398a9d569cb6da Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 053/101] local: linux-postmarketos-gs101: bcmdhd ohne doppelte
+Subject: [PATCH 053/102] local: linux-postmarketos-gs101: bcmdhd ohne doppelte
  Cipher (C.2), pkgrel 48
 
 ---
@@ -10,7 +10,7 @@ Subject: [PATCH 053/101] local: linux-postmarketos-gs101: bcmdhd ohne doppelte
  2 files changed, 19 insertions(+), 7 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index db9211f1c7..fad46e485c 100644
+index db9211f1c..fad46e485 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@
@@ -30,7 +30,7 @@ index db9211f1c7..fad46e485c 100644
 +63f8c8582eca1714536adfce968c7eaf5d8c494658cd4f93870f604c0a723ca3a3d44cf67b7876a420faceead46976d781293627d4f70ffb29a42e292d2dd967  bcmdhd-oriole.diff
  "
 diff --git a/device/testing/linux-postmarketos-gs101/bcmdhd-oriole.diff b/device/testing/linux-postmarketos-gs101/bcmdhd-oriole.diff
-index c7903e789a..cc9319a9ec 100644
+index c7903e789..cc9319a9e 100644
 --- a/device/testing/linux-postmarketos-gs101/bcmdhd-oriole.diff
 +++ b/device/testing/linux-postmarketos-gs101/bcmdhd-oriole.diff
 @@ -202,10 +202,22 @@ index 0000000..80bf274

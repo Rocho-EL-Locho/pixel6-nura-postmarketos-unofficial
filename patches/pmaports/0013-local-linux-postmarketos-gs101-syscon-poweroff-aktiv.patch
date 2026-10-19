@@ -1,7 +1,7 @@
 From 08e416bfed949f1f96a937dc5ce981cc86bbbd37 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 12 Oct 2026 00:00:00 +0000
-Subject: [PATCH 013/101] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20sy?=
+Subject: [PATCH 013/102] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20sy?=
  =?UTF-8?q?scon-poweroff=20aktivieren=20(Ausschalten=20=C3=BCber=20PMU=20P?=
  =?UTF-8?q?WR=5FHOLD)?=
 MIME-Version: 1.0
@@ -14,7 +14,7 @@ Content-Transfer-Encoding: 8bit
  2 files changed, 3 insertions(+), 3 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index 53f39eed37..3b1e8c676d 100644
+index 53f39eed3..3b1e8c676 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@
@@ -34,7 +34,7 @@ index 53f39eed37..3b1e8c676d 100644
 +f668b4eaeca4ae4ff67755686cfb81f97b1c276a631d889c940402eefeb3d5e6bf4caa62f50e0d0a2c91c39f065f5f1415f32785cb5b16d80cd7686c22e3bc6c  config-postmarketos-gs101.aarch64
  "
 diff --git a/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64 b/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
-index 2971f62819..5fd1275414 100644
+index 2971f6281..5fd127541 100644
 --- a/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
 +++ b/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
 @@ -3147,7 +3147,7 @@ CONFIG_POWER_RESET=y

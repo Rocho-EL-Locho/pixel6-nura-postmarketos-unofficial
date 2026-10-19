@@ -1,7 +1,7 @@
 From fb277277de2a885adc5207cb09d6fb3fba523cde Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 00:00:00 +0000
-Subject: [PATCH 031/101] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20gs?=
+Subject: [PATCH 031/102] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20gs?=
  =?UTF-8?q?101-drm=20Korrekturen=20(simpledrm=20entfernen,=20TE=20zuletzt,?=
  =?UTF-8?q?=20Puffer-/W=C3=A4chter-Sicherheit),=20pkgrel=2017?=
 MIME-Version: 1.0
@@ -15,7 +15,7 @@ Content-Transfer-Encoding: 8bit
  3 files changed, 197 insertions(+), 31 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
-index 9fcb5fa307..df4107c7e7 100644
+index 9fcb5fa30..df4107c7e 100644
 --- a/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
 +++ b/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
 @@ -80,10 +80,10 @@ index 000000000..224368894
@@ -426,7 +426,7 @@ index 9fcb5fa307..df4107c7e7 100644
  +	KUNIT_CASE(gs101_test_dpp_boot),
  +	KUNIT_CASE(gs101_test_dsim_boot),
 diff --git a/device/testing/linux-postmarketos-gs101/0007-drm-panel-samsung-s6e3fc3.patch b/device/testing/linux-postmarketos-gs101/0007-drm-panel-samsung-s6e3fc3.patch
-index 94e4495c3e..b69ead8022 100644
+index 94e4495c3..b69ead802 100644
 --- a/device/testing/linux-postmarketos-gs101/0007-drm-panel-samsung-s6e3fc3.patch
 +++ b/device/testing/linux-postmarketos-gs101/0007-drm-panel-samsung-s6e3fc3.patch
 @@ -38,10 +38,10 @@ index 3b523cf37..324daae32 100644
@@ -531,7 +531,7 @@ index 94e4495c3e..b69ead8022 100644
  +	ctx->bl = devm_backlight_device_register(dev, "s6e3fc3", dev, ctx,
  +						 &s6e3fc3_bl_ops, &props);
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index f4301f2e5f..dbb788c698 100644
+index f4301f2e5..dbb788c69 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

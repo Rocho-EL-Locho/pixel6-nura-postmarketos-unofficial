@@ -1,7 +1,7 @@
 From 1009935b986308c62be3fb2ab89b95965fa213fd Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Fri, 16 Oct 2026 00:00:00 +0000
-Subject: [PATCH 074/101] local: linux-postmarketos-gs101: exynos-pmu meldet C2
+Subject: [PATCH 074/102] local: linux-postmarketos-gs101: exynos-pmu meldet C2
  auch im s2idle (S.1), pkgrel 65
 
 ---
@@ -12,7 +12,7 @@ Subject: [PATCH 074/101] local: linux-postmarketos-gs101: exynos-pmu meldet C2
 
 diff --git a/device/testing/linux-postmarketos-gs101/0014-soc-exynos-pmu-s2idle.patch b/device/testing/linux-postmarketos-gs101/0014-soc-exynos-pmu-s2idle.patch
 new file mode 100644
-index 0000000000..818ae71f74
+index 000000000..818ae71f7
 --- /dev/null
 +++ b/device/testing/linux-postmarketos-gs101/0014-soc-exynos-pmu-s2idle.patch
 @@ -0,0 +1,34 @@
@@ -51,7 +51,7 @@ index 0000000000..818ae71f74
 + 	pmu_context->sys_insuspend = true;
 + 	raw_spin_unlock(&pmu_context->cpupm_lock);
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index 5231b9ba50..b621ec6dc7 100644
+index 5231b9ba5..b621ec6dc 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

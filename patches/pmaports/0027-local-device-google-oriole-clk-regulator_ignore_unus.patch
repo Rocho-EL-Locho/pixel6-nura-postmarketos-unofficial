@@ -1,7 +1,7 @@
 From b01e68c1f1f37c37a4e5b6ff3c4c82be2554a83b Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 00:00:00 +0000
-Subject: [PATCH 027/101] =?UTF-8?q?local:=20device-google-oriole:=20clk/re?=
+Subject: [PATCH 027/102] =?UTF-8?q?local:=20device-google-oriole:=20clk/re?=
  =?UTF-8?q?gulator=5Fignore=5Funused=20entfernt,=20pkgrel=206;=20linux-pos?=
  =?UTF-8?q?tmarketos-gs101:=20Akkukapazit=C3=A4t=20aus=20monitored-battery?=
  =?UTF-8?q?,=20pkgrel=2012?=
@@ -18,7 +18,7 @@ Content-Transfer-Encoding: 8bit
  create mode 100644 device/testing/linux-postmarketos-gs101/0005-max17042-kapazitaet-oriole.patch
 
 diff --git a/device/testing/device-google-oriole/APKBUILD b/device/testing/device-google-oriole/APKBUILD
-index ebb7e967f7..753d8d159f 100644
+index ebb7e967f..753d8d159 100644
 --- a/device/testing/device-google-oriole/APKBUILD
 +++ b/device/testing/device-google-oriole/APKBUILD
 @@ -2,7 +2,7 @@ maintainer="Ingo Reitz <9l@9lo.re>"
@@ -40,7 +40,7 @@ index ebb7e967f7..753d8d159f 100644
  1af55ca370540704a918777215dfbd43b6ea2d01cded42a287a908e1b13e4b28ea6cbfdf6a28b2fc4eeb43fc61608649f4123c326b6cad56c899e1b196f9e9e6  phoc.ini
  72b86434432b8107594d88ccb24fa22a53233ef81d25983f267f506c646f27d2ae6c0f7f52110395d8775da1e890ef1dcc6d75642e9b9b0b713a785f3b36eb27  90_google-oriole.gschema.override
 diff --git a/device/testing/device-google-oriole/kernel-cmdline.conf b/device/testing/device-google-oriole/kernel-cmdline.conf
-index 0bf29df240..29f6e020f6 100644
+index 0bf29df24..29f6e020f 100644
 --- a/device/testing/device-google-oriole/kernel-cmdline.conf
 +++ b/device/testing/device-google-oriole/kernel-cmdline.conf
 @@ -1,2 +1,2 @@
@@ -50,7 +50,7 @@ index 0bf29df240..29f6e020f6 100644
 +# kosteten Akku, Display bleibt dank simple-framebuffer-Versorgungen an.
 diff --git a/device/testing/linux-postmarketos-gs101/0005-max17042-kapazitaet-oriole.patch b/device/testing/linux-postmarketos-gs101/0005-max17042-kapazitaet-oriole.patch
 new file mode 100644
-index 0000000000..fcb4e57fe4
+index 000000000..fcb4e57fe
 --- /dev/null
 +++ b/device/testing/linux-postmarketos-gs101/0005-max17042-kapazitaet-oriole.patch
 @@ -0,0 +1,96 @@
@@ -151,7 +151,7 @@ index 0000000000..fcb4e57fe4
 + 	 * Some firmwares do not set FullSOCThr, Enable End-of-Charge Detection
 + 	 * when the voltage FG reports 95%, as recommended in the datasheet.
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index 2e8317e55a..52bf2d4fae 100644
+index 2e8317e55..52bf2d4fa 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

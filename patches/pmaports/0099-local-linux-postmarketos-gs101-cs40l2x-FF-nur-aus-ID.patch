@@ -1,7 +1,7 @@
 From 46ed57f1d6f5d5d0b080f54a72ccad2beb85305a Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 19 Oct 2026 00:00:00 +0000
-Subject: [PATCH 099/101] local: linux-postmarketos-gs101: cs40l2x FF nur aus
+Subject: [PATCH 099/102] local: linux-postmarketos-gs101: cs40l2x FF nur aus
  IDLE/VIBE, Stopp-Worker-Fix (E.1, Review), pkgrel 82
 
 ---
@@ -10,7 +10,7 @@ Subject: [PATCH 099/101] local: linux-postmarketos-gs101: cs40l2x FF nur aus
  2 files changed, 37 insertions(+), 21 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/0018-input-cs40l2x-haptics.patch b/device/testing/linux-postmarketos-gs101/0018-input-cs40l2x-haptics.patch
-index 34900c5a05..4faab15108 100644
+index 34900c5a0..4faab1510 100644
 --- a/device/testing/linux-postmarketos-gs101/0018-input-cs40l2x-haptics.patch
 +++ b/device/testing/linux-postmarketos-gs101/0018-input-cs40l2x-haptics.patch
 @@ -1231,10 +1231,10 @@ index 000000000..8e5bc0c44
@@ -112,7 +112,7 @@ index 34900c5a05..4faab15108 100644
  +	cs40l2x->ff_input = NULL;
  +	cancel_work_sync(&cs40l2x->ff_work);
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index 72dbe157bc..b50a801c03 100644
+index 72dbe157b..b50a801c0 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

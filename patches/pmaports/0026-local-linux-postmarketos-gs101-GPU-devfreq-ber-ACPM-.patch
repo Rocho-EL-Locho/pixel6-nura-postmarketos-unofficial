@@ -1,7 +1,7 @@
 From 99a8974dcd41fcf7ffe1290e1ed7c7ba0d5c9816 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 00:00:00 +0000
-Subject: [PATCH 026/101] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20GP?=
+Subject: [PATCH 026/102] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20GP?=
  =?UTF-8?q?U-devfreq=20=C3=BCber=20ACPM=20(151=E2=80=93572=20MHz,=20L2/MIF?=
  =?UTF-8?q?=20mitgezogen),=20pkgrel=2011?=
 MIME-Version: 1.0
@@ -16,7 +16,7 @@ Content-Transfer-Encoding: 8bit
  create mode 100644 device/testing/linux-postmarketos-gs101/0004-panfrost-devfreq-gs101.patch
 
 diff --git a/device/testing/linux-postmarketos-gs101/0003-dts-gs101-gpu-acpm-takt.patch b/device/testing/linux-postmarketos-gs101/0003-dts-gs101-gpu-acpm-takt.patch
-index 6aa8400df6..33e685226a 100644
+index 6aa8400df..33e685226 100644
 --- a/device/testing/linux-postmarketos-gs101/0003-dts-gs101-gpu-acpm-takt.patch
 +++ b/device/testing/linux-postmarketos-gs101/0003-dts-gs101-gpu-acpm-takt.patch
 @@ -1,27 +1,75 @@
@@ -109,7 +109,7 @@ index 6aa8400df6..33e685226a 100644
 + 
 diff --git a/device/testing/linux-postmarketos-gs101/0004-panfrost-devfreq-gs101.patch b/device/testing/linux-postmarketos-gs101/0004-panfrost-devfreq-gs101.patch
 new file mode 100644
-index 0000000000..6b26511927
+index 000000000..6b2651192
 --- /dev/null
 +++ b/device/testing/linux-postmarketos-gs101/0004-panfrost-devfreq-gs101.patch
 @@ -0,0 +1,137 @@
@@ -251,7 +251,7 @@ index 0000000000..6b26511927
 + 	ktime_t idle_time;
 + 	ktime_t time_last_update;
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index b326c2e884..2e8317e55a 100644
+index b326c2e88..2e8317e55 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

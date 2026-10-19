@@ -1,7 +1,7 @@
 From f958551ca51aedac9d21707cc7608baec84fa71f Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 18 Oct 2026 00:00:00 +0000
-Subject: [PATCH 088/101] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20GP?=
+Subject: [PATCH 088/102] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20GP?=
  =?UTF-8?q?U-Shader-Dom=C3=A4ne=20embedded=5Fg3d=20an=20genpd=20(panfrost?=
  =?UTF-8?q?=20schaltet=20sie=20im=20Leerlauf=20ab,=20Spike=20S.2.1),=20pkg?=
  =?UTF-8?q?rel=2071?=
@@ -15,7 +15,7 @@ Content-Transfer-Encoding: 8bit
  2 files changed, 33 insertions(+), 11 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
-index 33e82f15f0..d335df6254 100644
+index 33e82f15f..d335df625 100644
 --- a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 +++ b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 @@ -313,7 +313,7 @@ index 92fb591b3..51e7b044a 100644
@@ -114,7 +114,7 @@ index 33e82f15f0..d335df6254 100644
 + 			 * Lokal (Pixel 6): Takte über ACPM statt des 24,5-MHz-
 + 			 * Oszillators. "core" = G3D (Shader-Kerne, per devfreq
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index 0fc31cbb2e..1e5278d575 100644
+index 0fc31cbb2..1e5278d57 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

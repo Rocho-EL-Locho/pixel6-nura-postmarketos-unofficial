@@ -1,7 +1,7 @@
 From e28bd69f21038499f2d4ce01a8ca0b5f788ba8db Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 12 Oct 2026 00:00:00 +0000
-Subject: [PATCH 020/101] local: linux-postmarketos-gs101: simpledrm-Puffer
+Subject: [PATCH 020/102] local: linux-postmarketos-gs101: simpledrm-Puffer
  write-combined (Streifen mit GPU), pkgrel 5
 
 ---
@@ -12,7 +12,7 @@ Subject: [PATCH 020/101] local: linux-postmarketos-gs101: simpledrm-Puffer
 
 diff --git a/device/testing/linux-postmarketos-gs101/0002-drm-simpledrm-write-combine.patch b/device/testing/linux-postmarketos-gs101/0002-drm-simpledrm-write-combine.patch
 new file mode 100644
-index 0000000000..c4591bf451
+index 000000000..c4591bf45
 --- /dev/null
 +++ b/device/testing/linux-postmarketos-gs101/0002-drm-simpledrm-write-combine.patch
 @@ -0,0 +1,39 @@
@@ -56,7 +56,7 @@ index 0000000000..c4591bf451
 + 	.name			= DRIVER_NAME,
 + 	.desc			= DRIVER_DESC,
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index ac1d906a67..1802926fcb 100644
+index ac1d906a6..1802926fc 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

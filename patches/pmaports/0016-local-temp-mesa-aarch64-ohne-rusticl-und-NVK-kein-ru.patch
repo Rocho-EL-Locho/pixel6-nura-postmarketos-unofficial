@@ -1,7 +1,7 @@
 From 79610f82abd7248a411fa37e62321480b37b533c Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 12 Oct 2026 00:00:00 +0000
-Subject: [PATCH 016/101] local: temp/mesa: aarch64 ohne rusticl und NVK (kein
+Subject: [PATCH 016/102] local: temp/mesa: aarch64 ohne rusticl und NVK (kein
  rustc bei crossdirect)
 
 ---
@@ -9,7 +9,7 @@ Subject: [PATCH 016/101] local: temp/mesa: aarch64 ohne rusticl und NVK (kein
  1 file changed, 5 insertions(+), 4 deletions(-)
 
 diff --git a/temp/mesa/APKBUILD b/temp/mesa/APKBUILD
-index d2d320297d..de5cafdccd 100644
+index d2d320297..de5cafdcc 100644
 --- a/temp/mesa/APKBUILD
 +++ b/temp/mesa/APKBUILD
 @@ -122,7 +122,8 @@ x86*|loongarch64)

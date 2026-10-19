@@ -1,7 +1,7 @@
 From e2d82e0b2a1a0636377720456893fcc26a832368 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 044/101] local: linux-postmarketos-gs101: PCIe-Kanal 1 zum
+Subject: [PATCH 044/102] local: linux-postmarketos-gs101: PCIe-Kanal 1 zum
  WLAN-Chip (Treiber pcie-gs101, DT, CONFIG_PCIE_GS101=m), pkgrel 30
 
 ---
@@ -13,7 +13,7 @@ Subject: [PATCH 044/101] local: linux-postmarketos-gs101: PCIe-Kanal 1 zum
  create mode 100644 device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch
 
 diff --git a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
-index 949eda4b95..65108974a8 100644
+index 949eda4b9..65108974a 100644
 --- a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 +++ b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 @@ -1,5 +1,5 @@
@@ -235,7 +235,7 @@ index 949eda4b95..65108974a8 100644
  +		 * gout_dpu_sysreg_dpu_pclk dauerhaft vorbereitet, cmu_dpu bliebe
 diff --git a/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch b/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch
 new file mode 100644
-index 0000000000..16df4aca18
+index 000000000..16df4aca1
 --- /dev/null
 +++ b/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch
 @@ -0,0 +1,1379 @@
@@ -1619,7 +1619,7 @@ index 0000000000..16df4aca18
 ++
 ++#endif
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index ff3fd02b9a..a2ec175d38 100644
+index ff3fd02b9..a2ec175d3 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@
@@ -1659,7 +1659,7 @@ index ff3fd02b9a..a2ec175d38 100644
 +9914504420627abe3875ce936be69473f37d60a60cb56bd96027d92c83d71c908e5f88a79bcc674b3dcbb280bd347159de1e47d002bb424fd30a5ca391c8815a  0011-pci-gs101.patch
  "
 diff --git a/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64 b/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
-index 456f5cd667..8bdd3ae9f5 100644
+index 456f5cd66..8bdd3ae9f 100644
 --- a/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
 +++ b/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
 @@ -1788,6 +1788,7 @@ CONFIG_PCIE_KIRIN=y

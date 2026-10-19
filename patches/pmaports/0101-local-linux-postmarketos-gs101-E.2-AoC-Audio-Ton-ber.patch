@@ -1,7 +1,7 @@
 From 460ed6f7d732c380ed5ed0aa88cb038435b3843e Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 19 Oct 2026 00:00:00 +0000
-Subject: [PATCH 101/101] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20E.?=
+Subject: [PATCH 101/102] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20E.?=
  =?UTF-8?q?2=20AoC-Audio=20=E2=80=93=20Ton=20=C3=BCber=20AoC/CS35L41=20(Tr?=
  =?UTF-8?q?usty+GSA+ALSA),=20pkgrel=2093?=
 MIME-Version: 1.0
@@ -26,7 +26,7 @@ SND_DYNAMIC_MINORS. aoc-alsa period_bytes_max=4096 + buffer_bytes_max=
  create mode 100644 device/testing/linux-postmarketos-gs101/0021-soc-google-aoc.patch
 
 diff --git a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
-index dbc6e92587..6a2f2b8f23 100644
+index dbc6e9258..6a2f2b8f2 100644
 --- a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 +++ b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 @@ -3,11 +3,1008 @@ Subject: [PATCH] arm64: dts: gs101: Anzeigekette, Panel, Energiedomänen und PCI
@@ -1155,7 +1155,7 @@ index dbc6e92587..6a2f2b8f23 100644
 + #include "gs101-pinctrl.dtsi"
 diff --git a/device/testing/linux-postmarketos-gs101/0020-trusty-7.3.patch b/device/testing/linux-postmarketos-gs101/0020-trusty-7.3.patch
 new file mode 100644
-index 0000000000..15ad5ac75a
+index 000000000..15ad5ac75
 --- /dev/null
 +++ b/device/testing/linux-postmarketos-gs101/0020-trusty-7.3.patch
 @@ -0,0 +1,9165 @@
@@ -10326,7 +10326,7 @@ index 0000000000..15ad5ac75a
 ++#endif
 diff --git a/device/testing/linux-postmarketos-gs101/0021-soc-google-aoc.patch b/device/testing/linux-postmarketos-gs101/0021-soc-google-aoc.patch
 new file mode 100644
-index 0000000000..27122bd7ad
+index 000000000..27122bd7a
 --- /dev/null
 +++ b/device/testing/linux-postmarketos-gs101/0021-soc-google-aoc.patch
 @@ -0,0 +1,26500 @@
@@ -36831,7 +36831,7 @@ index 0000000000..27122bd7ad
 ++static inline u32 gs_chipid_get_product_id(void) { return 0x09845000; }
 ++#endif
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index b50a801c03..be38cdf01a 100644
+index b50a801c0..be38cdf01 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@
@@ -36880,7 +36880,7 @@ index b50a801c03..be38cdf01a 100644
  97070e695c0f567ae8619a2902e62ec3d035e5b8676e5fae26f561f3d822d29cfce1553dea33cafd770e7699af8a86a3f4e63bea30d4ef57519b583b9dc84bf8  bcmdhd-oriole.diff
  "
 diff --git a/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64 b/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
-index 6e2c6f9c91..72a3a5b8f2 100644
+index 6e2c6f9c9..72a3a5b8f 100644
 --- a/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
 +++ b/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
 @@ -4407,7 +4407,7 @@ CONFIG_SND_JACK_INPUT_DEV=y

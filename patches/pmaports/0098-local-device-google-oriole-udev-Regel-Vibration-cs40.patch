@@ -1,7 +1,7 @@
 From 1c26482c9663a4a39167b79192a3affe34c92b04 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 19 Oct 2026 00:00:00 +0000
-Subject: [PATCH 098/101] =?UTF-8?q?local:=20device-google-oriole:=20udev-R?=
+Subject: [PATCH 098/102] =?UTF-8?q?local:=20device-google-oriole:=20udev-R?=
  =?UTF-8?q?egel=20Vibration=20cs40l2x-haptics=20f=C3=BCr=20feedbackd=20(E.?=
  =?UTF-8?q?1),=20pkgrel=2022?=
 MIME-Version: 1.0
@@ -16,7 +16,7 @@ Content-Transfer-Encoding: 8bit
 
 diff --git a/device/testing/device-google-oriole/71-oriole-haptik.rules b/device/testing/device-google-oriole/71-oriole-haptik.rules
 new file mode 100644
-index 0000000000..9caf57c92f
+index 000000000..9caf57c92
 --- /dev/null
 +++ b/device/testing/device-google-oriole/71-oriole-haptik.rules
 @@ -0,0 +1,5 @@
@@ -26,7 +26,7 @@ index 0000000000..9caf57c92f
 +SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT}=="1", SUBSYSTEMS=="input", ATTRS{name}=="cs40l2x-haptics", TAG+="uaccess", ENV{FEEDBACKD_TYPE}="vibra"
 +LABEL="oriole_haptik_ende"
 diff --git a/device/testing/device-google-oriole/APKBUILD b/device/testing/device-google-oriole/APKBUILD
-index 57f6132395..eea4f7bd1b 100644
+index 57f613239..eea4f7bd1 100644
 --- a/device/testing/device-google-oriole/APKBUILD
 +++ b/device/testing/device-google-oriole/APKBUILD
 @@ -2,7 +2,7 @@ maintainer="Ingo Reitz <9l@9lo.re>"

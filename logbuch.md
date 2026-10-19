@@ -907,3 +907,7 @@ Format je Eintrag:
 - **Schlaftest** `s1-test.sh zyklen 3 30 20` (Einheit `e1-schlaf`, Ping-Wächter 2 s): 3/3 Schlaf/Aufwachen, `suspend_stats` 3/0, keine cs40l2x-Meldung, keine HW-Fehler.
 - **Stärke:** Nutzer fand 0 dB […]. `dig_scale` (Verstärker-PCM-Lautstärke, 0,125 dB je Schritt, wirkt auf alles) vorgespielt: Referenz 0, A −6 dB (48), B −10 dB (80), C −14 dB (112) → „der 2 und der Dritte war gut“ (A+B oder B+C) → **B = −10 dB** als Standard. Gerät **r23**: udev setzt beim Anlegen von `cs40l2x-haptics` `ATTR{device/dig_scale}="80"` (vorab aus `/run/udev/rules.d` geprüft: 0 → 80). r23 installiert (Boot-Abbilder unverändert).
 - Strom: Chip im Leerlauf runtime-suspendiert (Autosuspend 3 s; 3148 s ruhend / 63 s aktiv).
+
+## 2026-10-19 10:12–10:16 – E.1 geflasht: Kernel r82 + Gerät r23 (Nutzer: […])
+- `systemctl reboot --reboot-argument=bootloader`, `current-slot: a`; erster `fastboot flash` vom Auto-Modus von Claude Code blockiert („Irreversible Deletion“), nach erneuter Freigabe („los“): `fastboot flash boot_a stock/e1-r82-r22/boot.img` (`5dc07ed8…`) und `vendor_boot_a …/vendor_boot.img` (`36b4b22d…`) OKAY, `fastboot reboot`.
+- Normaler Start `#83` (r82), A/B-Merker ok, cs40l2x: 11 Wellenformen, Firmware 10.7.9, `cs40l2x-haptics` mit `FEEDBACKD_TYPE=vibra`, **`dig_scale` 80 per udev beim Start**, `mem_sleep` s2idle, `oriole-einschlafen` aktiv, `pd_keep=Y`.

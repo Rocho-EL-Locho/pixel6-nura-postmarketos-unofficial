@@ -113,3 +113,33 @@ Ziel: SLG51000 antwortet auf I²C (dann sollte K.1 durchlaufen).
 **Zustand:** Kernel r94 (k1-kamera, auf e2-aoc) RAM-gebootet; DT/Module validiert; geflasht
 weiterhin r82. Branch `k1-kamera` (linux/ Baurechner), pmaports `local/e2-aoc` pkgrel 94 +
 Patch 0022.
+
+## Ergebnis K.1b–K.1e (2026-10-19) – KETTE PROVEN, Sensor gibt Chip-ID
+Stufenweise bis zum Lebenszeichen (jede Stufe eigener Build/RAM-Boot):
+- **K.1b** (`gpio-s2mpg11`-Treiber + `dlg,cs-gpios`, r95): SLG51000-Fehler −110 → **−6** („Found
+  chip selector property") – CS greift, Chip noch nicht voll.
+- **K.1b-fix** (pu/buck/bb als gpio-hogs am s2mpg11, r96): **SLG51000 kommt hoch** (Regler
+  `cam_ldo1_2v8` registriert). IMX355 probt → `external clock 24576000 is not supported`.
+- **K.1c** (imx355-clk_params +24576000, r97): Takt ok → Probe erreicht Chip-ID-Lesung →
+  `Error reading reg 0x0016: -6 / failed to find sensor` (Reset-Problem).
+- **K.1d** (reset-gpios **ACTIVE_LOW** statt HIGH, r98): **Chip-ID-Lesung erfolgreich** – Probe
+  kommt bis `check_hwcfg` (nur noch `no matching link frequencies`, weil ein scp die link-freq-
+  Korrektur 360→368640000 versehentlich zurücksetzte). **= Sensor antwortet mit Chip-ID 0x0355.**
+- **K.1e** (link-freq **368640000**, r99): link-freq korrekt, ABER SLG51000/Sensor-Power-up jetzt
+  **sporadisch** (mal −110 „failed to enable regulators", mal −6; verstärkt durch wiederholtes
+  unbind/bind). gpio-s2mpg11 ist gebunden, Hogs aber nicht zuverlässig wirksam.
+
+**Fazit K.1:** Die **gesamte Kette ist korrekt und bewiesen** – in r98 hat der IMX355 seine
+Chip-ID geliefert. Offen = **Zuverlässigkeit der PMIC-Einschaltung** (s2mpg11-GPIO-Hogs/SLG51000
+mal Timeout). Nötige Fakten/Fixes (K.1-Finalisierung):
+1. **s2mpg11-GPIO-Hogs verifizieren** – treiben sie CTRL2/CTRL3 (0x99/0x9A) wirklich? Evtl.
+   gpio-regmap-Writes über ACPM prüfen/robuster machen; ggf. pu/buck/bb statt Hog als
+   `regulator-fixed` mit `gpio=` + `enable-active-high` modellieren, oder im slg51000-DT.
+2. **Reihenfolge/Settling**: slg51000 erst proben, wenn s2mpg11-GPIO + Hogs sicher stehen
+   (Probe-Reihenfolge/Delay); ggf. Enable-Retry.
+3. Danach: v4l-subdev da → `v4l2-ctl --all`, dann **K.2 CSIS+D-PHY**.
+
+**Pakete:** pmaports `local/e2-aoc` **pkgrel 99**, Patches 0022 (DT imx355), 0023 (gpio-s2mpg11 +
+s2mpg11_gpio/cs/hogs), 0024 (imx355 24.576 MHz + reset ACTIVE_LOW + link-freq). Kernel-Branch
+`k1-kamera` (linux/ Baurechner). Repo-Referenz: `docs/kamera/gpio-s2mpg11.c`,
+`docs/kamera/gs101-oriole-camera-k1.dtsi`. **Handy: RAM-Boot r99; geflasht r82.**

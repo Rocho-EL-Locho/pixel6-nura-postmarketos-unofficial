@@ -175,7 +175,35 @@ Ground-Truth aus Googles Quellen (`quellen/soc-gs/drivers/mfd/slg51000-core.c`, 
   pinctrl `mclk_on`/`off` toggeln wie LWIS; (d) Flakiness-Rate über mehrere Kaltstarts messen und
   ggf. mit Enable-Retry im imx355-Probe überbrücken.
 **Pakete jetzt: pkgrel 101, Patches 0022–0026.** Kette bewiesen (r98), SLG51000 robust (REA),
-IMX355-Sensor-Power-up marginal (Instrumentierung nötig). Nötige Fakten/Fixes (K.1-Finalisierung):
+IMX355-Sensor-Power-up marginal (Instrumentierung nötig).
+
+## REA-Tiefendebug IMX355-MCLK (2026-10-19 Nacht, r102–r104) – deterministisch, nicht flaky
+**Wichtig:** `imx355_get_hwcfg` (link-freq) läuft **VOR** power_on/identify → r98 hat den Sensor
+**nie** erreicht (scheiterte an hwcfg). Der Sensor hat **nie** geantwortet; das −6 ist
+**deterministisch** (8/8 Versuche). Root-Analyse der MCLK-Kette:
+- **MCLK-Pad `gpp5-0` war UNCLAIMED** (K.1h: `pinctrl_pm_select_default_state` im imx355-power_on
+  half nicht – der imx355-eigene default-State wird nicht angelegt). **K.1i: Pad am immer-aktiven
+  hsi2c_2-Controller mit-gemuxt → Pad jetzt `function sensor-mclk2-fn-pins` (verifiziert).**
+  Trotzdem −6.
+- **DFTMUX-QCH-Pad-Gate** `DMYQCH_CON_DFTMUX_CMU_QCH_CIS_CLK1` (CMU_TOP+0x3008, **Bit0=ENABLE,
+  Bit2=IGNORE_FORCE_PM_EN** – REA aus `soc-gs/.../cmucal-sfr.c`) ist in Mainline-clk-gs101
+  **nicht als Takt modelliert**; Android schaltet ihn als `GATE_DFTMUX_CMU_CIS_CLK1`. **K.1j:
+  beim cmu_top_init force-on (|0x5).** Trotzdem −6.
+- **Race (2×, eng abgetastet über die ganze Probe): `gout_cmu_cis_clk1` + `dout_cmu_cis_clk1`
+  enable_count bleiben 0** – die CIS_CLK1-Kette wird während der Probe **nicht eingeschaltet**,
+  obwohl der Treiber `clk_prepare_enable(imx355->clk)` ruft und `clk_get_rate` 24,576 MHz liefert
+  (= gout). **= kein MCLK am Sensor.** Warum die Aktivierung nicht greift (imx355->clk ≠ gout?
+  enable_count-Tracking? DFTMUX-Pfad?), ist remote nicht mehr eindeutig zu klären.
+
+**Ehrliche Grenze:** Energie-/Takt-/Reset-/Pinmux-Pfad sind alle korrekt eingerichtet und
+einzeln verifiziert; der Sensor antwortet trotzdem nicht, und die Taktaktivierung greift laut
+Race nicht. Das braucht jetzt **Instrumentierung** (Scope/Logic-Analyzer auf dem MCLK-Pad gpp5-0:
+liegt 24,576 MHz an? auf Reset gpp4-2 und auf I²C hsi2c_2) – nicht per Remote-Build-Zyklus lösbar.
+Nächste konkrete Fäden: (1) warum `clk_prepare_enable` gout nicht hochzählt (ggf.
+`clk_summary` live während erzwungen-gehaltener Probe, oder imx355-Clock-Handling per
+devm_v4l2_sensor_clk_get prüfen); (2) DFTMUX-Gate sauber als Mainline-Takt modellieren + als
+2. Clock an imx355 hängen (Android nutzt ZWEI Takte); (3) MCLK am Pad messen.
+**Pakete: pkgrel 104, Patches 0022–0029.** SLG51000 bleibt der bestätigte REA-Gewinn. Nötige Fakten/Fixes (K.1-Finalisierung):
 1. **s2mpg11-GPIO-Hogs verifizieren** – treiben sie CTRL2/CTRL3 (0x99/0x9A) wirklich? Evtl.
    gpio-regmap-Writes über ACPM prüfen/robuster machen; ggf. pu/buck/bb statt Hog als
    `regulator-fixed` mit `gpio=` + `enable-active-high` modellieren, oder im slg51000-DT.

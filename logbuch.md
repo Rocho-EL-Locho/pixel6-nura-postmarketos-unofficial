@@ -964,3 +964,8 @@ Format je Eintrag:
 - Sicherheits-Review (4 Punkte) zu Googles IPC-Vertrauen in AoC-Daten: Vertrauensmodell = GSA-signierte Firmware; nah am Upstream gelassen. Weltschreibbarer Knoten (0666) später im Gerätepaket per udev härten.
 - **Nächstes (Phase D):** gm-aoc/alsa portieren → Soundkarte → Lautsprecher.
 - **Handy:** RAM-Boot r85, Rootfs-Module r85 (apk add), geflasht noch r82 → vor normalem Neustart r85 flashen oder r82-Module zurück.
+
+## 2026-10-19 14:35–15:05 – E.2 Phase D: ALSA-Treiber kompiliert (Nutzer: […])
+- gm-aoc/alsa auf 7.3 portiert (`drivers/soc/google/aoc-alsa`), kompiliert (13 Objekte). ASoC-API-Anpassungen: `pcm_construct/destruct`→`pcm_new/free`, `snd_soc_component_get_dapm`→`_to_dapm`, `snd_soc_dapm_kcontrol_widget`→`_to_widget`; `modem_notifier.h`-Include (ungenutzt) raus; Shims `audiometrics.h` + `pdm_callback_register`; USB-Offload über `CONFIG_AOC_USB` aus; `-Isound/usb` für usbaudio.h. Config `AOC_ALSA`.
+- **Noch kein Ton:** Es fehlt die Soundkarte. Der ASoC-Maschinentreiber (`google-aoc-snd-card`) ist DT-getrieben. Letztes Stück = Audio-DT-Topologie (Android `gs101-audio.dtsi` ~880 + `gs101-raviole-audio.dtsi` ~320 Zeilen; Header `dt-bindings/sound/google-aoc.h` mit IDX_*) + **CS35L41-Lautsprecher-Codecs** als TDM-Backend (`dai_be_tdm0_rx` → `cs35l41_l/_r` auf SPI13; Mainline-Treiber `SND_SOC_CS35L41_SPI` vorhanden; Verstärker-Firmware `cs35l41-dsp1-spk-*`). FE: `audio_playback0..N` → `aud_aoc_path` (DPCM).
+- **Handy:** RAM-Boot r85, AoC online (69 Services). Kernel r85 geflasht ist noch nicht (noch r82) → vor normalem Neustart r85 flashen oder r82-Module zurück.

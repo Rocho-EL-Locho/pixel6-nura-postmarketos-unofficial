@@ -153,7 +153,29 @@ nicht robust.** Das ist kein „blind weiterbauen"-Problem mehr, sondern **Power
   Der Chip verträgt kein ungeordnetes Toggeln (ldo1 aus bei pu/buck/bb an → Latch).
 - IMX355: MCLK/Reset/Settling am Sensor prüfen (MCLK physisch am Pad? dvdd/dovdd wirklich an?);
   ggf. Mess-Instrumentierung nötig (nicht rein per Build-Zyklus lösbar).
-Nächste Sitzung: erst robustes SLG51000-Sequencing, dann IMX355-Power-up, dann K.2 CSIS. Nötige Fakten/Fixes (K.1-Finalisierung):
+Nächste Sitzung: erst robustes SLG51000-Sequencing, dann IMX355-Power-up, dann K.2 CSIS.
+
+## REA-Fixes (2026-10-19 spät) – SLG51000 gelöst, IMX355 noch marginal
+Ground-Truth aus Googles Quellen (`quellen/soc-gs/drivers/mfd/slg51000-core.c`, Android-LWIS-DT):
+- **SLG51000 (gelöst, K.1f, Patch 0025):** Googles Treiber fährt **sequenziert** hoch –
+  `pu → bb → buck` (je 2 ms) → `cs` (10 ms). Gleichzeitiges Enable (meine GPIO-Hogs) **latcht**
+  den Chip. Mainline-`slg51000`-Treiber um pu/bb/buck-GPIOs erweitert (DT: Hogs raus,
+  `dlg,pu/bb/buck-gpios` an den SLG51000). **Ergebnis: SLG51000 kommt nach Kaltstart zuverlässig,
+  `cam_ldo1` registriert, kein −110 mehr.** (Nachgewiesen r100/r101.)
+- **IMX355 (noch offen, K.1g, Patch 0026):** Android-LWIS-Sequenz = Regler → **mclk** → reset
+  (je 1 ms, 10 ms nach Reset); Mainline hatte **clk VOR den Reglern**. Reihenfolge angeglichen
+  (`regulator_bulk_enable` → clk → reset). **Hat die Boot-zu-Boot-Flakiness NICHT behoben** –
+  der Sensor liefert sporadisch keine Chip-ID (−6 „failed to find sensor"), obwohl in r98 ein-
+  mal erfolgreich. Verifiziert: `gout_cmu_cis_clk1` = 24,576 MHz (Baum gesund), imx355 auf
+  hsi2c_2 (10910000, richtig), avdd `cam_ldo1` 2,8–2,9 V konfiguriert, dvdd/dovdd 1,2/1,8 V.
+  **Verdacht: MCLK-Gate-Enable am Pad / Sensor-Settling grenzwertig – braucht Instrumentierung
+  (Scope auf MCLK/Reset/I²C), nicht per Remote-Build lösbar.** Weitere Kandidaten für die nächste
+  Sitzung: (a) avdd fix auf 2,8 V setzen (min==max, `regulator-boot-on`) statt Bereich; (b)
+  SLG51000 `op-mode`/`reg-init` (0x2300=0xA0, 0x2900=0xA0) wie Android nachziehen; (c) MCLK als
+  pinctrl `mclk_on`/`off` toggeln wie LWIS; (d) Flakiness-Rate über mehrere Kaltstarts messen und
+  ggf. mit Enable-Retry im imx355-Probe überbrücken.
+**Pakete jetzt: pkgrel 101, Patches 0022–0026.** Kette bewiesen (r98), SLG51000 robust (REA),
+IMX355-Sensor-Power-up marginal (Instrumentierung nötig). Nötige Fakten/Fixes (K.1-Finalisierung):
 1. **s2mpg11-GPIO-Hogs verifizieren** – treiben sie CTRL2/CTRL3 (0x99/0x9A) wirklich? Evtl.
    gpio-regmap-Writes über ACPM prüfen/robuster machen; ggf. pu/buck/bb statt Hog als
    `regulator-fixed` mit `gpio=` + `enable-active-high` modellieren, oder im slg51000-DT.

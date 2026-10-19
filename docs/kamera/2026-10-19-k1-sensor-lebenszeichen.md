@@ -139,7 +139,21 @@ unbind/bind-Zyklen dauerhaft −110 (auch nach sauberem `modprobe -r`/reload). *
 SLG51000 ist durch das wiederholte Enable-Zyklieren gelatcht; ein Warm-RAM-Boot macht ihn nicht
 stromlos. r96/r98 (frühe saubere Boots) liefen.** → Erst an einem **echten Kaltstart** (Chip
 stromlos) gegenprüfen, bevor man die „Flakiness" als Treiberproblem behandelt; dann K.2.
-Im Alltag: Enables nicht rapide togglen. Nötige Fakten/Fixes (K.1-Finalisierung):
+Im Alltag: Enables nicht rapide togglen.
+**Kaltstart-Gegenprobe (21:04): bestätigt + verfeinert.** Nach echtem Poweroff/Kaltstart kommt
+der **SLG51000 beim ersten Versuch sauber hoch** (`cam_ldo1` registriert, kein −110) → Latch-
+Hypothese bestätigt. ABER: **jeder** Enable-Zyklus verklemmt ihn sofort wieder – schon ein
+einzelnes `imx355`-unbind/bind (schaltet ldo1 kurz aus/ein) → −110. Und der **IMX355 lieferte auf
+diesem Kaltstart die Chip-ID NICHT** (−6, obwohl ldo1 oben) → Sensor-Power-up ebenfalls
+grenzwertig/intermittierend (in r98 ging es, hier nicht, gleiche Firmware).
+**Schlussfolgerung: K.1-Kette ist bewiesen (r98), aber die Energie-Einschaltung beider Chips ist
+nicht robust.** Das ist kein „blind weiterbauen"-Problem mehr, sondern **Power-Sequencing/Timing**:
+- SLG51000: Androids Reihenfolge pu→buck→bb→cs mit Delays nachbauen (und beim Aus in umgekehrter
+  Reihenfolge); evtl. Enables nicht als Dauer-Hog, sondern vom slg51000-Treiber sequenziert.
+  Der Chip verträgt kein ungeordnetes Toggeln (ldo1 aus bei pu/buck/bb an → Latch).
+- IMX355: MCLK/Reset/Settling am Sensor prüfen (MCLK physisch am Pad? dvdd/dovdd wirklich an?);
+  ggf. Mess-Instrumentierung nötig (nicht rein per Build-Zyklus lösbar).
+Nächste Sitzung: erst robustes SLG51000-Sequencing, dann IMX355-Power-up, dann K.2 CSIS. Nötige Fakten/Fixes (K.1-Finalisierung):
 1. **s2mpg11-GPIO-Hogs verifizieren** – treiben sie CTRL2/CTRL3 (0x99/0x9A) wirklich? Evtl.
    gpio-regmap-Writes über ACPM prüfen/robuster machen; ggf. pu/buck/bb statt Hog als
    `regulator-fixed` mit `gpio=` + `enable-active-high` modellieren, oder im slg51000-DT.

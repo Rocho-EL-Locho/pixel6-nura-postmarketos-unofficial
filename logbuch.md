@@ -885,3 +885,9 @@ Format je Eintrag:
 - Kernel-Zweig `e1-haptik` (Baurechner `linux/`): `8d999b47a` Googles cs40l2x (amplifiers `android17-6.18-gs101` @2736a94) unverändert nach `drivers/input/misc/cs40l2x/` + Header → **baut gegen 7.3 ohne Änderung, W=1 ohne Warnung**, nur Standard-Exporte; `79c8fa2f8` Kconfig `HAPTICS_CS40L2X` + DT `haptics@43` (dtb W=1 ohne Warnung). Ausgabebaum `linux-out` brauchte wieder das Löschen von `tools/bpf/resolve_btfids` und `tools/objtool` (clang-22-Abhängigkeit).
 - pmaports `35a23e2fd0` `firmware-google-oriole-haptics` r1 (7 Dateien aus Stock-`vendor.img` /firmware, Kopie `stock/fw-haptik/`), `469f4e60e7` Kernel **r79** (Patch 0018 neu, 0008 erweitert, `CONFIG_HAPTICS_CS40L2X=m`) – beide gebaut (tmux `pixel6-build:e1-r79`, 18:54), **noch nicht auf dem Handy**.
 - Treiber-Befunde: Linux-Schnittstelle ohne Umbau = LED `vibrator` (`cp_trigger_index`, `brightness`); Googles FF-Variante hängt an Androids `timed_output` und meldet kein `FF_RUMBLE` (feedbackd braucht `FF_RUMBLE` + `FF_PERIODIC`), außerdem nimmt ihr `playback` einen Mutex im Atomkontext → eigene FF-Schicht nötig.
+
+## 2026-10-19 08:35 – Nachttest S.2.2 ausgewertet (Nutzer: […])
+- Handy am Baurechner (USB), läuft seit dem Neustart 18:40 durch (r78 + Gerät r21), Logger `akku-nacht` aktiv. Log nach `docs/suspend/2026-10-19-akku-nacht.log`.
+- **Ergebnis:** Kabel ab 18:52:47 (95 %), Power + Kabel 08:29:55 (36 %) → 13 h 37 min, −2256 mAh, **Ø 166 mA (4,3 %/h, voll ≈ 23–25 h)**, Schlafanteil **98,4 %**, 30 Schlafzyklen ohne Fehler, Display bei Hintergrund-Weckungen aus, Power weckte mit Display an.
+- **WLAN war die ganze Nacht aus** (rfkill soft seit 17:58, nicht eingeschaltet) → Nachttest mit WLAN an bleibt offen.
+- Weckquelle alle ~2 %: Akku-Gauge `max170xx_battery` (IRQ 125, Mainline-SOC-Alarm ±1 % → Schritt 2 %), je ~25 s wach (20 s Einschlafdienst + 5 s Phosh-Delay-Sperre bis zum Timeout), < 1 % des Verbrauchs. Details `docs/suspend/2026-10-17-s2-messungen.md`.

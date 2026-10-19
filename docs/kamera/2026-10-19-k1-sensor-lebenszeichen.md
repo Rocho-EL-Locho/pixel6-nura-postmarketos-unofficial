@@ -131,7 +131,15 @@ Stufenweise bis zum Lebenszeichen (jede Stufe eigener Build/RAM-Boot):
 
 **Fazit K.1:** Die **gesamte Kette ist korrekt und bewiesen** – in r98 hat der IMX355 seine
 Chip-ID geliefert. Offen = **Zuverlässigkeit der PMIC-Einschaltung** (s2mpg11-GPIO-Hogs/SLG51000
-mal Timeout). Nötige Fakten/Fixes (K.1-Finalisierung):
+mal Timeout).
+**Nachtrag (Diagnose):** Die Enables werden korrekt getrieben – `gpiochip47` (s2mpg11) zeigt
+`slg51000-pu/buck/bb` als **„out hi"**, die GPIO-Register 0x98–0x9A sind in sec-acpm les-/
+schreibbar (0x5c–0xb7), slg51000 hat 10 ms Delay nach CS. Trotzdem nach vielen RAM-Boots +
+unbind/bind-Zyklen dauerhaft −110 (auch nach sauberem `modprobe -r`/reload). **Verdacht: der
+SLG51000 ist durch das wiederholte Enable-Zyklieren gelatcht; ein Warm-RAM-Boot macht ihn nicht
+stromlos. r96/r98 (frühe saubere Boots) liefen.** → Erst an einem **echten Kaltstart** (Chip
+stromlos) gegenprüfen, bevor man die „Flakiness" als Treiberproblem behandelt; dann K.2.
+Im Alltag: Enables nicht rapide togglen. Nötige Fakten/Fixes (K.1-Finalisierung):
 1. **s2mpg11-GPIO-Hogs verifizieren** – treiben sie CTRL2/CTRL3 (0x99/0x9A) wirklich? Evtl.
    gpio-regmap-Writes über ACPM prüfen/robuster machen; ggf. pu/buck/bb statt Hog als
    `regulator-fixed` mit `gpio=` + `enable-active-high` modellieren, oder im slg51000-DT.

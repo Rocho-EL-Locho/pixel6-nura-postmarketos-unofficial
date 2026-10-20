@@ -1142,3 +1142,5 @@ Format je Eintrag:
   blockiert automatische Tests (Snapshot startet die Kamera erst sichtbar).
 - **16:15 Nutzer: […] (mehrere Fotos in Snapshot mit gst-plugins-base r100). K.4 nutzbar.
   Handy: RAM-Boot r142, Rootfs-Module r142, libcamera r7, gst-plugins-base r100; geflasht r134 → r142 flashen (Freigabe offen).
+- **16:32 r142 GEFLASHT** (Freigabe Nutzer: […]): `boot_a`/`vendor_boot_a` aus `stock/k4-r142/` (Prüfsummen ok).
+  Normaler Start ok (#143), nur `plymouth-start` failed; `gs101_csis`, `imx355`, `gs101_drm` geladen, `/dev/video0` da.

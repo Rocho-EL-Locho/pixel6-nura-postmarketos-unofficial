@@ -88,7 +88,7 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 - [x] **Vorschau** richtig gedreht (rotation 270), ohne Artefakte (Ring beim Bildanfang), flüssig (gecachte Puffer: 1/302 verworfen).
 - [x] **Gegenlicht** ohne Grünstich (libcamera 0009: gesättigte Blöcke nicht im AWB).
 - [x] **Mehrere Fotos hintereinander** ohne Absturz (gst-plugins-base 0001) – Nutzer 16:15: […].
-- [ ] **r142 flashen** (Rootfs-Module sind r142, geflasht r134 → normaler Neustart sonst ohne passende Module).
+- [x] **r142 flashen** – geflasht 2026-10-20 16:32, normaler Start ok (#143).
 - [ ] **Video aufnehmen** in Snapshot (Modus Video, Ton über AoC?), Datei abspielen.
 - [ ] **Dunkler Raum:** Verstärkung steht bei 16 × 33 ms am Anschlag – Bildrate im Dunkeln senken (wie Android 15 fps) oder Hardware-ISP.
 - [ ] **Suspend mit offener Kamera-App** (Wiederanlauf `gs101_csis_video_resume`, Formatprüfung r142).

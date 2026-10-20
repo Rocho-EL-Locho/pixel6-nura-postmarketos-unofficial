@@ -1086,3 +1086,9 @@ Format je Eintrag:
 - **12:52 r134 GEFLASHT** (Freigabe Nutzer: […]): `boot_a`/`vendor_boot_a` aus `stock/k3-r134/`. Normaler Start ok (#135),
   `gs101_csis` + imx355 gebunden, nur `plymouth-start` failed. Auf dem Handy: Snapshot 51, libcamera 0.7.2 (pmOS 99990.7.2-r4),
   pipewire-spa-libcamera → nächste Stufe K.4: V4L2-Videoknoten + libcamera-„simple“ für Snapshot.
+- **K.4 (13:00–13:26, RAM-Boots r135–r137, Worktree `linux-k4` Zweig `k4-video`):** r135 Subdev mit 2 Pads + Review-Fixes K.3
+  (DMA zuerst stoppen, Sturm stoppt DMA, Kanarienbereich, CMU zurück auf OSCCLK, `wdma` einmal lesen); keine Hardware-Zeilengrenze
+  (EBUF-Höhe/RESOL[29:16]/ISP_RESOL wirkungslos). r136/r137 Videoknoten `/dev/video0` (pRAA): 30,6 fps im Dauerbetrieb.
+  **libcamera r5** (pmaports `temp/libcamera` Patch 0007 `gs101-csis` im simple-Handler) installiert: `cam -l` findet imx355,
+  Software-ISP liefert RGB. **Snapshot streamt** 1920×1080 (Sensor 1936×1096), Kernel 33 Bilder/s, CPU 85 % frei.
+  r138 (Abgabe beim nächsten FS) gebaut, noch nicht gebootet. Handy: RAM-Boot r137, geflasht r134.

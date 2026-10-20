@@ -1056,3 +1056,5 @@ Format je Eintrag:
   Abbilder `stock/k2-r120/` (`boot` `abfda819…`, `vendor_boot` `5b0b2a21…`). Handy: RAM-Boot r120, geflasht r113.
 - **10:40 r121 (Review-Fixes, Patch 0044):** Sturm-Warnung 20 → 1 je 10 s, Unbind/Bind-Stresstest 8531 Runden ohne Absturz,
   Abnahme grün. Abbilder `stock/k2-r121/` (`boot` `117ada97…`, `vendor_boot` `33af4aac…`). Handy: RAM-Boot r121, geflasht r113.
+- **10:50 r121 GEFLASHT** (Freigabe Nutzer: […]): `boot_a`/`vendor_boot_a` aus `stock/k2-r121/`. Normaler Start ok,
+  gs101-csis Link 4, imx355 gebunden, `scripts/k2-t3-check.sh` → 31 Bilder/s, Domäne off-0; nur `plymouth-start` failed.

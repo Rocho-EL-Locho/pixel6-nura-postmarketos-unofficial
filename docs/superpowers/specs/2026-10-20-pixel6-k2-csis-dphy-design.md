@@ -49,8 +49,13 @@ Speicher (das ist K.3), kein Videoknoten, keine App.
 
 - IRQs (GIC SPI): Link n: `src0`, `src1`, `fs`, `fe` → 0x126 + n (je Link vier Namen auf einer Leitung, Level).
   CSIS-DMA 0x12E…, EBUF 0x132… (K.3).
-- D-PHY: `samsung,mipi-phy-m0s4s4s4s4s4`, PMU-Isolation **0x3EBC** (gemeinsam für alle Links), Reset-Bit = Link-Nummer
-  in SYSREG_CSIS+0x500, `owner = 1` (CSIS).
+- D-PHY: `samsung,mipi-phy-m0s4s4s4s4s4` = **5 PHYs à 4 Lanes** (S0 @+0x1300 und S1 @+0x1B00 mit Fenster 0x500;
+  S2/3, S4/5, S6/7 als Paare zu je 2×0x300, teilbar 2+2). Bei den ungeraden Hälften (Links 3/5/7) liegt die
+  Taktlane hinter den Datenlanes (HAL: `m1_dphy_s3c_gnr_con0` @+0x2800) → Google-Fall `0504_0002` „Data lane first".
+  PMU-Isolation **0x3EBC** (gemeinsam), Reset-Bit = Link-Nummer in SYSREG_CSIS+0x500 (Polarität unbelegt),
+  `owner = 1` (CSIS).
+- HAL-Block „csi": `CSIS_SC_CON0..2` bei +0x408…0x410 – vermutlich SYSREG_CSIS (0x1A420408…), Zuordnung
+  Link → Ausgang (PDP/OTF/DMA). Unbelegt, ob für FS/FE im Link nötig (siehe 7).
 - Energiedomäne: Android `power-domains` = CSIS-Domäne; Mainline hat `pd_csis` (gs101.dtsi, `power-domain@2400`,
   `samsung,dtzpc = <&dtzpc_csis>`), seit 5d.1 abgeschaltet und ohne Verbraucher.
 - Takte: Android `UMUX_CLKCMU_CSIS_BUS` + `CIS_CLKn`/`GATE_DFTMUX_CMU_CIS_CLKn`. Mainline CMU_TOP kennt
@@ -69,14 +74,19 @@ Speicher (das ist K.3), kein Videoknoten, keine App.
   `LRTE` 0x120, `DEBUG_OPTION_SUITE` 0x500; `csis_upd_sdw` 0xC gibt es in v5.2 nicht). Felder u. a. `LANE_NUMBER`
   [9:8], `UPDATE_SHADOW` [19:16], `SW_RESET`, `CSI_EN`, Interrupt-Bits in `INT_SRC0/1`, `DATAFORMAT`/
   `VIRTUAL_CHANNEL` in `ISP_CONFIG`.
-- **D-PHY-Ablauf:** Google GPL `phy-exynos-mipi.c` (`quellen/soc/gs/drivers/phy/samsung/`), Fall
+- **D-PHY-Ablauf (unbestätigt):** Google GPL `phy-exynos-mipi.c` (`quellen/soc/gs/drivers/phy/samsung/`), Fall
   `__set_phy_cfg_0504_0000_dcphy` (4 Lanes, D-PHY-Modus 0xD): Bias-Register, Takt-/Datenlanes, `SETTLE` je Lane,
-  Deskew; Isolation über PMU, Reset über SYSREG_CSIS. Version liest der Treiber aus der Hardware.
+  Deskew. **Achtung:** Googles Treiber ruft `phy_cfg_table` selbst nie auf (seine `phy_ops` schalten nur die
+  PMU-Isolation; das Reset-Bit wird nur gelesen). Unter Android programmiert die HAL die PHY direkt über LWIS.
+  Version 0x0504/0000 und alle Werte sind daher eine plausible, aber unbestätigte Ausgangsbasis; die Version kommt
+  vom Aufrufer, nicht aus der Hardware.
 - Mainline-Vorlage gleicher IP-Familie: `drivers/media/platform/nxp/imx-mipi-csis.c`.
 
 ### 3.3 Sensor
 - Mainline `imx355` (lokal: 24,576 MHz MCLK, Reset aktiv-low, Regler einzeln), 4 Lanes, `link-frequencies` 368,64 MHz
-  (≈ 737 Mbit/s je Lane), RAW10. Android-Front-MIPI-Raten laut `camera_front_mipi_coex_table.csv`: 694,27 / 706,56
+  (≈ 737 Mbit/s je Lane), RAW10. **4 Lanes sind belegt per Rechnung:** Android betreibt die Front mit voller
+  Auflösung bei 30 fps (HAL-Modus `…medusa_normal_full_16_9_1080p_30fps…`), ≈ 3264×2448×10 bit×30 ≈ 2,4 Gbit/s
+  Nutzdaten bei ~700 Mbit/s je Lane → 4 Lanes nötig. Kandidaten-Links daher **0, 1, 2, 4, 6** (4-Lane-fähige PHYs). Android-Front-MIPI-Raten laut `camera_front_mipi_coex_table.csv`: 694,27 / 706,56
   (Einheit vermutlich Mbit/s). Abweichung ist für K.2 unkritisch, solange Settle zur tatsächlichen Rate passt.
 
 ## 4. Entscheidungen (vom Nutzer)
@@ -101,8 +111,14 @@ Speicher (das ist K.3), kein Videoknoten, keine App.
   Benutzer-Startpunkt gibt; Ablauf: Domäne an → PHY → CSIS-Config → Sensor `s_stream(1)` (bzw. `enable_streams`).
 - Interrupt-Handler zählt FS/FE je Kanal und Fehlerarten (ECC, CRC, Wrong-Config, Lost-FS/FE, SOT …); debugfs zeigt
   Zustand, Zähler, `frm_cnt_ch0`, `phy_cmn_ctrl`/PHY-Status und einen Registerdump (nur bei Domäne an).
-- **Link-Suche:** Diagnosemodus (Modulparameter oder debugfs), der die Links nacheinander konfiguriert, den Sensor
-  streamen lässt und je Link PHY-Status/FS-Zähler meldet. Ergebnis kommt fest in den DT.
+- **Link-Suche:** Diagnosemodus (Modulparameter oder debugfs), der die Kandidaten-Links 0, 1, 2, 4, 6 (4 Lanes)
+  nacheinander konfiguriert, den Sensor streamen lässt und je Link PHY-Status/FS-Zähler meldet. Ergebnis kommt
+  fest in den DT. Erst Links 0/1 (eigenes 4-Lane-Fenster), dann die Paar-PHYs.
+- **Vorgehen bei der PHY (Claudes Entscheidung):** zuerst die Werte aus Googles `0504_0000` und Samsungs v5.2
+  probieren; erreicht die PHY keinen HS-Empfang (Stop-State bleibt, SOT-Fehler, keine FS), dann REA-Schritt:
+  die PHY-/CSIS-Schreibfolgen aus `liblyric_hwl.so` rekonstruieren (Nutzer-Tipp: REA, wenn Verhalten nicht
+  messbar/ableitbar ist). Werte von `CSIS_SC_CON0..2` (SYSREG_CSIS+0x408) beim ersten Einschalten lesen und
+  ins Ledger.
 
 **Sicherheit/Notbremse:** `blacklist gs101_csis` in `/etc/modprobe.d/`; Registerdumps nie bei Domäne aus;
 kein `/dev/mem` auf 0x1A4x_xxxx. K.1-Verhalten (imx355-Probe) bleibt unverändert, wenn der neue Treiber fehlt.
@@ -122,3 +138,12 @@ kein `/dev/mem` auf 0x1A4x_xxxx. K.1-Verhalten (imx355-Probe) bleibt unveränder
 - Settle-Wert; tatsächliche Bitrate des IMX355-Modus bei 24,576 MHz MCLK.
 - IMX355-Modus/Auflösung: Mainline-Modi verwenden; `ISP_RESOL` muss zum Modus passen.
 - Wahl der Testmethode für die Link-Suche.
+- Ob `CSIS_SC_CON0..2` (Weiche Link → Ausgang) für FS/FE im Link gesetzt sein muss; falls ja, wird die Link-Suche
+  zweidimensional (Weiche × Link).
+- Polarität/Bedeutung des PHY-Reset-Bits in SYSREG_CSIS+0x500.
+
+## 8. Claudes Entscheidungen (zur Prüfung durch den Nutzer)
+- Eigener Treiber `gs101-csis` (statt LWIS-Port oder Erweiterung von `imx-mipi-csis`), PHY im selben Treiber.
+- Start/Stopp in K.2 über debugfs (kein Videoknoten).
+- 4 Lanes und Kandidaten-Links 0/1/2/4/6 (Herleitung 3.3).
+- PHY erst mit bekannten Werten, REA nur als Rückfall.

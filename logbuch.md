@@ -1115,3 +1115,9 @@ Format je Eintrag:
   gleicher Test hält 2,40/1,41, Minimum 2,28/1,29. Erst für x86_64 gebaut (ohne `--arch aarch64`), dann richtig.
   pmaports `483d502443` (Kernel K.4, pkgrel 141) + `8ac33de713` (libcamera r7), Patches 0109/0110 exportiert.
   Handy: RAM-Boot r141 + libcamera r7, WirePlumber neu gestartet, geflasht r134.
+- **14:40–14:50 Sicherheits-Review (automatisch) der K.4-Patches:** (1) `buf_prepare` prüfte nur `sizeimage` (DMABUF/CREATE_BUFS
+  ohne Schutzzone), (2) Format zwischen `link_validate` und Scharfschalten bzw. beim Wiederanlauf nach dem Suspend nicht erneut
+  geprüft – bei einer WDMA ohne Hardware-Grenze = Speicherüberschreibung. **r142** (Patch 0067, Kernel `linux-k4`): Schutzzone
+  für alle Puffer, `stream_on` prüft gegen Videoformat und aktives Sensorformat (sonst -EPIPE, nach Suspend `vb2_queue_error`),
+  `set_fmt` ACTIVE im Videobetrieb -EBUSY; KUnit 24/24. Gebaut, **noch nicht gebootet** (Nutzer testet r141 + libcamera r7);
+  Gerätetest `scripts/k4-schranken.py` steht bereit. pmaports `local/e2-aoc` + Patch 0111.

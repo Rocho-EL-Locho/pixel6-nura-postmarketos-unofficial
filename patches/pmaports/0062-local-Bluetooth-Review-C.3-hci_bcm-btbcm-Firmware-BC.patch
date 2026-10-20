@@ -1,7 +1,7 @@
 From a1f6b14eeae3072401bbd37e397fe0ceef0cf25a Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 062/106] local: Bluetooth Review C.3 (hci_bcm/btbcm), Firmware
+Subject: [PATCH 062/107] local: Bluetooth Review C.3 (hci_bcm/btbcm), Firmware
  BCM4389C1.google,gs101-oriole.hcd; linux-postmarketos-gs101 pkgrel 54,
  firmware-google-oriole-bt pkgrel 1
 

@@ -147,3 +147,9 @@ kein `/dev/mem` auf 0x1A4x_xxxx. K.1-Verhalten (imx355-Probe) bleibt unveränder
 - Start/Stopp in K.2 über debugfs (kein Videoknoten).
 - 4 Lanes und Kandidaten-Links 0/1/2/4/6 (Herleitung 3.3).
 - PHY erst mit bekannten Werten, REA nur als Rückfall.
+
+## 9. Ergebnis (2026-10-20, Kernel r121)
+- Frontsensor auf **Link 4**; CSIS v5.4; Settle-Fenster 16…55 (Tabelle 37); Interrupt-Bitlage von gs101 und
+  `ISP_CONFIG`-VC-Feld [17:16] weichen von v5.2 ab (Ledger `docs/kamera/2026-10-20-k2-ledger.md`).
+- Abnahme: 1 ✓, 2 ✓, 3 teilweise (30,8 Bilder/s, CRC ≈ 0, aber zeilenweise LOST_FS/H-/VRESOL-Mismatch, ECC/ID/OVER –
+  nach K.3), 4 ✓, 5 ✓ (ein Suspend-Zyklus, Rückschritte ok, Leerlaufstrom nicht gemessen).

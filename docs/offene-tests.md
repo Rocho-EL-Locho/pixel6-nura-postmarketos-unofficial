@@ -72,3 +72,7 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 - [ ] **Leerlaufstrom** mit Display aus gegen r113 vergleichen (`scripts/s2-mess.sh`, Lader aus) – erwartet gleich
   (Domäne `csis` off-0 ohne Stream).
 - [ ] **Rahmungsfehler** (LOST_FS/H-/VRESOL_MISMATCH/ECC/ID/OVER) in K.3 mit DMA-Bild klären.
+- [ ] **s2idle mehrfach mit geladenem `gs101_csis` ohne Stream** (30 Zyklen bzw. Nachttest): `pd_csis` hat seit K.2 einen
+  Verbraucher, genpd schaltet die Domäne beim Aufwachen kurz an (TZPC-SMC) und wieder aus – nur 1 Zyklus geprüft.
+- Hinweis Notbremse K.2: `blacklist gs101_csis` lässt `pd_csis` **an** (sync_state wartet auf den Verbraucher);
+  stattdessen am DT-Knoten `csis@1a440000` `status = "disabled"` setzen (Neubau).

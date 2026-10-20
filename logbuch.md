@@ -1054,3 +1054,5 @@ Format je Eintrag:
   (r118, 8/8). Settle-Fenster 16…55. gs101-Interrupt-Bitlage aus Androids DT (FS/FE eigene Register 0x24/0x2C).
   r120: 10 s Stream 308 Bilder (30,8/s), 10× Start/Stopp, Suspend im Stream, rmmod/Unbind ok; Rahmungsfehler offen (K.3).
   Abbilder `stock/k2-r120/` (`boot` `abfda819…`, `vendor_boot` `5b0b2a21…`). Handy: RAM-Boot r120, geflasht r113.
+- **10:40 r121 (Review-Fixes, Patch 0044):** Sturm-Warnung 20 → 1 je 10 s, Unbind/Bind-Stresstest 8531 Runden ohne Absturz,
+  Abnahme grün. Abbilder `stock/k2-r121/` (`boot` `117ada97…`, `vendor_boot` `33af4aac…`). Handy: RAM-Boot r121, geflasht r113.

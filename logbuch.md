@@ -1095,3 +1095,10 @@ Format je Eintrag:
 - **13:30–13:40 Snapshot-Rückmeldung „sehr dunkel und gedreht“:** AGC lief im GPU-Debayer nie (libcamera-Wettlauf um das
   Statistik-Flag) → libcamera r6 (Patch 0008); Sensor 61 fps → imx355 `max_fps` 30 (Patch 0063); DT `rotation = <90>`.
   **r139 + libcamera r6** (RAM-Boot): AGC regelt (33 ms, Verstärkung steigt), Bild deutlich heller. Handy: RAM-Boot r139, geflasht r134.
+- **13:45–14:10 Rückmeldung „180 Grad gedreht und Artefakte“:** Kein Snapshot geöffnet (Kamera frei). `scripts/v4l2-luecke.py`
+  (Puffer ganz nullen, Zeilen beim DQBUF zählen, nach 20 ms erneut) mit r139 + PN9: 12/120 bzw. 29/120 Puffer nur 34–938 von
+  1096 Zeilen beim DQBUF, danach bis 1096 weiter beschrieben → die WDMA übernimmt die Adresse zum Bildende, das Laden im FE-IRQ
+  kam in 10–25 % zu spät (ganzes Bild in den abgegebenen Puffer). **r140** (Patch 0064: Ring beim Link-FS weiterschalten wie
+  Samsungs fimc-is, KUnit 21/21; 0065: DT `rotation = <270>`), RAM-Boot #141 (`stock/k4-r140/`, `boot` `dec950b9…`,
+  `vendor_boot` `8285d000…`): Lückentest 150/150 + 150/150 vollständig, Frische 300/300 bei 29,9 fps ohne Lücke, Nachprüfen 0,
+  3280×2464 90/90 vollständig + 150/150 frisch (29,7 fps). Handy: RAM-Boot r140, geflasht r134, steht an der Anmeldung.

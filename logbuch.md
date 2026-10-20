@@ -1092,3 +1092,6 @@ Format je Eintrag:
   **libcamera r5** (pmaports `temp/libcamera` Patch 0007 `gs101-csis` im simple-Handler) installiert: `cam -l` findet imx355,
   Software-ISP liefert RGB. **Snapshot streamt** 1920×1080 (Sensor 1936×1096), Kernel 33 Bilder/s, CPU 85 % frei.
   r138 (Abgabe beim nächsten FS) gebaut, noch nicht gebootet. Handy: RAM-Boot r137, geflasht r134.
+- **13:30–13:40 Snapshot-Rückmeldung „sehr dunkel und gedreht“:** AGC lief im GPU-Debayer nie (libcamera-Wettlauf um das
+  Statistik-Flag) → libcamera r6 (Patch 0008); Sensor 61 fps → imx355 `max_fps` 30 (Patch 0063); DT `rotation = <90>`.
+  **r139 + libcamera r6** (RAM-Boot): AGC regelt (33 ms, Verstärkung steigt), Bild deutlich heller. Handy: RAM-Boot r139, geflasht r134.

@@ -1121,3 +1121,12 @@ Format je Eintrag:
   für alle Puffer, `stream_on` prüft gegen Videoformat und aktives Sensorformat (sonst -EPIPE, nach Suspend `vb2_queue_error`),
   `set_fmt` ACTIVE im Videobetrieb -EBUSY; KUnit 24/24. Gebaut, **noch nicht gebootet** (Nutzer testet r141 + libcamera r7);
   Gerätetest `scripts/k4-schranken.py` steht bereit. pmaports `local/e2-aoc` + Patch 0111.
+- **15:00–15:20 Snapshot-Absturz (Nutzer: […]):** SIGSEGV 15:02:44 und (nachgestellt)
+  15:14:01, jeweils beim **zweiten Foto** einer Sitzung. Backtrace mit `gtk4.0-dbg` 4.24.1-r0 (Build-ID gleich):
+  `shutter_button.rs` (Snapshot 51) zeichnet seinen Ring per `gsk_renderer_render_texture` (Workaround GTK #5755) →
+  `gsk_gl_device_find_gl_format` nimmt `gdk_gl_context_get_current()` = NULL (vorher „gdk_gl_context_make_current() failed“)
+  → `gdk_gl_context_get_format_flags(NULL)`. Kamera-Kette unbeteiligt (CMA 83 MB frei, Ausgabepuffer aus udmabuf, kein
+  panfrost-Fehler). **r142 RAM-Boot #143** (`stock/k4-r142/`, `boot` `f5d5562f…`, `vendor_boot` `b8e9e31d…`):
+  `k4-schranken.py` alle drei Schranken ✅, STREAMON bei Sensor 3280×2464 vs. Video 1936×1096 → EPIPE, Frische 300/300,
+  Lücken 100/100, libcamera 150/152. Test als Nächstes: Snapshot mit `GSK_RENDERER=cairo` (`/tmp/snap-cairo.sh` wartet
+  auf die Anmeldung). Handy: RAM-Boot r142 + libcamera r7, geflasht r134.

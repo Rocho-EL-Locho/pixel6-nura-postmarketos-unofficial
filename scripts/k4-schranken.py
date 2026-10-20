@@ -4,6 +4,7 @@
 1. CREATE_BUFS mit sizeimage ohne Schutzzone -> EINVAL
 2. CREATE_BUFS mit sizeimage + 64 Zeilen -> ok
 3. Während des Streamens: S_FMT ACTIVE am CSIS-Subdev -> EBUSY
+4. Während des Streamens: S_FMT ACTIVE am Sensor-Subdev (/dev/v4l-subdev1) -> EBUSY (ab Kernel r143)
 """
 import errno, fcntl, os, struct, sys, time
 
@@ -58,6 +59,14 @@ def main():
     struct.pack_into('<III', sf, 8, 3280, 2464, 0x300f)   # SRGGB10_1X10
     err = ioctl(sd, SUBDEV_S_FMT, sf)
     print('3. S_FMT am CSIS-Subdev während des Streamens:', errno.errorcode.get(err, err) if err else 'ok')
+    ok &= err == errno.EBUSY
+    # Review K.4 I1 (ab r143): auch der Sensor lehnt ACTIVE-Formate bei laufender Pipeline ab
+    sens = os.open('/dev/v4l-subdev1', os.O_RDWR)
+    sf = bytearray(88)
+    struct.pack_into('<II', sf, 0, ACTIVE, 0)
+    struct.pack_into('<III', sf, 8, 3280, 2464, 0x300f)
+    err = ioctl(sens, SUBDEV_S_FMT, sf)
+    print('4. S_FMT am Sensor-Subdev während des Streamens:', errno.errorcode.get(err, err) if err else 'ok')
     ok &= err == errno.EBUSY
     fcntl.ioctl(fd, STREAMOFF, struct.pack('<I', CAPTURE))
     rb = bytearray(struct.pack('<IIII', 0, CAPTURE, MMAP, 0) + bytes(4))

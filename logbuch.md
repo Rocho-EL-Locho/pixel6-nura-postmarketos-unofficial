@@ -1144,3 +1144,9 @@ Format je Eintrag:
   Handy: RAM-Boot r142, Rootfs-Module r142, libcamera r7, gst-plugins-base r100; geflasht r134 → r142 flashen (Freigabe offen).
 - **16:32 r142 GEFLASHT** (Freigabe Nutzer: […]): `boot_a`/`vendor_boot_a` aus `stock/k4-r142/` (Prüfsummen ok).
   Normaler Start ok (#143), nur `plymouth-start` failed; `gs101_csis`, `imx355`, `gs101_drm` geladen, `/dev/video0` da.
+- **16:20–17:05 ISP-Spike + Abschluss-Review K.4 (Agenten, nur gelesen):** Berichte `docs/kamera/2026-10-20-isp-spike*.md`.
+  Androids Abstimmung der Frontkamera dekodiert (protobuf-Schemas aus `liblyric_hwl.so`, Daten `stock/kamera-tuning/`).
+  Review: kein Critical, I1 (imx355 ACTIVE-Format bei laufender Pipeline) + I2 (Sturmschutz ohne DMA-Stopp) →
+  **Kernel r143** (Patch 0068, `linux-k4` `2e71a2c35`, pmaports-Patch 0113), KUnit 24/24, Bau ok, Paket `stock/k4-r143/`
+  (`f862358d…`). **Nicht gebootet** (Handy nicht mehr am Baurechner). Geflasht bleibt r142. Sicherheitshinweis:
+  sudo-Passwort aus Skripten/Logbuch entfernt (`c5e5d76`), steht aber im Git-Verlauf → Passwort ändern (offene Tests).

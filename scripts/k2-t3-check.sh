@@ -1,6 +1,6 @@
 #!/bin/sh
 # K.2 Task 3/4: Stream auf dem DT-Link (4) 1 s, Bildzähler >= 25 und Domäne danach aus. OK/FEHLER.
-out=$(ssh -o BatchMode=yes user@172.16.42.1 'echo <PIN> | sudo -S sh -c "
+out=$(printf '%s\n' "${PIXEL6_SUDO_PW:?PIXEL6_SUDO_PW setzen (sudo-Passwort des Handys)}" | ssh -o BatchMode=yes user@172.16.42.1 'sudo -S sh -c "
 D=/sys/kernel/debug/gs101-csis
 echo 1 > \$D/stream || { echo FEHLER: Start; exit 1; }
 sleep 1; n=\$(grep -o \"FRM_CNT_CH0 [0-9]*\" \$D/counters | cut -d\" \" -f2); l=\$(grep -o \"Link [0-9]\" \$D/counters | head -1)

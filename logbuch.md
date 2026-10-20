@@ -1083,3 +1083,6 @@ Format je Eintrag:
   Bild** – Testbild fehlerfrei (8 Farbbalken), Foto der Decke (Belichtung 2500, Analogverstärkung 480), Link ohne Fehler.
   5× `capture` gleiche Prüfsumme, Domäne danach aus, rmmod während `capture` sauber, Neuladen ok. Abbilder `stock/k3-r134/`
   (`boot` `fc1aff65…`, `vendor_boot` `9a380bb3…`). Handy: RAM-Boot r134, geflasht r121. Host-Skript `scripts/raw10-png.py`.
+- **12:52 r134 GEFLASHT** (Freigabe Nutzer: […]): `boot_a`/`vendor_boot_a` aus `stock/k3-r134/`. Normaler Start ok (#135),
+  `gs101_csis` + imx355 gebunden, nur `plymouth-start` failed. Auf dem Handy: Snapshot 51, libcamera 0.7.2 (pmOS 99990.7.2-r4),
+  pipewire-spa-libcamera → nächste Stufe K.4: V4L2-Videoknoten + libcamera-„simple“ für Snapshot.

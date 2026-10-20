@@ -78,7 +78,7 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
   stattdessen am DT-Knoten `csis@1a440000` `status = "disabled"` setzen (Neubau).
 
 ## Kamera K.3 (RAW-Bild per CSIS-DMA, Kernel r134) – Stand 2026-10-20
-- [ ] **r134 flashen** (Freigabe Nutzer) und normalen Start prüfen: `gs101-csis` probt, `capture` liefert Testbild mit gleicher Prüfsumme.
+- [x] **r134 flashen** – geflasht 2026-10-20 12:52, normaler Start ok.
 - [ ] **ERR_WRONG_CONFIG 1×/Bild** (vermutlich Embedded-Data-Zeilen, DT 0x12, ohne passenden Kanal) – harmlos, später Kanal 1 für Embedded Data.
 - [ ] **PHY-Fenster Link 3:** HAL-Tabelle `m1_dphy_s3c` = 0x2800, Treiber 0x2600 – vor Nutzung von Link 3 prüfen.
 - [ ] **Foto im hellen Raum/draußen** (Belichtung/Verstärkung von Hand; AE erst mit K.4).

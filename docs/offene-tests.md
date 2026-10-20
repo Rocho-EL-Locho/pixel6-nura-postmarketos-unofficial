@@ -56,6 +56,6 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 
 ## Kamera K.1 (IMX355-Frontsensor, Kernel r113) – Stand 2026-10-20
 
-- [ ] **Nach dem Flashen von r113: normaler Neustart** – `sudo dmesg | grep -iE "slg51000|imx355|nfc"` → erwartet: keine `-110`/`-6`, kein `nfc: disabling`; `ls -l /sys/bus/i2c/devices/0-001a/driver` zeigt `imx355`.
+- [x] **Nach dem Flashen von r113: normaler Neustart** – 2026-10-20 08:48: ok (kein `nfc: disabling`, slg51000/imx355 gebunden, nur `plymouth-start` failed). – `sudo dmesg | grep -iE "slg51000|imx355|nfc"` → erwartet: keine `-110`/`-6`, kein `nfc: disabling`; `ls -l /sys/bus/i2c/devices/0-001a/driver` zeigt `imx355`.
 - [ ] **Nach Suspend (s2idle)** – einmal schlafen lassen, aufwecken, dann `echo 0-001a | sudo tee /sys/bus/i2c/drivers/imx355/unbind; echo 0-001a | sudo tee /sys/bus/i2c/drivers/imx355/bind` → erwartet: bindet ohne Fehler (SLG51000 nach dem Schlaf noch ansprechbar).
 - [ ] **NFC-Schiene dauerhaft an** – Strom mit Display aus kurz vergleichen (`ldo31m` ist jetzt immer an; unter Android ebenso).

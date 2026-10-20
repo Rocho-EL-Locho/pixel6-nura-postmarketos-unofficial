@@ -1040,3 +1040,5 @@ Format je Eintrag:
   pmaports `local/e2-aoc` `46b4078dad` (pkgrel 113, Patches 0033/0035), `patches/pmaports/` neu exportiert (103).
 - **Handy-Zustand:** RAM-Boot r113, Rootfs-Module r113, **geflasht noch r110** (Neustart ohne RAM-Boot → Kernel/Module
   passen nicht exakt zusammen; Flashen r113 braucht Freigabe).
+- **08:47 r113 GEFLASHT** (Freigabe Nutzer): `fastboot flash boot_a`/`vendor_boot_a` aus `stock/k1-r113/`, `fastboot reboot`.
+  Normaler Start ok: kein `nfc: disabling`, slg51000 + imx355 gebunden, Regler 3050/1800 mV, nur `plymouth-start` failed.

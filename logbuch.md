@@ -1048,3 +1048,5 @@ Format je Eintrag:
 - **r114** (Patch 0036 `gs101-csis`-Gerüst, `CONFIG_VIDEO_GS101_CSIS=m`): RAM-Boot, Modul probt, Domäne per debugfs an →
   **CSIS v5.4** (0x05040000) auf 8 Links lesbar, kein Hänger; 20× an/aus ok. Werte: `docs/kamera/2026-10-20-k2-ledger.md`.
   Abbilder `stock/k2-r114/`. Handy: RAM-Boot r114, geflasht r113.
+- **09:34 Nutzer zieht USB-Kabel → Lautsprecher rauscht/kratzt.** Journal aller Starts: `cs35l41_irq: -13`-Flut seit Kernel #87
+  (E.2 Phase D, 19.10. 15:00), vorher 0 → Audio-Problem, nicht Kamera. Eintrag in `docs/offene-tests.md`; Kamera geht vor (Nutzer).

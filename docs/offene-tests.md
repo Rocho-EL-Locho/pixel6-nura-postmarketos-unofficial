@@ -59,3 +59,11 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 - [x] **Nach dem Flashen von r113: normaler Neustart** – 2026-10-20 08:48: ok (kein `nfc: disabling`, slg51000/imx355 gebunden, nur `plymouth-start` failed). – `sudo dmesg | grep -iE "slg51000|imx355|nfc"` → erwartet: keine `-110`/`-6`, kein `nfc: disabling`; `ls -l /sys/bus/i2c/devices/0-001a/driver` zeigt `imx355`.
 - [ ] **Nach Suspend (s2idle)** – einmal schlafen lassen, aufwecken, dann `echo 0-001a | sudo tee /sys/bus/i2c/drivers/imx355/unbind; echo 0-001a | sudo tee /sys/bus/i2c/drivers/imx355/bind` → erwartet: bindet ohne Fehler (SLG51000 nach dem Schlaf noch ansprechbar).
 - [ ] **NFC-Schiene dauerhaft an** – Strom mit Display aus kurz vergleichen (`ldo31m` ist jetzt immer an; unter Android ebenso).
+
+## Audio (E.2) – Lautsprecher rauscht/kratzt beim Kabelabziehen – Stand 2026-10-20
+- [ ] **Ursache beheben:** Seit Kernel #87 (2026-10-19 15:00, E.2 Phase D: CS35L41 im DT) bei **jedem** Start ~500–1500×
+  `cs35l41 spi2.x: pm_runtime_resume_and_get failed in cs35l41_irq: -13`, danach `irq … nobody cared` → Kernel schaltet
+  IRQ 156/157 (gpa6-3 / gpa9-6, je 100001 Interrupts) ab. Starts mit #83–#86 (ohne CS35L41) fehlerfrei; **nicht von der
+  Kamera-Arbeit verursacht**. Nutzer 2026-10-20: Rauschen/Kratzen aus den Lautsprechern beim Abziehen des USB-Kabels
+  (Akkuwechsel). Verdacht: Verstärker-IRQ-Leitung steht beim Boot an (Runtime-PM des Amps noch aus → -13), danach
+  bleiben Fehler (z. B. Boost/Brownout beim Versorgungswechsel) unbedient.

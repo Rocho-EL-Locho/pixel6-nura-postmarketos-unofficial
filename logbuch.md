@@ -1102,3 +1102,10 @@ Format je Eintrag:
   Samsungs fimc-is, KUnit 21/21; 0065: DT `rotation = <270>`), RAM-Boot #141 (`stock/k4-r140/`, `boot` `dec950b9…`,
   `vendor_boot` `8285d000…`): Lückentest 150/150 + 150/150 vollständig, Frische 300/300 bei 29,9 fps ohne Lücke, Nachprüfen 0,
   3280×2464 90/90 vollständig + 150/150 frisch (29,7 fps). Handy: RAM-Boot r140, geflasht r134, steht an der Anmeldung.
+- **14:15–14:30 Rückmeldung r140: „steht richtig rum, Artefakte weg, hängt ab und zu, Helligkeit geht so, manchmal etwas grün“.**
+  Snapshot: 300 Sensorbilder in 10 s, 90 verworfen (kein freier Puffer beim FS); auch `cam` allein 151/452, CPU-Debayer nur
+  3/204. Benchmark (LIBCAMERA_LOG_LEVELS=Benchmark:0): GPU-Debayer 33,2 ms/Bild, davon CPU-Statistik 116 ms je 4. Bild
+  (liest das Rohbild aus ungecachtem vb2-Speicher). **r141** (Patch 0066: MMAP-Puffer nicht-kohärent, vb2 pflegt den Cache),
+  RAM-Boot #142 (`stock/k4-r141/`, `boot` `200f0020…`, `vendor_boot` `f1c9bba7…`): GPU-Debayer 6,9 ms, Statistik 2,8 ms,
+  verworfen 1/302 (Startbild), Lückentest 150/150, Frische 300/300. AWB-Verstärkungen stabil (R 2,30→2,21, B 1,50→1,58 in
+  5 s), nur Bild 0 mit 1,0 (grün). Raum dunkel: Analogverstärkung 16 (Maximum) bei 33 ms. Handy: RAM-Boot r141, geflasht r134.

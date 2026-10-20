@@ -1042,3 +1042,9 @@ Format je Eintrag:
   passen nicht exakt zusammen; Flashen r113 braucht Freigabe).
 - **08:47 r113 GEFLASHT** (Freigabe Nutzer): `fastboot flash boot_a`/`vendor_boot_a` aus `stock/k1-r113/`, `fastboot reboot`.
   Normaler Start ok: kein `nfc: disabling`, slg51000 + imx355 gebunden, Regler 3050/1800 mV, nur `plymouth-start` failed.
+
+## 2026-10-20 vormittags (Baurechner) – Kamera K.2 Task 1: CSIS-Gerüst
+- Spec/Plan K.2 geschrieben (HAL-Registertabellen aus `liblyric_hwl.so`, Samsung CSIS v5.2 als Bitfeld-Quelle).
+- **r114** (Patch 0036 `gs101-csis`-Gerüst, `CONFIG_VIDEO_GS101_CSIS=m`): RAM-Boot, Modul probt, Domäne per debugfs an →
+  **CSIS v5.4** (0x05040000) auf 8 Links lesbar, kein Hänger; 20× an/aus ok. Werte: `docs/kamera/2026-10-20-k2-ledger.md`.
+  Abbilder `stock/k2-r114/`. Handy: RAM-Boot r114, geflasht r113.

@@ -1,7 +1,7 @@
 From beb8fa19a323e8e696235326311e106440a7383a Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Thu, 15 Oct 2026 00:00:00 +0000
-Subject: [PATCH 070/103] local: gnss-google-oriole: sauberes Stoppen (exec),
+Subject: [PATCH 070/104] local: gnss-google-oriole: sauberes Stoppen (exec),
  Daten 0700, LTO per HTTPS, Pause bei Startfehlern, pkgrel 2
 
 ---

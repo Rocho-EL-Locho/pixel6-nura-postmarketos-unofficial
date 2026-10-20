@@ -71,8 +71,15 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 ## Kamera K.2 (CSIS-Empfänger, Kernel r120) – Stand 2026-10-20
 - [ ] **Leerlaufstrom** mit Display aus gegen r113 vergleichen (`scripts/s2-mess.sh`, Lader aus) – erwartet gleich
   (Domäne `csis` off-0 ohne Stream).
-- [ ] **Rahmungsfehler** (LOST_FS/H-/VRESOL_MISMATCH/ECC/ID/OVER) in K.3 mit DMA-Bild klären.
+- [x] **Rahmungsfehler** (LOST_FS/H-/VRESOL_MISMATCH/ECC/ID/OVER) – K.3: Ursache CSIS-Takt (CMU_CSIS-Mux auf OSCCLK), behoben in r128/r129.
 - [ ] **s2idle mehrfach mit geladenem `gs101_csis` ohne Stream** (30 Zyklen bzw. Nachttest): `pd_csis` hat seit K.2 einen
   Verbraucher, genpd schaltet die Domäne beim Aufwachen kurz an (TZPC-SMC) und wieder aus – nur 1 Zyklus geprüft.
 - Hinweis Notbremse K.2: `blacklist gs101_csis` lässt `pd_csis` **an** (sync_state wartet auf den Verbraucher);
   stattdessen am DT-Knoten `csis@1a440000` `status = "disabled"` setzen (Neubau).
+
+## Kamera K.3 (RAW-Bild per CSIS-DMA, Kernel r134) – Stand 2026-10-20
+- [ ] **r134 flashen** (Freigabe Nutzer) und normalen Start prüfen: `gs101-csis` probt, `capture` liefert Testbild mit gleicher Prüfsumme.
+- [ ] **ERR_WRONG_CONFIG 1×/Bild** (vermutlich Embedded-Data-Zeilen, DT 0x12, ohne passenden Kanal) – harmlos, später Kanal 1 für Embedded Data.
+- [ ] **PHY-Fenster Link 3:** HAL-Tabelle `m1_dphy_s3c` = 0x2800, Treiber 0x2600 – vor Nutzung von Link 3 prüfen.
+- [ ] **Foto im hellen Raum/draußen** (Belichtung/Verstärkung von Hand; AE erst mit K.4).
+- [ ] **s2idle mit geladenem `gs101_csis` über Nacht** (CMU_CSIS-Mux wird bei jedem Einschalten neu gesetzt; 1× getestet).

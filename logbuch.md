@@ -1050,3 +1050,7 @@ Format je Eintrag:
   Abbilder `stock/k2-r114/`. Handy: RAM-Boot r114, geflasht r113.
 - **09:34 Nutzer zieht USB-Kabel → Lautsprecher rauscht/kratzt.** Journal aller Starts: `cs35l41_irq: -13`-Flut seit Kernel #87
   (E.2 Phase D, 19.10. 15:00), vorher 0 → Audio-Problem, nicht Kamera. Eintrag in `docs/offene-tests.md`; Kamera geht vor (Nutzer).
+- **K.2 Task 3/4 (r116–r120, RAM-Boot):** Link-Suche → **Link 4** (IMX355). Start nach Stopp scheiterte → Warten auf LP-11
+  (r118, 8/8). Settle-Fenster 16…55. gs101-Interrupt-Bitlage aus Androids DT (FS/FE eigene Register 0x24/0x2C).
+  r120: 10 s Stream 308 Bilder (30,8/s), 10× Start/Stopp, Suspend im Stream, rmmod/Unbind ok; Rahmungsfehler offen (K.3).
+  Abbilder `stock/k2-r120/` (`boot` `abfda819…`, `vendor_boot` `5b0b2a21…`). Handy: RAM-Boot r120, geflasht r113.

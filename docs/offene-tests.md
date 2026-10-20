@@ -67,3 +67,8 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
   Kamera-Arbeit verursacht**. Nutzer 2026-10-20: Rauschen/Kratzen aus den Lautsprechern beim Abziehen des USB-Kabels
   (Akkuwechsel). Verdacht: Verstärker-IRQ-Leitung steht beim Boot an (Runtime-PM des Amps noch aus → -13), danach
   bleiben Fehler (z. B. Boost/Brownout beim Versorgungswechsel) unbedient.
+
+## Kamera K.2 (CSIS-Empfänger, Kernel r120) – Stand 2026-10-20
+- [ ] **Leerlaufstrom** mit Display aus gegen r113 vergleichen (`scripts/s2-mess.sh`, Lader aus) – erwartet gleich
+  (Domäne `csis` off-0 ohne Stream).
+- [ ] **Rahmungsfehler** (LOST_FS/H-/VRESOL_MISMATCH/ECC/ID/OVER) in K.3 mit DMA-Bild klären.

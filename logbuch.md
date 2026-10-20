@@ -1130,3 +1130,13 @@ Format je Eintrag:
   `k4-schranken.py` alle drei Schranken ✅, STREAMON bei Sensor 3280×2464 vs. Video 1936×1096 → EPIPE, Frische 300/300,
   Lücken 100/100, libcamera 150/152. Test als Nächstes: Snapshot mit `GSK_RENDERER=cairo` (`/tmp/snap-cairo.sh` wartet
   auf die Anmeldung). Handy: RAM-Boot r142 + libcamera r7, geflasht r134.
+- **15:25–16:10 Snapshot-Absturz, Ursache gefunden:** Nachgestellt per virtueller Taste „t“ (`scripts/taste.py 20 6 4`): Absturz
+  nach 1–2 Fotos. Ohne GL (`GDK_DISABLE=gl` / `GSK_RENDERER=cairo`) kein Absturz, aber Snapshot 2,3–2,5 Kerne statt 12 % → verworfen.
+  gdb hängt Snapshot vor dem Kamera-Portal auf (glycin/bwrap). **Kernel-uprobes** (`scripts/uprobe-egl.sh`, libEGL/libgtk-Offsets):
+  bei jedem Foto `eglGetPlatformDisplay(WAYLAND, GTKs wl_display)` → derselbe EGLDisplay wie GTK; beim zweiten Foto baut der
+  `gstglcontext`-Thread ab und der Hauptthread ruft **`eglTerminate` auf GTKs EGLDisplay** → jedes `eglMakeCurrent` = 0 →
+  `gdk_gl_context_get_current()` NULL → SIGSEGV. Ursache: `gst_gl_display_egl_from_gl_display()` (gst-plugins-base 1.28.7) liefert
+  für das fremde `GstGLDisplayWayland` der gtk4paintablesink ein nicht-fremdes EGL-Display. **Fix:** pmaports `temp/gst-plugins-base`
+  1.28.7-r100 (Patch 0001: Fremd-Flag vom Wayland-Display erben), installiert; Log zeigt „marking foreign“, im uprobe-Lauf
+  0× eglTerminate. Fototest nach dem Fix noch offen (Snapshot wurde zweimal am Handy geschlossen). Nebenbei: Bildschirmsperre
+  blockiert automatische Tests (Snapshot startet die Kamera erst sichtbar).

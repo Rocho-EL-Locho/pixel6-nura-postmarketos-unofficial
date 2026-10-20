@@ -1,7 +1,7 @@
 From 0eaf610a67264425564ff3610e6b652da2b73d8b Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Fri, 16 Oct 2026 00:00:00 +0000
-Subject: [PATCH 076/102] local: linux-postmarketos-gs101: RTC S2MPG10 mit
+Subject: [PATCH 076/103] local: linux-postmarketos-gs101: RTC S2MPG10 mit
  UDR-Flanke wie Android (S.1), pkgrel 66
 
 ---
@@ -12,7 +12,7 @@ Subject: [PATCH 076/102] local: linux-postmarketos-gs101: RTC S2MPG10 mit
 
 diff --git a/device/testing/linux-postmarketos-gs101/0015-rtc-s5m-s2mpg10-udr.patch b/device/testing/linux-postmarketos-gs101/0015-rtc-s5m-s2mpg10-udr.patch
 new file mode 100644
-index 000000000..96aeedb85
+index 0000000000..96aeedb857
 --- /dev/null
 +++ b/device/testing/linux-postmarketos-gs101/0015-rtc-s5m-s2mpg10-udr.patch
 @@ -0,0 +1,93 @@
@@ -110,7 +110,7 @@ index 000000000..96aeedb85
 + 				      info->regs->read_time_udr_mask);
 + 		if (ret) {
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index b621ec6dc..d90a150cb 100644
+index b621ec6dc7..d90a150cb3 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

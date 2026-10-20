@@ -1,7 +1,7 @@
 From bdffb188fa9bd30f84a2e181e2cc994202d55dd6 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sat, 17 Oct 2026 00:00:00 +0000
-Subject: [PATCH 081/102] local: linux-postmarketos-gs101: bcmdhd Weckleitung
+Subject: [PATCH 081/103] local: linux-postmarketos-gs101: bcmdhd Weckleitung
  ohne wl_reg_on (S.1b), pkgrel 69
 
 ---
@@ -10,7 +10,7 @@ Subject: [PATCH 081/102] local: linux-postmarketos-gs101: bcmdhd Weckleitung
  2 files changed, 19 insertions(+), 8 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index fa04681ac..79ab67561 100644
+index fa04681acf..79ab675610 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@
@@ -30,7 +30,7 @@ index fa04681ac..79ab67561 100644
 +ea940f8aa495798f88cfe1b9ce6f773d1da9a35af6106b434fb01e8afdd5c5de1d1c4f71fbd78a020b52481a900471236351d29c283d9bcffcb2b809a0205411  bcmdhd-oriole.diff
  "
 diff --git a/device/testing/linux-postmarketos-gs101/bcmdhd-oriole.diff b/device/testing/linux-postmarketos-gs101/bcmdhd-oriole.diff
-index 3a717d59a..a8754d78c 100644
+index 3a717d59ae..a8754d78c3 100644
 --- a/device/testing/linux-postmarketos-gs101/bcmdhd-oriole.diff
 +++ b/device/testing/linux-postmarketos-gs101/bcmdhd-oriole.diff
 @@ -102,7 +102,7 @@ index 59d72d3..00fa265 100644

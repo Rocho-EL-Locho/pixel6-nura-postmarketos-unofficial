@@ -1,7 +1,7 @@
 From af3dc0fad91f7c6081452299aa6960e50c7d1687 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 00:00:00 +0000
-Subject: [PATCH 021/102] local: linux-postmarketos-gs101: simpledrm gecacht +
+Subject: [PATCH 021/103] local: linux-postmarketos-gs101: simpledrm gecacht +
  Cache-Invalidierung je Damage-Zeile statt WC, pkgrel 6
 
 ---
@@ -14,7 +14,7 @@ Subject: [PATCH 021/102] local: linux-postmarketos-gs101: simpledrm gecacht +
 
 diff --git a/device/testing/linux-postmarketos-gs101/0002-drm-simpledrm-write-combine.patch b/device/testing/linux-postmarketos-gs101/0002-drm-simpledrm-write-combine.patch
 deleted file mode 100644
-index c4591bf45..000000000
+index c4591bf451..0000000000
 --- a/device/testing/linux-postmarketos-gs101/0002-drm-simpledrm-write-combine.patch
 +++ /dev/null
 @@ -1,39 +0,0 @@
@@ -59,7 +59,7 @@ index c4591bf45..000000000
 - 	.desc			= DRIVER_DESC,
 diff --git a/device/testing/linux-postmarketos-gs101/0002-drm-sysfb-cache-sync.patch b/device/testing/linux-postmarketos-gs101/0002-drm-sysfb-cache-sync.patch
 new file mode 100644
-index 000000000..f7cc56da2
+index 0000000000..f7cc56da29
 --- /dev/null
 +++ b/device/testing/linux-postmarketos-gs101/0002-drm-sysfb-cache-sync.patch
 @@ -0,0 +1,132 @@
@@ -196,7 +196,7 @@ index 000000000..f7cc56da2
 + 	if (ret)
 + 		return ret;
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index 1802926fc..3d6fec360 100644
+index 1802926fcb..3d6fec3609 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

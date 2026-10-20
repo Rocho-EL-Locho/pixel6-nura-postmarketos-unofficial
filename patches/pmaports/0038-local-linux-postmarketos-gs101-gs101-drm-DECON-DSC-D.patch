@@ -1,7 +1,7 @@
 From f085f0c4a74b6ede7aaea8280a9eb46aee47303b Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 00:00:00 +0000
-Subject: [PATCH 038/102] local: linux-postmarketos-gs101: gs101-drm
+Subject: [PATCH 038/103] local: linux-postmarketos-gs101: gs101-drm
  DECON/DSC/DPP-Reset und -Init bei Aus/An (5c), pkgrel 24
 
 ---
@@ -10,7 +10,7 @@ Subject: [PATCH 038/102] local: linux-postmarketos-gs101: gs101-drm
  2 files changed, 1474 insertions(+), 56 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
-index 48a1da033..517b9a1cf 100644
+index 48a1da0338..517b9a1cff 100644
 --- a/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
 +++ b/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
 @@ -70,28 +70,31 @@ index 000000000..a6a3c38ce
@@ -1895,7 +1895,7 @@ index 48a1da033..517b9a1cf 100644
  diff --git a/drivers/gpu/drm/gs101/gs101_seq.c b/drivers/gpu/drm/gs101/gs101_seq.c
  new file mode 100644
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index 647031e9e..85195886f 100644
+index 647031e9e2..85195886fd 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

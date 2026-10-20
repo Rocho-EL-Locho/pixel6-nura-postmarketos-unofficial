@@ -1,7 +1,7 @@
 From fee8378762f3766e690077faea45827d0ca4eff1 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 045/102] local: linux-postmarketos-gs101: soc-ranges um das
+Subject: [PATCH 045/103] local: linux-postmarketos-gs101: soc-ranges um das
  PCIe-Fenster erweitern (C.1), pkgrel 31
 
 ---
@@ -10,7 +10,7 @@ Subject: [PATCH 045/102] local: linux-postmarketos-gs101: soc-ranges um das
  2 files changed, 19 insertions(+), 8 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
-index 65108974a..39b51722b 100644
+index 65108974a8..39b51722bd 100644
 --- a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 +++ b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 @@ -131,10 +131,21 @@ index 92fb591b3..f7a671695 100644
@@ -74,7 +74,7 @@ index 65108974a..39b51722b 100644
   			clock-names = "oscclk", "bus";
   			samsung,sysreg = <&sysreg_dpu>;
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index a2ec175d3..332f0a8b4 100644
+index a2ec175d38..332f0a8b4b 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

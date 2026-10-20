@@ -1,7 +1,7 @@
 From a75506d88f790d95c82e64315d6fa1f3d2fed43b Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 064/102] local: linux-postmarketos-gs101: GPS-Treiber bcm47765
+Subject: [PATCH 064/103] local: linux-postmarketos-gs101: GPS-Treiber bcm47765
  + DT GNSS an SPI5 (G.1), pkgrel 56
 
 ---
@@ -13,7 +13,7 @@ Subject: [PATCH 064/102] local: linux-postmarketos-gs101: GPS-Treiber bcm47765
  create mode 100644 device/testing/linux-postmarketos-gs101/0013-gps-bcm47765.patch
 
 diff --git a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
-index 682c4a5e2..f7b94ad37 100644
+index 682c4a5e2a..f7b94ad370 100644
 --- a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 +++ b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 @@ -36,7 +36,7 @@ index 6df720304..07b820a39 100644
@@ -205,7 +205,7 @@ index 682c4a5e2..f7b94ad37 100644
  +
 diff --git a/device/testing/linux-postmarketos-gs101/0013-gps-bcm47765.patch b/device/testing/linux-postmarketos-gs101/0013-gps-bcm47765.patch
 new file mode 100644
-index 000000000..589d34ace
+index 0000000000..589d34ace8
 --- /dev/null
 +++ b/device/testing/linux-postmarketos-gs101/0013-gps-bcm47765.patch
 @@ -0,0 +1,3638 @@
@@ -3848,7 +3848,7 @@ index 000000000..589d34ace
 ++
 ++#endif /* __BBD_H__ */
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index 553137757..559e33b8e 100644
+index 5531377575..559e33b8e1 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@
@@ -3892,7 +3892,7 @@ index 553137757..559e33b8e 100644
  5199c9ae7bba425c4e0a0c7de4d81a89eb768d365115ae41b0f746993c5f37806a058305ec184765f1370e12d37465bc07c1387266ef3b933ddcba8c5f9d8c03  bcmdhd-oriole.diff
  "
 diff --git a/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64 b/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
-index 38b472462..678c9d175 100644
+index 38b4724623..678c9d1755 100644
 --- a/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
 +++ b/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
 @@ -2102,6 +2102,8 @@ CONFIG_UACCE=m

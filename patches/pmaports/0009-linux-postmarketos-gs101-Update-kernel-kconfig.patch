@@ -1,7 +1,7 @@
 From 2b89d9452515fd3e59fece81a0b9c6405ce7721b Mon Sep 17 00:00:00 2001
 From: Lukas Timmermann <foss@timmermann.space>
 Date: Sun, 11 Oct 2026 00:00:00 +0000
-Subject: [PATCH 009/102] linux-postmarketos-gs101: Update kernel kconfig
+Subject: [PATCH 009/103] linux-postmarketos-gs101: Update kernel kconfig
 
 Update the kernel configuration to pass Nuras kconfig requirements.
 
@@ -12,7 +12,7 @@ Signed-off-by: Lukas Timmermann <foss@timmermann.space>
  2 files changed, 68 insertions(+), 22 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index 8fde9288d..803bb07b2 100644
+index 8fde9288d8..803bb07b20 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -13,12 +13,14 @@ options="!strip !check !tracedeps pmb:cross-native pmb:kconfigcheck-community"
@@ -38,7 +38,7 @@ index 8fde9288d..803bb07b2 100644
 +7d45e307c56bd0e6fbe94ef162169cb053a22c5bf958ee380ec1cc871186c73b96fc36dbb9e5b5aa146525940237ec046dce85dc14c02d912bd47e793652f2bc  config-postmarketos-gs101.aarch64
  "
 diff --git a/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64 b/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
-index 8a0baf924..d3b826f38 100644
+index 8a0baf9247..d3b826f382 100644
 --- a/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
 +++ b/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
 @@ -2,15 +2,15 @@

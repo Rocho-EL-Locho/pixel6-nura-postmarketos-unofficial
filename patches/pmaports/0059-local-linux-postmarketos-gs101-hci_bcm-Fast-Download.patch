@@ -1,7 +1,7 @@
 From cb891e325b1e2fad5126d94376d86fb9a37954c0 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 059/102] local: linux-postmarketos-gs101: hci_bcm Fast
+Subject: [PATCH 059/103] local: linux-postmarketos-gs101: hci_bcm Fast
  Download wartet auf leere Sendewarteschlange (C.3), pkgrel 52
 
 ---
@@ -10,7 +10,7 @@ Subject: [PATCH 059/102] local: linux-postmarketos-gs101: hci_bcm Fast
  2 files changed, 14 insertions(+), 11 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/0012-bluetooth-bcm4389.patch b/device/testing/linux-postmarketos-gs101/0012-bluetooth-bcm4389.patch
-index f01caa96b..67086ce8e 100644
+index f01caa96b7..67086ce8e6 100644
 --- a/device/testing/linux-postmarketos-gs101/0012-bluetooth-bcm4389.patch
 +++ b/device/testing/linux-postmarketos-gs101/0012-bluetooth-bcm4389.patch
 @@ -73,7 +73,7 @@ index 463d59890..3717576fb 100644
@@ -86,7 +86,7 @@ index f01caa96b..67086ce8e 100644
   	{ .compatible = "brcm,bcm43540-bt", .data = &bcm4354_device_data },
   	{ .compatible = "brcm,bcm4335a0" },
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index 1511a9977..51c648bf8 100644
+index 1511a9977e..51c648bf8b 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

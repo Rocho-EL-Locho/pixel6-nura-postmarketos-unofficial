@@ -1,7 +1,7 @@
 From f8e3d83634e6760426a7b20029ad9940c63b4282 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sat, 17 Oct 2026 00:00:00 +0000
-Subject: [PATCH 084/102] local: device-google-oriole: Einschlafen bei Display
+Subject: [PATCH 084/103] local: device-google-oriole: Einschlafen bei Display
  aus (oriole-einschlafen), WoWLAN-Timer im Hook mit 100 ms Genauigkeit (S.1c),
  pkgrel 17
 
@@ -16,7 +16,7 @@ Subject: [PATCH 084/102] local: device-google-oriole: Einschlafen bei Display
  create mode 100644 device/testing/device-google-oriole/oriole-einschlafen.service
 
 diff --git a/device/testing/device-google-oriole/APKBUILD b/device/testing/device-google-oriole/APKBUILD
-index d25860994..38a3d5e9c 100644
+index d258609940..38a3d5e9c9 100644
 --- a/device/testing/device-google-oriole/APKBUILD
 +++ b/device/testing/device-google-oriole/APKBUILD
 @@ -2,7 +2,7 @@ maintainer="Ingo Reitz <9l@9lo.re>"
@@ -73,7 +73,7 @@ index d25860994..38a3d5e9c 100644
  3da8d3f3db5297fd0a30fec06a33018d403ce713f822480d145a56bc946c631ec2bc53bcb0aaad3f3202b9a26816e90a62ce4fdff26ef97dcf261340ac40b136  90-oriole-wlan.conf
 diff --git a/device/testing/device-google-oriole/einschlafen b/device/testing/device-google-oriole/einschlafen
 new file mode 100644
-index 000000000..394f20dfe
+index 0000000000..394f20dfee
 --- /dev/null
 +++ b/device/testing/device-google-oriole/einschlafen
 @@ -0,0 +1,122 @@
@@ -201,7 +201,7 @@ index 000000000..394f20dfe
 +	main()
 diff --git a/device/testing/device-google-oriole/oriole-einschlafen.service b/device/testing/device-google-oriole/oriole-einschlafen.service
 new file mode 100644
-index 000000000..ffaca7d69
+index 0000000000..ffaca7d693
 --- /dev/null
 +++ b/device/testing/device-google-oriole/oriole-einschlafen.service
 @@ -0,0 +1,14 @@
@@ -220,7 +220,7 @@ index 000000000..ffaca7d69
 +[Install]
 +WantedBy=multi-user.target
 diff --git a/device/testing/device-google-oriole/oriole-s2idle.conf b/device/testing/device-google-oriole/oriole-s2idle.conf
-index cb6feb2fc..1636e5e3f 100644
+index cb6feb2fc6..1636e5e3f1 100644
 --- a/device/testing/device-google-oriole/oriole-s2idle.conf
 +++ b/device/testing/device-google-oriole/oriole-s2idle.conf
 @@ -2,3 +2,10 @@
@@ -235,7 +235,7 @@ index cb6feb2fc..1636e5e3f 100644
 +# Nachdem das Display ausgeschaltet wurde (Power-Taste, Leerlauf):
 +SCHLAF_NACH_AUS=60
 diff --git a/device/testing/device-google-oriole/oriole-s2idle.sleep b/device/testing/device-google-oriole/oriole-s2idle.sleep
-index 8c84f8ee2..a1cea64c9 100644
+index 8c84f8ee24..a1cea64c92 100644
 --- a/device/testing/device-google-oriole/oriole-s2idle.sleep
 +++ b/device/testing/device-google-oriole/oriole-s2idle.sleep
 @@ -6,8 +6,9 @@

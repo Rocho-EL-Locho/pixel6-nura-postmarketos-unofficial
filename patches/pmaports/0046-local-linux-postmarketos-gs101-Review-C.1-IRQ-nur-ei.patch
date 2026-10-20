@@ -1,7 +1,7 @@
 From e033eedaf9bc220c5ea53fe6f21cb662906a43b1 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 046/102] local: linux-postmarketos-gs101: Review C.1 (IRQ nur
+Subject: [PATCH 046/103] local: linux-postmarketos-gs101: Review C.1 (IRQ nur
  eigene Bits, Link-Abbruch einmalig, LTSSM vor Aufbau aus), pkgrel 32
 
 ---
@@ -10,7 +10,7 @@ Subject: [PATCH 046/102] local: linux-postmarketos-gs101: Review C.1 (IRQ nur
  2 files changed, 108 insertions(+), 34 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch b/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch
-index 16df4aca1..008bb1b74 100644
+index 16df4aca18..008bb1b74d 100644
 --- a/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch
 +++ b/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch
 @@ -254,10 +254,10 @@ index 000000000..1beeb7a87
@@ -265,7 +265,7 @@ index 16df4aca1..008bb1b74 100644
  +int gs101_pcie_seq_run(void __iomem *const base[GS101_PCIE_RG_COUNT],
  +		       const struct gs101_pcie_seq *seq);
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index 332f0a8b4..6cc3ff842 100644
+index 332f0a8b4b..6cc3ff842a 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

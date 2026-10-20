@@ -1,7 +1,7 @@
 From c37221ad8ebb84f07451b6efd980c0d1e35b4ea4 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 065/102] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20bc?=
+Subject: [PATCH 065/103] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20bc?=
  =?UTF-8?q?m47765=208-Bit-W=C3=B6rter,=20Autoload,=20ssi=5Fdbg=20(G.1),=20?=
  =?UTF-8?q?pkgrel=2057?=
 MIME-Version: 1.0
@@ -14,7 +14,7 @@ Content-Transfer-Encoding: 8bit
  2 files changed, 18 insertions(+), 7 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/0013-gps-bcm47765.patch b/device/testing/linux-postmarketos-gs101/0013-gps-bcm47765.patch
-index 589d34ace..e5b6b72c5 100644
+index 589d34ace8..e5b6b72c5e 100644
 --- a/device/testing/linux-postmarketos-gs101/0013-gps-bcm47765.patch
 +++ b/device/testing/linux-postmarketos-gs101/0013-gps-bcm47765.patch
 @@ -1736,10 +1736,10 @@ index 000000000..682352c3b
@@ -92,7 +92,7 @@ index 589d34ace..e5b6b72c5 100644
  +#define MIN_DMA_SIZE			64
  +#define DELAY_FOR_SYSTEM_OVERLOADED_MS	100
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index 559e33b8e..c89fc0fee 100644
+index 559e33b8e1..c89fc0fee0 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

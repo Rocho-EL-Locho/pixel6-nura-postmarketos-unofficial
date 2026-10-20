@@ -1007,3 +1007,36 @@ Format je Eintrag:
 - **Manuelles i2c-dev-Poken = Sackgasse:** SLG-Lesen 0x110d klappt (=0x00), Schreiben 0x2000 timeoutet (−110) – Chip gibt Bänke nur im richtigen Zustand frei; Kernel-Regmap funktioniert, Roh-i2c nicht.
 - **Verbleibende Verdächtige (remote nicht lösbar):** MCLK physisch am gpp5-0 (**Scope nötig**), reale 1,8-V-dovdd-Schiene (`cam_dovdd` nur virtuell), ldo7-Bit 6 vs. Androids ldo_dummy-Bit 7, Reset-Settling. **Nächste Schritte morgen:** (1) MCLK am Pad messen; (2) reale dovdd identifizieren/einschalten; (3) ggf. ldo_dummy (Bit 7, op-mode 4) echt in den Treiber portieren.
 - **Gesichert:** pmaports `local/e2-aoc` Commit `local: … Kamera K.1 … pkgrel 110` (Patches 0022–0032); Kernel `linux/` Branch `k1-kamera` (K.1m/n/o committet, Baurechner); Repo `patches/pmaports/` neu exportiert (102 Patches). **Handy: r110 geflasht** (kumulativ inkl. E.2-Audio-Kernel; Gerätepaket r23).
+
+## 2026-10-20 morgens (Baurechner) – Kamera K.1p: ldo_dummy Bit 7 aus der Stock-DT
+
+- **Stand:** `git pull` (68b6800 → 82d444d). Handy lief ~8 h (geflasht r110, mit s2idle-Zyklen).
+- **Stock-DT ausgewertet** (`stock/…/dtbo.img`, Eintrag 0 „Oriole DVT“): SLG51000 `op-mode 4`, Frontsensor an
+  `ldo1` + `ldo_dummy` (Enable-Bit 7, VSEL 0x3100), Android schreibt keine Spannungen (OTP: ldo1 3,05 V, 0x3100 1,8 V).
+  r110 hatte Bit 6 / 1,2 V / 2,9 V. Details: `docs/kamera/2026-10-19-k1-sensor-lebenszeichen.md` Abschnitt K.1p.
+- **i2c-dev-Probe auf r110 (nach 8 h):** SLG antwortet nur jedes zweite Mal, LDO-Bank 0x2000 nie, Schreiben 0x110d
+  timeoutet → vermutlich gelatcht (Kaltstart nötig). Keine Änderung am Gerät.
+- **Kernel r111** (`linux/` `d48fdaa5b`, Patch 0033): slg51000 `ldo_dummy`, DT dvdd→ldo_dummy 1,8 V, ldo1 3,05 V,
+  imx355 Regler einzeln. Gebaut (76 s), DTB/Modul geprüft, per `apk add` aufs Rootfs (Module r111!), Abbilder
+  `stock/k1-r111/` (`boot` `92ef087c…`, `vendor_boot` `0e10147d…`). **Geflasht bleibt r110** → normaler Start
+  passt nicht mehr zu den Rootfs-Modulen, bis r111 geflasht oder r110 zurückinstalliert ist.
+- **Test:** Ausschalten → Kaltstart in Fastboot (Power + Leiser) → RAM-Boot r111.
+- **08:00–08:05 Kaltstart-Weg:** Ausschalten → Handy startet am Kabel nach ~15 s selbst (r110 geflasht, Rootfs-Module r111).
+  SLG probte sauber, r110-DT schrieb aber Spannungen → danach Bus 1 nur Timeouts. Zweiter Versuch mit
+  `/etc/modprobe.d/k1-slg-aus.conf` (Sperre) → Selbststart → Claude selbst `systemctl reboot --reboot-argument=bootloader`
+  → RAM-Boot r111 → `modprobe slg51000_regulator` → **-110** (auch 8 Bind-Versuche).
+- **i2c-dev-Messungen** (Details `docs/kamera/2026-10-20-k1p-befunde.md`): SLG-Zugriffe nach Leerlauf ~50 % Timeout,
+  dicht 99 % ok; Enable-Leitungen low → sauberes NACK (GPIO-Treiber ok); lange Aus-Zeit hilft nicht.
+- **r112 (Experiment 100 kHz):** RAM-Boot, SLG antwortet gar nicht mehr → verworfen (Revert).
+- **08:37 Durchbruch von Hand** (Kaltstart r110, SLG gesperrt, per GPIO eingeschaltet): `MATRIX_CONF_A` 0x01 → 0x81
+  (ldo1 + **ldo_dummy Bit 7**, OTP 3,05/1,8 V), Reset high → **IMX355 Chip-ID `0x03 0x55`** (3×).
+- **Ursache der SLG-Timeouts:** `[31.6] nfc: disabling` – Regler-Kern schaltet `ldo31m` (NFC, gleicher Bus hsi2c_7)
+  als unbenutzt ab; Android hat ihn `regulator-always-on`. Gegenproben (gpp23-6 low, 100 kHz, Aus-Zeit) ohne Wirkung.
+- **r113** (Patch 0035 `ldo31m` always-on, 0034 entfernt): RAM-Boot nach **Warmstart** (kein Kaltstart!) →
+  slg51000 probt (keine Spannungsänderung), **imx355 gebunden**, Regler `cam_ldo1` 3050 mV / `cam_ldo_dummy` 1800 mV,
+  NFC an, 0 Timeouts; **10/10 unbind/bind**, SLG-Bus mit 0,5-s-Pausen 20/20. Abbilder `stock/k1-r113/`
+  (`boot` `76bbccda…`, `vendor_boot` `eea330ab…`). Testsperre entfernt.
+- **Gesichert:** Kernel `linux/` Zweig `k1-kamera` (`d48fdaa5b` K.1p, `73be27cd4`+Revert `0297f6f5a` K.1q, `287b3a81b` K.1r),
+  pmaports `local/e2-aoc` `46b4078dad` (pkgrel 113, Patches 0033/0035), `patches/pmaports/` neu exportiert (103).
+- **Handy-Zustand:** RAM-Boot r113, Rootfs-Module r113, **geflasht noch r110** (Neustart ohne RAM-Boot → Kernel/Module
+  passen nicht exakt zusammen; Flashen r113 braucht Freigabe).

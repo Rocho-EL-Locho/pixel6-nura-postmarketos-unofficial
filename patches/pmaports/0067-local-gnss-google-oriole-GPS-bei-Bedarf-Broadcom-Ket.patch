@@ -1,7 +1,7 @@
 From 6afa16b0456dfb2536d3405feacb0e37648d521e Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Thu, 15 Oct 2026 00:00:00 +0000
-Subject: [PATCH 067/102] local: gnss-google-oriole: GPS bei Bedarf
+Subject: [PATCH 067/103] local: gnss-google-oriole: GPS bei Bedarf
  (Broadcom-Kette, privat)
 
 ---
@@ -35,7 +35,7 @@ Subject: [PATCH 067/102] local: gnss-google-oriole: GPS bei Bedarf
 
 diff --git a/device/testing/gnss-google-oriole/90-oriole-gnss.conf b/device/testing/gnss-google-oriole/90-oriole-gnss.conf
 new file mode 100644
-index 000000000..aab24c438
+index 0000000000..aab24c438a
 --- /dev/null
 +++ b/device/testing/gnss-google-oriole/90-oriole-gnss.conf
 @@ -0,0 +1,4 @@
@@ -45,7 +45,7 @@ index 000000000..aab24c438
 +nmea-socket=/run/gnss-share.sock
 diff --git a/device/testing/gnss-google-oriole/APKBUILD b/device/testing/gnss-google-oriole/APKBUILD
 new file mode 100644
-index 000000000..3f0a4de64
+index 0000000000..3f0a4de64e
 --- /dev/null
 +++ b/device/testing/gnss-google-oriole/APKBUILD
 @@ -0,0 +1,60 @@
@@ -111,7 +111,7 @@ index 000000000..3f0a4de64
 +"
 diff --git a/device/testing/gnss-google-oriole/gnss-oriole-kette b/device/testing/gnss-google-oriole/gnss-oriole-kette
 new file mode 100755
-index 000000000..d1b739468
+index 0000000000..d1b7394685
 --- /dev/null
 +++ b/device/testing/gnss-google-oriole/gnss-oriole-kette
 @@ -0,0 +1,69 @@
@@ -186,7 +186,7 @@ index 000000000..d1b739468
 +exit 1
 diff --git a/device/testing/gnss-google-oriole/gnss-oriole-lto b/device/testing/gnss-google-oriole/gnss-oriole-lto
 new file mode 100755
-index 000000000..7c93ea083
+index 0000000000..7c93ea083d
 --- /dev/null
 +++ b/device/testing/gnss-google-oriole/gnss-oriole-lto
 @@ -0,0 +1,14 @@
@@ -206,7 +206,7 @@ index 000000000..7c93ea083
 +echo "gnss-oriole-lto: lto2.dat aktualisiert ($GR Byte)"
 diff --git a/device/testing/gnss-google-oriole/gnss-oriole-lto.service b/device/testing/gnss-google-oriole/gnss-oriole-lto.service
 new file mode 100644
-index 000000000..69513e205
+index 0000000000..69513e2051
 --- /dev/null
 +++ b/device/testing/gnss-google-oriole/gnss-oriole-lto.service
 @@ -0,0 +1,8 @@
@@ -220,7 +220,7 @@ index 000000000..69513e205
 +ExecStart=/usr/lib/gnss-oriole/gnss-oriole-lto
 diff --git a/device/testing/gnss-google-oriole/gnss-oriole-lto.timer b/device/testing/gnss-google-oriole/gnss-oriole-lto.timer
 new file mode 100644
-index 000000000..ca4d341f2
+index 0000000000..ca4d341f2c
 --- /dev/null
 +++ b/device/testing/gnss-google-oriole/gnss-oriole-lto.timer
 @@ -0,0 +1,11 @@
@@ -237,7 +237,7 @@ index 000000000..ca4d341f2
 +WantedBy=timers.target
 diff --git a/device/testing/gnss-google-oriole/gnss-oriole-start b/device/testing/gnss-google-oriole/gnss-oriole-start
 new file mode 100755
-index 000000000..006859368
+index 0000000000..0068593683
 --- /dev/null
 +++ b/device/testing/gnss-google-oriole/gnss-oriole-start
 @@ -0,0 +1,65 @@
@@ -308,7 +308,7 @@ index 000000000..006859368
 +exit $RC
 diff --git a/device/testing/gnss-google-oriole/gnss-oriole.service b/device/testing/gnss-google-oriole/gnss-oriole.service
 new file mode 100644
-index 000000000..d3c1ee160
+index 0000000000..d3c1ee160b
 --- /dev/null
 +++ b/device/testing/gnss-google-oriole/gnss-oriole.service
 @@ -0,0 +1,11 @@
@@ -325,7 +325,7 @@ index 000000000..d3c1ee160
 +TimeoutStopSec=15
 diff --git a/device/testing/gnss-google-oriole/gnss-oriole.socket b/device/testing/gnss-google-oriole/gnss-oriole.socket
 new file mode 100644
-index 000000000..a980dba79
+index 0000000000..a980dba797
 --- /dev/null
 +++ b/device/testing/gnss-google-oriole/gnss-oriole.socket
 @@ -0,0 +1,10 @@
@@ -341,14 +341,14 @@ index 000000000..a980dba79
 +WantedBy=sockets.target
 diff --git a/device/testing/gnss-google-oriole/gnss-oriole.tmpfiles b/device/testing/gnss-google-oriole/gnss-oriole.tmpfiles
 new file mode 100644
-index 000000000..c39ac91e7
+index 0000000000..c39ac91e7d
 --- /dev/null
 +++ b/device/testing/gnss-google-oriole/gnss-oriole.tmpfiles
 @@ -0,0 +1 @@
 +d /var/lib/gnss-oriole 0755 root root -
 diff --git a/device/testing/gnss-google-oriole/logdw_empfaenger.py b/device/testing/gnss-google-oriole/logdw_empfaenger.py
 new file mode 100755
-index 000000000..8a653a202
+index 0000000000..8a653a202b
 --- /dev/null
 +++ b/device/testing/gnss-google-oriole/logdw_empfaenger.py
 @@ -0,0 +1,218 @@

@@ -272,3 +272,29 @@ funktioniert, Roh-i2c-dev nicht. Sensor-Direktprobe damit nicht machbar.
 0031 slg51000-Autoload, 0032 dvdd→ldo7). Kernel-Branch `k1-kamera` (Commits …K.1m/n/o).
 **Handy: r110 GEFLASHT** (boot_a+vendor_boot_a, erster Kamera-Flash; Kaltstart nötig, um SLG zu
 entlatchen). Kaltstart-Testskripte im Scratchpad (nicht im Repo).
+
+## K.1p: Stock-DT zeigt op-mode 4 + ldo_dummy Bit 7 (2026-10-20, Baurechner)
+**Quelle:** `stock/oriole-cp3a.261005.002.a1/dtbo.img` entpackt (18 Einträge, `dtc`), Eintrag 0
+„Oriole DVT“ (EVT/Proto 1.1 gleich, nur Proto 1.0 hat op-mode 1). Die Spike-Annahme „ldo_dummy =
+Alias ldo7“ war falsch:
+- SLG51000 `dlg,op-mode = <4>` (CONTROL_REG), `dlg,reg-init = <0x2300 0xa0 0x2900 0xa0>` (nur LDO3/6).
+- In op-mode 4 registriert Googles Treiber eine **achte Schiene `ldo_dummy`**: Enable =
+  **MATRIX_CONF_A Bit 7** (Enum-Index 7), VSEL-Register 0x3100 (= ldo7), und
+  `set_voltage_sel` ist ein **No-op** → Android lässt alle Spannungen auf OTP.
+- OTP laut unserem Boot-Log: ldo1 **3,05 V** (`Bringing 3050000uV into 2900000…`), 0x3100 **1,8 V**
+  (`Bringing 1800000uV into 1200000…`). Proto-1.0-`reg-init` bestätigt: `0x2000 0x82` (3,05 V),
+  `0x3100 0x3c` (1,8 V).
+- IMX355 (`sensor@1`, hsi2c_2 0x1a): `ldo1` + `ldo_dummy`, Clocks `CIS_CLK1` +
+  `GATE_DFTMUX_CMU_CIS_CLK1`, Power-up `ldo1` →1 ms→ `ldo_dummy` →1 ms→ `mclk_on` →1 ms→ `reset`
+  →10 ms; Power-down umgekehrt, je 1 ms.
+- **Unser r110 wich dreifach ab:** Bit 6 (ldo7) statt Bit 7, 0x3100 auf 1,2 V gezwungen statt 1,8 V,
+  ldo1 2,9 V statt 3,05 V.
+
+**Fix K.1p (Kernel `d48fdaa5b`, Patch 0033, pkgrel 111):** slg51000 registriert `ldo_dummy`
+(Bit 7, VSEL 0x3100, nur wenn im DT), DT: dvdd → `ldo_dummy` 1,8 V, ldo1 3,05 V (= OTP, kein
+Schreibzugriff nach Kaltstart), ldo7-Knoten entfernt; imx355 schaltet die Regler einzeln mit 1 ms
+Abstand ein (statt `regulator_bulk_enable`).
+
+**Nebenbefund:** Nach ~8 h mit s2idle-Zyklen antwortet der SLG51000 per i2c-dev nur noch jedes zweite
+Mal, die LDO-Bank (0x2000…) gar nicht → vermutlich wieder gelatcht (Suspend schaltet die
+s2mpg11-Enable-Leitungen ungeordnet?). Später prüfen: SLG51000 im System-Suspend.

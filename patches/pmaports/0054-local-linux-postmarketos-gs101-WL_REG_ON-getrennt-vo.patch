@@ -1,7 +1,7 @@
 From 95445dc14d856c42896e8ecace6984192d3c6da1 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 054/102] local: linux-postmarketos-gs101: WL_REG_ON getrennt
+Subject: [PATCH 054/103] local: linux-postmarketos-gs101: WL_REG_ON getrennt
  vom Link, bcmdhd ohne BUG_ON-Speicherabzug (C.2), pkgrel 49
 
 ---
@@ -11,7 +11,7 @@ Subject: [PATCH 054/102] local: linux-postmarketos-gs101: WL_REG_ON getrennt
  3 files changed, 123 insertions(+), 38 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch b/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch
-index e166bed14..7c4174145 100644
+index e166bed14b..7c4174145d 100644
 --- a/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch
 +++ b/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch
 @@ -256,10 +256,10 @@ index 000000000..1beeb7a87
@@ -295,7 +295,7 @@ index e166bed14..7c4174145 100644
  +
  +#endif
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index fad46e485..f91ea227a 100644
+index fad46e485c..f91ea227ac 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@
@@ -318,7 +318,7 @@ index fad46e485..f91ea227a 100644
 +5199c9ae7bba425c4e0a0c7de4d81a89eb768d365115ae41b0f746993c5f37806a058305ec184765f1370e12d37465bc07c1387266ef3b933ddcba8c5f9d8c03  bcmdhd-oriole.diff
  "
 diff --git a/device/testing/linux-postmarketos-gs101/bcmdhd-oriole.diff b/device/testing/linux-postmarketos-gs101/bcmdhd-oriole.diff
-index cc9319a9e..2b07d4572 100644
+index cc9319a9ec..2b07d4572c 100644
 --- a/device/testing/linux-postmarketos-gs101/bcmdhd-oriole.diff
 +++ b/device/testing/linux-postmarketos-gs101/bcmdhd-oriole.diff
 @@ -102,10 +102,20 @@ index 59d72d3..2fb7e82 100644

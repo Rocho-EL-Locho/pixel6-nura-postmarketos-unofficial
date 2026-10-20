@@ -1,7 +1,7 @@
 From 6dd88c5cc7a633cde40f69df261b72926ccbfde4 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 18 Oct 2026 00:00:00 +0000
-Subject: [PATCH 089/102] local: device-google-oriole: NetworkManager verbindet
+Subject: [PATCH 089/103] local: device-google-oriole: NetworkManager verbindet
  nach AP-Ausfall unbegrenzt neu (connection.autoconnect-retries=0), pkgrel 20
 
 ---
@@ -10,7 +10,7 @@ Subject: [PATCH 089/102] local: device-google-oriole: NetworkManager verbindet
  2 files changed, 6 insertions(+), 2 deletions(-)
 
 diff --git a/device/testing/device-google-oriole/90-oriole-wlan.conf b/device/testing/device-google-oriole/90-oriole-wlan.conf
-index 78c225456..7567dfddd 100644
+index 78c2254568..7567dfddd6 100644
 --- a/device/testing/device-google-oriole/90-oriole-wlan.conf
 +++ b/device/testing/device-google-oriole/90-oriole-wlan.conf
 @@ -6,3 +6,7 @@ unmanaged-devices=interface-name:p2p-dev-*;interface-name:aware_nmi*;interface-n
@@ -22,7 +22,7 @@ index 78c225456..7567dfddd 100644
 +# auf dem Handy unbegrenzt weiter versuchen
 +connection.autoconnect-retries=0
 diff --git a/device/testing/device-google-oriole/APKBUILD b/device/testing/device-google-oriole/APKBUILD
-index 5b078ac06..166a0f6ef 100644
+index 5b078ac06e..166a0f6efb 100644
 --- a/device/testing/device-google-oriole/APKBUILD
 +++ b/device/testing/device-google-oriole/APKBUILD
 @@ -2,7 +2,7 @@ maintainer="Ingo Reitz <9l@9lo.re>"

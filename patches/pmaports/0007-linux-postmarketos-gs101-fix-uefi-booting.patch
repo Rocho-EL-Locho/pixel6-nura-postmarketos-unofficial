@@ -1,7 +1,7 @@
 From cb4f122b0ae19bb92e7d1f75e1a65a18f4d16c64 Mon Sep 17 00:00:00 2001
 From: Lukas Timmermann <foss@timmermann.space>
 Date: Sun, 11 Oct 2026 00:00:00 +0000
-Subject: [PATCH 007/102] linux-postmarketos-gs101: fix uefi booting
+Subject: [PATCH 007/103] linux-postmarketos-gs101: fix uefi booting
 
 Change the build target to rely on make for installation and add a
 compressed efi image. To mount the root filesystem,
@@ -14,7 +14,7 @@ Signed-off-by: Lukas Timmermann <foss@timmermann.space>
  2 files changed, 13 insertions(+), 11 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index 808a77ddd..81317f7b4 100644
+index 808a77ddd7..81317f7b46 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -1,7 +1,7 @@
@@ -75,7 +75,7 @@ index 808a77ddd..81317f7b4 100644
 +8ea513182f82d1bdb21aceba93fe73e1045fb1d1e000e283697dbdfef7cb7c001a2fdff5ebd6c906122d349dc333a228d2e1b4eb04247b53b465ae80b20f1464  config-postmarketos-gs101.aarch64
  "
 diff --git a/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64 b/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
-index 4a1ee486d..8a0baf924 100644
+index 4a1ee486d4..8a0baf9247 100644
 --- a/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
 +++ b/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
 @@ -1924,7 +1924,7 @@ CONFIG_EFI_ESRT=y

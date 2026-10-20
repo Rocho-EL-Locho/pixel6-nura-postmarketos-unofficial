@@ -1,7 +1,7 @@
 From 148417587ff260851634689b69d7c3342506127f Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 00:00:00 +0000
-Subject: [PATCH 041/102] local: linux-postmarketos-gs101: Messhilfe pd-test
+Subject: [PATCH 041/103] local: linux-postmarketos-gs101: Messhilfe pd-test
  (Phase 5d.2, Vorab-Test 3), pkgrel 27
 
 ---
@@ -10,7 +10,7 @@ Subject: [PATCH 041/102] local: linux-postmarketos-gs101: Messhilfe pd-test
  2 files changed, 383 insertions(+), 6 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
-index cded315b3..b54af2a20 100644
+index cded315b31..b54af2a20d 100644
 --- a/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
 +++ b/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
 @@ -70,12 +70,12 @@ index 000000000..a6a3c38ce
@@ -461,7 +461,7 @@ index cded315b3..b54af2a20 100644
  new file mode 100644
  index 000000000..9ff3ee631
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index c8683c7b9..51fe4e099 100644
+index c8683c7b9a..51fe4e0993 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

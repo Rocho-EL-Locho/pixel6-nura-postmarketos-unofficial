@@ -1,7 +1,7 @@
 From db55d44bbfadc59d28313a26a75e031495609202 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 19 Oct 2026 00:00:00 +0000
-Subject: [PATCH 097/102] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20cs?=
+Subject: [PATCH 097/103] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20cs?=
  =?UTF-8?q?40l2x=20mit=20Force-Feedback-Ger=C3=A4t=20f=C3=BCr=20feedbackd?=
  =?UTF-8?q?=20(E.1),=20pkgrel=2081?=
 MIME-Version: 1.0
@@ -14,7 +14,7 @@ Content-Transfer-Encoding: 8bit
  2 files changed, 120 insertions(+), 9 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/0018-input-cs40l2x-haptics.patch b/device/testing/linux-postmarketos-gs101/0018-input-cs40l2x-haptics.patch
-index 09419b99c..34900c5a0 100644
+index 09419b99cd..34900c5a05 100644
 --- a/device/testing/linux-postmarketos-gs101/0018-input-cs40l2x-haptics.patch
 +++ b/device/testing/linux-postmarketos-gs101/0018-input-cs40l2x-haptics.patch
 @@ -4,10 +4,10 @@ Subject: [PATCH] Input: cs40l2x – Googles Haptik-Treiber CS40L25A (Pixel 6) (P
@@ -215,7 +215,7 @@ index 09419b99c..34900c5a0 100644
  +	unsigned int autosuspend_delay;
  +	struct completion hap_done;
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index 6e90fb307..72dbe157b 100644
+index 6e90fb3079..72dbe157bc 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

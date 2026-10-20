@@ -1,7 +1,7 @@
 From a6072e5065912eabe92a69c5c6f959b8dbf9c754 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 049/102] local: linux-postmarketos-gs101: Root-Port ohne
+Subject: [PATCH 049/103] local: linux-postmarketos-gs101: Root-Port ohne
  Runtime-PM (C.2), pkgrel 46
 
 ---
@@ -10,7 +10,7 @@ Subject: [PATCH 049/102] local: linux-postmarketos-gs101: Root-Port ohne
  2 files changed, 17 insertions(+), 4 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch b/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch
-index 624d43266..e166bed14 100644
+index 624d43266c..e166bed14b 100644
 --- a/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch
 +++ b/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch
 @@ -973,10 +973,10 @@ index 000000000..6d67e0c11
@@ -55,7 +55,7 @@ index 624d43266..e166bed14 100644
  +	guard(mutex)(&gs101_pcie_pm_lock);
  +	gs101_pcie_inst = p;
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index f345a1230..e578d266c 100644
+index f345a12305..e578d266cc 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

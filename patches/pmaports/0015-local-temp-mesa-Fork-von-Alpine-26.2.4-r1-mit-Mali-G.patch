@@ -1,7 +1,7 @@
 From dc65b6fa16466c95df5e9b2ad7aa7edc7fee68ad Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 12 Oct 2026 00:00:00 +0000
-Subject: [PATCH 015/102] =?UTF-8?q?local:=20temp/mesa:=20Fork=20von=20Alpi?=
+Subject: [PATCH 015/103] =?UTF-8?q?local:=20temp/mesa:=20Fork=20von=20Alpi?=
  =?UTF-8?q?ne=2026.2.4-r1=20mit=20Mali-G78=20(gs101)=20f=C3=BCr=20panfrost?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -22,7 +22,7 @@ Content-Transfer-Encoding: 8bit
 
 diff --git a/temp/mesa/23575.patch b/temp/mesa/23575.patch
 new file mode 100644
-index 000000000..d3b2fa0b8
+index 0000000000..d3b2fa0b8f
 --- /dev/null
 +++ b/temp/mesa/23575.patch
 @@ -0,0 +1,41 @@
@@ -69,7 +69,7 @@ index 000000000..d3b2fa0b8
 +
 diff --git a/temp/mesa/9001-panfrost-mali-g78-gs101.patch b/temp/mesa/9001-panfrost-mali-g78-gs101.patch
 new file mode 100644
-index 000000000..86b207e7a
+index 0000000000..86b207e7aa
 --- /dev/null
 +++ b/temp/mesa/9001-panfrost-mali-g78-gs101.patch
 @@ -0,0 +1,45 @@
@@ -120,7 +120,7 @@ index 000000000..86b207e7a
 + 
 diff --git a/temp/mesa/APKBUILD b/temp/mesa/APKBUILD
 new file mode 100644
-index 000000000..d2d320297
+index 0000000000..d2d320297d
 --- /dev/null
 +++ b/temp/mesa/APKBUILD
 @@ -0,0 +1,436 @@
@@ -562,7 +562,7 @@ index 000000000..d2d320297
 +"
 diff --git a/temp/mesa/llvm23.patch b/temp/mesa/llvm23.patch
 new file mode 100644
-index 000000000..aab79935c
+index 0000000000..aab79935c1
 --- /dev/null
 +++ b/temp/mesa/llvm23.patch
 @@ -0,0 +1,36 @@
@@ -604,7 +604,7 @@ index 000000000..aab79935c
 +
 diff --git a/temp/mesa/riscv64-tls.patch b/temp/mesa/riscv64-tls.patch
 new file mode 100644
-index 000000000..55932a3f4
+index 0000000000..55932a3f45
 --- /dev/null
 +++ b/temp/mesa/riscv64-tls.patch
 @@ -0,0 +1,15 @@

@@ -1,7 +1,7 @@
 From c170cbbd36b6bae73a07fce39afbc76216154729 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Fri, 16 Oct 2026 00:00:00 +0000
-Subject: [PATCH 077/102] local: device-google-oriole: gs101_drm.pd_keep=1
+Subject: [PATCH 077/103] local: device-google-oriole: gs101_drm.pd_keep=1
  (S.1, Display an nach s2idle), pkgrel 14
 
 ---
@@ -10,7 +10,7 @@ Subject: [PATCH 077/102] local: device-google-oriole: gs101_drm.pd_keep=1
  2 files changed, 5 insertions(+), 2 deletions(-)
 
 diff --git a/device/testing/device-google-oriole/APKBUILD b/device/testing/device-google-oriole/APKBUILD
-index 73fe86e23..539cc1d3a 100644
+index 73fe86e232..539cc1d3a3 100644
 --- a/device/testing/device-google-oriole/APKBUILD
 +++ b/device/testing/device-google-oriole/APKBUILD
 @@ -2,7 +2,7 @@ maintainer="Ingo Reitz <9l@9lo.re>"
@@ -32,7 +32,7 @@ index 73fe86e23..539cc1d3a 100644
  cdfa963f52c21dc4defbce6186b1a5444a825b546226596450d25325e64d84586603b0ac800567cfef29559345eff08cf21679c35cd8acfcd23575de7ab5b9f8  phoc.ini
  72b86434432b8107594d88ccb24fa22a53233ef81d25983f267f506c646f27d2ae6c0f7f52110395d8775da1e890ef1dcc6d75642e9b9b0b713a785f3b36eb27  90_google-oriole.gschema.override
 diff --git a/device/testing/device-google-oriole/kernel-cmdline.conf b/device/testing/device-google-oriole/kernel-cmdline.conf
-index d3b6315b2..fd4a5fe80 100644
+index d3b6315b2b..fd4a5fe80f 100644
 --- a/device/testing/device-google-oriole/kernel-cmdline.conf
 +++ b/device/testing/device-google-oriole/kernel-cmdline.conf
 @@ -4,3 +4,6 @@

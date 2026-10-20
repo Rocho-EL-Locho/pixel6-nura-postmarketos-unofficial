@@ -1,7 +1,7 @@
 From a1f6b14eeae3072401bbd37e397fe0ceef0cf25a Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 062/102] local: Bluetooth Review C.3 (hci_bcm/btbcm), Firmware
+Subject: [PATCH 062/103] local: Bluetooth Review C.3 (hci_bcm/btbcm), Firmware
  BCM4389C1.google,gs101-oriole.hcd; linux-postmarketos-gs101 pkgrel 54,
  firmware-google-oriole-bt pkgrel 1
 
@@ -13,7 +13,7 @@ Subject: [PATCH 062/102] local: Bluetooth Review C.3 (hci_bcm/btbcm), Firmware
  4 files changed, 114 insertions(+), 59 deletions(-)
 
 diff --git a/device/testing/firmware-google-oriole-bt/APKBUILD b/device/testing/firmware-google-oriole-bt/APKBUILD
-index 807b6e1b1..d3a9f834b 100644
+index 807b6e1b18..d3a9f834b7 100644
 --- a/device/testing/firmware-google-oriole-bt/APKBUILD
 +++ b/device/testing/firmware-google-oriole-bt/APKBUILD
 @@ -2,7 +2,7 @@
@@ -39,7 +39,7 @@ index 807b6e1b1..d3a9f834b 100644
  sha512sums="
  8bb72ee413b621ed041f505f8426968a9052d91853d76bc810cab804ff7c97c61ae3ae0af7e99a8449c003b6811f3fd99dd7ded1e57f622c0456ad7954e15905  BCM.hcd
 diff --git a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
-index dd3cd2885..682c4a5e2 100644
+index dd3cd28859..682c4a5e2a 100644
 --- a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 +++ b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 @@ -36,7 +36,7 @@ index 6df720304..07b820a39 100644
@@ -79,7 +79,7 @@ index dd3cd2885..682c4a5e2 100644
  +				assigned-clock-rates = <196608000>;
  +
 diff --git a/device/testing/linux-postmarketos-gs101/0012-bluetooth-bcm4389.patch b/device/testing/linux-postmarketos-gs101/0012-bluetooth-bcm4389.patch
-index e364b8ebb..0125e3d0e 100644
+index e364b8ebb3..0125e3d0ec 100644
 --- a/device/testing/linux-postmarketos-gs101/0012-bluetooth-bcm4389.patch
 +++ b/device/testing/linux-postmarketos-gs101/0012-bluetooth-bcm4389.patch
 @@ -4,7 +4,7 @@ Subject: [PATCH] Bluetooth: hci_bcm/btbcm: BCM4389C1 (Pixel 6) – Fast Download
@@ -341,7 +341,7 @@ index e364b8ebb..0125e3d0e 100644
   	{ .compatible = "brcm,bcm43540-bt", .data = &bcm4354_device_data },
   	{ .compatible = "brcm,bcm4335a0" },
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index 152e790a6..fc6de5d67 100644
+index 152e790a6c..fc6de5d678 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

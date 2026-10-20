@@ -1,7 +1,7 @@
 From 32773d86942c1e8037894a02254c6ffcde2978dd Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 00:00:00 +0000
-Subject: [PATCH 023/102] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20si?=
+Subject: [PATCH 023/103] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20si?=
  =?UTF-8?q?mpledrm=20Cache-Clean=20beim=20Anheften=20(64-Byte-L=C3=BCcken)?=
  =?UTF-8?q?,=20pkgrel=208?=
 MIME-Version: 1.0
@@ -14,7 +14,7 @@ Content-Transfer-Encoding: 8bit
  2 files changed, 51 insertions(+), 10 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/0002-drm-sysfb-cache-sync.patch b/device/testing/linux-postmarketos-gs101/0002-drm-sysfb-cache-sync.patch
-index f5f341110..be8d29dcb 100644
+index f5f3411100..be8d29dcb6 100644
 --- a/device/testing/linux-postmarketos-gs101/0002-drm-sysfb-cache-sync.patch
 +++ b/device/testing/linux-postmarketos-gs101/0002-drm-sysfb-cache-sync.patch
 @@ -1,10 +1,10 @@
@@ -113,7 +113,7 @@ index f5f341110..be8d29dcb 100644
   	dev = &sysfb->dev;
   
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index b9ae118b5..86315b8a5 100644
+index b9ae118b5f..86315b8a50 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

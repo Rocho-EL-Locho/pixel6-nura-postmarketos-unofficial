@@ -1,7 +1,7 @@
 From 469f4e60e73e0809f8286536ef3c7cff8853e63d Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 18 Oct 2026 00:00:00 +0000
-Subject: [PATCH 095/102] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20Ha?=
+Subject: [PATCH 095/103] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20Ha?=
  =?UTF-8?q?ptik=20CS40L25A=20=E2=80=93=20Googles=20cs40l2x=20(Patch=200018?=
  =?UTF-8?q?)=20+=20DT=20an=20hsi2c=5F8=20(E.1),=20pkgrel=2079?=
 MIME-Version: 1.0
@@ -17,7 +17,7 @@ Content-Transfer-Encoding: 8bit
  create mode 100644 device/testing/linux-postmarketos-gs101/0018-input-cs40l2x-haptics.patch
 
 diff --git a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
-index d335df625..d133ca0ec 100644
+index d335df6254..d133ca0ec4 100644
 --- a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 +++ b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 @@ -36,7 +36,7 @@ index 6df720304..07b820a39 100644
@@ -154,7 +154,7 @@ index d335df625..d133ca0ec 100644
   
 diff --git a/device/testing/linux-postmarketos-gs101/0018-input-cs40l2x-haptics.patch b/device/testing/linux-postmarketos-gs101/0018-input-cs40l2x-haptics.patch
 new file mode 100644
-index 000000000..09419b99c
+index 0000000000..09419b99cd
 --- /dev/null
 +++ b/device/testing/linux-postmarketos-gs101/0018-input-cs40l2x-haptics.patch
 @@ -0,0 +1,14889 @@
@@ -15048,7 +15048,7 @@ index 000000000..09419b99c
 ++
 ++#endif /* __CS40L2X_H */
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index d02f0fe25..0bad8b424 100644
+index d02f0fe25d..0bad8b424a 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@
@@ -15095,7 +15095,7 @@ index d02f0fe25..0bad8b424 100644
  97070e695c0f567ae8619a2902e62ec3d035e5b8676e5fae26f561f3d822d29cfce1553dea33cafd770e7699af8a86a3f4e63bea30d4ef57519b583b9dc84bf8  bcmdhd-oriole.diff
  "
 diff --git a/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64 b/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
-index 678c9d175..6e2c6f9c9 100644
+index 678c9d1755..6e2c6f9c91 100644
 --- a/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
 +++ b/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
 @@ -2633,6 +2633,7 @@ CONFIG_INPUT_MISC=y

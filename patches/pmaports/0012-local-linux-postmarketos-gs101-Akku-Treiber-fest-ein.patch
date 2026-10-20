@@ -1,7 +1,7 @@
 From a3cb3e12466d2281e349370f43ddae89abe78852 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 12 Oct 2026 00:00:00 +0000
-Subject: [PATCH 012/102] local: linux-postmarketos-gs101: Akku-Treiber fest
+Subject: [PATCH 012/103] local: linux-postmarketos-gs101: Akku-Treiber fest
  einbauen (MAX17042/MAX77759-FG, MAX77759-Lader, TCPCI-Maxim)
 
 ---
@@ -10,7 +10,7 @@ Subject: [PATCH 012/102] local: linux-postmarketos-gs101: Akku-Treiber fest
  2 files changed, 5 insertions(+), 4 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index 351436289..53f39eed3 100644
+index 3514362899..53f39eed37 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@
@@ -30,7 +30,7 @@ index 351436289..53f39eed3 100644
 +eb1e99fb141425132919ec9f67d0be209bd30151e19471b6e89db8aaadd0800e910aadc8b27994004aba20ae088d0f5cfeaad0cf5a08d4f49637be9925bf1c0d  config-postmarketos-gs101.aarch64
  "
 diff --git a/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64 b/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
-index d3b826f38..2971f6281 100644
+index d3b826f382..2971f62819 100644
 --- a/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
 +++ b/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
 @@ -3173,8 +3173,9 @@ CONFIG_BATTERY_BQ27XXX_I2C=y

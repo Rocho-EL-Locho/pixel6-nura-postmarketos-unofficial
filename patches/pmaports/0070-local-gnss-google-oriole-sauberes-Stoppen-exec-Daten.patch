@@ -1,7 +1,7 @@
 From beb8fa19a323e8e696235326311e106440a7383a Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Thu, 15 Oct 2026 00:00:00 +0000
-Subject: [PATCH 070/102] local: gnss-google-oriole: sauberes Stoppen (exec),
+Subject: [PATCH 070/103] local: gnss-google-oriole: sauberes Stoppen (exec),
  Daten 0700, LTO per HTTPS, Pause bei Startfehlern, pkgrel 2
 
 ---
@@ -14,7 +14,7 @@ Subject: [PATCH 070/102] local: gnss-google-oriole: sauberes Stoppen (exec),
  6 files changed, 38 insertions(+), 19 deletions(-)
 
 diff --git a/device/testing/gnss-google-oriole/APKBUILD b/device/testing/gnss-google-oriole/APKBUILD
-index b5c8a0a77..d988a27b9 100644
+index b5c8a0a778..d988a27b9e 100644
 --- a/device/testing/gnss-google-oriole/APKBUILD
 +++ b/device/testing/gnss-google-oriole/APKBUILD
 @@ -4,12 +4,12 @@
@@ -53,7 +53,7 @@ index b5c8a0a77..d988a27b9 100644
 +97865309d92cd19eca64dfdbeba9c78afc1b6d602fe1fe2b1dc1a8e4426d9d47effe4a6b7b3ff0fcf9ec6fa03e4934563a5106159cc2bc634efa853125ffc7b2  gnss-oriole.tmpfiles
  "
 diff --git a/device/testing/gnss-google-oriole/gnss-oriole-kette b/device/testing/gnss-google-oriole/gnss-oriole-kette
-index 8979e7051..8688404b5 100755
+index 8979e7051b..8688404b57 100755
 --- a/device/testing/gnss-google-oriole/gnss-oriole-kette
 +++ b/device/testing/gnss-google-oriole/gnss-oriole-kette
 @@ -9,7 +9,9 @@ R=$1 D=$2 B=$3 XML=$4 POS=$5
@@ -68,7 +68,7 @@ index 8979e7051..8688404b5 100755
  BRIDGE=
  
 diff --git a/device/testing/gnss-google-oriole/gnss-oriole-lto b/device/testing/gnss-google-oriole/gnss-oriole-lto
-index 7c93ea083..4c04c382f 100755
+index 7c93ea083d..4c04c382fe 100755
 --- a/device/testing/gnss-google-oriole/gnss-oriole-lto
 +++ b/device/testing/gnss-google-oriole/gnss-oriole-lto
 @@ -1,14 +1,26 @@
@@ -106,7 +106,7 @@ index 7c93ea083..4c04c382f 100755
 +mv "$D/lto2.dat.neu" "$D/lto2.dat"
  echo "gnss-oriole-lto: lto2.dat aktualisiert ($GR Byte)"
 diff --git a/device/testing/gnss-google-oriole/gnss-oriole-start b/device/testing/gnss-google-oriole/gnss-oriole-start
-index 006859368..7ed70ac17 100755
+index 0068593683..7ed70ac174 100755
 --- a/device/testing/gnss-google-oriole/gnss-oriole-start
 +++ b/device/testing/gnss-google-oriole/gnss-oriole-start
 @@ -10,8 +10,11 @@ XML=/vendor/etc/gnss/gps.xml
@@ -131,14 +131,14 @@ index 006859368..7ed70ac17 100755
  [ $RC = 0 ] && exit 1
  exit $RC
 diff --git a/device/testing/gnss-google-oriole/gnss-oriole.tmpfiles b/device/testing/gnss-google-oriole/gnss-oriole.tmpfiles
-index c39ac91e7..02837b1b7 100644
+index c39ac91e7d..02837b1b77 100644
 --- a/device/testing/gnss-google-oriole/gnss-oriole.tmpfiles
 +++ b/device/testing/gnss-google-oriole/gnss-oriole.tmpfiles
 @@ -1 +1 @@
 -d /var/lib/gnss-oriole 0755 root root -
 +d /var/lib/gnss-oriole 0700 root root -
 diff --git a/device/testing/gnss-google-oriole/logdw_empfaenger.py b/device/testing/gnss-google-oriole/logdw_empfaenger.py
-index 9b46276ae..d150ef874 100755
+index 9b46276aed..d150ef8749 100755
 --- a/device/testing/gnss-google-oriole/logdw_empfaenger.py
 +++ b/device/testing/gnss-google-oriole/logdw_empfaenger.py
 @@ -75,7 +75,8 @@ class PositionsSpeicher:

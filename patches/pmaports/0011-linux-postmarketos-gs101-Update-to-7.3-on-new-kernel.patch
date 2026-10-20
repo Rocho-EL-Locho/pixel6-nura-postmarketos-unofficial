@@ -1,7 +1,7 @@
 From d5163060067eee4719209ce6aba494d6b2f16eb1 Mon Sep 17 00:00:00 2001
 From: Lukas Timmermann <foss@timmermann.space>
 Date: Sun, 11 Oct 2026 00:00:00 +0000
-Subject: [PATCH 011/102] linux-postmarketos-gs101: Update to 7.3 on new kernel
+Subject: [PATCH 011/103] linux-postmarketos-gs101: Update to 7.3 on new kernel
  repo
 
 The old github kernel repo got archived a while ago and wasn't updated.
@@ -13,7 +13,7 @@ Signed-off-by: Lukas Timmermann <foss@timmermann.space>
  1 file changed, 6 insertions(+), 5 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index 8fba58d05..351436289 100644
+index 8fba58d054..3514362899 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -1,8 +1,8 @@

@@ -1,7 +1,7 @@
 From ee294ce0c338cc66c2f8fa6e121cdea1988e57b5 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 048/102] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20bc?=
+Subject: [PATCH 048/103] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20bc?=
  =?UTF-8?q?mdhd-Kompatibilit=C3=A4tsschicht=20in=20pcie-gs101,=20DT-Knoten?=
  =?UTF-8?q?=20wlan=20(C.2),=20pkgrel=2045?=
 MIME-Version: 1.0
@@ -15,7 +15,7 @@ Content-Transfer-Encoding: 8bit
  3 files changed, 741 insertions(+), 65 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
-index 39b51722b..fefd17642 100644
+index 39b51722bd..fefd176428 100644
 --- a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 +++ b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 @@ -36,10 +36,10 @@ index 6df720304..07b820a39 100644
@@ -78,7 +78,7 @@ index 39b51722b..fefd17642 100644
   };
   
 diff --git a/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch b/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch
-index 008bb1b74..624d43266 100644
+index 008bb1b74d..624d43266c 100644
 --- a/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch
 +++ b/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch
 @@ -17,10 +17,10 @@ index 000000000..99564b5fa
@@ -1044,7 +1044,7 @@ index 008bb1b74..624d43266 100644
 ++};
  +#endif
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index 6cc3ff842..f345a1230 100644
+index 6cc3ff842a..f345a12305 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

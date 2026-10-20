@@ -1,7 +1,7 @@
 From 178c39ed14c3ecc5f7c2626d89253d4f488681a3 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 12 Oct 2026 00:00:00 +0000
-Subject: [PATCH 005/102] local: device-google-oriole: Stevia-Autoskalierung
+Subject: [PATCH 005/103] local: device-google-oriole: Stevia-Autoskalierung
  aus (gschema-Override)
 
 Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
@@ -14,7 +14,7 @@ Claude-Session: (entfernt)
 
 diff --git a/device/testing/device-google-oriole/90_google-oriole.gschema.override b/device/testing/device-google-oriole/90_google-oriole.gschema.override
 new file mode 100644
-index 000000000..5de1d1f55
+index 0000000000..5de1d1f552
 --- /dev/null
 +++ b/device/testing/device-google-oriole/90_google-oriole.gschema.override
 @@ -0,0 +1,4 @@
@@ -23,7 +23,7 @@ index 000000000..5de1d1f55
 +[mobi.phosh.osk]
 +scaling=[]
 diff --git a/device/testing/device-google-oriole/APKBUILD b/device/testing/device-google-oriole/APKBUILD
-index 5c8191cc2..0bbb8cfae 100644
+index 5c8191cc2a..0bbb8cfae7 100644
 --- a/device/testing/device-google-oriole/APKBUILD
 +++ b/device/testing/device-google-oriole/APKBUILD
 @@ -2,7 +2,7 @@ maintainer="Ingo Reitz <9l@9lo.re>"

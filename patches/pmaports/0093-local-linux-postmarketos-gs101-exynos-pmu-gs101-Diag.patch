@@ -1,7 +1,7 @@
 From 343007dde38b7aa00d3f4195eff0abfea9b00364 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 18 Oct 2026 00:00:00 +0000
-Subject: [PATCH 093/102] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20ex?=
+Subject: [PATCH 093/103] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20ex?=
  =?UTF-8?q?ynos-pmu=20gs101=20=E2=80=93=20Diagnosez=C3=A4hler=20f=C3=BCr?=
  =?UTF-8?q?=20CPD/SICD=20im=20s2idle=20(S.2.2),=20pkgrel=2078?=
 MIME-Version: 1.0
@@ -14,7 +14,7 @@ Content-Transfer-Encoding: 8bit
  2 files changed, 24 insertions(+), 8 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/0014-soc-exynos-pmu-s2idle.patch b/device/testing/linux-postmarketos-gs101/0014-soc-exynos-pmu-s2idle.patch
-index d51cd7131..15f8bf582 100644
+index d51cd7131e..15f8bf582e 100644
 --- a/device/testing/linux-postmarketos-gs101/0014-soc-exynos-pmu-s2idle.patch
 +++ b/device/testing/linux-postmarketos-gs101/0014-soc-exynos-pmu-s2idle.patch
 @@ -4,7 +4,7 @@ Subject: [PATCH] soc: samsung: exynos-pmu: CPU_INFORM/Weck-Freigabe auch im s2id
@@ -110,7 +110,7 @@ index d51cd7131..15f8bf582 100644
   	raw_spin_lock(&pmu_context->cpupm_lock);
   	pmu_context->sys_insuspend = false;
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index e9827c318..d02f0fe25 100644
+index e9827c3182..d02f0fe25d 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

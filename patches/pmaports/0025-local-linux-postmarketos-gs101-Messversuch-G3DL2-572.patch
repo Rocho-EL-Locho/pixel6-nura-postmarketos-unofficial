@@ -1,7 +1,7 @@
 From 4a83e1157e7ccada2539b204e493e80c28b2d9c5 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 00:00:00 +0000
-Subject: [PATCH 025/102] local: linux-postmarketos-gs101: Messversuch G3DL2
+Subject: [PATCH 025/103] local: linux-postmarketos-gs101: Messversuch G3DL2
  572 MHz + MIF 1716 MHz, pkgrel 10
 
 ---
@@ -10,7 +10,7 @@ Subject: [PATCH 025/102] local: linux-postmarketos-gs101: Messversuch G3DL2
  2 files changed, 11 insertions(+), 8 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/0003-dts-gs101-gpu-acpm-takt.patch b/device/testing/linux-postmarketos-gs101/0003-dts-gs101-gpu-acpm-takt.patch
-index aefaaab64..6aa8400df 100644
+index aefaaab64e..6aa8400df6 100644
 --- a/device/testing/linux-postmarketos-gs101/0003-dts-gs101-gpu-acpm-takt.patch
 +++ b/device/testing/linux-postmarketos-gs101/0003-dts-gs101-gpu-acpm-takt.patch
 @@ -1,13 +1,13 @@
@@ -46,7 +46,7 @@ index aefaaab64..6aa8400df 100644
   			interrupts = <GIC_SPI 420 IRQ_TYPE_LEVEL_HIGH 0>,
   				     <GIC_SPI 421 IRQ_TYPE_LEVEL_HIGH 0>,
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index a7ee17c0a..b326c2e88 100644
+index a7ee17c0a1..b326c2e884 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

@@ -1,7 +1,7 @@
 From a818c22a43e67f3ff5e15be28bb65d7e77dd6a31 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 061/102] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20Bl?=
+Subject: [PATCH 061/103] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20Bl?=
  =?UTF-8?q?uetooth=203=20Mbaud,=20USI1-UART-Takt=20196,608=20MHz;=20Patchk?=
  =?UTF-8?q?=C3=B6pfe=20mit=20neuer=20Adresse=20(C.3),=20pkgrel=2053?=
 MIME-Version: 1.0
@@ -20,7 +20,7 @@ Content-Transfer-Encoding: 8bit
  8 files changed, 21 insertions(+), 21 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
-index 46334d6e4..e46de28f1 100644
+index 46334d6e45..e46de28f1d 100644
 --- a/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
 +++ b/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
 @@ -1,4 +1,4 @@
@@ -30,7 +30,7 @@ index 46334d6e4..e46de28f1 100644
  
  Lokal für das Pixel 6, nicht für upstream.
 diff --git a/device/testing/linux-postmarketos-gs101/0007-drm-panel-samsung-s6e3fc3.patch b/device/testing/linux-postmarketos-gs101/0007-drm-panel-samsung-s6e3fc3.patch
-index 72aaea4b1..bbd25b464 100644
+index 72aaea4b17..bbd25b4648 100644
 --- a/device/testing/linux-postmarketos-gs101/0007-drm-panel-samsung-s6e3fc3.patch
 +++ b/device/testing/linux-postmarketos-gs101/0007-drm-panel-samsung-s6e3fc3.patch
 @@ -1,4 +1,4 @@
@@ -40,7 +40,7 @@ index 72aaea4b1..bbd25b464 100644
  
  Lokal für das Pixel 6, nicht für upstream.
 diff --git a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
-index aa9843fef..dd3cd2885 100644
+index aa9843fef5..dd3cd28859 100644
 --- a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 +++ b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 @@ -1,4 +1,4 @@
@@ -91,7 +91,7 @@ index aa9843fef..dd3cd2885 100644
  +				status = "disabled";
  +			};
 diff --git a/device/testing/linux-postmarketos-gs101/0009-pmdomain-gs101.patch b/device/testing/linux-postmarketos-gs101/0009-pmdomain-gs101.patch
-index 35cf1e122..245f56764 100644
+index 35cf1e1225..245f567648 100644
 --- a/device/testing/linux-postmarketos-gs101/0009-pmdomain-gs101.patch
 +++ b/device/testing/linux-postmarketos-gs101/0009-pmdomain-gs101.patch
 @@ -1,4 +1,4 @@
@@ -101,7 +101,7 @@ index 35cf1e122..245f56764 100644
  
  Lokal für das Pixel 6, nicht für upstream.
 diff --git a/device/testing/linux-postmarketos-gs101/0010-clk-gs101-cmu-dpu-pm.patch b/device/testing/linux-postmarketos-gs101/0010-clk-gs101-cmu-dpu-pm.patch
-index 09c739729..e7c1f67d9 100644
+index 09c7397295..e7c1f67d99 100644
 --- a/device/testing/linux-postmarketos-gs101/0010-clk-gs101-cmu-dpu-pm.patch
 +++ b/device/testing/linux-postmarketos-gs101/0010-clk-gs101-cmu-dpu-pm.patch
 @@ -1,4 +1,4 @@
@@ -111,7 +111,7 @@ index 09c739729..e7c1f67d9 100644
  
  Lokal für das Pixel 6, nicht für upstream.
 diff --git a/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch b/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch
-index 7c4174145..51048efc2 100644
+index 7c4174145d..51048efc20 100644
 --- a/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch
 +++ b/device/testing/linux-postmarketos-gs101/0011-pci-gs101.patch
 @@ -1,4 +1,4 @@
@@ -121,7 +121,7 @@ index 7c4174145..51048efc2 100644
  
  Lokal für das Pixel 6, nicht für upstream.
 diff --git a/device/testing/linux-postmarketos-gs101/0012-bluetooth-bcm4389.patch b/device/testing/linux-postmarketos-gs101/0012-bluetooth-bcm4389.patch
-index 67086ce8e..e364b8ebb 100644
+index 67086ce8e6..e364b8ebb3 100644
 --- a/device/testing/linux-postmarketos-gs101/0012-bluetooth-bcm4389.patch
 +++ b/device/testing/linux-postmarketos-gs101/0012-bluetooth-bcm4389.patch
 @@ -1,4 +1,4 @@
@@ -131,7 +131,7 @@ index 67086ce8e..e364b8ebb 100644
  
  Lokal für das Pixel 6, nicht für upstream.
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index 51c648bf8..152e790a6 100644
+index 51c648bf8b..152e790a6c 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

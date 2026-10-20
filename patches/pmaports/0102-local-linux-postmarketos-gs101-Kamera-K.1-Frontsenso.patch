@@ -1,7 +1,7 @@
 From ed2bde495dc4a8735b56a7cf1840724ce8f9a5d3 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 19 Oct 2026 00:00:00 +0000
-Subject: [PATCH 102/102] local: linux-postmarketos-gs101: Kamera K.1
+Subject: [PATCH 102/103] local: linux-postmarketos-gs101: Kamera K.1
  Frontsensor IMX355 (Patches 0022-0032), pkgrel 110
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -42,7 +42,7 @@ MCLK physisch / Sensor-Timing.
 
 diff --git a/device/testing/linux-postmarketos-gs101/0022-dts-gs101-camera-imx355.patch b/device/testing/linux-postmarketos-gs101/0022-dts-gs101-camera-imx355.patch
 new file mode 100644
-index 000000000..2a8a4d185
+index 0000000000..2a8a4d1853
 --- /dev/null
 +++ b/device/testing/linux-postmarketos-gs101/0022-dts-gs101-camera-imx355.patch
 @@ -0,0 +1,127 @@
@@ -175,7 +175,7 @@ index 000000000..2a8a4d185
 +
 diff --git a/device/testing/linux-postmarketos-gs101/0023-gpio-s2mpg11-camera-pmic.patch b/device/testing/linux-postmarketos-gs101/0023-gpio-s2mpg11-camera-pmic.patch
 new file mode 100644
-index 000000000..5157653c8
+index 0000000000..5157653c89
 --- /dev/null
 +++ b/device/testing/linux-postmarketos-gs101/0023-gpio-s2mpg11-camera-pmic.patch
 @@ -0,0 +1,191 @@
@@ -372,7 +372,7 @@ index 000000000..5157653c8
 +
 diff --git a/device/testing/linux-postmarketos-gs101/0024-imx355-24576-mclk.patch b/device/testing/linux-postmarketos-gs101/0024-imx355-24576-mclk.patch
 new file mode 100644
-index 000000000..b8ea372f0
+index 0000000000..b8ea372f0d
 --- /dev/null
 +++ b/device/testing/linux-postmarketos-gs101/0024-imx355-24576-mclk.patch
 @@ -0,0 +1,66 @@
@@ -444,7 +444,7 @@ index 000000000..b8ea372f0
 +
 diff --git a/device/testing/linux-postmarketos-gs101/0025-slg51000-powerup-seq.patch b/device/testing/linux-postmarketos-gs101/0025-slg51000-powerup-seq.patch
 new file mode 100644
-index 000000000..709b27d3b
+index 0000000000..709b27d3bc
 --- /dev/null
 +++ b/device/testing/linux-postmarketos-gs101/0025-slg51000-powerup-seq.patch
 @@ -0,0 +1,114 @@
@@ -564,7 +564,7 @@ index 000000000..709b27d3b
 +
 diff --git a/device/testing/linux-postmarketos-gs101/0026-imx355-powerup-order.patch b/device/testing/linux-postmarketos-gs101/0026-imx355-powerup-order.patch
 new file mode 100644
-index 000000000..6b97625d0
+index 0000000000..6b97625d04
 --- /dev/null
 +++ b/device/testing/linux-postmarketos-gs101/0026-imx355-powerup-order.patch
 @@ -0,0 +1,66 @@
@@ -636,7 +636,7 @@ index 000000000..6b97625d0
 +
 diff --git a/device/testing/linux-postmarketos-gs101/0027-imx355-mclk-pinctrl.patch b/device/testing/linux-postmarketos-gs101/0027-imx355-mclk-pinctrl.patch
 new file mode 100644
-index 000000000..6977d91ab
+index 0000000000..6977d91ab5
 --- /dev/null
 +++ b/device/testing/linux-postmarketos-gs101/0027-imx355-mclk-pinctrl.patch
 @@ -0,0 +1,55 @@
@@ -697,7 +697,7 @@ index 000000000..6977d91ab
 +
 diff --git a/device/testing/linux-postmarketos-gs101/0028-imx355-mclk-hsi2c-mux.patch b/device/testing/linux-postmarketos-gs101/0028-imx355-mclk-hsi2c-mux.patch
 new file mode 100644
-index 000000000..a0cb14037
+index 0000000000..a0cb14037c
 --- /dev/null
 +++ b/device/testing/linux-postmarketos-gs101/0028-imx355-mclk-hsi2c-mux.patch
 @@ -0,0 +1,47 @@
@@ -750,7 +750,7 @@ index 000000000..a0cb14037
 +
 diff --git a/device/testing/linux-postmarketos-gs101/0029-clk-gs101-cis-clk1-dftmux-on.patch b/device/testing/linux-postmarketos-gs101/0029-clk-gs101-cis-clk1-dftmux-on.patch
 new file mode 100644
-index 000000000..b900f8613
+index 0000000000..b900f8613e
 --- /dev/null
 +++ b/device/testing/linux-postmarketos-gs101/0029-clk-gs101-cis-clk1-dftmux-on.patch
 @@ -0,0 +1,77 @@
@@ -833,7 +833,7 @@ index 000000000..b900f8613
 +
 diff --git a/device/testing/linux-postmarketos-gs101/0030-imx355-dvdd-ldo-dummy.patch b/device/testing/linux-postmarketos-gs101/0030-imx355-dvdd-ldo-dummy.patch
 new file mode 100644
-index 000000000..4273748b8
+index 0000000000..4273748b8e
 --- /dev/null
 +++ b/device/testing/linux-postmarketos-gs101/0030-imx355-dvdd-ldo-dummy.patch
 @@ -0,0 +1,75 @@
@@ -914,7 +914,7 @@ index 000000000..4273748b8
 +
 diff --git a/device/testing/linux-postmarketos-gs101/0031-slg51000-autoload-of-match.patch b/device/testing/linux-postmarketos-gs101/0031-slg51000-autoload-of-match.patch
 new file mode 100644
-index 000000000..cf6ecab8e
+index 0000000000..cf6ecab8e5
 --- /dev/null
 +++ b/device/testing/linux-postmarketos-gs101/0031-slg51000-autoload-of-match.patch
 @@ -0,0 +1,40 @@
@@ -960,7 +960,7 @@ index 000000000..cf6ecab8e
 +
 diff --git a/device/testing/linux-postmarketos-gs101/0032-imx355-dvdd-ldo7.patch b/device/testing/linux-postmarketos-gs101/0032-imx355-dvdd-ldo7.patch
 new file mode 100644
-index 000000000..30028404a
+index 0000000000..30028404ac
 --- /dev/null
 +++ b/device/testing/linux-postmarketos-gs101/0032-imx355-dvdd-ldo7.patch
 @@ -0,0 +1,58 @@
@@ -1023,7 +1023,7 @@ index 000000000..30028404a
 +2.56.0
 +
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index be38cdf01..49f66c108 100644
+index be38cdf01a..49f66c1089 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@
@@ -1081,7 +1081,7 @@ index be38cdf01..49f66c108 100644
  97070e695c0f567ae8619a2902e62ec3d035e5b8676e5fae26f561f3d822d29cfce1553dea33cafd770e7699af8a86a3f4e63bea30d4ef57519b583b9dc84bf8  bcmdhd-oriole.diff
  "
 diff --git a/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64 b/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
-index 72a3a5b8f..6481bd875 100644
+index 72a3a5b8f2..6481bd875c 100644
 --- a/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
 +++ b/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
 @@ -1868,6 +1868,8 @@ CONFIG_GENERIC_CPU_AUTOPROBE=y

@@ -1,7 +1,7 @@
 From dc4910431db15e75312c2b5409846c0544851a80 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 051/102] local: firmware-google-oriole-wlan:
+Subject: [PATCH 051/103] local: firmware-google-oriole-wlan:
  BCM4389-Firmware/NVRAM/CLM aus Stock (privat, C.2)
 
 ---
@@ -21,7 +21,7 @@ Subject: [PATCH 051/102] local: firmware-google-oriole-wlan:
 
 diff --git a/device/testing/firmware-google-oriole-wlan/APKBUILD b/device/testing/firmware-google-oriole-wlan/APKBUILD
 new file mode 100644
-index 000000000..591d586fe
+index 0000000000..591d586fe9
 --- /dev/null
 +++ b/device/testing/firmware-google-oriole-wlan/APKBUILD
 @@ -0,0 +1,25 @@

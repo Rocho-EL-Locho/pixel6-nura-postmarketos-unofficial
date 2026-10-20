@@ -1,7 +1,7 @@
 From 09bf2a2eaba00640fe2a1555e908a9d36a98379a Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sat, 17 Oct 2026 00:00:00 +0000
-Subject: [PATCH 086/102] =?UTF-8?q?local:=20device-google-oriole:=20oriole?=
+Subject: [PATCH 086/103] =?UTF-8?q?local:=20device-google-oriole:=20oriole?=
  =?UTF-8?q?-einschlafen=20erkennt=20das=20Aufwachen=20=C3=BCber=20Marken?=
  =?UTF-8?q?=20des=20Sleep-Hooks=20(MONOTONIC=20l=C3=A4uft=20im=20s2idle=20?=
  =?UTF-8?q?weiter,=20suspend=5Fstats=20erst=20nach=20dem=20Auftauen),=20Te?=
@@ -18,7 +18,7 @@ Content-Transfer-Encoding: 8bit
  4 files changed, 68 insertions(+), 18 deletions(-)
 
 diff --git a/device/testing/device-google-oriole/APKBUILD b/device/testing/device-google-oriole/APKBUILD
-index 38a3d5e9c..af1b04269 100644
+index 38a3d5e9c9..af1b04269a 100644
 --- a/device/testing/device-google-oriole/APKBUILD
 +++ b/device/testing/device-google-oriole/APKBUILD
 @@ -2,7 +2,7 @@ maintainer="Ingo Reitz <9l@9lo.re>"
@@ -45,7 +45,7 @@ index 38a3d5e9c..af1b04269 100644
  e0dd4bb2afa043d6695e19cc14dac3b7288675872284aa444ecce87e81c63098f98bc3468b811172e0a86cae70fe9535ce07ef98b2299e93f9a4d9fc5e0f73d7  oriole-mark-boot-successful
  b202857bc330e79f45e80ec06f4c3779369e2bcb58061c8e2452a457a6179afffab2f1ff3107603c803ec9f1e90332260f3db03f0ddee2b69ce01a4a1092d90d  oriole-mark-boot-successful.service
 diff --git a/device/testing/device-google-oriole/einschlafen b/device/testing/device-google-oriole/einschlafen
-index 394f20dfe..de20ce3e0 100644
+index 394f20dfee..de20ce3e0e 100644
 --- a/device/testing/device-google-oriole/einschlafen
 +++ b/device/testing/device-google-oriole/einschlafen
 @@ -7,7 +7,8 @@
@@ -175,7 +175,7 @@ index 394f20dfe..de20ce3e0 100644
  
  
 diff --git a/device/testing/device-google-oriole/oriole-s2idle.conf b/device/testing/device-google-oriole/oriole-s2idle.conf
-index 1636e5e3f..0e8cc8f02 100644
+index 1636e5e3f1..0e8cc8f024 100644
 --- a/device/testing/device-google-oriole/oriole-s2idle.conf
 +++ b/device/testing/device-google-oriole/oriole-s2idle.conf
 @@ -9,3 +9,5 @@ WLAN_IM_SCHLAF=an
@@ -185,7 +185,7 @@ index 1636e5e3f..0e8cc8f02 100644
 +# Nur für Tests: auch am Kabel einschlafen (ja/nein)
 +SCHLAF_AM_KABEL=nein
 diff --git a/device/testing/device-google-oriole/oriole-s2idle.sleep b/device/testing/device-google-oriole/oriole-s2idle.sleep
-index a1cea64c9..b533844ef 100644
+index a1cea64c92..b533844ef0 100644
 --- a/device/testing/device-google-oriole/oriole-s2idle.sleep
 +++ b/device/testing/device-google-oriole/oriole-s2idle.sleep
 @@ -11,6 +11,8 @@

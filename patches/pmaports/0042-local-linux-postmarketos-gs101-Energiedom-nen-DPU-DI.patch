@@ -1,7 +1,7 @@
 From 6615ff714fdc4ff5a38e28374f7d0a4aafc58e0b Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 00:00:00 +0000
-Subject: [PATCH 042/102] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20En?=
+Subject: [PATCH 042/103] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20En?=
  =?UTF-8?q?ergiedom=C3=A4nen=20DPU/DISP=20bei=20Display=20aus=20(Runtime-P?=
  =?UTF-8?q?M,=20CMU=5FDPU-PM,=20CMU=5FDISP-R=C3=BCckschreiben),=20pkgrel?=
  =?UTF-8?q?=2028?=
@@ -18,7 +18,7 @@ Content-Transfer-Encoding: 8bit
  create mode 100644 device/testing/linux-postmarketos-gs101/0010-clk-gs101-cmu-dpu-pm.patch
 
 diff --git a/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
-index b54af2a20..91adefdfc 100644
+index b54af2a20d..91adefdfce 100644
 --- a/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
 +++ b/device/testing/linux-postmarketos-gs101/0006-drm-gs101-display.patch
 @@ -70,20 +70,20 @@ index 000000000..a6a3c38ce
@@ -1401,7 +1401,7 @@ index b54af2a20..91adefdfc 100644
  +};
  +
 diff --git a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
-index a5177edd5..949eda4b9 100644
+index a5177edd59..949eda4b95 100644
 --- a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 +++ b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 @@ -36,7 +36,7 @@ index 6df720304..07b820a39 100644
@@ -1554,7 +1554,7 @@ index a5177edd5..949eda4b9 100644
 - 			reg = <0x1e080000 0x10000>;
 diff --git a/device/testing/linux-postmarketos-gs101/0010-clk-gs101-cmu-dpu-pm.patch b/device/testing/linux-postmarketos-gs101/0010-clk-gs101-cmu-dpu-pm.patch
 new file mode 100644
-index 000000000..c8f0b35f5
+index 0000000000..c8f0b35f5d
 --- /dev/null
 +++ b/device/testing/linux-postmarketos-gs101/0010-clk-gs101-cmu-dpu-pm.patch
 @@ -0,0 +1,45 @@
@@ -1604,7 +1604,7 @@ index 000000000..c8f0b35f5
 + 	.probe = gs101_cmu_probe,
 + };
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index 51fe4e099..2cb0f2f4b 100644
+index 51fe4e0993..2cb0f2f4bc 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

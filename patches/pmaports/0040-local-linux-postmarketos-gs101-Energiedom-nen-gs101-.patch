@@ -1,7 +1,7 @@
 From 25f36b0eb5c6a1df40f41565a182940bc92017ad Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 00:00:00 +0000
-Subject: [PATCH 040/102] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20En?=
+Subject: [PATCH 040/103] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20En?=
  =?UTF-8?q?ergiedom=C3=A4nen=20gs101=20(Linaro=20v8)=20+=20ungenutzte=20Do?=
  =?UTF-8?q?m=C3=A4nen=20im=20DT,=20pkgrel=2026?=
 MIME-Version: 1.0
@@ -16,7 +16,7 @@ Content-Transfer-Encoding: 8bit
  create mode 100644 device/testing/linux-postmarketos-gs101/0009-pmdomain-gs101.patch
 
 diff --git a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
-index 2616ce430..a5177edd5 100644
+index 2616ce4302..a5177edd59 100644
 --- a/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 +++ b/device/testing/linux-postmarketos-gs101/0008-dts-gs101-display.patch
 @@ -1,5 +1,5 @@
@@ -253,7 +253,7 @@ index 2616ce430..a5177edd5 100644
   			compatible = "google,gs101-cmu-top";
 diff --git a/device/testing/linux-postmarketos-gs101/0009-pmdomain-gs101.patch b/device/testing/linux-postmarketos-gs101/0009-pmdomain-gs101.patch
 new file mode 100644
-index 000000000..35cf1e122
+index 0000000000..35cf1e1225
 --- /dev/null
 +++ b/device/testing/linux-postmarketos-gs101/0009-pmdomain-gs101.patch
 @@ -0,0 +1,363 @@
@@ -621,7 +621,7 @@ index 000000000..35cf1e122
 + 	pm_genpd_init(&pd->pd, NULL, !on);
 + 	ret = of_genpd_add_provider_simple(np, &pd->pd);
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index f23de85df..c8683c7b9 100644
+index f23de85df4..c8683c7b9a 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

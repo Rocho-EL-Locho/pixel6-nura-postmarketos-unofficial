@@ -53,3 +53,9 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 - [ ] **Vibration im Alltag** – Anruf/Wecker/Benachrichtigung in Phosh (z. B. Uhr-App: Wecker in 1 min), Bildschirmtastatur mit Tasten-Haptik (falls im Profil „full“ aktiv). Erwartet: vibriert spürbar, aber nicht zu laut (−10 dB).
 - [ ] **Vibration nach langem Schlaf** – nach einer Nacht mit `oriole-einschlafen`: `fbcli -E message-new-instant` (Sitzung) vibriert noch, keine `cs40l2x`-Fehler in `dmesg`.
 - [ ] **Stärke passend?** – falls zu schwach/stark: zur Laufzeit `echo <n> | sudo tee /sys/class/leds/vibrator/device/dig_scale` (0 = voll, 48 = −6 dB, 80 = −10 dB, 112 = −14 dB), dauerhaft in `71-oriole-haptik.rules` (Gerätepaket).
+
+## Kamera K.1 (IMX355-Frontsensor, Kernel r113) – Stand 2026-10-20
+
+- [ ] **Nach dem Flashen von r113: normaler Neustart** – `sudo dmesg | grep -iE "slg51000|imx355|nfc"` → erwartet: keine `-110`/`-6`, kein `nfc: disabling`; `ls -l /sys/bus/i2c/devices/0-001a/driver` zeigt `imx355`.
+- [ ] **Nach Suspend (s2idle)** – einmal schlafen lassen, aufwecken, dann `echo 0-001a | sudo tee /sys/bus/i2c/drivers/imx355/unbind; echo 0-001a | sudo tee /sys/bus/i2c/drivers/imx355/bind` → erwartet: bindet ohne Fehler (SLG51000 nach dem Schlaf noch ansprechbar).
+- [ ] **NFC-Schiene dauerhaft an** – Strom mit Display aus kurz vergleichen (`ldo31m` ist jetzt immer an; unter Android ebenso).

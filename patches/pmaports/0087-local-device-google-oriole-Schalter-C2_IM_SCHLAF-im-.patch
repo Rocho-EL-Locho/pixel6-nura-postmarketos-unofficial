@@ -1,7 +1,7 @@
 From 378affeacc3a4ef9cc84387c41e86d74055cffb2 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sat, 17 Oct 2026 00:00:00 +0000
-Subject: [PATCH 087/102] local: device-google-oriole: Schalter C2_IM_SCHLAF im
+Subject: [PATCH 087/103] local: device-google-oriole: Schalter C2_IM_SCHLAF im
  Sleep-Hook (S.2-Messungen, Standard aus), pkgrel 19
 
 ---
@@ -11,7 +11,7 @@ Subject: [PATCH 087/102] local: device-google-oriole: Schalter C2_IM_SCHLAF im
  3 files changed, 8 insertions(+), 4 deletions(-)
 
 diff --git a/device/testing/device-google-oriole/APKBUILD b/device/testing/device-google-oriole/APKBUILD
-index af1b04269..5b078ac06 100644
+index af1b04269a..5b078ac06e 100644
 --- a/device/testing/device-google-oriole/APKBUILD
 +++ b/device/testing/device-google-oriole/APKBUILD
 @@ -2,7 +2,7 @@ maintainer="Ingo Reitz <9l@9lo.re>"
@@ -35,7 +35,7 @@ index af1b04269..5b078ac06 100644
  793220b52cee484f6be7a665000c8c3f958d227a7ade0e6fc3c17785139798abc9e7f9ec2561228c8b13ecf300e445018af48fed5b289cf716a893525dae9a46  einschlafen
  8119d55475330c9c1685cca4d57b8cb89e1be2f3ab2a4a36f2fab9f48d2622d368f2d8c1fc0b3d897b95495989696fc27889eb5b7c7bcff3eddcb19afbe30c38  oriole-einschlafen.service
 diff --git a/device/testing/device-google-oriole/oriole-s2idle.conf b/device/testing/device-google-oriole/oriole-s2idle.conf
-index 0e8cc8f02..7e43b3bfc 100644
+index 0e8cc8f024..7e43b3bfc8 100644
 --- a/device/testing/device-google-oriole/oriole-s2idle.conf
 +++ b/device/testing/device-google-oriole/oriole-s2idle.conf
 @@ -11,3 +11,5 @@ SCHLAF_NACH_WECKEN=20
@@ -45,7 +45,7 @@ index 0e8cc8f02..7e43b3bfc 100644
 +# S.2-Messungen: CPU-Leerlauf C2 im Schlaf (aus = nur WFI, sicher; an = C2, selten Hänger)
 +C2_IM_SCHLAF=aus
 diff --git a/device/testing/device-google-oriole/oriole-s2idle.sleep b/device/testing/device-google-oriole/oriole-s2idle.sleep
-index b533844ef..85e7b0fd0 100644
+index b533844ef0..85e7b0fd02 100644
 --- a/device/testing/device-google-oriole/oriole-s2idle.sleep
 +++ b/device/testing/device-google-oriole/oriole-s2idle.sleep
 @@ -3,6 +3,7 @@

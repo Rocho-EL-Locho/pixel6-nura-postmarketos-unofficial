@@ -1,7 +1,7 @@
 From 414bf9f80bdd6cc6528b84af3b32b9a2a3b4c631 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 047/102] local: device-google-oriole: A/B-Slot nach dem Start
+Subject: [PATCH 047/103] local: device-google-oriole: A/B-Slot nach dem Start
  als erfolgreich markieren (devinfo, wie Android), pkgrel 8
 
 ---
@@ -13,7 +13,7 @@ Subject: [PATCH 047/102] local: device-google-oriole: A/B-Slot nach dem Start
  create mode 100644 device/testing/device-google-oriole/oriole-mark-boot-successful.service
 
 diff --git a/device/testing/device-google-oriole/APKBUILD b/device/testing/device-google-oriole/APKBUILD
-index 035b8c172..5232f168d 100644
+index 035b8c172c..5232f168d5 100644
 --- a/device/testing/device-google-oriole/APKBUILD
 +++ b/device/testing/device-google-oriole/APKBUILD
 @@ -2,7 +2,7 @@ maintainer="Ingo Reitz <9l@9lo.re>"
@@ -58,7 +58,7 @@ index 035b8c172..5232f168d 100644
  "
 diff --git a/device/testing/device-google-oriole/oriole-mark-boot-successful b/device/testing/device-google-oriole/oriole-mark-boot-successful
 new file mode 100644
-index 000000000..c7dc04eec
+index 0000000000..c7dc04eec2
 --- /dev/null
 +++ b/device/testing/device-google-oriole/oriole-mark-boot-successful
 @@ -0,0 +1,59 @@
@@ -123,7 +123,7 @@ index 000000000..c7dc04eec
 +msg "Slot $name als erfolgreich markiert (Flags $f → $new)"
 diff --git a/device/testing/device-google-oriole/oriole-mark-boot-successful.service b/device/testing/device-google-oriole/oriole-mark-boot-successful.service
 new file mode 100644
-index 000000000..efba9fe7c
+index 0000000000..efba9fe7c5
 --- /dev/null
 +++ b/device/testing/device-google-oriole/oriole-mark-boot-successful.service
 @@ -0,0 +1,14 @@

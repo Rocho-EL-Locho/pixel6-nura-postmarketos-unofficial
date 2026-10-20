@@ -1,7 +1,7 @@
 From fcb1fa936e184ac74a43f25e0f76fadae3719722 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 00:00:00 +0000
-Subject: [PATCH 032/102] local: linux-postmarketos-gs101: s6e3fc3 Backlight
+Subject: [PATCH 032/103] local: linux-postmarketos-gs101: s6e3fc3 Backlight
  nicht an drm_panel koppeln, pkgrel 18
 
 ---
@@ -10,7 +10,7 @@ Subject: [PATCH 032/102] local: linux-postmarketos-gs101: s6e3fc3 Backlight
  2 files changed, 13 insertions(+), 5 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/0007-drm-panel-samsung-s6e3fc3.patch b/device/testing/linux-postmarketos-gs101/0007-drm-panel-samsung-s6e3fc3.patch
-index b69ead802..24276cb05 100644
+index b69ead8022..24276cb054 100644
 --- a/device/testing/linux-postmarketos-gs101/0007-drm-panel-samsung-s6e3fc3.patch
 +++ b/device/testing/linux-postmarketos-gs101/0007-drm-panel-samsung-s6e3fc3.patch
 @@ -38,10 +38,10 @@ index 3b523cf37..324daae32 100644
@@ -44,7 +44,7 @@ index b69ead802..24276cb05 100644
  +
  +	dsi->lanes = 4;
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index dbb788c69..c04d6b94f 100644
+index dbb788c698..c04d6b94f9 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@

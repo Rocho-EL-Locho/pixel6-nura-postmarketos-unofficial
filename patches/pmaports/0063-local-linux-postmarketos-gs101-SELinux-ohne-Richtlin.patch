@@ -1,7 +1,7 @@
 From 8a6be735088dc6915745f03565ad7ed9e528ba24 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 063/102] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20SE?=
+Subject: [PATCH 063/103] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20SE?=
  =?UTF-8?q?Linux=20ohne=20Richtlinie=20f=C3=BCr=20Androids=20servicemanage?=
  =?UTF-8?q?r=20(GPS=20G.0),=20pkgrel=2055?=
 MIME-Version: 1.0
@@ -14,7 +14,7 @@ Content-Transfer-Encoding: 8bit
  2 files changed, 18 insertions(+), 4 deletions(-)
 
 diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
-index fc6de5d67..553137757 100644
+index fc6de5d678..5531377575 100644
 --- a/device/testing/linux-postmarketos-gs101/APKBUILD
 +++ b/device/testing/linux-postmarketos-gs101/APKBUILD
 @@ -2,7 +2,7 @@
@@ -36,7 +36,7 @@ index fc6de5d67..553137757 100644
  6b5aad02af7f041d992708f2d87f1b77f0bd36302f9f2bafc3ab9140ab8905fc1454f932d521a25decf3c15ef3912712a25a4af8f6ca56b967fb46e85668a9d8  0002-drm-sysfb-cache-sync.patch
  1918161c0667ef505fe9521c296168f930e2040379df1eead0395b6461b05408b3b3ef50fdef5db319cabbae21463b3ee2f7cfc3b1fe840c01da1dcdc88a4102  0003-dts-gs101-gpu-acpm-takt.patch
 diff --git a/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64 b/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
-index 8bdd3ae9f..38b472462 100644
+index 8bdd3ae9f5..38b4724623 100644
 --- a/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
 +++ b/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
 @@ -1161,7 +1161,9 @@ CONFIG_IPV6_MULTIPLE_TABLES=y

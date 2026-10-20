@@ -1,7 +1,7 @@
 From f135d5d4d30f733e7e32aaf89d881668a3947ab7 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Fri, 16 Oct 2026 00:00:00 +0000
-Subject: [PATCH 075/102] local: device-google-oriole: Suspend mit s2idle
+Subject: [PATCH 075/103] local: device-google-oriole: Suspend mit s2idle
  (C2/WLAN-Hook), Touch weckt nicht, pkgrel 13
 
 ---
@@ -19,7 +19,7 @@ Subject: [PATCH 075/102] local: device-google-oriole: Suspend mit s2idle
 
 diff --git a/device/testing/device-google-oriole/90-google-oriole-kein-suspend.conf b/device/testing/device-google-oriole/90-google-oriole-kein-suspend.conf
 deleted file mode 100644
-index 110b319ac..000000000
+index 110b319acc..0000000000
 --- a/device/testing/device-google-oriole/90-google-oriole-kein-suspend.conf
 +++ /dev/null
 @@ -1,7 +0,0 @@
@@ -32,7 +32,7 @@ index 110b319ac..000000000
 -AllowSuspendThenHibernate=no
 diff --git a/device/testing/device-google-oriole/90-google-oriole-suspend.conf b/device/testing/device-google-oriole/90-google-oriole-suspend.conf
 new file mode 100644
-index 000000000..318975faf
+index 0000000000..318975faf0
 --- /dev/null
 +++ b/device/testing/device-google-oriole/90-google-oriole-suspend.conf
 @@ -0,0 +1,8 @@
@@ -46,14 +46,14 @@ index 000000000..318975faf
 +AllowSuspendThenHibernate=no
 diff --git a/device/testing/device-google-oriole/90-oriole-wakeup.rules b/device/testing/device-google-oriole/90-oriole-wakeup.rules
 new file mode 100644
-index 000000000..7271eee52
+index 0000000000..7271eee52a
 --- /dev/null
 +++ b/device/testing/device-google-oriole/90-oriole-wakeup.rules
 @@ -0,0 +1,2 @@
 +# Pixel 6 (S.1): Touch (fts) weckt nicht aus s2idle (sonst Aufwachen in der Tasche)
 +ACTION=="add|change", SUBSYSTEM=="spi", DRIVER=="fts", ATTR{power/wakeup}="disabled"
 diff --git a/device/testing/device-google-oriole/APKBUILD b/device/testing/device-google-oriole/APKBUILD
-index 80e7399b4..73fe86e23 100644
+index 80e7399b44..73fe86e232 100644
 --- a/device/testing/device-google-oriole/APKBUILD
 +++ b/device/testing/device-google-oriole/APKBUILD
 @@ -2,7 +2,7 @@ maintainer="Ingo Reitz <9l@9lo.re>"
@@ -109,7 +109,7 @@ index 80e7399b4..73fe86e23 100644
  b202857bc330e79f45e80ec06f4c3779369e2bcb58061c8e2452a457a6179afffab2f1ff3107603c803ec9f1e90332260f3db03f0ddee2b69ce01a4a1092d90d  oriole-mark-boot-successful.service
  0f8390e5e2ec9f21ff09dc2b78d6f0236f67d25757ef9f4a65db6fac5f78fa4e839ba156a0cc37096696e4a04fe5c58f00f8c8014683bf1fb57d11545c23eb2b  90-oriole-wlan.conf
 diff --git a/device/testing/device-google-oriole/kernel-cmdline.conf b/device/testing/device-google-oriole/kernel-cmdline.conf
-index c33fad898..d3b6315b2 100644
+index c33fad8988..d3b6315b2b 100644
 --- a/device/testing/device-google-oriole/kernel-cmdline.conf
 +++ b/device/testing/device-google-oriole/kernel-cmdline.conf
 @@ -2,3 +2,5 @@
@@ -120,7 +120,7 @@ index c33fad898..d3b6315b2 100644
 +mem_sleep_default=s2idle
 diff --git a/device/testing/device-google-oriole/oriole-s2idle.sleep b/device/testing/device-google-oriole/oriole-s2idle.sleep
 new file mode 100644
-index 000000000..8209d3628
+index 0000000000..8209d3628a
 --- /dev/null
 +++ b/device/testing/device-google-oriole/oriole-s2idle.sleep
 @@ -0,0 +1,33 @@

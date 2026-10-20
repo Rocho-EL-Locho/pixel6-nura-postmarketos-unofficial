@@ -1109,3 +1109,9 @@ Format je Eintrag:
   RAM-Boot #142 (`stock/k4-r141/`, `boot` `200f0020…`, `vendor_boot` `f1c9bba7…`): GPU-Debayer 6,9 ms, Statistik 2,8 ms,
   verworfen 1/302 (Startbild), Lückentest 150/150, Frische 300/300. AWB-Verstärkungen stabil (R 2,30→2,21, B 1,50→1,58 in
   5 s), nur Bild 0 mit 1,0 (grün). Raum dunkel: Analogverstärkung 16 (Maximum) bei 33 ms. Handy: RAM-Boot r141, geflasht r134.
+- **14:30–14:45 Rückmeldung r141: „sehr gut, aber wenn Licht direkt in die Kamera geht, wird alles grün“.** Nachgestellt
+  (Digitalverstärkung des imx355 mitten im Stream auf 4095): AWB R/B 2,43/1,37 → 1,04/1,00 (Grauwelt auf geclippten Pixeln).
+  **libcamera r7** (Patch 0009: Blöcke mit Kanal ≥ 240 nicht in die Farbsummen, AWB hält bei < 1/16 gültigen Blöcken):
+  gleicher Test hält 2,40/1,41, Minimum 2,28/1,29. Erst für x86_64 gebaut (ohne `--arch aarch64`), dann richtig.
+  pmaports `483d502443` (Kernel K.4, pkgrel 141) + `8ac33de713` (libcamera r7), Patches 0109/0110 exportiert.
+  Handy: RAM-Boot r141 + libcamera r7, WirePlumber neu gestartet, geflasht r134.

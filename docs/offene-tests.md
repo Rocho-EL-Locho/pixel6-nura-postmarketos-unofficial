@@ -83,3 +83,13 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 - [ ] **PHY-Fenster Link 3:** HAL-Tabelle `m1_dphy_s3c` = 0x2800, Treiber 0x2600 – vor Nutzung von Link 3 prüfen.
 - [ ] **Foto im hellen Raum/draußen** (Belichtung/Verstärkung von Hand; AE erst mit K.4).
 - [ ] **s2idle mit geladenem `gs101_csis` über Nacht** (CMU_CSIS-Mux wird bei jedem Einschalten neu gesetzt; 1× getestet).
+
+## Kamera K.4 (Snapshot/libcamera, Kernel r142, libcamera r7, gst-plugins-base r100) – Stand 2026-10-20
+- [x] **Vorschau** richtig gedreht (rotation 270), ohne Artefakte (Ring beim Bildanfang), flüssig (gecachte Puffer: 1/302 verworfen).
+- [x] **Gegenlicht** ohne Grünstich (libcamera 0009: gesättigte Blöcke nicht im AWB).
+- [x] **Mehrere Fotos hintereinander** ohne Absturz (gst-plugins-base 0001) – Nutzer 16:15: […].
+- [ ] **r142 flashen** (Rootfs-Module sind r142, geflasht r134 → normaler Neustart sonst ohne passende Module).
+- [ ] **Video aufnehmen** in Snapshot (Modus Video, Ton über AoC?), Datei abspielen.
+- [ ] **Dunkler Raum:** Verstärkung steht bei 16 × 33 ms am Anschlag – Bildrate im Dunkeln senken (wie Android 15 fps) oder Hardware-ISP.
+- [ ] **Suspend mit offener Kamera-App** (Wiederanlauf `gs101_csis_video_resume`, Formatprüfung r142).
+- [ ] **Erstes Bild nach dem Start hat Sequenz 1** (absichtlich verworfenes Startbild) – libcamera meldet INFO, harmlos.

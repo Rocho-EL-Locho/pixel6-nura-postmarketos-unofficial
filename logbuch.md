@@ -1140,3 +1140,5 @@ Format je Eintrag:
   1.28.7-r100 (Patch 0001: Fremd-Flag vom Wayland-Display erben), installiert; Log zeigt „marking foreign“, im uprobe-Lauf
   0× eglTerminate. Fototest nach dem Fix noch offen (Snapshot wurde zweimal am Handy geschlossen). Nebenbei: Bildschirmsperre
   blockiert automatische Tests (Snapshot startet die Kamera erst sichtbar).
+- **16:15 Nutzer: […] (mehrere Fotos in Snapshot mit gst-plugins-base r100). K.4 nutzbar.
+  Handy: RAM-Boot r142, Rootfs-Module r142, libcamera r7, gst-plugins-base r100; geflasht r134 → r142 flashen (Freigabe offen).

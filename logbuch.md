@@ -1058,3 +1058,28 @@ Format je Eintrag:
   Abnahme grün. Abbilder `stock/k2-r121/` (`boot` `117ada97…`, `vendor_boot` `33af4aac…`). Handy: RAM-Boot r121, geflasht r113.
 - **10:50 r121 GEFLASHT** (Freigabe Nutzer: […]): `boot_a`/`vendor_boot_a` aus `stock/k2-r121/`. Normaler Start ok,
   gs101-csis Link 4, imx355 gebunden, `scripts/k2-t3-check.sh` → 31 Bilder/s, Domäne off-0; nur `plymouth-start` failed.
+
+## 2026-10-20 späterer Vormittag (Baurechner) – Kamera K.3: RAW-Bild per CSIS-DMA
+- REA der Kamera-HAL (`liblyric_hwl.so`, Ghidra) → `docs/kamera/2026-10-20-k3-rea-hal.md`; Plan `docs/superpowers/plans/2026-10-20-pixel6-k3-csis-dma.md`.
+- **r122** (Patch 0045, HAL-Konfiguration: Resets, SC_CON = 7, CMN_CTRL 0x4F01, ISP_CONFIG quad, LRTE, EBUF, DMA gemeinsam):
+  RAM-Boot, 10 s Stream 309 Bilder; Fehlerbild wie K.2, zusätzlich ERR_WRONG_CONFIG; ERR_ID ≈ 2 Zeilen/Bild.
+- **r123** (Patch 0046, CSIS-WDMA, 16-MiB-Puffer, debugfs `capture`/`frame`/`dma_counters`): RAM-Boot, `capture` auf WDMA 0–3
+  → jeweils Timeout, **0 DMA-IRQs**, Puffer leer – Datenweg Link → WDMA fehlt. Handy: RAM-Boot r123, geflasht r121.
+- REA statt Versuchsreihe (Nutzer): Weg steht in SYSREG_CSIS – 0x430 + 4·EBUF-Kanal = Link, 0x414 + 4·WDMA = EBUF-Kanal
+  (`csi_context.cc`), dazu QCHANNEL_EN/EBUF Qactive → **r124** (Patch 0047).
+- **r124** (RAM-Boot 11:28): `capture` auf WDMA 0–3 → **FRAME_START0 + FRAME_END0, Puffer mit echtem RAW10**, aber nur 128 KiB,
+  LASTDATA/LASTADDR_ERROR je Zeile. Sensor 3264×2448 per `VIDIOC_SUBDEV_S_FMT` (`/tmp/subdev-fmt.py`) → schlechter.
+- **r125** (11:36, Patch 0048 DC-PHY exakt wie HAL): Fehlerbild unverändert.
+- Sensor-Testbild (`/tmp/subdev-ctrl.py /dev/v4l-subdev1 0x009f0903 2`, Farbbalken): Zeilenperiode im Puffer 1605 Byte
+  = nur ~39 % jeder Zeile → **`dout_cmu_csis_bus` 66,56 MHz** (Reset /6) statt Android 399,36 MHz → **r126** (Patch 0049, DT).
+- **r126** (11:47, 399,36 MHz in CMU_TOP): ECC/CRC/LOST_FS/FE weg, Puffer aber bitgleich (1605 B/Zeile).
+  **r127** (11:58, Patch 0050): DMA-Reset-Werte alle 0 (kein Bandbreitenbegrenzer). `pixel_mode` 3 → ~65 % je Zeile →
+  CMU_CSIS-User-Mux (0x1A400600) steht auf OSCCLK 24,576 MHz → **r128** (Patch 0051, Mux nach jedem Einschalten setzen).
+- **r128–r131** (12:10–12:26, RAM-Boot): r128 CMU_CSIS-Mux → **Link sauber** (29 fps, keine ECC/CRC/OVER), DMA hält nach
+  ~40 Zeilen an; r129 BUSP /2 wie Android; r130 Teilbild: **Zeile 0 des Testbilds fehlerfrei**, danach nichts;
+  r131 SysMMU/S2MPU gelesen: beide im Durchlass, keine Fehler. **r132**: WDMA skip/skip_seq/ctrl wie HAL (Patch 0055).
+- **r132–r134** (12:30–12:42): r132 WDMA skip/skip_seq/ctrl wie HAL; r133 Momentaufnahme (EBUF ohne FULL, alle Werte wie HAL),
+  PN9-Testbild → Schreibende nach 2464 Pixeln = RESOL-Wert → **RESOL ist die Breite**; **r134 (Patch 0057): erstes vollständiges
+  Bild** – Testbild fehlerfrei (8 Farbbalken), Foto der Decke (Belichtung 2500, Analogverstärkung 480), Link ohne Fehler.
+  5× `capture` gleiche Prüfsumme, Domäne danach aus, rmmod während `capture` sauber, Neuladen ok. Abbilder `stock/k3-r134/`
+  (`boot` `fc1aff65…`, `vendor_boot` `9a380bb3…`). Handy: RAM-Boot r134, geflasht r121. Host-Skript `scripts/raw10-png.py`.

@@ -8,3 +8,4 @@
 bcmdhd/
 __pycache__/
 /.serena/
+/libcamera

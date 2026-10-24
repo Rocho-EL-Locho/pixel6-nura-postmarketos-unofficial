@@ -99,3 +99,16 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 - [ ] **Review-Minors K.4** (M1–M7, Ledger `docs/kamera/2026-10-20-k4-ledger.md`): u. a.
   `min_queued_buffers` 2, Schutzzone in `sizeimage` (CREATE_BUFS), Fehler vor FS auswerten, Resume nach `dma_fault`.
 - [ ] **Sudo-Passwort des Handys ändern** (stand bis `c5e5d76` im Klartext in Skripten/Logbuch, bleibt im Git-Verlauf).
+
+## Kamera K.5a (Android-Abstimmung in libcamera, libcamera r8) – Stand 2026-10-24
+Ledger `docs/kamera/2026-10-24-k5a-ledger.md`. Rückweg: libcamera-r7-Pakete wieder installieren.
+- [ ] **libcamera r8 installieren** (alle Teilpakete aus dem Paketordner des Baurechners), WirePlumber neu starten.
+- [ ] **Log prüfen:** `LIBCAMERA_LOG_LEVELS=IPASoftAwb:0,IPASoftLsc:0 cam -c1 -C60` → „tables for the crop (672, 684)/1936x1096
+  of the pixel array 3280x2464“, Farbtemperatur passt zum Licht (Fenster ~5500–6500 K, Glühlampe ~2800 K).
+- [ ] **Spiegelung des Sensors** während Snapshot läuft: `v4l2-ctl -d /dev/v4l-subdevN --get-ctrl horizontal_flip,vertical_flip`
+  (bei 1 wäre die LSC-Tabelle gespiegelt – kleiner Fehler, dann im `Lsc` berücksichtigen).
+- [ ] **Snapshot-Vergleich r7 ↔ r8:** Hauttöne, weiße Wand/Graukarte, Kunstlicht und Tageslicht, Ecken (heller, kein Farbrand),
+  Gegenlicht (kein Grünstich), mehrere Fotos.
+- [ ] **GPU-Debayer-Zeit** unverändert (~7 ms, `LIBCAMERA_LOG_LEVELS=Benchmark:0`).
+- [ ] **Dunkler Raum:** Ecken nicht übermäßig verrauscht (LSC bei Verstärkung 16 auf halber Stärke, `gainFadeStart`/`gainFadeEnd`
+  in `/usr/share/libcamera/ipa/simple/imx355.yaml`).

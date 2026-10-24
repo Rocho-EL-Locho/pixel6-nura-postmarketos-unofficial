@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""K.5a: libcamera-Tuning-Datei (Simple-IPA, Software-ISP) für die Frontkamera aus Androids Abstimmung erzeugen.
+
+  python3 -I k5a_yaml.py <medusa_snapshot_cc.txt> <medusa_snapshot_basic.txt> <lsc.json> <imx355.yaml>
+
+- Awb (bayes): Androids Graupunkte (reference_point_list) als colourGains (1/(R/G), 1/(B/G)).
+- Ccm: Satz „natural“ (ohne Gesichter) bei mittlerer Helligkeit (BV 940..1150). Androids Farbtemperatur-Bereiche
+  überlappen; im Überlappungsbereich wird überblendet, sonst gilt die Matrix des Bereichs. Das wird mit je zwei
+  Stützstellen pro Matrix nachgebildet (libcamera interpoliert linear).
+- Lsc: die vier Tabellen der hellen BV-Stufe, G = Mittel aus Gr und Gb; Bereiche wie bei der Ccm als Plateaus.
+"""
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pbtext  # noqa: E402
+
+CCM_BV = (940, 1150)
+
+
+def eins(knoten, name, vorgabe=None):
+    w = knoten.get(name)
+    return w[0] if w else vorgabe
+
+
+def plateaus(bereiche):
+    """[(von, bis, wert)] mit überlappenden/getrennten Bereichen → sortierte Stützstellen [(ct, wert)].
+
+    Jeder Wert gilt in seinem Bereich ohne die Überlappungen mit den Nachbarn; zwischen den Plateaus wird
+    linear übergeblendet (wie Android in Überlappungen bzw. Lücken)."""
+    bereiche = sorted(bereiche, key=lambda b: b[0])
+    stuetz = []
+    letzter = len(bereiche) - 1
+    for i, (von, bis, wert) in enumerate(bereiche):
+        # Am Rand genügt eine Stützstelle, libcamera hält den Wert außerhalb fest.
+        a = max(von, bereiche[i - 1][1]) if i > 0 else None
+        b = min(bis, bereiche[i + 1][0]) if i < letzter else None
+        a = b if a is None else a
+        b = a if b is None else b
+        if a > b:  # Bereich vollständig überdeckt: Mitte nehmen
+            a = b = (von + bis) // 2
+        stuetz.append((a, wert))
+        if b != a:
+            stuetz.append((b, wert))
+    cts = [c for c, _ in stuetz]
+    assert cts == sorted(cts) and len(set(cts)) == len(cts), cts
+    return stuetz
+
+
+def ccm_stuetzen(cc):
+    tab = eins(cc, 'ccm_tuning_table')
+    natural = eins(eins(tab, 'ccm_set'), 'ccm_selection_set_natural')
+    for bvl in natural.get('ccm_selection_bv_list', []):
+        bv = eins(bvl, 'bv_value')
+        if (eins(bv, 'bv_down'), eins(bv, 'bv_up')) == CCM_BV:
+            bereiche = []
+            for reg in bvl.get('region_list', []):
+                c = eins(reg, 'cct_value')
+                bereiche.append((eins(c, 'cct_down'), eins(c, 'cct_up'), eins(eins(reg, 'ccm_value'), 'ccm')))
+            return plateaus(bereiche)
+    raise SystemExit(f'BV {CCM_BV} nicht gefunden')
+
+
+def graupunkte(b):
+    pts = []
+    for p in eins(b, 'reference_point_list').get('reference_point_list', []):
+        pts.append((eins(p, 'cct'), 1.0 / eins(p, 'rg'), 1.0 / eins(p, 'bg')))
+    return sorted(pts)
+
+
+def lsc_stuetzen(tabellen):
+    hell = [t for t in tabellen if t['oben'][1] > 0]
+    bereiche = []
+    for t in hell:
+        g = [(a + b) / 2 for a, b in zip(t['gr'], t['gb'])]
+        bereiche.append((max(t['unten'][0], 1), t['unten'][1], (t['r'], g, t['b'])))
+    return hell[0]['breite'], hell[0]['hoehe'], plateaus(bereiche)
+
+
+def zahlen(werte, je_zeile, einzug, fmt='{:.4f}'):
+    zeilen = []
+    for i in range(0, len(werte), je_zeile):
+        zeilen.append(einzug + ', '.join(fmt.format(w) for w in werte[i:i + je_zeile]))
+    return ',\n'.join(zeilen)
+
+
+def main(cc_pfad, basis_pfad, lsc_pfad, ausgabe):
+    cc = pbtext.lies(cc_pfad)
+    basis = pbtext.lies(basis_pfad)
+    with open(lsc_pfad) as f:
+        lsc = json.load(f)
+
+    o = []
+    o.append('# SPDX-License-Identifier: CC0-1.0')
+    o.append('%YAML 1.1')
+    o.append('---')
+    o.append('# Pixel 6 (google-oriole) front camera IMX355. Values derived from the Android camera tuning of the')
+    o.append('# device (Pixel 6 port, K.5a: tools/lyric-tuning/k5a_yaml.py). Local, not for upstream.')
+    o.append('version: 1')
+    o.append('algorithms:')
+    o.append('  - BlackLevel:')
+    o.append('      blackLevel: 4096')
+    o.append('  - Awb:')
+    o.append('      algorithm: bayes')
+    o.append(f'      initialColourTemperature: {eins(basis, "initial_cct")}')
+    o.append('      colourGains:')
+    for ct, gr, gb in graupunkte(basis):
+        o.append(f'        - ct: {ct}')
+        o.append(f'          gains: [ {gr:.4f}, {gb:.4f} ]')
+    o.append('      AwbMode:')
+    o.append('        AwbAuto:')
+    o.append('          lo: 2000')
+    o.append('          hi: 7500')
+    o.append('      priors:')
+    o.append('        - lux: 0')
+    o.append('          ct: [ 2000, 7500 ]')
+    o.append('          probability: [ 1.0, 1.0 ]')
+    o.append('      transversePos: 0.02')
+    o.append('      transverseNeg: 0.02')
+    o.append('  - Ccm:')
+    o.append(f'      # Android "natural" set at BV {CCM_BV[0]}..{CCM_BV[1]}')
+    o.append('      ccms:')
+    for ct, m in ccm_stuetzen(cc):
+        o.append(f'        - ct: {ct}')
+        o.append('          ccm: [ ' + ',\n                 '.join(
+            ', '.join(f'{x:8.4f}' for x in m[r * 3:r * 3 + 3]) for r in range(3)) + ' ]')
+    breite, hoehe, stuetzen = lsc_stuetzen(lsc)
+    o.append('  - Lsc:')
+    o.append('      # gains over the full pixel array, outer nodes on its edges')
+    o.append(f'      grid: [ {breite}, {hoehe} ]')
+    o.append('      gainFadeStart: 8.0')
+    o.append('      gainFadeEnd: 24.0')
+    o.append('      sets:')
+    for ct, (r, g, b) in stuetzen:
+        o.append(f'        - ct: {ct}')
+        for name, werte in (('r', r), ('g', g), ('b', b)):
+            o.append(f'          {name}: [')
+            o.append(zahlen(werte, breite, '              ', '{:.3f}'))
+            o.append('            ]')
+    o.append('  - Adjust:')
+    o.append('  - Agc:')
+    o.append('...')
+    with open(ausgabe, 'w') as f:
+        f.write('\n'.join(o) + '\n')
+    print('CCM-Stützstellen:', [ct for ct, _ in ccm_stuetzen(cc)])
+    print('LSC-Stützstellen:', [ct for ct, _ in stuetzen])
+    print('→', ausgabe)
+
+
+if __name__ == '__main__':
+    main(*sys.argv[1:5])

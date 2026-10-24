@@ -21,11 +21,17 @@
 #define GCAM_AE_MAGIE 0x31454147u	/* "GAE1" */
 #define GCAM_AE_MAX_ZONEN (64 * 48)
 
-struct gcam_ae_anfrage {			/* 128 Byte, ohne Füllbytes */
+/* Art der Anfrage */
+#define GCAM_AE_VOLL 0		/* ProcessAeStats + Zerlegung der kurzen TET, mit Rasterdaten */
+#define GCAM_AE_ZERLEGEN 1	/* nur RunFactorizeTet für zerlege_tet, ohne Rasterdaten */
+
+struct gcam_ae_anfrage {			/* 144 Byte, ohne Füllbytes */
 	uint32_t magie;
+	uint32_t art;			/* GCAM_AE_VOLL oder GCAM_AE_ZERLEGEN */
 	uint32_t zonen_h;		/* bg_region_h_num */
 	uint32_t zonen_v;		/* bg_region_v_num */
 	int32_t white_level;		/* Sättigung der Statistik (ohne Schwarzwert) */
+	uint32_t reserviert;
 	int64_t timestamp_ns;
 
 	/* SensorInfo */
@@ -48,6 +54,8 @@ struct gcam_ae_anfrage {			/* 128 Byte, ohne Füllbytes */
 	/* RunFactorizeTet */
 	float min_exposure_time_ms;
 	float max_exposure_time_ms;
+	float zerlege_tet;		/* nur bei GCAM_AE_ZERLEGEN: zu zerlegende TET */
+	uint32_t reserviert2;
 };
 
 struct gcam_ae_antwort {			/* 60 Byte */
@@ -69,10 +77,10 @@ struct gcam_ae_antwort {			/* 60 Byte */
 };
 
 #ifdef __cplusplus
-static_assert(sizeof(struct gcam_ae_anfrage) == 128, "Layout der Anfrage");
+static_assert(sizeof(struct gcam_ae_anfrage) == 144, "Layout der Anfrage");
 static_assert(sizeof(struct gcam_ae_antwort) == 60, "Layout der Antwort");
 #else
-_Static_assert(sizeof(struct gcam_ae_anfrage) == 128, "Layout der Anfrage");
+_Static_assert(sizeof(struct gcam_ae_anfrage) == 144, "Layout der Anfrage");
 _Static_assert(sizeof(struct gcam_ae_antwort) == 60, "Layout der Antwort");
 #endif
 

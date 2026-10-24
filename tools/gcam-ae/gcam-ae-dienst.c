@@ -115,6 +115,31 @@ static bool schreib_alles(int fd, const void *puffer, size_t n)
 	return true;
 }
 
+static void sensor_info(const struct gcam_ae_anfrage *a, struct SensorInfo *si)
+{
+	memset(si, 0, sizeof(*si));
+	si->make = "Google";
+	si->device = "oriole";
+	si->sensor_id = a->sensor_id;
+	si->max_analog_gain = a->max_analog_gain;
+	si->frame_readout_time_ms = a->frame_readout_time_ms;
+	si->min_iso = a->min_iso;
+	si->f_number = a->f_number;
+}
+
+static void zerlege(const struct gcam_ae_anfrage *a, struct gcam_ae_antwort *w)
+{
+	struct SensorInfo si;
+	sensor_info(a, &si);
+	memset(w, 0, sizeof(*w));
+	w->magie = GCAM_AE_MAGIE;
+	double t0 = jetzt_ms();
+	w->rc_factorize = factorize(&si, a->ux_mode, 0, a->zerlege_tet, a->zerlege_tet,
+				    a->min_exposure_time_ms, a->max_exposure_time_ms, false, false,
+				    a->night_factor, NULL, &w->exposure_time_ms, &w->overall_gain);
+	w->dauer_ms = jetzt_ms() - t0;
+}
+
 static void beantworte(const struct gcam_ae_anfrage *a, struct gcam_ae_antwort *w)
 {
 	const size_t z = a->zonen_h * a->zonen_v;
@@ -124,14 +149,7 @@ static void beantworte(const struct gcam_ae_anfrage *a, struct gcam_ae_antwort *
 	uint16_t *sat_cnt = (uint16_t *)(sat_sum + 4 * z);
 
 	struct SensorInfo si;
-	memset(&si, 0, sizeof(si));
-	si.make = "Google";
-	si.device = "oriole";
-	si.sensor_id = a->sensor_id;
-	si.max_analog_gain = a->max_analog_gain;
-	si.frame_readout_time_ms = a->frame_readout_time_ms;
-	si.min_iso = a->min_iso;
-	si.f_number = a->f_number;
+	sensor_info(a, &si);
 
 	struct HalAeStats st;
 	memset(&st, 0, sizeof(st));
@@ -181,14 +199,21 @@ static void bediene(int fd)
 	struct gcam_ae_antwort w;
 
 	while (lies_alles(fd, &a, sizeof(a))) {
-		if (a.magie != GCAM_AE_MAGIE || !a.zonen_h || !a.zonen_v ||
-		    a.zonen_h * a.zonen_v > GCAM_AE_MAX_ZONEN) {
+		if (a.magie != GCAM_AE_MAGIE) {
 			fprintf(stderr, "gcam-ae-dienst: ungültige Anfrage\n");
 			return;
 		}
-		if (!lies_alles(fd, daten, (size_t)a.zonen_h * a.zonen_v * 48))
+		if (a.art == GCAM_AE_ZERLEGEN) {
+			zerlege(&a, &w);
+		} else if (a.art == GCAM_AE_VOLL && a.zonen_h && a.zonen_v &&
+			   a.zonen_h * a.zonen_v <= GCAM_AE_MAX_ZONEN) {
+			if (!lies_alles(fd, daten, (size_t)a.zonen_h * a.zonen_v * 48))
+				return;
+			beantworte(&a, &w);
+		} else {
+			fprintf(stderr, "gcam-ae-dienst: ungültige Anfrage\n");
 			return;
-		beantworte(&a, &w);
+		}
 		if (!schreib_alles(fd, &w, sizeof(w)))
 			return;
 	}

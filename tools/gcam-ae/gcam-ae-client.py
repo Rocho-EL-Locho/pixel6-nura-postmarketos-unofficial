@@ -10,19 +10,19 @@ import sys
 MAGIE = 0x31454147
 H, V = 64, 48
 Z = H * V
-ANFRAGE = struct.Struct('<IIIiqii4f5f4f9f2f')
+ANFRAGE = struct.Struct('<IIIIiIqii4f5f4f9f3fI')
 ANTWORT = struct.Struct('<Ii9fi3f')
-assert ANFRAGE.size == 128 and ANTWORT.size == 60
+assert ANFRAGE.size == 144 and ANTWORT.size == 60
 
 
 def anfrage(sock, grau, belichtung_ms=10.0, gain=1.0):
-    kopf = ANFRAGE.pack(MAGIE, H, V, 959, 0,
+    kopf = ANFRAGE.pack(MAGIE, 0, H, V, 959, 0, 0,
                         1, 5,                                # sensor_id, ux_mode (Dritt-App)
                         16.0, -1.0, 100.0, 2.0,              # SensorInfo
                         belichtung_ms * gain, 24.0, -1.0, belichtung_ms, gain,
                         2.0, 1.0, 1.0, 1.6,                  # WB RGGB
                         1, 0, 0, 0, 1, 0, 0, 0, 1,           # CCM
-                        0.013, 66.7)
+                        0.013, 66.7, 0.0, 0)
     pixel = 171
     faktor = (0.5, 1.0, 1.0, 0.625)                          # R, Gr, Gb, B
     summen = b''.join(struct.pack(f'<{Z}I', *([int(grau * f * pixel)] * Z)) for f in faktor)

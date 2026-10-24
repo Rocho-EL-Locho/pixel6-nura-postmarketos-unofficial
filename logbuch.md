@@ -1166,3 +1166,8 @@ Format je Eintrag:
   (Baurechner gebaut, auf dem Handy installiert). YAML-Grenze 1000 Einträge/Liste → CLUT in Teillisten. Shader
   läuft, GPU 9,4 ms/Bild. A/B vor dem Monitor: kleiner Unterschied (Tafel überbelichtet). Snapshot war offen und
   belegte die Kamera → beendet (`pkill -x snapshot`). Handy: libcamera r9, Kernel r142 geflasht.
+- **2026-10-24 20:55–21:35 K.5b Belichtung (libcamera r10–r12, auf dem Handy installiert):** Patches 0014 (VBLANK in
+  IPA/Pipeline) und 0015 (AGC: Lichter-Schutz mit Untergrenze, im Dunkeln bis 15 fps). Monitor mit Farbtafel: Farben
+  erstmals sauber (11 → 5 abgeschnittene Felder). r11 dunkler Raum + helles Display: Haltelogik ließ das Bild schwarz →
+  Vorrang der Untergrenze; r12: Pendeln um die Untergrenze → Totzone 0,3. Dunkel 15,8 fps, ×4, ruhig. Handy: libcamera
+  r12, Kernel r142 geflasht.

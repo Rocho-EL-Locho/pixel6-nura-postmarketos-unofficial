@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """K.5a: libcamera-Tuning-Datei (Simple-IPA, Software-ISP) für die Frontkamera aus Androids Abstimmung erzeugen.
 
-  python3 -I k5a_yaml.py <medusa_snapshot_cc.txt> <medusa_snapshot_basic.txt> <lsc.json> <imx355.yaml>
+  python3 -I k5a_yaml.py <medusa_snapshot_cc.txt> <medusa_snapshot_basic.txt> <lsc.json> <imx355.yaml> [look.json]
 
 - Awb (bayes): Androids Graupunkte (reference_point_list) als colourGains (1/(R/G), 1/(B/G)).
 - Ccm: Satz „natural“ (ohne Gesichter) bei mittlerer Helligkeit (BV 940..1150). Androids Farbtemperatur-Bereiche
   überlappen; im Überlappungsbereich wird überblendet, sonst gilt die Matrix des Bereichs. Das wird mit je zwei
   Stützstellen pro Matrix nachgebildet (libcamera interpoliert linear).
 - Lsc: die vier Tabellen der hellen BV-Stufe, G = Mittel aus Gr und Gb; Bereiche wie bei der Ccm als Plateaus.
+- Look (mit look.json aus k5b_look.py): Androids RGB-Tonkurve (65 Punkte) und die 17³-Farbtabelle (CLUT) der
+  normalen BV-Stufe (−3,05…0,81; für beide CCT-Bereiche gleich). Die Dunkelstufe ist neutral → gainFade.
 """
 import json
 import os
@@ -17,6 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pbtext  # noqa: E402
 
 CCM_BV = (940, 1150)
+CLUT_BEREICH = 'BV -3.05..0.81 / CCT 1..4800'
 
 
 def eins(knoten, name, vorgabe=None):
@@ -85,7 +88,34 @@ def zahlen(werte, je_zeile, einzug, fmt='{:.4f}'):
     return ',\n'.join(zeilen)
 
 
-def main(cc_pfad, basis_pfad, lsc_pfad, ausgabe):
+def look_abschnitt(look):
+    o = ['  - Look:', '      # Android RGB tone curve and colour lookup table (CLUT, ' + CLUT_BEREICH + ')']
+    gx = look['gamma']['static']['gamma_x'][0]
+    gy = look['gamma']['dynamic'][0]['param']['gamma_r'][0]
+    o.append('      toneCurve:')
+    o.append('        x: [')
+    o.append(zahlen(gx, 13, '            ', '{:.6f}'))
+    o.append('          ]')
+    o.append('        y: [')
+    o.append(zahlen(gy, 13, '            ', '{:.6f}'))
+    o.append('          ]')
+    tab = [e for e in look['clut']['dynamic'] if e['bereich'] == CLUT_BEREICH][0]['param']
+    o.append('      clut:')
+    o.append('        size: 17')
+    # je R-Index eine Liste mit 17×17 Werten (libcamera-YAML erlaubt höchstens 1000 Einträge pro Liste)
+    for name in ('u', 'v'):
+        werte = tab[f'lut_{name}'][0]
+        o.append(f'        {name}:')
+        for r in range(17):
+            o.append('          - [')
+            o.append(zahlen(werte[r * 289:(r + 1) * 289], 17, '              ', '{:.4f}'))
+            o.append('            ]')
+    o.append('      gainFadeStart: 8.0')
+    o.append('      gainFadeEnd: 24.0')
+    return o
+
+
+def main(cc_pfad, basis_pfad, lsc_pfad, ausgabe, look_pfad=None):
     cc = pbtext.lies(cc_pfad)
     basis = pbtext.lies(basis_pfad)
     with open(lsc_pfad) as f:
@@ -138,8 +168,17 @@ def main(cc_pfad, basis_pfad, lsc_pfad, ausgabe):
             o.append(f'          {name}: [')
             o.append(zahlen(werte, breite, '              ', '{:.3f}'))
             o.append('            ]')
+    if look_pfad:
+        with open(look_pfad) as f:
+            o += look_abschnitt(json.load(f))
     o.append('  - Adjust:')
     o.append('  - Agc:')
+    # K.5b (eigene Werte): Lichter schützen, im Dunkeln bis 15 fps (wie Androids Front-Sucher „15fps_viewfinder“)
+    o.append('      highlightQuantile: 0.02')
+    o.append('      highlightTarget: 0.9')
+    o.append('      highlightMinMsv: 1.5')
+    o.append('      maxFrameDuration: 66667')
+    o.append('      longFrameGain: 4.0')
     o.append('...')
     with open(ausgabe, 'w') as f:
         f.write('\n'.join(o) + '\n')
@@ -149,4 +188,4 @@ def main(cc_pfad, basis_pfad, lsc_pfad, ausgabe):
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:5])
+    main(*sys.argv[1:6])

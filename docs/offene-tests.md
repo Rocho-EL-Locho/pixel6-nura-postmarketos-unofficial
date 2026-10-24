@@ -115,3 +115,10 @@ Ledger `docs/kamera/2026-10-24-k5a-ledger.md`. Rückweg: libcamera-r7-Pakete wie
 - [ ] **Snapshot-Urteil r9 mit normalen Motiven** (Gesicht, weiße Wand, Lampenlicht, Tageslicht): Androids Tonkurve
   (tiefere Schatten, mehr Kontrast) + Farbtabelle (~+10 % Sättigung, gezielt). Vor `cam`-Tests Snapshot schließen.
   Notschalter: `LIBCAMERA_SIMPLE_TUNING_FILE` auf eine Kopie ohne `Look` bzw. libcamera r8/r7 installieren.
+
+## Kamera K.5b (Belichtung, libcamera r12) – Stand 2026-10-24
+Ledger `docs/kamera/2026-10-24-k5a-ledger.md` (Abschnitt K.5b). Werte in `/usr/share/libcamera/ipa/simple/imx355.yaml`, `Agc`.
+- [ ] **Snapshot im Dunkeln:** Sucher ruhig (kein Pumpen), Bildrate fällt auf ~15 fps, Rauschen erträglich?
+- [ ] **Gegenlicht/Fenster:** Lichter bleiben erhalten, Person nicht zu dunkel (Untergrenze `highlightMinMsv` 1,5)?
+- [ ] **Draußen/hell:** keine ausgebrannten Himmel/Wände, schnelle Regelung beim Schwenken.
+- [ ] **Video in Snapshot** mit wechselnder Bildrate (15–30 fps) abspielbar.

@@ -102,13 +102,16 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 
 ## Kamera K.5a (Android-Abstimmung in libcamera, libcamera r8) – Stand 2026-10-24
 Ledger `docs/kamera/2026-10-24-k5a-ledger.md`. Rückweg: libcamera-r7-Pakete wieder installieren.
-- [ ] **libcamera r8 installieren** (alle Teilpakete aus dem Paketordner des Baurechners), WirePlumber neu starten.
-- [ ] **Log prüfen:** `LIBCAMERA_LOG_LEVELS=IPASoftAwb:0,IPASoftLsc:0 cam -c1 -C60` → „tables for the crop (672, 684)/1936x1096
+- [x] **libcamera r8 installieren** – 2026-10-24, inzwischen r9 (Look). (alle Teilpakete aus dem Paketordner des Baurechners), WirePlumber neu starten.
+- [x] **Log prüfen** (2026-10-24: Ausschnitt richtig, AWB ~5500–5800 K vor dem Monitor): `LIBCAMERA_LOG_LEVELS=IPASoftAwb:0,IPASoftLsc:0 cam -c1 -C60` → „tables for the crop (672, 684)/1936x1096
   of the pixel array 3280x2464“, Farbtemperatur passt zum Licht (Fenster ~5500–6500 K, Glühlampe ~2800 K).
-- [ ] **Spiegelung des Sensors** während Snapshot läuft: `v4l2-ctl -d /dev/v4l-subdevN --get-ctrl horizontal_flip,vertical_flip`
+- [x] **Spiegelung des Sensors** (2026-10-24: 0/0, LSC-Ausrichtung passt) während Snapshot läuft: `v4l2-ctl -d /dev/v4l-subdevN --get-ctrl horizontal_flip,vertical_flip`
   (bei 1 wäre die LSC-Tabelle gespiegelt – kleiner Fehler, dann im `Lsc` berücksichtigen).
 - [ ] **Snapshot-Vergleich r7 ↔ r8:** Hauttöne, weiße Wand/Graukarte, Kunstlicht und Tageslicht, Ecken (heller, kein Farbrand),
   Gegenlicht (kein Grünstich), mehrere Fotos.
-- [ ] **GPU-Debayer-Zeit** unverändert (~7 ms, `LIBCAMERA_LOG_LEVELS=Benchmark:0`).
+- [x] **GPU-Debayer-Zeit** (2026-10-24: r8 8,3 ms, r9 9,4 ms pro Bild; früher ~7 ms, `LIBCAMERA_LOG_LEVELS=Benchmark:0`).
 - [ ] **Dunkler Raum:** Ecken nicht übermäßig verrauscht (LSC bei Verstärkung 16 auf halber Stärke, `gainFadeStart`/`gainFadeEnd`
   in `/usr/share/libcamera/ipa/simple/imx355.yaml`).
+- [ ] **Snapshot-Urteil r9 mit normalen Motiven** (Gesicht, weiße Wand, Lampenlicht, Tageslicht): Androids Tonkurve
+  (tiefere Schatten, mehr Kontrast) + Farbtabelle (~+10 % Sättigung, gezielt). Vor `cam`-Tests Snapshot schließen.
+  Notschalter: `LIBCAMERA_SIMPLE_TUNING_FILE` auf eine Kopie ohne `Look` bzw. libcamera r8/r7 installieren.

@@ -1160,3 +1160,9 @@ Format je Eintrag:
   Farben nachher blasser (alte CCM eines anderen Geräts war stärker; Android sättigt per Tonkurve/3D-LUT nach); Tafel in
   allen Aufnahmen überbelichtet (AGC richtet sich nach dem dunklen Umfeld). Sättigung 1,3 per `cam --script` getestet:
   lebendiger, Grau bleibt neutral. Hinweis `cam -F` ohne `#`: hängt alle Bilder an eine Datei an (letztes per `tail -c`).
+- **2026-10-24 20:30–20:50 K.5a Teil 2 (Androids Tonkurve + Farbtabelle, Ghidra):** HAL `liblyric_hwl.so` im
+  vorhandenen Ghidra-Projekt (`TranslateGamma`, `TranslateClut`, `clut_dynamic_neon.cc`): RGB-Gamma (65 Punkte) im
+  Backend-YUV-LF, danach 17³-CLUT (R'G'B' → Cb/Cr, B schnell). libcamera Patch 0013 `Look` → **libcamera r9**
+  (Baurechner gebaut, auf dem Handy installiert). YAML-Grenze 1000 Einträge/Liste → CLUT in Teillisten. Shader
+  läuft, GPU 9,4 ms/Bild. A/B vor dem Monitor: kleiner Unterschied (Tafel überbelichtet). Snapshot war offen und
+  belegte die Kamera → beendet (`pkill -x snapshot`). Handy: libcamera r9, Kernel r142 geflasht.

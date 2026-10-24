@@ -1150,3 +1150,13 @@ Format je Eintrag:
   **Kernel r143** (Patch 0068, `linux-k4` `2e71a2c35`, pmaports-Patch 0113), KUnit 24/24, Bau ok, Paket `stock/k4-r143/`
   (`f862358d…`). **Nicht gebootet** (Handy nicht mehr am Baurechner). Geflasht bleibt r142. Sicherheitshinweis:
   sudo-Passwort aus Skripten/Logbuch entfernt (`c5e5d76`), steht aber im Git-Verlauf → Passwort ändern (offene Tests).
+- **2026-10-24 20:00–20:30 K.5a am Handy (Zweitrechner `zweitrechner`, Handy per USB, SSH-Schlüssel hier vorhanden, Datei-
+  rechte von `~/.ssh/id_ed25519` korrigiert):** Handy lief mit Kernel r142, libcamera r7, Gerät r23. **libcamera r8
+  installiert** (`libcamera`, `-ipa`, `-tools` per `apk add --allow-untrusted`), WirePlumber neu gestartet. Log: „6 tables
+  for the crop (672, 684)/1936x1096 of the pixel array 3280x2464“, AWB Bayes ~5500 K vor dem Monitor, LSC halbe Stärke bei
+  Verstärkung 16. Sensor ungespiegelt (`horizontal_flip`/`vertical_flip` 0) → LSC-Ausrichtung passt. A/B in derselben Szene
+  (Farbtafel auf dem Monitor) per `LIBCAMERA_SIMPLE_TUNING_FILE=/tmp/k5a/imx355-r7.yaml` (= Verhalten r7) gegen r8
+  (`/tmp/k5a/ab.sh`): Graufelder vorher grünstichig (R/G 0,84–0,90), nachher neutral (R/G 1,05–1,08, B/G ≈ 1,0);
+  Farben nachher blasser (alte CCM eines anderen Geräts war stärker; Android sättigt per Tonkurve/3D-LUT nach); Tafel in
+  allen Aufnahmen überbelichtet (AGC richtet sich nach dem dunklen Umfeld). Sättigung 1,3 per `cam --script` getestet:
+  lebendiger, Grau bleibt neutral. Hinweis `cam -F` ohne `#`: hängt alle Bilder an eine Datei an (letztes per `tail -c`).

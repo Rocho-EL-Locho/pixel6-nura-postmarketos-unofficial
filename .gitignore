@@ -1,9 +1,10 @@
-/pmaports/
-/stock/
-/linux/
-/linux-k4/
-/linux-out/
-/linux-kunit/
-/quellen/
+/pmaports
+/stock
+/linux
+/linux-k4
+/linux-out
+/linux-kunit
+/quellen
 bcmdhd/
 __pycache__/
+/.serena/

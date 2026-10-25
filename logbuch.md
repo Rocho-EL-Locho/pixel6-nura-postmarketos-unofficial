@@ -1206,3 +1206,6 @@ Format je Eintrag:
   scheiterte an fehlenden Zeilenumbrüchen in der Shader-Umgebung (behoben). `/tmp` des Handys lief voll (3,7 GB
   tmpfs, eigene PPM-Testbilder) → aufgeräumt. A/B bei G 16: Farbrauschen 12,2 → 0,7. r22 installiert, WirePlumber
   neu. Handy: libcamera r22, gcam-google-oriole r2, Kernel r143 geflasht.
+- **2026-10-25 10:10–10:25 (Handyzeit) K.5d r23/r24:** Langbelichtung im Dunkeln (`lowLightGain`), zeitliches
+  Entrauschen, MHC-Demosaik; Tests aus `/tmp/lc2x` mit `/tmp/ab.sh` (behält nur das letzte Bild). r24 installiert,
+  WirePlumber neu. Handy: libcamera r24, gcam-google-oriole r2, Kernel r143 geflasht.

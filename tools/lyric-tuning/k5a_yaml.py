@@ -177,6 +177,8 @@ def main(cc_pfad, basis_pfad, lsc_pfad, ausgabe, look_pfad=None):
     o.append('  - GcamAe:')
     o.append('      socket: /run/gcam-ae.sock')
     o.append('      maxExposureTime: 66667')
+    # K.5d: im Dunkeln erst länger belichten (bis 15 fps wie Androids Front-Sucher), dann verstärken
+    o.append('      lowLightGain: 4.0')
     o.append('      fallback:')
     o.append('        highlightQuantile: 0.02')
     o.append('        highlightTarget: 0.9')
@@ -201,6 +203,12 @@ def main(cc_pfad, basis_pfad, lsc_pfad, ausgabe, look_pfad=None):
     o.append('        value: [ 1.0, 1.0 ]')
     o.append('        guide: 2.0')
     o.append('        range: 3.0')
+    # K.5d Stufe 2: zeitlich, Mindestgewicht des aktuellen Bildes (Android min_curr_weights 0,4), Bewegung 2–5σ
+    o.append('      temporal:')
+    o.append('        gain: [ 1.0, 8.0, 64.0 ]')
+    o.append('        value: [ 0.5, 0.35, 0.3 ]')
+    o.append('        scale: 0.25')
+    o.append('        motion: [ 2.0, 5.0 ]')
     o.append('...')
     with open(ausgabe, 'w') as f:
         f.write('\n'.join(o) + '\n')

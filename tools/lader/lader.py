@@ -7,10 +7,13 @@
 # wieder her; Kabel ab/an tut das ebenso (Treiber schreibt den Modus neu).
 # Aufruf als root: lader.py status|aus|an
 import fcntl
+import glob
 import os
 import sys
 
-BUS, ADRESSE, CNFG_00 = '/dev/i2c-1', 0x69, 0xB9
+# Busnummer ändert sich mit den aktiven I2C-Bussen (seit K.6: 5 statt 1) → am Gerätenamen suchen
+ADRESSE, CNFG_00 = 0x69, 0xB9
+BUS = '/dev/i2c-' + os.path.basename(glob.glob('/sys/bus/i2c/devices/*-0069')[0]).split('-')[0]
 I2C_SLAVE_FORCE = 0x0706
 MODI = {0x0: 'aus', 0x4: 'nur Buck', 0x5: 'Lader+Buck', 0xA: 'OTG'}
 

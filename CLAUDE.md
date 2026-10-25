@@ -68,6 +68,7 @@
 - Bekannte harmlose Fehler: `plymouth-start.service`, `systemd-firstboot.service` (console=null)
 
 ## Regeln
+- **Ziel ist immer der perfekte Zustand = so, wie Android es macht** (Nutzer 2026-10-25). Keine „reicht so“-Näherungen: Verhalten, Werte, Abläufe und Bildqualität an Android ausrichten. **Wie Android es macht, per REA herausfinden** (Ghidra/REA auf HAL, Bibliotheken, Abstimmungsdaten, Firmware; GPL-Quellen ergänzend), nicht raten oder herumprobieren. Abweichungen von Android nur bewusst, begründet und im Ledger dokumentiert.
 - NICHTS upstream einreichen (postmarketOS verbietet KI-generierte Beiträge). Will der Nutzer beitragen, muss es seine eigene Arbeit sein. Im pmaports-Klon nie `git push` – `origin` zeigt auf das offizielle GitLab.
 - Schreibende Gerätebefehle (`fastboot flash/erase/flashing`, `pmbootstrap flasher flash_*`, `flash-all.sh`) nur nach ausdrücklicher Bestätigung.
 - Bootloader NIE sperren, solange nicht Stock-Android installiert ist.

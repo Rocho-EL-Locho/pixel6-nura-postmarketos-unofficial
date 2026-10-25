@@ -1214,3 +1214,7 @@ Format je Eintrag:
   per REA nachgebildet. r27 installiert, WirePlumber neu. Handy: libcamera r27, gcam-google-oriole r2, Kernel r143.
 - **2026-10-25 10:50 (Handyzeit) K.5d r28:** LSC im Dunkeln nur Helligkeit ausblenden; installiert nach Snapshot-Test
   des Nutzers, WirePlumber neu. Handy: libcamera r28, gcam-google-oriole r2, Kernel r143 geflasht.
+- **2026-10-25 11:00–11:26 K.6a Ultraweit IMX386:** REA der HAL-Sensortreiber (Hilfsagent), imx386-Treiber + DT,
+  Kernel r144 (mit Test-DT CSIS→IMX386) **nur RAM-Boot** (`fastboot stage`/`boot`): Chip-ID 0x386, RAW-Bilder 30 fps,
+  libcamera r29 installiert (IMX386-Helfer). Danach Kernelpaket r143 zurück (Abbilder = geflashte). Handy läuft im
+  RAM-Kernel r144 (Frontkamera dort abgehängt); geflasht weiter r143, libcamera r29.

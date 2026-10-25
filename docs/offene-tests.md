@@ -122,3 +122,13 @@ Ledger `docs/kamera/2026-10-24-k5a-ledger.md` (Abschnitt K.5b). Werte in `/usr/s
 - [ ] **Gegenlicht/Fenster:** Lichter bleiben erhalten, Person nicht zu dunkel (Untergrenze `highlightMinMsv` 1,5)?
 - [ ] **Draußen/hell:** keine ausgebrannten Himmel/Wände, schnelle Regelung beim Schwenken.
 - [ ] **Video in Snapshot** mit wechselnder Bildrate (15–30 fps) abspielbar.
+
+## Kamera K.5c (Googles Belichtung + lokale Tonwertanpassung, libcamera r20, gcam-google-oriole r1) – Stand 2026-10-25
+Ledger `docs/kamera/2026-10-24-k5a-ledger.md` (Abschnitt K.5c). Belichtung `GcamAe` (Dienst `gcam-ae.socket`), LTM `Ltm`
+(HDRnet, Gewichte `/usr/lib/gcam-oriole/hdrnet0.hdrw`). Vergleich ohne LTM: `LIBCAMERA_SIMPLE_TUNING_FILE` auf eine Kopie
+von `/usr/share/libcamera/ipa/simple/imx355.yaml` ohne den `Ltm`-Abschnitt (WirePlumber danach neu starten).
+- [ ] **Gegenlicht/Fenster in Snapshot:** Himmel/Fenster nicht ausgebrannt **und** Raum/Person hell genug (das ist
+      genau der Fall, für den Google kurz belichtet und LTM aufhellt) – Vergleich mit dem Pixel 10.
+- [ ] **Keine Artefakte durch LTM:** keine Kacheln/Kanten, kein Flackern beim Schwenken (Gitter wird zeitlich gemischt).
+- [ ] **Sucher flüssig** mit LTM (Messung 2026-10-25: 0 ausgefallene Bilder, gleicher Bildabstand wie ohne LTM).
+- [ ] **Kaltstart:** erstes Öffnen der Kamera nach dem Booten – ~1 s Agc-Rückfall, bis der gcam-AE-Dienst antwortet.

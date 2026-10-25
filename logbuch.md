@@ -1183,3 +1183,8 @@ Format je Eintrag:
   hdr ratio im dunklen Raum = 1 (Google: kurz = lang bei voller Belichtung) → LTM ohne Wirkung, richtig so.
   Vektorisierte HDRnet-Faltung mit Registerblöcken (x86 `-Os` 13,8 → 2,3 ms, bitgleich) → r18 im Bau.
   Handy: libcamera r17, gcam-google-oriole r1, Kernel r142 geflasht.
+- **2026-10-25 07:45–08:00 K.5c LTM schnell:** libcamera r18 (vektorisierte Faltung) → Netz noch 31–75 ms (aarch64-Code
+  hatte ausgelagerte Helfer); r19 (`always_inline`, Eingabe auf Floats) → 28–55 ms (A55-Kern); r20 (HDRnet im eigenen
+  Thread) installiert: 0 Bildausfälle, gleicher Bildabstand wie ohne LTM, LTM wirkt (hdr ratio 1,68), A/B-Bild ohne
+  Artefakte. pmaports `d162d2f036` (Baurechner) = Patch 0119. Handy: libcamera r20, gcam-google-oriole r1, Kernel
+  r142 geflasht.

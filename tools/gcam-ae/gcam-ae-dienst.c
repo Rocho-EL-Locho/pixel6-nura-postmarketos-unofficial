@@ -8,6 +8,10 @@
  * Mit systemd-Socket-Aktivierung (LISTEN_FDS=1) kommt der lauschende Socket als
  * fd 3, der Dienst endet nach 60 s ohne Verbindung. Ohne Aktivierung bindet er
  * an den Pfad (zum Testen) und läuft weiter.
+ *
+ * Bis zu MAX_NUTZER Verbindungen gleichzeitig (jede libcamera-IPA hält ihre
+ * Verbindung, z. B. die von WirePlumber dauerhaft); jede lesbare Verbindung
+ * bekommt eine Anfrage beantwortet. Lese-/Schreibgrenze je Verbindung 1 s.
  */
 #include <dlfcn.h>
 #include <errno.h>
@@ -18,6 +22,7 @@
 #include <string.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
+#include <sys/time.h>
 #include <sys/un.h>
 #include <time.h>
 #include <unistd.h>
@@ -74,6 +79,8 @@ typedef int (*run_factorize_tet_t)(const struct SensorInfo *si, int ux_mode, int
 
 static process_ae_stats_t process;
 static run_factorize_tet_t factorize;
+
+#define MAX_NUTZER 8
 
 /* Rasterdaten der größten erlaubten Anfrage */
 static uint8_t daten[GCAM_AE_MAX_ZONEN * 48];
@@ -193,30 +200,30 @@ static void beantworte(const struct gcam_ae_anfrage *a, struct gcam_ae_antwort *
 	w->dauer_ms = jetzt_ms() - t0;
 }
 
-static void bediene(int fd)
+/* Eine Anfrage lesen und beantworten; false: Verbindung schließen. */
+static bool bediene(int fd)
 {
 	struct gcam_ae_anfrage a;
 	struct gcam_ae_antwort w;
 
-	while (lies_alles(fd, &a, sizeof(a))) {
-		if (a.magie != GCAM_AE_MAGIE) {
-			fprintf(stderr, "gcam-ae-dienst: ungültige Anfrage\n");
-			return;
-		}
-		if (a.art == GCAM_AE_ZERLEGEN) {
-			zerlege(&a, &w);
-		} else if (a.art == GCAM_AE_VOLL && a.zonen_h && a.zonen_v &&
-			   a.zonen_h * a.zonen_v <= GCAM_AE_MAX_ZONEN) {
-			if (!lies_alles(fd, daten, (size_t)a.zonen_h * a.zonen_v * 48))
-				return;
-			beantworte(&a, &w);
-		} else {
-			fprintf(stderr, "gcam-ae-dienst: ungültige Anfrage\n");
-			return;
-		}
-		if (!schreib_alles(fd, &w, sizeof(w)))
-			return;
+	if (!lies_alles(fd, &a, sizeof(a)))
+		return false;
+	if (a.magie != GCAM_AE_MAGIE) {
+		fprintf(stderr, "gcam-ae-dienst: ungültige Anfrage\n");
+		return false;
 	}
+	if (a.art == GCAM_AE_ZERLEGEN) {
+		zerlege(&a, &w);
+	} else if (a.art == GCAM_AE_VOLL && a.zonen_h && a.zonen_v &&
+		   a.zonen_h * a.zonen_v <= GCAM_AE_MAX_ZONEN) {
+		if (!lies_alles(fd, daten, (size_t)a.zonen_h * a.zonen_v * 48))
+			return false;
+		beantworte(&a, &w);
+	} else {
+		fprintf(stderr, "gcam-ae-dienst: ungültige Anfrage\n");
+		return false;
+	}
+	return schreib_alles(fd, &w, sizeof(w));
 }
 
 int main(int argc, char **argv)
@@ -263,25 +270,53 @@ int main(int argc, char **argv)
 		chmod(argv[2], 0660);
 	}
 
+	/* p[0] lauscht, p[1..n] sind die Verbindungen. */
+	struct pollfd p[1 + MAX_NUTZER];
+	unsigned int n = 0;
+	p[0].fd = lausch;
+	p[0].events = POLLIN;
+
 	for (;;) {
-		if (aktiviert) {
-			struct pollfd p = { .fd = lausch, .events = POLLIN };
-			int r = poll(&p, 1, 60000);
-			if (r == 0)
-				return 0;	/* untätig: systemd startet bei Bedarf neu */
-			if (r < 0 && errno != EINTR)
-				return 1;
-			if (r <= 0)
-				continue;
-		}
-		int fd = accept4(lausch, NULL, NULL, SOCK_CLOEXEC);
-		if (fd < 0) {
+		/* Untätig ohne Verbindung: Ende, systemd startet bei Bedarf neu. */
+		int r = poll(p, 1 + n, aktiviert && !n ? 60000 : -1);
+		if (r == 0)
+			return 0;
+		if (r < 0) {
 			if (errno == EINTR)
 				continue;
-			perror("gcam-ae-dienst: accept");
+			perror("gcam-ae-dienst: poll");
 			return 1;
 		}
-		bediene(fd);
-		close(fd);
+
+		for (unsigned int i = 1; i <= n;) {
+			if (p[i].revents && !bediene(p[i].fd)) {
+				close(p[i].fd);
+				p[i] = p[n--];
+				continue;
+			}
+			i++;
+		}
+
+		if (p[0].revents & POLLIN) {
+			int fd = accept4(lausch, NULL, NULL, SOCK_CLOEXEC);
+			if (fd < 0) {
+				if (errno == EINTR || errno == EAGAIN)
+					continue;
+				perror("gcam-ae-dienst: accept");
+				return 1;
+			}
+			if (n == MAX_NUTZER) {
+				fprintf(stderr, "gcam-ae-dienst: zu viele Verbindungen\n");
+				close(fd);
+				continue;
+			}
+			struct timeval tv = { .tv_sec = 1 };
+			setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+			setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv));
+			n++;
+			p[n].fd = fd;
+			p[n].events = POLLIN;
+			p[n].revents = 0;
+		}
 	}
 }

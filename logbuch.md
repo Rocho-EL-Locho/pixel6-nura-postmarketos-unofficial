@@ -1240,3 +1240,12 @@ Format je Eintrag:
   `ANDROID!` und SHA gegen das Handy prüfen.
 - r157/r158 (echte Patches): alle drei Kameras ok, GN1 RAW10 4080×3072, GBRG; libcamera r31 installiert → GN1-Bild mit
   Androids Abstimmung. Geflasht bleibt r149 (Freigabe ausstehend).
+
+## 2026-10-25 abends – K.6d Autofokus am Gerät (Zweitrechner)
+- 17:41 r160 + libcamera r35 installiert, RAM-Boot r160 (`fastboot stage`/`boot`, Abbilder `stock/k6d-r160/`,
+  `boot` 27d9afc8…, `vendor_boot` 64b544ff…, Kopf und SHA geprüft) → #161, AK7377/GN1 gebunden.
+- AF-Läufe (`cam -c3`): Ergebnisse 254/64/307/59/195/82/306/85/309 – Bild schwarz (Kamera liegt auf dem Tisch).
+- LC898128-Kalibrierung gelesen (nur RAM/Programmspeicher, Folge wie HAL, Version 0x0901, Rückfall 0xD000AC=0x1400
+  wie HAL nötig): Unendlich 416, Makro 3443 (Layout A, REA §11.1); Auszug Wort 0x2200…0x23FF gesichert.
+- YAML auf dem Handy testweise mit 416/3443; libcamera r36 (Flachkurve/Fehlschlagposition) gebaut.
+- Handy: RAM-Kernel r160, Rootfs-Kernelpaket r160, geflasht r149, libcamera r35 (+ YAML von Hand).

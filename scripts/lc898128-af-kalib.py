@@ -6,11 +6,16 @@ Version prüfen, Hilfsprogramm in den Programmspeicher laden, Prüfsumme, Nutzer
 dann Flash-Wörter über 0x5000/0x5001 lesen. Schreibzugriffe nur auf die Adressen der Lesefolge (Liste unten);
 die Flash-/Schreibschutz-Register des Firmware-Updates werden nie berührt.
 
+Die HAL kennt für „gargoyle-nagual“ zwei Layouts (liblyric_hwl.so, Deskriptoren 0x13a84f0/0x13a8510 und
+0x13a8530). Beim Pixel 6 (Version 0x0901) liegen die Werte im Layout A; die Offsets von Layout B fallen hier
+in die Schattierungstabelle des Moduls (Byte 0x0B8…0x79F). Ausgegeben werden beide.
+
 Die Regler ldo1–3 (mit GN1/AK7377 geteilt) müssen an sein: während des Laufs z. B. per
   while true; do v4l2-ctl -d <ak7377-subdev> -c focus_absolute=0; sleep 0.5; done
 Danach alle Nutzer loslassen, damit die Regler aus- und der Chip neu startet (OIS-Firmware).
 
-Aufruf als root:  lc898128-af-kalib.py <hilfsprogramm.bin> [/dev/i2c-0]
+Aufruf als root:  lc898128-af-kalib.py <hilfsprogramm.bin> [/dev/i2c-0] [--dump von bis]
+  --dump: zusätzlich Flash-Wörter von…bis (hex, im Bereich 0x2000…0x27FF) ausgeben
 Das Hilfsprogramm (1725 Byte, aus liblyric_hwl.so, SHA-256 2f5ad2a3…) liegt nicht im Repo.
 """
 import ctypes
@@ -144,24 +149,47 @@ def s16(v):
     return v - 0x10000 if v & 0x8000 else v
 
 
+# Byte-Offsets im Abbild ab Wort 0x2200 (Layout-Eintrag der HAL, s16 big-endian)
+LAYOUTS = {
+    'A (0x13a84f0/0x13a8510, Wörter 0x2200…0x24E2)': {
+        'infinity_up': 0x7A4, 'macro_up': 0x7AA, 'infinity_fwd': 0x7A6, 'macro_fwd': 0x7AC,
+        'infinity_down': 0x7A8, 'macro_down': 0x7AE, 'af_sensitivity': 0x7BA},
+    'B (0x13a8530, Wörter 0x2200…0x2528)': {
+        'infinity_up': 0x79C, 'macro_up': 0x7A2, 'infinity_fwd': 0x79E, 'macro_fwd': 0x7A4,
+        'infinity_down': 0x7A0, 'macro_down': 0x7A6, 'af_sensitivity': 0x7B2},
+}
+
+
+def feld(chip, cache, n):
+    a = 0x2200 + n // 4
+    if a not in cache:
+        cache[a] = wort(chip, a)
+    return s16((cache[a] >> (16 - 8 * (n % 4))) & 0xFFFF)
+
+
 def main():
     loader = open(sys.argv[1], 'rb').read()
     if hashlib.sha256(loader).hexdigest() != LOADER_SHA256 or len(loader) != 1725:
         raise SystemExit('Hilfsprogramm passt nicht (SHA-256/Länge)')
-    chip = Lc898128(sys.argv[2] if len(sys.argv) > 2 else '/dev/i2c-0')
+    args = sys.argv[2:]
+    dump = None
+    if '--dump' in args:
+        i = args.index('--dump')
+        dump = (int(args[i + 1], 16), int(args[i + 2], 16))
+        del args[i:i + 3]
+    chip = Lc898128(args[0] if args else '/dev/i2c-0')
     nutzerbereich_laden(chip, loader)
 
-    w79c, w7a0, w7a4 = wort(chip, 0x23E7), wort(chip, 0x23E8), wort(chip, 0x23E9)
-    w7b0 = wort(chip, 0x23EC)
-    werte = {
-        'infinity_up': s16(w79c >> 16), 'infinity_fwd': s16(w79c & 0xFFFF),
-        'infinity_down': s16(w7a0 >> 16), 'macro_up': s16(w7a0 & 0xFFFF),
-        'macro_fwd': s16(w7a4 >> 16), 'macro_down': s16(w7a4 & 0xFFFF),
-        'af_sensitivity': s16(w7b0 & 0xFFFF),
-    }
-    print(f'Wörter: 0x23E7=0x{w79c:08x} 0x23E8=0x{w7a0:08x} 0x23E9=0x{w7a4:08x} 0x23EC=0x{w7b0:08x}')
-    for k, v in werte.items():
-        print(f'{k:15s} {v:6d}')
+    if dump:
+        for a in range(dump[0], dump[1] + 1, 4):
+            ws = [wort(chip, b) for b in range(a, min(a + 4, dump[1] + 1))]
+            print(f'0x{a:04x} (Byte 0x{(a - 0x2200) * 4:03x}): ' + ' '.join(f'{w:08x}' for w in ws))
+
+    cache = {}
+    for name, layout in LAYOUTS.items():
+        print(f'Layout {name}:')
+        for k, n in layout.items():
+            print(f'  {k:15s} {feld(chip, cache, n):6d}   (Byte 0x{n:03x})')
 
 
 if __name__ == '__main__':

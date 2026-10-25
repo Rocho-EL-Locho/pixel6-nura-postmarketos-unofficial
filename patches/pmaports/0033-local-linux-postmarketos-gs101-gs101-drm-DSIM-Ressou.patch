@@ -1,7 +1,7 @@
 From 1de9ffa56f6ba65988956a5441796c23826421cf Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 00:00:00 +0000
-Subject: [PATCH 033/131] local: linux-postmarketos-gs101: gs101-drm
+Subject: [PATCH 033/132] local: linux-postmarketos-gs101: gs101-drm
  DSIM-Ressourcen und dsim-regs (5b), pkgrel 19
 
 ---

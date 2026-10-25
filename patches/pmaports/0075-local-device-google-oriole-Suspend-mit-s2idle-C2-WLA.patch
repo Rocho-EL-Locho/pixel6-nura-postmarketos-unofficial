@@ -1,7 +1,7 @@
 From 4872a6ea5f469b898de1583da98ae734877e6f64 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Fri, 16 Oct 2026 00:00:00 +0000
-Subject: [PATCH 075/131] local: device-google-oriole: Suspend mit s2idle
+Subject: [PATCH 075/132] local: device-google-oriole: Suspend mit s2idle
  (C2/WLAN-Hook), Touch weckt nicht, pkgrel 13
 
 ---

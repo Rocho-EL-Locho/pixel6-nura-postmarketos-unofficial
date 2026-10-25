@@ -1,7 +1,7 @@
 From 323a5d82e653ff6a9f35b5f3308412d9df6366a8 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 25 Oct 2026 00:00:00 +0000
-Subject: [PATCH 120/131] local: gcam-google-oriole r2, Dienst bedient mehrere
+Subject: [PATCH 120/132] local: gcam-google-oriole r2, Dienst bedient mehrere
  Verbindungen (K.5c)
 
 Die IPA in WirePlumber haelt ihre Verbindung dauerhaft; bisher bekam

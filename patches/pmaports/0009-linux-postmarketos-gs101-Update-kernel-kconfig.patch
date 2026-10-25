@@ -1,7 +1,7 @@
 From ff0bd964106ef11f69160fd1379ac1333babf847 Mon Sep 17 00:00:00 2001
 From: Lukas Timmermann <foss@timmermann.space>
 Date: Sun, 11 Oct 2026 00:00:00 +0000
-Subject: [PATCH 009/131] linux-postmarketos-gs101: Update kernel kconfig
+Subject: [PATCH 009/132] linux-postmarketos-gs101: Update kernel kconfig
 
 Update the kernel configuration to pass Nuras kconfig requirements.
 

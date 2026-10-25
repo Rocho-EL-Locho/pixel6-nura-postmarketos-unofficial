@@ -1,7 +1,7 @@
 From 131fb07e36868433802960f83bd9835f15c0ea5a Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sat, 24 Oct 2026 00:00:00 +0000
-Subject: [PATCH 115/131] local: temp/libcamera: r9, Androids Tonkurve und
+Subject: [PATCH 115/132] local: temp/libcamera: r9, Androids Tonkurve und
  Farbtabelle (K.5a Teil 2)
 
 0013 neuer Simple-IPA-Algorithmus Look: Tonkurve statt Gamma (256 Werte,

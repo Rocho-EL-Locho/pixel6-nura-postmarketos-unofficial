@@ -1,7 +1,7 @@
 From 1e27afee47f3119e15e2035ea002f1f08863e55e Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Fri, 16 Oct 2026 00:00:00 +0000
-Subject: [PATCH 076/131] local: linux-postmarketos-gs101: RTC S2MPG10 mit
+Subject: [PATCH 076/132] local: linux-postmarketos-gs101: RTC S2MPG10 mit
  UDR-Flanke wie Android (S.1), pkgrel 66
 
 ---

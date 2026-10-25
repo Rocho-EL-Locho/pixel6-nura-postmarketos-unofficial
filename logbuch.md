@@ -1265,3 +1265,4 @@ Format je Eintrag:
 - 20:15–20:35 GN1-Rauschen: RAW-Paare (Codes 32–512) im dunklen Zimmer zu dunkel für eine Messung (erster Versuch
   durch zsh-Glob verloren, neu aufgenommen). libcamera r46 mit Androids GN1-HQDNS-Tabelle installiert, WirePlumber neu.
   Handy: Kernel r160 geflasht, libcamera r46.
+- 20:40 Nutzer zur Hauptkamera (r160 + libcamera r46): […].

@@ -147,3 +147,10 @@ von `/usr/share/libcamera/ipa/simple/imx355.yaml` ohne den `Ltm`-Abschnitt (Wire
   ausgewaschen/ausgelaufen? Abschalten zum Vergleich: in `imx355.yaml` unter `Denoise.chroma` `value: [ 0.0, 0.0 ]`.
 - [ ] **r24 Bewegung:** Bei schnellem Schwenken im Dunkeln keine Geisterbilder/Schlieren (zeitliches Entrauschen)?
 - [ ] **r24 Dunkel:** Sucher im Dunkeln mit 15 fps flüssig genug, Rauschen deutlich geringer als vorher?
+
+## Kamera K.6c (Hauptkamera GN1, Kernel r158 + libcamera r31) – Stand 2026-10-25
+- [ ] **Kernel r158 flashen** (Freigabe nötig; bis dahin nur RAM-Boot, Rootfs-Module sind schon r158)
+- [ ] Snapshot: Hauptkamera wählbar, Vorschau richtig herum, Farben natürlich (Innen, Tageslicht, Warmlicht)
+- [ ] Gleichlicht-Fläche (weiße Wand): Ecken gleich hell, keine Farbränder (LSC-Ausrichtung)
+- [ ] Nahaufnahme: unscharf erwartet – Autofokus fehlt noch (nächste Stufe)
+- [ ] Wechsel Haupt/Ultraweit/Front mehrfach, Suspend mit laufender Hauptkamera

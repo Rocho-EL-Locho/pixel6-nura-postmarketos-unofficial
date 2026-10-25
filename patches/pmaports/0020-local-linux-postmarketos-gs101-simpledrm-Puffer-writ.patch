@@ -1,7 +1,7 @@
-From e28bd69f21038499f2d4ce01a8ca0b5f788ba8db Mon Sep 17 00:00:00 2001
+From cd1c285b83ec17baa479e498976ad1a87f51c279 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 12 Oct 2026 00:00:00 +0000
-Subject: [PATCH 020/113] local: linux-postmarketos-gs101: simpledrm-Puffer
+Subject: [PATCH 020/131] local: linux-postmarketos-gs101: simpledrm-Puffer
  write-combined (Streifen mit GPU), pkgrel 5
 
 ---

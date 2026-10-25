@@ -1,7 +1,8 @@
-From 7eaaeb07f0cd4adc8fefc370b3863eb8ea62cf7c Mon Sep 17 00:00:00 2001
+From 4668f6dbaa17ca140153bb7b8ee63b5f6db9ca87 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 25 Oct 2026 00:00:00 +0000
-Subject: [PATCH] local: temp/libcamera r21, Entrauschen vor dem Debayer (K.5d)
+Subject: [PATCH 121/131] local: temp/libcamera r21, Entrauschen vor dem
+ Debayer (K.5d)
 
 ---
  ...uce-the-noise-of-the-raw-Bayer-data-.patch | 600 ++++++++++++++++++

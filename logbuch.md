@@ -1231,3 +1231,12 @@ Format je Eintrag:
 - **2026-10-25 12:55 Kernel r149 geflasht** (Freigabe Nutzer): `fastboot flash boot_a boot.img`, `fastboot flash
   vendor_boot_a vendor_boot.img`, `fastboot reboot` → normaler Start ok (Build #150, 2 Kameras, WLAN). Abbilder
   `stock/k6-r149/` (`boot` 875422ab…, `vendor_boot` b030401b…). Handy: Kernel r149 geflasht, libcamera r30.
+
+## 2026-10-25 nachmittags – K.6c Hauptkamera GN1 (Zweitrechner, RAM-Boots)
+- Testkernel r150–r156 (nur RAM, `stock/k6c-r15x/`): CSIS-Takt per CMU_TOP-Mux (devmem2 0x1e08104c/0x1e081844),
+  Diagnoseparameter. Ergebnis: OVER weg ab 465 MHz; PD auf VC 1 verursacht WRONG_CONFIG und 8-Bit-Ausgabe.
+- Zwischenfall: Abbruch während `scp` → r154-Abbilder bestanden aus Nullen; `fastboot boot` lief „OKAY“, Handy blieb im
+  Bootloader. Neu von /boot geholt (SHA verglichen), dann r154 gebootet. Lehre: nach jedem `scp` der Abbilder Kopf
+  `ANDROID!` und SHA gegen das Handy prüfen.
+- r157/r158 (echte Patches): alle drei Kameras ok, GN1 RAW10 4080×3072, GBRG; libcamera r31 installiert → GN1-Bild mit
+  Androids Abstimmung. Geflasht bleibt r149 (Freigabe ausstehend).

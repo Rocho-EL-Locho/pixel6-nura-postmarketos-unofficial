@@ -149,8 +149,11 @@ von `/usr/share/libcamera/ipa/simple/imx355.yaml` ohne den `Ltm`-Abschnitt (Wire
 - [ ] **r24 Dunkel:** Sucher im Dunkeln mit 15 fps flüssig genug, Rauschen deutlich geringer als vorher?
 
 ## Kamera K.6c (Hauptkamera GN1, Kernel r158 + libcamera r31) – Stand 2026-10-25
-- [ ] **Kernel r158 flashen** (Freigabe nötig; bis dahin nur RAM-Boot, Rootfs-Module sind schon r158)
+- [ ] **Kernel r160 flashen** (Freigabe nötig; läuft im RAM, Rootfs-Module sind schon r160, geflasht r149)
 - [ ] Snapshot: Hauptkamera wählbar, Vorschau richtig herum, Farben natürlich (Innen, Tageslicht, Warmlicht)
 - [ ] Gleichlicht-Fläche (weiße Wand): Ecken gleich hell, keine Farbränder (LSC-Ausrichtung)
-- [ ] Nahaufnahme: unscharf erwartet – Autofokus fehlt noch (nächste Stufe)
+- [x] Autofokus am Monitor (libcamera r38, 2026-10-25 18:50): scharf bei logisch 223 / DAC 1200, keine Fehl-Neusuchen
+- [ ] Autofokus im Snapshot: Nahaufnahme (~10–20 cm), Raum, Fenster/draußen, Wechsel nah↔fern (Neusuche ~1–2 s)
+- [ ] Autofokus bei Tageslicht und im Dunkeln (Fehlschlag → Linse auf hyperfokal, Bild trotzdem brauchbar)
+- [ ] AE der GN1 beim Start langsam (~10 s bis eingeregelt am Monitor) – mit Android vergleichen
 - [ ] Wechsel Haupt/Ultraweit/Front mehrfach, Suspend mit laufender Hauptkamera

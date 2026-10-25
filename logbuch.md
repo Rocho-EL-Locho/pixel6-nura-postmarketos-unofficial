@@ -1249,3 +1249,6 @@ Format je Eintrag:
   wie HAL nötig): Unendlich 416, Makro 3443 (Layout A, REA §11.1); Auszug Wort 0x2200…0x23FF gesichert.
 - YAML auf dem Handy testweise mit 416/3443; libcamera r36 (Flachkurve/Fehlschlagposition) gebaut.
 - Handy: RAM-Kernel r160, Rootfs-Kernelpaket r160, geflasht r149, libcamera r35 (+ YAML von Hand).
+- 18:00–18:50 libcamera r37 (Flachkurve, abgedeckt: Fehlschlag → 291) und r38 (AE-Neustart, 2 Feinproben, Warten auf
+  stabile Szene) installiert. Nutzer richtet die Kamera auf den Monitor: scharf bei logisch 223 / DAC 1200, Foto
+  2040×1536 scharf. Handy: RAM-Kernel r160, Rootfs-Kernelpaket r160, geflasht r149, libcamera r38.

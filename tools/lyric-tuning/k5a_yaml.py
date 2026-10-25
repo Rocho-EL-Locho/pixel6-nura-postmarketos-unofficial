@@ -209,6 +209,16 @@ def main(cc_pfad, basis_pfad, lsc_pfad, ausgabe, look_pfad=None):
     o.append('        value: [ 0.5, 0.35, 0.3 ]')
     o.append('        scale: 0.25')
     o.append('        motion: [ 2.0, 5.0 ]')
+    # K.5d: Schärfen (Unscharfmaske mit Kernschwelle, Androids nsmix/sharp sinngemäß)
+    o.append('      sharpen:')
+    o.append('        gain: [ 1.0, 16.0, 64.0 ]')
+    o.append('        value: [ 0.8, 0.5, 0.25 ]')
+    o.append('        coring: [ 0.004, 0.008, 0.012 ]')
+    o.append('        halo: 0.02')
+    # K.5d: Anteil der Querfarb-Feinstruktur im Demosaik = Androids dmsc hpf_power je Verstärkung
+    o.append('      demosaic:')
+    o.append('        gain: [ 1.0, 4.0, 32.0, 64.0, 128.0 ]')
+    o.append('        value: [ 0.5, 0.4, 0.4, 0.2, 0.08 ]')
     o.append('...')
     with open(ausgabe, 'w') as f:
         f.write('\n'.join(o) + '\n')

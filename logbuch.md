@@ -1209,3 +1209,6 @@ Format je Eintrag:
 - **2026-10-25 10:10–10:25 (Handyzeit) K.5d r23/r24:** Langbelichtung im Dunkeln (`lowLightGain`), zeitliches
   Entrauschen, MHC-Demosaik; Tests aus `/tmp/lc2x` mit `/tmp/ab.sh` (behält nur das letzte Bild). r24 installiert,
   WirePlumber neu. Handy: libcamera r24, gcam-google-oriole r2, Kernel r143 geflasht.
+- **2026-10-25 10:25–10:45 (Handyzeit) K.5d r25–r27:** Pixelfehler/Schärfen, Punktmuster in blauem LED-Licht per
+  RAW-Aufnahme (`v4l2-ctl` Verstärkung 939/Belichtung 1290, `cam -s role=raw`) offline eingegrenzt, Androids `dmsc`
+  per REA nachgebildet. r27 installiert, WirePlumber neu. Handy: libcamera r27, gcam-google-oriole r2, Kernel r143.

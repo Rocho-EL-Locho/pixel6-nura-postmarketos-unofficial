@@ -1269,3 +1269,9 @@ Format je Eintrag:
 - 20:00–20:10 K.6e: Test-Kernel r161 (PD-Kanal 1, Parameter `pd`) nur im RAM gebootet (#162, Abbilder
   `stock/k6e-r161/`, boot f0bd4879…): Bild + PD gleichzeitig 10 Bit (Voll und 2×2). DCC-Karten aus dem LC898128
   gelesen. Handy: RAM-Kernel r161, Rootfs-Kernelpaket r161 (!), geflasht r160, libcamera r46.
+- 20:15–20:45 K.6e: Kernel r162 (PD im Videopuffer) RAM-Boot (#163, Abbilder `stock/k6e-r162/`, boot 35f8f3b3…,
+  vendor_boot 79dd8960…). PDAF-Bibliothek per `tools/pdaf/pdaf-test` auf dem Gerät geprüft (Linsenreihe), Dienst
+  und Probeclient ok. gcam-google-oriole r3 (PDAF-Dienst) + libcamera r47…r50 installiert, `pdaf.socket` gestartet.
+  AF mit PD am Monitor: scharf nach ~0,4 s, reproduzierbar. Baurechner-Repo vorgespult (sechs byte-gleiche
+  Werkzeugdateien nach `~/Projekte/Pixel6-sicherung-20261025-2032` gesichert). Handy: RAM-Kernel r162,
+  Rootfs-Kernelpaket r162, geflasht r160, libcamera r50, gcam r3.

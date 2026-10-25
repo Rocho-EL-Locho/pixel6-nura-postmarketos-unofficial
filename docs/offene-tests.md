@@ -159,5 +159,7 @@ von `/usr/share/libcamera/ipa/simple/imx355.yaml` ohne den `Ltm`-Abschnitt (Wire
 - [ ] GN1 im Snapshot mit gcam-AE/LTM: Gegenlicht, dunkel, draußen (wie Front K.5c)
 - [x] AF-Dauer: libcamera r45 (Statistik jedes 2. Bild, ISP-Thread auf großen Kernen) → scharf ~3 s nach Start
 - [ ] Kamera-App flüssig und Akku/Wärme mit r45 (uclamp.min 512 für den ISP-Thread) – Vergleich mit vorher
+- [ ] **Kernel r162 flashen** (PD im Videopuffer; läuft im RAM, Rootfs-Module r162, geflasht r160) – Freigabe
+- [ ] PDAF im Snapshot: Nahaufnahme, Raum, draußen, Wechsel nah↔fern (soll in < 0,5 s scharf sein), wenig Licht (PD unsicher → Kontrast)
 - [ ] GN1-Rauschen bei Tageslicht messen (`tools/rauschen/rauschen_gn1.py`, RAW-Paare wie in Ledger K.6d) und mit Androids Tabelle/0,55 (libcamera r46) vergleichen
 - [ ] Wechsel Haupt/Ultraweit/Front mehrfach, Suspend mit laufender Hauptkamera

@@ -1175,3 +1175,11 @@ Format je Eintrag:
   `systemctl start gcam-ae.socket`, WirePlumber neu. Erster `cam`-Lauf hing (EPIPE: WirePlumber-Neustart hatte das
   Sensorformat beim Durchprobieren verstellt), zweiter Lauf ok: Dienst per Socket gestartet, GcamAe aktiv (dunkler Raum,
   alles am Anschlag 66,7 ms × 16 × 4). Handy: libcamera r15, gcam-google-oriole r0, Kernel r142 geflasht.
+- **2026-10-25 07:18–07:45 K.5c LTM:** libcamera r16 (Patch 0020 LTM/HDRnet) + gcam-google-oriole r1 (`hdrnet0.hdrw`)
+  installiert → `cam` bricht mit `Assertion failed: type_ == …` in `IPASoftSimple::processStats` ab (nur mit Ltm).
+  Debug-Log `DelayedControls:0`: Bild 3 liest Index 1 („`<ValueType Error>`“), bevor die IPA etwas eingereiht hat
+  (erster HDRnet-Lauf ~140 ms). r17 (Patch 0021: `DelayedControls::get()` höchstens bis zum letzten Eintrag) → 150 Bilder
+  ohne Absturz. HDRnet auf dem Handy 41–135 ms (Median 88 ms) – abuild baut mit `-Os` (keine Vektorisierung).
+  hdr ratio im dunklen Raum = 1 (Google: kurz = lang bei voller Belichtung) → LTM ohne Wirkung, richtig so.
+  Vektorisierte HDRnet-Faltung mit Registerblöcken (x86 `-Os` 13,8 → 2,3 ms, bitgleich) → r18 im Bau.
+  Handy: libcamera r17, gcam-google-oriole r1, Kernel r142 geflasht.

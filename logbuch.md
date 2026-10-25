@@ -1171,3 +1171,7 @@ Format je Eintrag:
   erstmals sauber (11 → 5 abgeschnittene Felder). r11 dunkler Raum + helles Display: Haltelogik ließ das Bild schwarz →
   Vorrang der Untergrenze; r12: Pendeln um die Untergrenze → Totzone 0,3. Dunkel 15,8 fps, ×4, ruhig. Handy: libcamera
   r12, Kernel r142 geflasht.
+- **2026-10-25 07:05–07:15 K.5c:** `gcam-google-oriole` r0 + libcamera r15 installiert (`apk add --allow-untrusted`),
+  `systemctl start gcam-ae.socket`, WirePlumber neu. Erster `cam`-Lauf hing (EPIPE: WirePlumber-Neustart hatte das
+  Sensorformat beim Durchprobieren verstellt), zweiter Lauf ok: Dienst per Socket gestartet, GcamAe aktiv (dunkler Raum,
+  alles am Anschlag 66,7 ms × 16 × 4). Handy: libcamera r15, gcam-google-oriole r0, Kernel r142 geflasht.

@@ -159,8 +159,9 @@ def main(cc_pfad, basis_pfad, lsc_pfad, ausgabe, look_pfad=None):
     o.append('  - Lsc:')
     o.append('      # gains over the full pixel array, outer nodes on its edges')
     o.append(f'      grid: [ {breite}, {hoehe} ]')
-    o.append('      gainFadeStart: 8.0')
-    o.append('      gainFadeEnd: 24.0')
+    # K.5d: nur der Helligkeitsanteil wird ausgeblendet (Farbe bleibt), dank Entrauschen erst ab Verstärkung 16
+    o.append('      gainFadeStart: 16.0')
+    o.append('      gainFadeEnd: 64.0')
     o.append('      sets:')
     for ct, (r, g, b) in stuetzen:
         o.append(f'        - ct: {ct}')

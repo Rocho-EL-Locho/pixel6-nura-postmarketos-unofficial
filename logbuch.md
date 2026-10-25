@@ -1212,3 +1212,5 @@ Format je Eintrag:
 - **2026-10-25 10:25–10:45 (Handyzeit) K.5d r25–r27:** Pixelfehler/Schärfen, Punktmuster in blauem LED-Licht per
   RAW-Aufnahme (`v4l2-ctl` Verstärkung 939/Belichtung 1290, `cam -s role=raw`) offline eingegrenzt, Androids `dmsc`
   per REA nachgebildet. r27 installiert, WirePlumber neu. Handy: libcamera r27, gcam-google-oriole r2, Kernel r143.
+- **2026-10-25 10:50 (Handyzeit) K.5d r28:** LSC im Dunkeln nur Helligkeit ausblenden; installiert nach Snapshot-Test
+  des Nutzers, WirePlumber neu. Handy: libcamera r28, gcam-google-oriole r2, Kernel r143 geflasht.

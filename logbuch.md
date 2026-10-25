@@ -1228,3 +1228,6 @@ Format je Eintrag:
   Kernelpaket r148, geflasht r143, libcamera r30.
 - **2026-10-25 12:45–12:50:** Drehung der Rückkameras 270 (Kernel r149) im RAM gebootet; Laden am PC geprüft (lädt).
   Handy: RAM-Kernel r149, Rootfs-Kernelpaket r149, geflasht r143, libcamera r30.
+- **2026-10-25 12:55 Kernel r149 geflasht** (Freigabe Nutzer): `fastboot flash boot_a boot.img`, `fastboot flash
+  vendor_boot_a vendor_boot.img`, `fastboot reboot` → normaler Start ok (Build #150, 2 Kameras, WLAN). Abbilder
+  `stock/k6-r149/` (`boot` 875422ab…, `vendor_boot` b030401b…). Handy: Kernel r149 geflasht, libcamera r30.

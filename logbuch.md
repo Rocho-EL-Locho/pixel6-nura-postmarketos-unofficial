@@ -1192,3 +1192,9 @@ Format je Eintrag:
   (WirePlumbers IPA hielt sie, `cam` lief im Rückfall) → gcam-google-oriole r2 (poll, bis 8 Verbindungen), Gegentest
   0 → 15 Antworten. A/B Gegenlicht: Median 35 → 74, Lichter erhalten, kein Flackern (60 Bilder ±0,1). Snapshot wurde für
   die Tests beendet; WirePlumber-Umgebung zurückgesetzt. Handy: libcamera r20, gcam-google-oriole r2, Kernel r142.
+- **2026-10-25 08:24–08:30 Kernel r143 geflasht (Freigabe Nutzer […]):** `apk add --no-network
+  --allow-untrusted` r143 auf dem Handy → boot-deploy erzeugt `/boot/boot.img` `a28443c0…`/`vendor_boot.img` `cd2680db…`
+  (UUID = laufendes System). Neustart in den Bootloader (Slot a), RAM-Boot (`fastboot stage` + `fastboot boot`): Build
+  #144, keine BTF-/Oops-Meldungen, `k4-schranken.py` 1–4 ok (Fall 4 EBUSY), Kamera mit LTM 200 Bilder 0 Ausfälle. Dann
+  `fastboot flash boot_a` + `vendor_boot_a` + `fastboot reboot` → normaler Start ok (nur plymouth). Abbilder + apk in
+  `stock/k4-r143/` (Baurechner, SHA256SUMS). Handy: Kernel r143 geflasht, libcamera r20, gcam-google-oriole r2.

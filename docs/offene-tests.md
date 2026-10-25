@@ -93,7 +93,7 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 - [ ] **Dunkler Raum:** Verstärkung steht bei 16 × 33 ms am Anschlag – Bildrate im Dunkeln senken (wie Android 15 fps) oder Hardware-ISP.
 - [ ] **Suspend mit offener Kamera-App** (Wiederanlauf `gs101_csis_video_resume`, Formatprüfung r142).
 - [ ] **Erstes Bild nach dem Start hat Sequenz 1** (absichtlich verworfenes Startbild) – libcamera meldet INFO, harmlos.
-- [ ] **r143 prüfen (Review-Fixes I1/I2, gebaut, nicht gebootet):** Paket `stock/k4-r143/linux-postmarketos-gs101-7.3-r143.apk`
+- [x] **r143 prüfen (Review-Fixes I1/I2) – 2026-10-25 RAM-Boot: Fall 4 EBUSY, alle Schranken ok, Kamera 0 Ausfälle; geflasht 08:27:** Paket `stock/k4-r143/linux-postmarketos-gs101-7.3-r143.apk`
   (Baurechner) aufs Handy, `apk add`, RAM-Boot, dann als root `scripts/k4-schranken.py` → Fall 4 (S_FMT am Sensor
   beim Streamen) muss `EBUSY` liefern (r142: `ok`); Snapshot kurz prüfen; danach mit Freigabe flashen.
 - [ ] **Review-Minors K.4** (M1–M7, Ledger `docs/kamera/2026-10-20-k4-ledger.md`): u. a.

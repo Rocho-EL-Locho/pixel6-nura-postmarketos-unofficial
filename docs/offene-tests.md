@@ -136,3 +136,10 @@ von `/usr/share/libcamera/ipa/simple/imx355.yaml` ohne den `Ltm`-Abschnitt (Wire
 - [x] **Sucher flüssig** mit LTM (Messung 2026-10-25: 0 ausgefallene Bilder, gleicher Bildabstand wie ohne LTM).
 - [ ] Rauschen in stark aufgehellten Schatten (Android entrauscht vor der LTM, wir nicht) – stört es im Alltag?
 - [ ] **Kaltstart:** erstes Öffnen der Kamera nach dem Booten – ~1 s Agc-Rückfall, bis der gcam-AE-Dienst antwortet.
+
+## Kamera K.5d (Entrauschen vor dem Debayer, libcamera r21) – Stand 2026-10-25
+- [ ] **Snapshot im Dunkeln / Gegenlicht:** Schatten ruhiger als vorher, kein „Wachs“-Eindruck, Kanten scharf?
+- [ ] Bildrate im Sucher weiter flüssig (1080p: 17,3 ms/Bild statt 15,5, 0 Ausfälle bei `cam`).
+- [ ] Stärke passend? Abstimmung in `/usr/share/libcamera/ipa/simple/imx355.yaml` → `Denoise.strength.value`
+  (Verstärkung 1/4/16/64 → 1,0/1,25/2,0/2,5); `value: [0, 0, 0, 0]` = aus (dann nur 10 Bit statt 8).
+- [ ] Verbleibende grobe Farbflecken in dunklen Flächen stören? (→ Chroma-Filter oder Stufe 2 zeitlich)

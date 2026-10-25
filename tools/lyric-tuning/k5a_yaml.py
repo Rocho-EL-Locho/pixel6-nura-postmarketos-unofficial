@@ -187,6 +187,14 @@ def main(cc_pfad, basis_pfad, lsc_pfad, ausgabe, look_pfad=None):
     o.append('  - Ltm:')
     o.append('      model: /usr/lib/gcam-oriole/hdrnet0.hdrw')
     o.append('      gridFilter: 0.75')
+    # K.5d: Entrauschen vor dem Debayer; Rauschmodell aus RAW-Paaren gemessen (2026-10-25, Verstärkung 1–16,
+    # Androids HQDNS-Tabelle ist dasselbe Modell × ~0,55), Stärke nach Sichtprüfung, R/B wie Androids std_factor
+    o.append('  - Denoise:')
+    o.append('      noiseModel: [ 1.89e-4, 6.4e-8, 4.0e-7 ]')
+    o.append('      strength:')
+    o.append('        gain: [ 1.0, 4.0, 16.0, 64.0 ]')
+    o.append('        value: [ 1.0, 1.25, 2.0, 2.5 ]')
+    o.append('      rbFactor: 1.4')
     o.append('...')
     with open(ausgabe, 'w') as f:
         f.write('\n'.join(o) + '\n')

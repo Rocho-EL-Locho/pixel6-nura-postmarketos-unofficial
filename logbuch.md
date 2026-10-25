@@ -1198,3 +1198,7 @@ Format je Eintrag:
   #144, keine BTF-/Oops-Meldungen, `k4-schranken.py` 1–4 ok (Fall 4 EBUSY), Kamera mit LTM 200 Bilder 0 Ausfälle. Dann
   `fastboot flash boot_a` + `vendor_boot_a` + `fastboot reboot` → normaler Start ok (nur plymouth). Abbilder + apk in
   `stock/k4-r143/` (Baurechner, SHA256SUMS). Handy: Kernel r143 geflasht, libcamera r20, gcam-google-oriole r2.
+- **2026-10-25 09:30–10:10 K.5d Entrauschen (Stufe 1):** RAW-Paare je Verstärkung 1–16 per `cam -s role=raw` +
+  `v4l2-ctl` am Sensor-Subdev (Rauschmodell gemessen). libcamera r21 (Patch 0022: Entrauschungs-Durchlauf vor dem
+  Debayer, 10 Bit) gebaut, erst aus `/tmp` getestet (1080p 17,3 ms/Bild, 0 Ausfälle, Schattenrauschen 6,5 → 4,0),
+  dann installiert, WirePlumber neu. Handy: libcamera r21, gcam-google-oriole r2, Kernel r143 geflasht.

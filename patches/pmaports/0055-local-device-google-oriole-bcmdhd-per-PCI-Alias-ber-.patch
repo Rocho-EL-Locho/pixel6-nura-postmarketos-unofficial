@@ -1,7 +1,7 @@
 From 8895ca9cca87b5bdabf1e250760270e481c45f84 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 055/132] =?UTF-8?q?local:=20device-google-oriole:=20bcmdhd?=
+Subject: [PATCH 055/133] =?UTF-8?q?local:=20device-google-oriole:=20bcmdhd?=
  =?UTF-8?q?=20per=20PCI-Alias=20=C3=BCber=20udev=20statt=20modules-load.d?=
  =?UTF-8?q?=20(C.2),=20pkgrel=2010?=
 MIME-Version: 1.0

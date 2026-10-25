@@ -1,7 +1,7 @@
 From 8cf0fe7e67e611378a6412a7a010c0e3e4f6419e Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 050/132] local: linux-postmarketos-gs101: bcmdhd4389 (Google
+Subject: [PATCH 050/133] local: linux-postmarketos-gs101: bcmdhd4389 (Google
  android17-6.18-gs101) als externes Modul (C.2), pkgrel 47
 
 ---

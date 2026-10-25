@@ -1,7 +1,7 @@
 From 5b0373be480af447d740601ebe45feb49bd449ee Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sat, 17 Oct 2026 00:00:00 +0000
-Subject: [PATCH 079/132] local: linux-postmarketos-gs101: WLAN-Host-Wake (DT +
+Subject: [PATCH 079/133] local: linux-postmarketos-gs101: WLAN-Host-Wake (DT +
  bcmdhd OOB), drm drvdata nach Anmeldung (S.1b), pkgrel 68
 
 ---

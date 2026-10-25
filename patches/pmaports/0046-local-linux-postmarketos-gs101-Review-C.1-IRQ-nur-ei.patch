@@ -1,7 +1,7 @@
 From 4e29fd149c95b07b7a849d0951c28b8e38006f6c Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 046/132] local: linux-postmarketos-gs101: Review C.1 (IRQ nur
+Subject: [PATCH 046/133] local: linux-postmarketos-gs101: Review C.1 (IRQ nur
  eigene Bits, Link-Abbruch einmalig, LTSSM vor Aufbau aus), pkgrel 32
 
 ---

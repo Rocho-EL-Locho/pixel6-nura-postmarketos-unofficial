@@ -1,7 +1,7 @@
 From 39c90dbfdf782d8e8e66a881ab5518b050cac3c5 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sat, 17 Oct 2026 00:00:00 +0000
-Subject: [PATCH 087/132] local: device-google-oriole: Schalter C2_IM_SCHLAF im
+Subject: [PATCH 087/133] local: device-google-oriole: Schalter C2_IM_SCHLAF im
  Sleep-Hook (S.2-Messungen, Standard aus), pkgrel 19
 
 ---

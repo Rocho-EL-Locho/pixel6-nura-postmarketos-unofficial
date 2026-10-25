@@ -183,6 +183,10 @@ def main(cc_pfad, basis_pfad, lsc_pfad, ausgabe, look_pfad=None):
     o.append('        highlightMinMsv: 1.5')
     o.append('        maxFrameDuration: 66667')
     o.append('        longFrameGain: 4.0')
+    # K.5c: lokale Tonwertanpassung mit Googles HDRnet (Gewichte im Paket gcam-google-oriole)
+    o.append('  - Ltm:')
+    o.append('      model: /usr/lib/gcam-oriole/hdrnet0.hdrw')
+    o.append('      gridFilter: 0.75')
     o.append('...')
     with open(ausgabe, 'w') as f:
         f.write('\n'.join(o) + '\n')

@@ -1226,3 +1226,5 @@ Format je Eintrag:
 - **2026-10-25 12:15–12:40 K.6b:** RAM-Boot r147 (GN1-Stream: nur FS/FE, Langpakete fehlerhaft), libcamera r30
   installiert, Kernel r148 (GN1 nicht am CSIS) im RAM gebootet und getestet. Handy: RAM-Kernel r148, Rootfs-
   Kernelpaket r148, geflasht r143, libcamera r30.
+- **2026-10-25 12:45–12:50:** Drehung der Rückkameras 270 (Kernel r149) im RAM gebootet; Laden am PC geprüft (lädt).
+  Handy: RAM-Kernel r149, Rootfs-Kernelpaket r149, geflasht r143, libcamera r30.

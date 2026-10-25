@@ -157,5 +157,6 @@ von `/usr/share/libcamera/ipa/simple/imx355.yaml` ohne den `Ltm`-Abschnitt (Wire
 - [ ] Autofokus bei Tageslicht und im Dunkeln (Fehlschlag → Linse auf hyperfokal, Bild trotzdem brauchbar)
 - [x] AE der GN1 beim Start langsam → gcam-AE + LTM (libcamera r39), eingeregelt in ~1 s
 - [ ] GN1 im Snapshot mit gcam-AE/LTM: Gegenlicht, dunkel, draußen (wie Front K.5c)
-- [ ] AF-Dauer ~5–6 s (Statistik nur jedes 4. Bild, gAF wertet jedes 2. Bild aus) – ggf. Statistik während der Suche öfter
+- [x] AF-Dauer: libcamera r45 (Statistik jedes 2. Bild, ISP-Thread auf großen Kernen) → scharf ~3 s nach Start
+- [ ] Kamera-App flüssig und Akku/Wärme mit r45 (uclamp.min 512 für den ISP-Thread) – Vergleich mit vorher
 - [ ] Wechsel Haupt/Ultraweit/Front mehrfach, Suspend mit laufender Hauptkamera

@@ -1259,3 +1259,6 @@ Format je Eintrag:
 - 19:00–19:25 GN1-Belichtung: s5kgn1.yaml nutzte die einfache `Agc` (~10 s bis eingeregelt). Testweise `GcamAe`
   (`sensorId` 0, f/1,85) + `Ltm` auf dem Handy → eingeregelt in ~1 s, AF danach ruhig (220/219). Als libcamera r39
   gebaut und installiert, WirePlumber neu gestartet. Handy: Kernel r160 geflasht, libcamera r39.
+- 19:30–20:10 libcamera r40–r45 (r42 ohne Patch 0043 gebaut – sed-Muster falsch, r44 nur Diagnose): Statistik jedes
+  2. Bild, AF-Filter im Fokusfenster, ISP-Thread mit uclamp.min 512. GN1: Statistik 5,3 ms, AF ~3 s ab Start;
+  Ultraweit 30 fps, Front 15 fps (dunkel). Handy: Kernel r160 geflasht, libcamera r45.

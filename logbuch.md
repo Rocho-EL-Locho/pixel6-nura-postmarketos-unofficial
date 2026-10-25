@@ -1218,3 +1218,5 @@ Format je Eintrag:
   Kernel r144 (mit Test-DT CSIS→IMX386) **nur RAM-Boot** (`fastboot stage`/`boot`): Chip-ID 0x386, RAW-Bilder 30 fps,
   libcamera r29 installiert (IMX386-Helfer). Danach Kernelpaket r143 zurück (Abbilder = geflashte). Handy läuft im
   RAM-Kernel r144 (Frontkamera dort abgehängt); geflasht weiter r143, libcamera r29.
+- **2026-10-25 11:30–11:33 K.6a r145 (RAM-Boot):** CSIS mit mehreren Sensoren; Front + Ultraweit beide in `cam -l`,
+  Wechsel ohne Fehler. Danach r143-Paket zurück. Handy: RAM-Kernel r145, geflasht r143, libcamera r29.

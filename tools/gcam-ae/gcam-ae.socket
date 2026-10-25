@@ -1,0 +1,10 @@
+[Unit]
+Description=Googles Belichtungsregelung (gcam AE) für die Kamera, bei Bedarf
+
+[Socket]
+ListenStream=/run/gcam-ae.sock
+SocketMode=0660
+SocketGroup=video
+
+[Install]
+WantedBy=sockets.target

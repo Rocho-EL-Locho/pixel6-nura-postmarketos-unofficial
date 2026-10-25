@@ -1275,3 +1275,6 @@ Format je Eintrag:
   AF mit PD am Monitor: scharf nach ~0,4 s, reproduzierbar. Baurechner-Repo vorgespult (sechs byte-gleiche
   Werkzeugdateien nach `~/Projekte/Pixel6-sicherung-20261025-2032` gesichert). Handy: RAM-Kernel r162,
   Rootfs-Kernelpaket r162, geflasht r160, libcamera r50, gcam r3.
+- 20:52 **Kernel r162 geflasht** (Freigabe Nutzer): SHA von `/boot` = `stock/k6e-r162/`, `fastboot flash boot_a`/
+  `vendor_boot_a`, `fastboot reboot` → normaler Start #163, 3 Kameras, WLAN verbunden, PDAF scharf bei DAC 1318.
+  Handy: Kernel r162 geflasht, libcamera r50, gcam-google-oriole r3.

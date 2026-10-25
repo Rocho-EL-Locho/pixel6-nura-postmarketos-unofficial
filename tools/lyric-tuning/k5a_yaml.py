@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""K.5a/K.6a: libcamera-Tuning-Datei (Simple-IPA, Software-ISP) aus Androids Abstimmung erzeugen.
+"""K.5a/K.6a/K.6c: libcamera-Tuning-Datei (Simple-IPA, Software-ISP) aus Androids Abstimmung erzeugen.
 
-  python3 -I k5a_yaml.py [--sensor imx355|imx386] <*_snapshot_cc.txt> <*_snapshot_basic.txt> <lsc.json> <ausgabe.yaml>
-                         [look.json]
+  python3 -I k5a_yaml.py [--sensor imx355|imx386|s5kgn1] <*_snapshot_cc.txt> <*_snapshot_basic.txt> <lsc.json>
+                         <ausgabe.yaml> [look.json]
 
 Sensoren (Standard imx355, Ausgabe für die Front unverändert wie in K.5a–K.5d):
 - imx355 (Front, „medusa“): CCM-Stufe BV 940..1150, CLUT-Stufe BV −3,05…0,81, Belichtung GcamAe + Ltm.
 - imx386 (Rück-Ultraweit, „sandworm“, K.6a): CCM-Stufe BV 900..1150, CLUT-Stufe BV −2,41…0,81, Belichtung Agc
   (Werte der K.5b-Regelung), kein Ltm.
+- s5kgn1 (Rück-Hauptkamera, „nagual“, K.6c): CCM-Stufe BV 900..1150 (= 1100..1216; 840..960 weicht nur bei
+  Warmlicht ab), CLUT-Stufe BV −4,13…0,81, Belichtung Agc, kein Ltm. LSC aus dem Zweig Belichtung ≤ 67 ms / LED aus
+  (k5a_lsc.py).
 
 - Awb (bayes): Androids Graupunkte (reference_point_list) als colourGains (1/(R/G), 1/(B/G)).
 - Ccm: Satz „natural“ (ohne Gesichter) bei mittlerer Helligkeit (BV 940..1150). Androids Farbtemperatur-Bereiche
@@ -39,6 +42,14 @@ SENSOREN = {
                  '# Local, not for upstream.'],
         'ccm_bv': (900, 1150),
         'clut_bereich': 'BV -2.41378..0.81 / CCT 1..4800',
+        'belichtung': 'agc',
+    },
+    's5kgn1': {
+        'kopf': ['# Pixel 6 (google-oriole) rear main camera GN1. Values derived from the Android camera',
+                 '# tuning of the device (Pixel 6 port, K.6c: tools/lyric-tuning/k5a_yaml.py --sensor s5kgn1).',
+                 '# Local, not for upstream.'],
+        'ccm_bv': (900, 1150),
+        'clut_bereich': 'BV -4.13..0.81 / CCT 1..4800',
         'belichtung': 'agc',
     },
 }

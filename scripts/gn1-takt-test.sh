@@ -13,13 +13,17 @@ case "$1" in
 465) MUX=4 DIV=0 ;;	# dout_cmu_shared1_div4
 399) MUX=5 DIV=0 ;;	# dout_cmu_shared2_div2
 332) MUX=1 DIV=1 ;;	# fout_shared3_pll / 2
+233) MUX=4 DIV=1 ;;	# dout_cmu_shared1_div4 / 2
+134) MUX=5 DIV=2 ;;	# dout_cmu_shared2_div2 / 3
 *) echo "Stufe?"; exit 1 ;;
 esac
 S=${2:-3}
 
-media-ctl -l '"imx386 2-001a":0 -> "gs101-csis":0[0]' 2>/dev/null || true
-media-ctl -l '"imx355 1-001a":0 -> "gs101-csis":0[0]' 2>/dev/null || true
-media-ctl -l '"s5kgn1 0-003d":0 -> "gs101-csis":0[1]'
+SENSOR=${SENSOR:-s5kgn1 0-003d}
+for s in "imx386 2-001a" "imx355 1-001a" "s5kgn1 0-003d"; do
+	[ "$s" = "$SENSOR" ] || media-ctl -l "\"$s\":0 -> \"gs101-csis\":0[0]" 2>/dev/null || true
+done
+media-ctl -l "\"$SENSOR\":0 -> \"gs101-csis\":0[1]"
 echo 1000000 > $P/sturm
 devmem2 0x1e081844 w $DIV > /dev/null
 devmem2 0x1e08104c w $MUX > /dev/null

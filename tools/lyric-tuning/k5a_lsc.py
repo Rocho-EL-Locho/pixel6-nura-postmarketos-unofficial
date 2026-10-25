@@ -5,6 +5,10 @@
 
 Schreibt alle Tabellen mit ihren Knotenbereichen (obere Ebene, untere Ebene) als JSON und gibt eine Übersicht aus
 (Mitte, Ecken, Verhältnis R/G und B/G in den Ecken).
+
+K.6c: Bei der Hauptkamera (nagual) liegen über BV/CCT noch die Ebenen EXPOSURE_TIME_MSECS und LED. Dort wird der
+Zweig gewählt, der für uns gilt (WAHL: Belichtung ≤ 66,7 ms wie unsere längste Bilddauer, LED/Taschenlampe aus);
+ab der BV-Ebene geht es wie bei Front und Ultraweit weiter. Steht BV schon oben, ändert sich nichts.
 """
 import json
 import os
@@ -13,17 +17,36 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pbtext  # noqa: E402
 
+# Ebenen oberhalb von BV und der Wert, dessen Knoten genommen wird
+WAHL = {'EXPOSURE_TIME_MSECS': 66.667, 'LED': 0.0}
+
 
 def eins(knoten, name, vorgabe=None):
     w = knoten.get(name)
     return w[0] if w else vorgabe
 
 
+def bv_ebene(ebene):
+    """Von oben bis zur BV-Ebene absteigen (WAHL je Ebene); fehlende untere Grenze = −∞."""
+    while eins(ebene, 'type') != 'BV':
+        typ = eins(ebene, 'type')
+        wert = WAHL[typ]
+        for n in ebene.get('nodes', []):
+            unten = eins(n, 'lower')
+            if (unten is None or unten <= wert) and wert <= eins(n, 'upper'):
+                print(f'{typ}: Knoten {unten}..{eins(n, "upper")} (Wahl {wert})')
+                ebene = eins(n, 'child_level')
+                break
+        else:
+            raise SystemExit(f'{typ}: kein Knoten für {wert}')
+    return ebene
+
+
 def main(eingabe, ausgabe):
     wurzel = pbtext.lies(eingabe)
     tts = eins(eins(wurzel, 'tuning_tree_set'), '[apcamera.whitechapel.TuningTreeSet]')
     lsc = eins(tts, 'lsc')
-    top = eins(lsc, 'dynamic_top_level')
+    top = bv_ebene(eins(lsc, 'dynamic_top_level'))
     print('obere Ebene:', eins(top, 'type'))
     tabellen = []
     for n in top.get('nodes', []):

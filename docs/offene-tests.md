@@ -127,8 +127,12 @@ Ledger `docs/kamera/2026-10-24-k5a-ledger.md` (Abschnitt K.5b). Werte in `/usr/s
 Ledger `docs/kamera/2026-10-24-k5a-ledger.md` (Abschnitt K.5c). Belichtung `GcamAe` (Dienst `gcam-ae.socket`), LTM `Ltm`
 (HDRnet, Gewichte `/usr/lib/gcam-oriole/hdrnet0.hdrw`). Vergleich ohne LTM: `LIBCAMERA_SIMPLE_TUNING_FILE` auf eine Kopie
 von `/usr/share/libcamera/ipa/simple/imx355.yaml` ohne den `Ltm`-Abschnitt (WirePlumber danach neu starten).
-- [ ] **Gegenlicht/Fenster in Snapshot:** Himmel/Fenster nicht ausgebrannt **und** Raum/Person hell genug (das ist
-      genau der Fall, für den Google kurz belichtet und LTM aufhellt) – Vergleich mit dem Pixel 10.
-- [ ] **Keine Artefakte durch LTM:** keine Kacheln/Kanten, kein Flackern beim Schwenken (Gitter wird zeitlich gemischt).
-- [ ] **Sucher flüssig** mit LTM (Messung 2026-10-25: 0 ausgefallene Bilder, gleicher Bildabstand wie ohne LTM).
+- [x] **Gegenlicht/Fenster in Snapshot:** Himmel/Fenster nicht ausgebrannt **und** Raum/Person hell genug (das ist
+      genau der Fall, für den Google kurz belichtet und LTM aufhellt). 2026-10-25 Fenster + Pflanze: Nutzer […];
+      Messung: hdr ratio 4 (Google wollte 4,7–8,8), Median 35 → 74, 95 % 236 → 240, Rollo gezeichnet.
+- [ ] Vergleich mit dem Pixel 10 (gleiche Szene, Schatten/Rauschen).
+- [x] **Keine Artefakte durch LTM:** keine Kacheln/Kanten; Flackern ruhend gemessen: 60 Bilder 51,0–51,2 (2026-10-25).
+- [ ] Kein Pumpen **beim Schwenken** (Gitter wird zeitlich gemischt).
+- [x] **Sucher flüssig** mit LTM (Messung 2026-10-25: 0 ausgefallene Bilder, gleicher Bildabstand wie ohne LTM).
+- [ ] Rauschen in stark aufgehellten Schatten (Android entrauscht vor der LTM, wir nicht) – stört es im Alltag?
 - [ ] **Kaltstart:** erstes Öffnen der Kamera nach dem Booten – ~1 s Agc-Rückfall, bis der gcam-AE-Dienst antwortet.

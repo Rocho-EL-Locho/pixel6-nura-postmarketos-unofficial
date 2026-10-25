@@ -1188,3 +1188,7 @@ Format je Eintrag:
   Thread) installiert: 0 Bildausfälle, gleicher Bildabstand wie ohne LTM, LTM wirkt (hdr ratio 1,68), A/B-Bild ohne
   Artefakte. pmaports `d162d2f036` (Baurechner) = Patch 0119. Handy: libcamera r20, gcam-google-oriole r1, Kernel
   r142 geflasht.
+- **2026-10-25 07:58–08:20 K.5c Gegenlicht-Prüfung:** Nutzer richtete das Handy auf Fenster + Pflanze ([…]). `grim` und `gstreamer-tools` auf dem Handy installiert. Befund: gcam-AE-Dienst bediente nur eine Verbindung
+  (WirePlumbers IPA hielt sie, `cam` lief im Rückfall) → gcam-google-oriole r2 (poll, bis 8 Verbindungen), Gegentest
+  0 → 15 Antworten. A/B Gegenlicht: Median 35 → 74, Lichter erhalten, kein Flackern (60 Bilder ±0,1). Snapshot wurde für
+  die Tests beendet; WirePlumber-Umgebung zurückgesetzt. Handy: libcamera r20, gcam-google-oriole r2, Kernel r142.

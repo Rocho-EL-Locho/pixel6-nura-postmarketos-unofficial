@@ -143,3 +143,5 @@ von `/usr/share/libcamera/ipa/simple/imx355.yaml` ohne den `Ltm`-Abschnitt (Wire
 - [ ] Stärke passend? Abstimmung in `/usr/share/libcamera/ipa/simple/imx355.yaml` → `Denoise.strength.value`
   (Verstärkung 1/4/16/64 → 1,0/1,25/2,0/2,5); `value: [0, 0, 0, 0]` = aus (dann nur 10 Bit statt 8).
 - [ ] Verbleibende grobe Farbflecken in dunklen Flächen stören? (→ Chroma-Filter oder Stufe 2 zeitlich)
+- [ ] **Farbfilter (r22):** Farbflecken im Dunkeln weg? Farben an kleinen bunten Details (Schrift, Blüten) nicht
+  ausgewaschen/ausgelaufen? Abschalten zum Vergleich: in `imx355.yaml` unter `Denoise.chroma` `value: [ 0.0, 0.0 ]`.

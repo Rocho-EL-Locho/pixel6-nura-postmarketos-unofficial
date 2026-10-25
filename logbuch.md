@@ -1202,3 +1202,7 @@ Format je Eintrag:
   `v4l2-ctl` am Sensor-Subdev (Rauschmodell gemessen). libcamera r21 (Patch 0022: Entrauschungs-Durchlauf vor dem
   Debayer, 10 Bit) gebaut, erst aus `/tmp` getestet (1080p 17,3 ms/Bild, 0 Ausfälle, Schattenrauschen 6,5 → 4,0),
   dann installiert, WirePlumber neu. Handy: libcamera r21, gcam-google-oriole r2, Kernel r143 geflasht.
+- **2026-10-25 10:00–10:10 (Handyzeit) K.5d Stufe 1b Farbfilter:** libcamera r22 (Patch 0023) gebaut; erster Lauf
+  scheiterte an fehlenden Zeilenumbrüchen in der Shader-Umgebung (behoben). `/tmp` des Handys lief voll (3,7 GB
+  tmpfs, eigene PPM-Testbilder) → aufgeräumt. A/B bei G 16: Farbrauschen 12,2 → 0,7. r22 installiert, WirePlumber
+  neu. Handy: libcamera r22, gcam-google-oriole r2, Kernel r143 geflasht.

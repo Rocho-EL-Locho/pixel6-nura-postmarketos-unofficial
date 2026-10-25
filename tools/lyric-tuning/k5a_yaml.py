@@ -195,6 +195,12 @@ def main(cc_pfad, basis_pfad, lsc_pfad, ausgabe, look_pfad=None):
     o.append('        gain: [ 1.0, 4.0, 16.0, 64.0 ]')
     o.append('        value: [ 1.0, 1.25, 2.0, 2.5 ]')
     o.append('      rbFactor: 1.4')
+    # K.5d Stufe 1b: Farbrauschen auf halber Auflösung, Schwellen 2σ (Helligkeit) / 3σ (Farbe)
+    o.append('      chroma:')
+    o.append('        gain: [ 1.0, 64.0 ]')
+    o.append('        value: [ 1.0, 1.0 ]')
+    o.append('        guide: 2.0')
+    o.append('        range: 3.0')
     o.append('...')
     with open(ausgabe, 'w') as f:
         f.write('\n'.join(o) + '\n')

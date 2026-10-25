@@ -1262,3 +1262,6 @@ Format je Eintrag:
 - 19:30–20:10 libcamera r40–r45 (r42 ohne Patch 0043 gebaut – sed-Muster falsch, r44 nur Diagnose): Statistik jedes
   2. Bild, AF-Filter im Fokusfenster, ISP-Thread mit uclamp.min 512. GN1: Statistik 5,3 ms, AF ~3 s ab Start;
   Ultraweit 30 fps, Front 15 fps (dunkel). Handy: Kernel r160 geflasht, libcamera r45.
+- 20:15–20:35 GN1-Rauschen: RAW-Paare (Codes 32–512) im dunklen Zimmer zu dunkel für eine Messung (erster Versuch
+  durch zsh-Glob verloren, neu aufgenommen). libcamera r46 mit Androids GN1-HQDNS-Tabelle installiert, WirePlumber neu.
+  Handy: Kernel r160 geflasht, libcamera r46.

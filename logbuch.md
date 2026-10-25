@@ -1266,3 +1266,6 @@ Format je Eintrag:
   durch zsh-Glob verloren, neu aufgenommen). libcamera r46 mit Androids GN1-HQDNS-Tabelle installiert, WirePlumber neu.
   Handy: Kernel r160 geflasht, libcamera r46.
 - 20:40 Nutzer zur Hauptkamera (r160 + libcamera r46): […].
+- 20:00–20:10 K.6e: Test-Kernel r161 (PD-Kanal 1, Parameter `pd`) nur im RAM gebootet (#162, Abbilder
+  `stock/k6e-r161/`, boot f0bd4879…): Bild + PD gleichzeitig 10 Bit (Voll und 2×2). DCC-Karten aus dem LC898128
+  gelesen. Handy: RAM-Kernel r161, Rootfs-Kernelpaket r161 (!), geflasht r160, libcamera r46.

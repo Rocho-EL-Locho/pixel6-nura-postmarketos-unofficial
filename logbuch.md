@@ -1223,3 +1223,6 @@ Format je Eintrag:
 - **2026-10-25 11:40–12:05 K.6b:** RAM-Boot r146 (GN1 Chip-ID 0x8E1). Kernel r147 (C-PHY) + libcamera r30 gebaut;
   Kopie r147 aufs Handy → USB-Netz hängt (`transmit queue timed out`). Handy: RAM-Kernel r146, Rootfs-Kernelpaket
   r146 (!), geflasht r143 – vor normalem Neustart r143-Paket zurückspielen.
+- **2026-10-25 12:15–12:40 K.6b:** RAM-Boot r147 (GN1-Stream: nur FS/FE, Langpakete fehlerhaft), libcamera r30
+  installiert, Kernel r148 (GN1 nicht am CSIS) im RAM gebootet und getestet. Handy: RAM-Kernel r148, Rootfs-
+  Kernelpaket r148, geflasht r143, libcamera r30.

@@ -14,7 +14,14 @@ Kamera K.5a (Abstimmung für libcamera, Ledger `docs/kamera/2026-10-24-k5a-ledge
 - `pbtext.py` – Textausgabe von `pbdec.py` in verschachtelte Python-Daten lesen (ohne Argument-Schema: Feldpfade zählen).
 - `k5a_auszug.py` – Farbmatrizen, Graupunkte und AWB-Gewichte kompakt ausgeben.
 - `k5a_lsc.py` – Vignettierungstabellen (LSC) als JSON herausziehen.
-- `k5a_yaml.py` – daraus `imx355.yaml` für den Software-ISP erzeugen (`stock/kamera-tuning/k5a/`).
+- `k5a_yaml.py` – daraus `imx355.yaml` für den Software-ISP erzeugen (`stock/kamera-tuning/k5a/`);
+  mit `--sensor imx386` die Ultraweit-Datei `imx386.yaml` (K.6a, CCM/CLUT-Stufe der Ultraweit, `Agc` statt
+  `GcamAe`, ohne `Ltm`). Ohne Schalter ist die Ausgabe byte-gleich zur Front-Datei aus K.5d.
+
+Kamera K.6a (Ultraweit IMX386 „sandworm“, Bericht `docs/kamera/k6/2026-10-25-k6a-uw-abstimmung.md`):
+- `k6_carve_basic.py` – gHAWB-basic-Tabellen (Graupunkte, Startwert) aus `libg3a.so` schneiden; `carve.py` findet
+  nur die `*_color_control`-Blöcke. Gegenprobe: medusa-basic byte-gleich zum ISP-Spike.
+- `k6_sensor_tabellen.py`, `k6_imx386_c.py` – Registertabellen der Rücksensoren aus der HAL (Treiber, nicht Farbe).
 
 Alle Eingaben als Daten behandeln (`python3 -I`, nie etwas aus den entpackten Abbildern ausführen).
 Ergebnisse und Befunde: `docs/kamera/2026-10-20-isp-spike-hal.md`.

@@ -1220,3 +1220,6 @@ Format je Eintrag:
   RAM-Kernel r144 (Frontkamera dort abgehängt); geflasht weiter r143, libcamera r29.
 - **2026-10-25 11:30–11:33 K.6a r145 (RAM-Boot):** CSIS mit mehreren Sensoren; Front + Ultraweit beide in `cam -l`,
   Wechsel ohne Fehler. Danach r143-Paket zurück. Handy: RAM-Kernel r145, geflasht r143, libcamera r29.
+- **2026-10-25 11:40–12:05 K.6b:** RAM-Boot r146 (GN1 Chip-ID 0x8E1). Kernel r147 (C-PHY) + libcamera r30 gebaut;
+  Kopie r147 aufs Handy → USB-Netz hängt (`transmit queue timed out`). Handy: RAM-Kernel r146, Rootfs-Kernelpaket
+  r146 (!), geflasht r143 – vor normalem Neustart r143-Paket zurückspielen.

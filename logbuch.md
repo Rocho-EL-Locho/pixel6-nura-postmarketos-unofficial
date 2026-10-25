@@ -1256,3 +1256,6 @@ Format je Eintrag:
   `fastboot flash boot_a`/`vendor_boot_a`, `fastboot reboot` → normaler Start #161, imx386/AK7377/GN1/imx355 da,
   WLAN verbunden, AF scharf bei 220 (DAC 1232). Kameranummern nach Neustart: GN1 = 2. Handy: Kernel r160 geflasht,
   libcamera r38.
+- 19:00–19:25 GN1-Belichtung: s5kgn1.yaml nutzte die einfache `Agc` (~10 s bis eingeregelt). Testweise `GcamAe`
+  (`sensorId` 0, f/1,85) + `Ltm` auf dem Handy → eingeregelt in ~1 s, AF danach ruhig (220/219). Als libcamera r39
+  gebaut und installiert, WirePlumber neu gestartet. Handy: Kernel r160 geflasht, libcamera r39.

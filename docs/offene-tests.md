@@ -155,5 +155,7 @@ von `/usr/share/libcamera/ipa/simple/imx355.yaml` ohne den `Ltm`-Abschnitt (Wire
 - [x] Autofokus am Monitor (libcamera r38, 2026-10-25 18:50): scharf bei logisch 223 / DAC 1200, keine Fehl-Neusuchen
 - [ ] Autofokus im Snapshot: Nahaufnahme (~10–20 cm), Raum, Fenster/draußen, Wechsel nah↔fern (Neusuche ~1–2 s)
 - [ ] Autofokus bei Tageslicht und im Dunkeln (Fehlschlag → Linse auf hyperfokal, Bild trotzdem brauchbar)
-- [ ] AE der GN1 beim Start langsam (~10 s bis eingeregelt am Monitor) – mit Android vergleichen
+- [x] AE der GN1 beim Start langsam → gcam-AE + LTM (libcamera r39), eingeregelt in ~1 s
+- [ ] GN1 im Snapshot mit gcam-AE/LTM: Gegenlicht, dunkel, draußen (wie Front K.5c)
+- [ ] AF-Dauer ~5–6 s (Statistik nur jedes 4. Bild, gAF wertet jedes 2. Bild aus) – ggf. Statistik während der Suche öfter
 - [ ] Wechsel Haupt/Ultraweit/Front mehrfach, Suspend mit laufender Hauptkamera

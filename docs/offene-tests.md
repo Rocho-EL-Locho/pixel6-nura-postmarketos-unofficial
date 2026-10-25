@@ -149,7 +149,7 @@ von `/usr/share/libcamera/ipa/simple/imx355.yaml` ohne den `Ltm`-Abschnitt (Wire
 - [ ] **r24 Dunkel:** Sucher im Dunkeln mit 15 fps flüssig genug, Rauschen deutlich geringer als vorher?
 
 ## Kamera K.6c (Hauptkamera GN1, Kernel r158 + libcamera r31) – Stand 2026-10-25
-- [ ] **Kernel r160 flashen** (Freigabe nötig; läuft im RAM, Rootfs-Module sind schon r160, geflasht r149)
+- [x] Kernel r160 geflasht (2026-10-25 18:53), normaler Start ok, 3 Kameras, WLAN, AF
 - [ ] Snapshot: Hauptkamera wählbar, Vorschau richtig herum, Farben natürlich (Innen, Tageslicht, Warmlicht)
 - [ ] Gleichlicht-Fläche (weiße Wand): Ecken gleich hell, keine Farbränder (LSC-Ausrichtung)
 - [x] Autofokus am Monitor (libcamera r38, 2026-10-25 18:50): scharf bei logisch 223 / DAC 1200, keine Fehl-Neusuchen

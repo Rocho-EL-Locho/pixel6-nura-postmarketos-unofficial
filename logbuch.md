@@ -1252,3 +1252,7 @@ Format je Eintrag:
 - 18:00–18:50 libcamera r37 (Flachkurve, abgedeckt: Fehlschlag → 291) und r38 (AE-Neustart, 2 Feinproben, Warten auf
   stabile Szene) installiert. Nutzer richtet die Kamera auf den Monitor: scharf bei logisch 223 / DAC 1200, Foto
   2040×1536 scharf. Handy: RAM-Kernel r160, Rootfs-Kernelpaket r160, geflasht r149, libcamera r38.
+- 18:53 **Kernel r160 geflasht** (Freigabe Nutzer): SHA von `/boot` = `stock/k6d-r160/` (27d9afc8…/64b544ff…),
+  `fastboot flash boot_a`/`vendor_boot_a`, `fastboot reboot` → normaler Start #161, imx386/AK7377/GN1/imx355 da,
+  WLAN verbunden, AF scharf bei 220 (DAC 1232). Kameranummern nach Neustart: GN1 = 2. Handy: Kernel r160 geflasht,
+  libcamera r38.

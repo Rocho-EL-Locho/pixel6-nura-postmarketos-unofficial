@@ -1300,3 +1300,4 @@ Format je Eintrag:
 - Weiter bei jedem Aufwachen (beide schon am 2026-10-16 im Log, nicht neu): `pcieh 0000:01:00.0: Unable to change power state from D3hot to D0, device inaccessible`, `exynos-ufshc: dme-set: attr-id 0x4021 val 0x1 failed 0 retries`.
 - Nebenbefund: `cam` als root im systemd-Dienst scheitert („Unable to create buffer“) → `su user -c`.
 - Handy: RAM-Kernel r167, Rootfs-Kernelpaket r167 (!), **geflasht weiter r162**, `pd_keep=1` in der Cmdline (zur Laufzeit 0 gesetzt). Kein Flash ohne Freigabe.
+- 16:27 **Kernel r167 geflasht** (Freigabe Nutzer […]): SHA von `/boot` = `stock/s3-r167/`, `fastboot flash boot_a`/`vendor_boot_a`, `fastboot reboot` → normaler Start #168, 3 Kameras, 13 Domänen `off-0`, WLAN verbunden, Slot a als erfolgreich markiert, keine `Power domain`-/`hibern8`-Meldung. Handy: Kernel r167 geflasht, `pd_keep=1` weiter in der Cmdline (Gerätepaket r23).

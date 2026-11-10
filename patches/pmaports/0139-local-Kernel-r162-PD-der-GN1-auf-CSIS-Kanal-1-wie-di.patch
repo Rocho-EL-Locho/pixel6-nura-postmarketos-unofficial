@@ -1,8 +1,8 @@
-From 2afb1ac1d58296d9a7b255370d1de9013ffc6526 Mon Sep 17 00:00:00 2001
+From 639e848f66697f13fd792833abf687bd36cd9cee Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 25 Oct 2026 00:00:00 +0000
-Subject: [PATCH] local: Kernel r162 (PD der GN1 auf CSIS-Kanal 1 wie die HAL,
- im Videopuffer hinter dem Bild) (K.6e)
+Subject: [PATCH 139/141] local: Kernel r162 (PD der GN1 auf CSIS-Kanal 1 wie
+ die HAL, im Videopuffer hinter dem Bild) (K.6e)
 
 ---
  .../0079-s5kgn1-pd-frame-desc.patch           | 110 ++++

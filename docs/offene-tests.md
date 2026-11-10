@@ -36,7 +36,10 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 
 - [ ] **Ausschalten am Kabel** – nach `systemctl poweroff` mit eingestecktem USB-Kabel ging das Handy aus und startete ~30 s später **von selbst** wieder (vermutlich Lademodus des Bootloaders, den postmarketOS nicht kennt). Prüfen: ohne Kabel ausschalten → bleibt aus? Mit Kabel ohne vorherigen Schlaf → auch Selbststart?
 - [ ] **Unklarer Weckgrund** – Test S5 (2026-10-17 08:26) wachte ohne RTC/Taste auf; Kandidat Bluetooth `host_wake`. Bei Gelegenheit mit `s1-test.sh` (IRQ-Differenz im Log) beobachten.
-- [ ] **UFS beim Aufwachen** – bei jedem Aufwachen `hibern8 exit failed` + Host-Reset; einmal hing danach eine Seiten-E/A ≥ 20 s (`khugepaged` D, Test O). Beobachten.
+- [x] **UFS beim Aufwachen** (✅ 2026-11-10: Ursache `spm_lvl` 3 statt 5 wie Android, behoben in Kernel r167, 6 Suspends ohne Fehler – bisher nur RAM-Boot) – bei jedem Aufwachen `hibern8 exit failed` + Host-Reset.
+- [ ] **Kernel r167 flashen** (S.3) – nach Freigabe `stock/s3-r167/` flashen; danach normaler Start, Kamera in Snapshot (alle drei), Suspend über Nacht.
+- [ ] **`pd_keep=1` entfernen** (S.3) – nach dem Flash von r167 aus `kernel-cmdline.conf` im Gerätepaket nehmen; Display nach dem Schlaf im Alltag beobachten, Schlafstrom neu messen (`~/stromlog5d.sh`).
+- [ ] **Meldungen beim Aufwachen** – `exynos-ufshc: dme-set: attr-id 0x4021 val 0x1 failed` und `pcieh … Unable to change power state from D3hot to D0` bei jedem Aufwachen (seit 2026-10-16, ohne erkennbare Folgen); Ursache per Android-Vergleich klären.
 - [ ] **GPS aktiv beim Einschlafen** (Plan Review-Punkt 3) – Karten-App mit GPS offen lassen, Display aus, Kabel ab, 15 min warten (Schlaf), Power. Erwartet: kein Hänger, GPS liefert danach wieder Positionen.
 - [x] **Aufwachen per USB-Kabel** (✅ 2026-10-18: Einstecken weckte nach 10 min Schlaf) (Plan Review-Punkt 4) – im Schlaf (Akkubetrieb) Kabel einstecken. Erwartet: Handy wacht auf (sonst: Ladegerät/tcpm ist keine Weckquelle).
 

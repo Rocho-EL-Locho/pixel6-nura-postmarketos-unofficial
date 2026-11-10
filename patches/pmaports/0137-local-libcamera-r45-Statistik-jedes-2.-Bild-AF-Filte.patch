@@ -1,9 +1,9 @@
-From b2b1edd3773c183f237e13fd5a8039e2551ee682 Mon Sep 17 00:00:00 2001
+From 5ed51a0e99116736ec24bd2b7331e094f70f2815 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 25 Oct 2026 00:00:00 +0000
-Subject: [PATCH] local: libcamera r45 (Statistik jedes 2. Bild, AF-Filter nur
- im Fokusfenster, ISP-Thread auf grossen Kernen wie Androids prefer_high_cap)
- (K.6d)
+Subject: [PATCH 137/141] local: libcamera r45 (Statistik jedes 2. Bild,
+ AF-Filter nur im Fokusfenster, ISP-Thread auf grossen Kernen wie Androids
+ prefer_high_cap) (K.6d)
 
 ---
  ...her-statistics-every-second-frame-lo.patch |  69 +++++++++

@@ -1,7 +1,7 @@
 From bf3990c7f26bea875b0a874783bdcbef7a28a31f Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 056/141] local: firmware-google-oriole-bt:
+Subject: [PATCH 056/142] local: firmware-google-oriole-bt:
  BCM4389C1-Bluetooth-Firmware aus dem Stock-Image (C.3), 0395-r0
 
 ---

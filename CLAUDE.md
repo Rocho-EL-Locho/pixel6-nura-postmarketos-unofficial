@@ -3,8 +3,8 @@
 ## Status
 - Langfristziel: Alltagshandy in einigen Monaten bis ~1 Jahr – siehe **`docs/roadmap.md`**
 - **Verlauf mit allen Details (Befunde, Ursachen, Patches, Abbilder, Zwischenstände): `docs/status.md`.** Hier steht nur der aktuelle Stand, eine Zeile je Phase.
-- **Handy jetzt (2026-11-10 17:20):** **hängt nach Suspend-Test mit `pd_keep=0` (Power+Leiser nötig)**; im Rootfs liegt Gerätepaket r24 (ohne `pd_keep`, verworfen → r23 zurückspielen, `/boot/vendor_boot.img` nicht flashen). Kernel **7.3-r167 geflasht** (normaler Start #168, `stock/s3-r167/`, `boot` `b77bbe32…`, `vendor_boot` `4061ca8e…`), Gerätepaket **r23**, libcamera **r50**, `gcam-google-oriole` **r3**, `gnss-google-oriole` r4, gsd-Fork 51.0-r102, gst-plugins-base r100, Firmware-Pakete WLAN, BT r1 und Haptik r1. Suspend (s2idle) freigegeben. Audio (AoC-Firmware, CS35L41-Tuning, `oriole-audio.service`) liegt nur im Rootfs, nicht paketiert.
-- **Nächste Schritte:** S.3: sporadischen Hänger im Suspend mit `pd_keep=0` eingrenzen (`pd_keep=1` bleibt); K.6-Restpunkte (gAF-PD-Logik per REA, OIS), danach nächste Phase laut Roadmap; offene Tests in `docs/offene-tests.md`.
+- **Handy jetzt (2026-11-11 09:30):** normaler Betrieb, `pd_keep=1`. Kernel **7.3-r167 geflasht** (normaler Start #168, `stock/s3-r167/`, `boot` `b77bbe32…`, `vendor_boot` `4061ca8e…`), Gerätepaket **r23**, libcamera **r50**, `gcam-google-oriole` **r3**, `gnss-google-oriole` r4, gsd-Fork 51.0-r102, gst-plugins-base r100, Firmware-Pakete WLAN, BT r1 und Haptik r1. Suspend (s2idle) freigegeben. Audio (AoC-Firmware, CS35L41-Tuning, `oriole-audio.service`) liegt nur im Rootfs, nicht paketiert.
+- **Nächste Schritte:** S.3: Hänger im Suspend mit `pd_keep=0` – Androids `lpm_init` (DRCG/HCHGEN/MEMCLK) fehlt, vollständig umsetzen und testen (`pd_keep=1` bleibt); K.6-Restpunkte (gAF-PD-Logik per REA, OIS), danach nächste Phase laut Roadmap; offene Tests in `docs/offene-tests.md`.
 
 | Phase | Stand | Offen | Details |
 |---|---|---|---|

@@ -66,7 +66,8 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 - [ ] **NFC-Schiene dauerhaft an** – Strom mit Display aus kurz vergleichen (`ldo31m` ist jetzt immer an; unter Android ebenso).
 
 ## Audio (E.2) – Lautsprecher rauscht/kratzt beim Kabelabziehen – Stand 2026-10-20
-- [ ] **Ursache beheben:** Seit Kernel #87 (2026-10-19 15:00, E.2 Phase D: CS35L41 im DT) bei **jedem** Start ~500–1500×
+- [ ] **Nach dem Flashen von r180 prüfen:** Rauschen/Kratzen beim Abziehen des USB-Kabels noch da? Die Interrupt-Ursache ist behoben (2026-11-11, Kernel r180: DT `cirrus,gpio2-src-select`/`-output-enable`, aktiv High – Zähler 0, keine −13-Flut, kein `nobody cared`); ob das Rauschen daran hing, ist ungeprüft.
+- [x] **Ursache beheben** (✅ 2026-11-11, Kernel r180, siehe Zeile darüber): Seit Kernel #87 (2026-10-19 15:00, E.2 Phase D: CS35L41 im DT) bei **jedem** Start ~500–1500×
   `cs35l41 spi2.x: pm_runtime_resume_and_get failed in cs35l41_irq: -13`, danach `irq … nobody cared` → Kernel schaltet
   IRQ 156/157 (gpa6-3 / gpa9-6, je 100001 Interrupts) ab. Starts mit #83–#86 (ohne CS35L41) fehlerfrei; **nicht von der
   Kamera-Arbeit verursacht**. Nutzer 2026-10-20: Rauschen/Kratzen aus den Lautsprechern beim Abziehen des USB-Kabels

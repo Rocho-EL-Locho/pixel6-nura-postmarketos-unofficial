@@ -1,7 +1,7 @@
 From f023afa9a20542aea8431322add129cb5c8dbe40 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 25 Oct 2026 00:00:00 +0000
-Subject: [PATCH 133/145] local: libcamera r35 (AF-Suchlauf und Schaerfewert
+Subject: [PATCH 133/146] local: libcamera r35 (AF-Suchlauf und Schaerfewert
  wie Googles gAF) (K.6d)
 
 ---

@@ -1,4 +1,4 @@
-# S.2.3 Schlafstrom „deep“ – wie es weitergeht (Stand 2026-11-11 19:35)
+# S.2.3 Schlafstrom „deep“ – wie es weitergeht (Stand 2026-11-11 20:20)
 
 Ausgangslage: Kernel **r188** (pmaports `0be8ce050d`, Kernel-Zweig linux-k4 `s2-3-deep`, Abbilder `stock/s2-r188/` auf dem Baurechner) schläft mit `exynos_pmu.gs101_deep=1` wirklich tief und wacht per RTC wieder auf. Gemessen 126 mA gegen 204 mA im s2idle. Geflasht und installiert ist **r180**; r188 lief nur im RAM. Verlauf: `logbuch.md` 2026-11-11 14:20–17:50, Zusammenfassung `docs/status.md` (S.2.3).
 
@@ -34,10 +34,12 @@ Hinweise: Tests immer über `systemctl suspend` (Hook), nie direktes `rtcwake -m
 - Vollständiges `pmucal_lpm_init` für alle immer eingeschalteten Blöcke (Modul `tools/mifinit`, `was=127`; 51 Abweichungen gefunden und gesetzt) → deep ohne AoC setzt weiter zurück.
 - PMIC: `PCTRLSEL` und Freigabemodi entsprechen dem Bootloader und Androids Regler-DT; keine falsch gesteuerte Schiene gefunden.
 
-Nächste Schritte dazu, in dieser Reihenfolge:
-1. **REA der ACPM-Firmware** (Plugin `flexpmu`, Version `15681480-83817e6`, aus `stock/oriole-cp3a.261005.002.a1/bootloader-oriole-slider-17.0-15681480.img`; Ghidra-CLI auf dem Baurechner): Was tut die Folge `SMC_SLEEP_DOWN`/`MIF_SLEEP_DOWN` (Androids `mif_sequencer`/`slc_sequencer`), welche Vorbedingung fehlt bei uns, was bedeuten `MIF_en` und das Anforderer-Bit 0, wann wählt die Firmware `SLEEP_SLCMON`.
-2. **ACPM-Protokoll auslesen:** Der Ringpuffer der Firmware liegt im SRAM (`initdata`: `log_data`, `log_buf_rear/front`, Androids `acpm_ipc.c`). Mit laufendem AoC nach einem deep-Schlaf lesen (dort überlebt das System) – zeigt die Abschaltfolge bis zu der Stelle, an der der AoC MIF hält. Der Modus `log` ist in `scripts/acpm-flexpmu.py` vorhanden, aber **ungeprüft**: beim ersten Lauf (19:45) blieb das Handy stehen, zeitgleich mit „Display aus“ – erst die Gegenprobe machen (Display nicht wechseln, Ausgabe mit `sync`, Ping-Wächter, Nutzer am Handy).
-3. **Android-Dienste/Treiber, die bei uns fehlen und mit der Firmware reden:** `slc_acpm`/`pt` (SLC-Partitionen), ACPM-DVFS-Initialisierung der Domäne MIF (`exynos_acpm_set_init_freq`, Spannungs-Margen) – prüfen, ob die Firmware ohne sie beim Wiederanlauf von MIF/SLC scheitert.
+**REA der ACPM-Firmware (Logbuch 19:55–20:20, Bericht `2026-11-11-s2-3-acpm-rea.md`):** MIF-Abschaltlogik verstanden (`MIF_en` = Abschaltung erlaubt; AP/AoC als Anforderer; Folgen SLC-Schritt → `dramini` → `SMC_SLEEP_DOWN` → `MIF_SLEEP_DOWN`; abgelaufene Wartezeit = absichtlicher Absturz = unser Reset). Welche Wartestelle abläuft, ist nach dem Reset nicht zu sehen (Schrittmarke gelöscht, Protokollring überschrieben).
+
+Nächste Schritte dazu, in dieser Reihenfolge (Einzelheiten im Bericht, Abschnitt „Was offen bleibt“):
+1. **MIF/INT über ACPM-DVFS wie Android anfordern** (auch für sich nützlich: MIF steht dauerhaft auf 421 MHz) und danach deep ohne AoC erneut.
+2. **Zeitgrenzen-Schalter der Firmware** (kein Absturz beim Ablaufen, Stelle wird protokolliert) – erst Adresse/Bedeutung aus dem Dekompilat sichern.
+3. **SLC-Treiber** (`slc_acpm`/`pt`) und Modus `SLEEP_SLCMON`/`SLEEP_HSI1ON` prüfen.
 4. **AoC dazu bringen, MIF freizugeben:** Androids `aoc_control_dev.c` (bei uns nicht portiert) meldet dem AoC den Schlaf (`CMD_AP_STATE_TRANSITION`, DT `notify-on-state-transition`) und liefert Statistik (`mif_up`, `monitor_mode`); dazu fehlen Androids Dienste, die Sensoren/Audio im AoC in den Leerlauf schicken. Erst sinnvoll, wenn 1–3 gelöst sind – vorher schützt der AoC den deep-Schlaf vor dem Reset. Bis dahin ist „AoC aus im Schlaf“ für s2idle eine mögliche Sparmaßnahme (~25 mA), kostet aber den Neustart der Audio-Kette.
 5. **Messung ohne USB-Kabel** (Nachtmethode über den Ladungszähler, `docs/suspend/2026-10-17-s2-messungen.md`), damit USB/Lader als Verbraucher ausscheiden. Kurzmessung am Kabel: `scripts/s2-3-mess.sh` bzw. `scripts/deep-probe.sh` (brauchen die aktuelle `tools/lader/lader.py` als `/var/tmp/lader.py`).
 

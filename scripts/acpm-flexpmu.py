@@ -8,8 +8,7 @@
 #   python3 acpm-flexpmu.py mif-immer-an 0|1   Schalter wie Androids debugfs mif_always_on
 #                                      (schreibt ein Wort ins SRAM, gilt bis zum Neustart)
 #   python3 acpm-flexpmu.py puffer     nur die Liste der benannten Puffer
-#   python3 acpm-flexpmu.py log trotzdem   Protokoll-Ringpuffer der Firmware – UNGEPRÜFT,
-#                                      beim ersten Versuch blieb das Handy stehen
+#   Firmware-Protokoll: scripts/acpm-logroh.py + scripts/acpm-log-dekod.py (nie Textzeigern folgen)
 #   python3 acpm-flexpmu.py stats      SOC_STATS/PMU_STATS (Schlafmodi, MIF-Anforderer AOC/GSA)
 # Das APM-SRAM (0x02039000, 0x40000) ist gewöhnlicher Speicher, den auch der
 # Mainline-Treiber exynos-acpm abbildet; gelesen werden nur die Verwaltungs-
@@ -73,32 +72,6 @@ def soc_stats(u32, puffer):
         print("mif_pwr_req GSA  ", *[u64(b + 8 * i) for i in range(4)])
 
 
-def acpm_log(u32, text):
-    """Protokoll-Ringpuffer der ACPM-Firmware (Androids acpm_ipc.c
-    acpm_log_print_buff): normaler und vorrangiger Puffer, älteste Einträge zuerst.
-    Zeit in Firmware-Ticks."""
-    f = INITDATA
-    for name, o_front, o_data, o_len in (("normal", 56, 60, 68), ("vorrang", 172, 176, 180)):
-        front, daten, laenge = u32(u32(f + o_front)), u32(f + o_data), u32(f + o_len)
-        groesse = u32(f + 64)
-        print(f"# Puffer {name}: {laenge} Einträge je {groesse} B @0x{daten:x}, front {front}")
-        if not laenge or laenge > 4096 or groesse != 16:
-            continue
-        for k in range(laenge):
-            i = (front + k) % laenge
-            kopf, a0, a1, a2 = (u32(daten + 16 * i + 4 * j) for j in range(4))
-            if not (kopf or a0 or a1 or a2):
-                continue
-            pid, roh, fehler = (kopf >> 28) & 0xF, (kopf >> 27) & 1, (kopf >> 26) & 1
-            if roh:
-                print(f"{i:4} id {pid} roh {a0:08x} {a1:08x} {a2:08x}{' FEHLER' if fehler else ''}")
-            else:
-                zeit = (a0 << 24) | (kopf & 0xFFFFFF)
-                off = a1 & 0xFFFFFF
-                txt = text(off & ~3, 64)[off & 3:] if off + 64 < SRAM_LEN else "?"
-                print(f"{i:4} t {zeit:12} id {pid} {txt} {a2:x}{' FEHLER' if fehler else ''}")
-
-
 def main():
     modus = sys.argv[1] if len(sys.argv) > 1 else "alles"
     schreiben = modus == "mif-immer-an"
@@ -152,13 +125,9 @@ def main():
     if modus == "puffer":
         return
     if modus == "log":
-        # 2026-11-11 19:45: beim ersten Lauf blieb das Handy stehen (Ursache offen,
-        # fiel mit „Display aus“ zusammen) – nur bewusst und mit Wächter starten.
-        if len(sys.argv) < 3 or sys.argv[2] != "trotzdem":
-            raise SystemExit("log ist ungeprüft (Handy blieb einmal stehen): "
-                             "acpm-flexpmu.py log trotzdem")
-        acpm_log(u32, text)
-        return
+        # Der frühere Modus folgte den Textzeigern der Einträge; manche zeigen in den
+        # geschützten Anfang des SRAM (unter 0x5250) – das Handy blieb stehen (2×).
+        raise SystemExit("Protokoll: scripts/acpm-logroh.py (Handy) + scripts/acpm-log-dekod.py (Rechner)")
     if modus == "stats":
         soc_stats(u32, puffer)
         return

@@ -1349,3 +1349,8 @@ Format je Eintrag:
 - **Kernel r176** (sauber: r167 + Patch 0086, Paket-Config ohne Diagnose) + **Gerätepaket r24** (ohne `gs101_drm.pd_keep=1`), pmaports-Commit `ff7a17d14b`, Abbilder `stock/s3-r176/` (boot `70133366…`, vendor_boot `19e98b67…`), RAM-Boot 11:07 (#177): Cmdline ohne `pd_keep`, Parameter `N`, 13 Domänen `off-0`. `susp-loop4.sh 32`: **32/32**, 16 Kameraläufe ok, 0 Fehlerzeilen, keine `Power domain … failed`/`hibern8`/Abort-Meldung, WLAN verbunden (`docs/suspend/2026-11-11-s3-abnahme-r176.log`). Zusammen 97 Schlafzyklen ohne Hänger (vorher spätestens im 8.).
 - Fehlstart: `susp-loop4.sh` war beim ersten Aufruf nicht ausführbar (203/EXEC), 8 min verloren; ein Wächter-Fehlalarm („Busfehler“) durch abgeschnittene SSH-Ausgabe.
 - Handy 11:30: **RAM r176**, Rootfs-Pakete Kernel r176 + Gerät r24; **geflasht weiter r167 mit `pd_keep=1`** (`vendor_boot_a` Stand r23). Flash nur nach Freigabe; ohne Flash vor einem normalen Start Pakete r167/r23 zurückspielen.
+
+## 2026-11-11 11:28 – S.3: Kernel r176 + Gerätepaket r24 geflasht (Freigabe Nutzer […])
+- SHA von `/boot` = `stock/s3-r176/` (boot `70133366…`, vendor_boot `19e98b67…`), `fastboot flash boot_a` / `vendor_boot_a`, `fastboot reboot` → normaler Start #177: Cmdline ohne `pd_keep` (Parameter `N`), Display `connected`, 13 Domänen `off-0`, Kameras 1/2/3 liefern Bilder, WLAN verbunden, Slot a als erfolgreich markiert, keine `Power domain … failed`/`hibern8`/Abort-Meldung; nur das bekannte `plymouth-start.service`.
+- Kontrolle auf dem geflashten Stand: `susp-loop4.sh 8` → 8/8, 4 Kameraläufe ok, 0 Fehlerzeilen.
+- Handy: **Kernel r176 und Gerätepaket r24 geflasht und installiert**, `pd_keep` nicht mehr gesetzt (Notschalter zur Laufzeit `/sys/module/gs101_drm/parameters/pd_keep`).

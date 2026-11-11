@@ -4,7 +4,7 @@
 - Langfristziel: Alltagshandy in einigen Monaten bis ~1 Jahr – siehe **`docs/roadmap.md`**
 - **Verlauf mit allen Details (Befunde, Ursachen, Patches, Abbilder, Zwischenstände): `docs/status.md`.** Hier steht nur der aktuelle Stand, eine Zeile je Phase.
 - **Handy jetzt (2026-11-11 17:50):** normaler Betrieb. Kernel **7.3-r180 geflasht und installiert** (`stock/e2-r180/`, `boot` `089a3eb6…`, `vendor_boot` `397d9e5b…`), Gerätepaket **r25** (ohne `gs101_drm.pd_keep=1`, mit Dienst `oriole-audio`), libcamera **r50**, `gcam-google-oriole` **r3**, `gnss-google-oriole` r4, gsd-Fork 51.0-r102, gst-plugins-base r100, Firmware-Pakete WLAN, BT r1, Haptik r1 und Audio r1. Suspend (s2idle) freigegeben. Kernel **r188** (S.2.3 „deep“, Schalter aus) ist gebaut und nur im RAM getestet (`stock/s2-r188/`), **nicht flashen** (Kamera-Reset nach deep-Versuch offen).
-- **Nächste Schritte:** S.2.3 Schlafstrom weiter: Reset bei `cam -c 3` nach einem deep-Versuch klären, dann warum deep noch 126 mA zieht (ACPM-Zähler, `HSI0_TCXO`, PMIC-Schlafmodi, Messung ohne Kabel), Wecken per Taste/WLAN im deep; Alltagstest r180 (Nacht, Wecken per WLAN-Daten, Rauschen beim Kabelabziehen); K.6-Restpunkte; offene Tests in `docs/offene-tests.md`.
+- **Nächste Schritte:** S.2.3 Schlafstrom weiter – **Plan mit Reihenfolge und Testanleitung: `docs/suspend/2026-11-11-s2-3-naechste-schritte.md`** (1. Reset bei `cam -c 3` nach einem deep-Versuch, 2. Reststrom 126 mA: ACPM-Zähler, `HSI0_TCXO`, PMIC-Schlafmodi, Messung ohne Kabel, 3. Funktion nach deep: Wecken per Taste/WLAN, Kamera, BT, GPS, Audio); daneben Alltagstest r180 (Nacht, Wecken per WLAN-Daten, Rauschen beim Kabelabziehen); K.6-Restpunkte; offene Tests in `docs/offene-tests.md`.
 
 | Phase | Stand | Offen | Details |
 |---|---|---|---|

@@ -108,3 +108,47 @@ index 483adb796..37ccab5e6 100644
  			pm_pr_dbg("Calling %pS\n", syscore->ops->resume);
  			syscore->ops->resume(syscore->data);
  			WARN_ONCE(!irqs_disabled(),
+diff --git a/drivers/soc/samsung/gs101-sleep.c b/drivers/soc/samsung/gs101-sleep.c
+index 314c8b5af..4437f9115 100644
+--- a/drivers/soc/samsung/gs101-sleep.c
++++ b/drivers/soc/samsung/gs101-sleep.c
+@@ -22,6 +22,7 @@
+ #include <linux/device.h>
+ #include <linux/io.h>
+ #include <linux/module.h>
++#include <linux/reboot.h>
+ #include <linux/regmap.h>
+ #include <linux/smp.h>
+ #include <linux/soc/samsung/exynos-pmu.h>
+@@ -238,12 +239,22 @@ static int gs101_slp_suspend(void *data)
+ 	return 0;
+ }
+ 
++/*
++ * DIAGNOSE (nur RAM, nicht flashen): 1 = sofort nach dem Aufwachen neu
++ * starten (Signal: Firmware und Wecker funktionieren, der Kernel läuft wieder),
++ * 2 = erst nach exit_sleep und dem Zurückschreiben neu starten.
++ */
++static unsigned int gs101_deep_diag;
++module_param(gs101_deep_diag, uint, 0644);
++
+ static void gs101_slp_resume(void *data)
+ {
+ 	unsigned int v;
+ 
+ 	if (!gs101_deep)
+ 		return;
++	if (gs101_deep_diag == 1)
++		emergency_restart();
+ 	if (!regmap_read(gs101_slp_pmu, GS101_SLP_WAKEUP_STAT, &v))
+ 		gs101_deep_wakeup_stat = v;
+ 	if (!regmap_read(gs101_slp_pmu, GS101_SLP_WAKEUP2_STAT, &v))
+@@ -259,6 +270,8 @@ static void gs101_slp_resume(void *data)
+ 	gs101_slp_folge(gs101_slp_exit, ARRAY_SIZE(gs101_slp_exit));
+ 	gs101_slp_zurueckschreiben();
+ 	regmap_write(gs101_slp_pmu, GS101_CPU_INFORM(smp_processor_id()), 0);
++	if (gs101_deep_diag == 2)
++		emergency_restart();
+ 	pr_info("gs101-sleep: aufgewacht, WAKEUP_STAT 0x%08x WAKEUP2_STAT 0x%08x, %u Register, Fehler %u\n",
+ 		gs101_deep_wakeup_stat, gs101_deep_wakeup2_stat, gs101_deep_gesichert,
+ 		gs101_deep_fehler);

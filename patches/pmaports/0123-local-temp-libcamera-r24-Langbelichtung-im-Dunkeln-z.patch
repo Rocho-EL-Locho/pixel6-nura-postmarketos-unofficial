@@ -1,7 +1,7 @@
 From 96432467d3509385773c676db7d14a140b11dc77 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 25 Oct 2026 00:00:00 +0000
-Subject: [PATCH 123/142] local: temp/libcamera r24, Langbelichtung im Dunkeln,
+Subject: [PATCH 123/143] local: temp/libcamera r24, Langbelichtung im Dunkeln,
  zeitliches Entrauschen, MHC-Demosaik (K.5d)
 
 ---

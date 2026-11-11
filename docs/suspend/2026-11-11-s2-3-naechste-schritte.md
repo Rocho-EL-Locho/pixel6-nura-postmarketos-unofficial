@@ -1,4 +1,4 @@
-# S.2.3 Schlafstrom „deep“ – wie es weitergeht (Stand 2026-11-11 17:50)
+# S.2.3 Schlafstrom „deep“ – wie es weitergeht (Stand 2026-11-11 19:35)
 
 Ausgangslage: Kernel **r188** (pmaports `0be8ce050d`, Kernel-Zweig linux-k4 `s2-3-deep`, Abbilder `stock/s2-r188/` auf dem Baurechner) schläft mit `exynos_pmu.gs101_deep=1` wirklich tief und wacht per RTC wieder auf. Gemessen 126 mA gegen 204 mA im s2idle. Geflasht und installiert ist **r180**; r188 lief nur im RAM. Verlauf: `logbuch.md` 2026-11-11 14:20–17:50, Zusammenfassung `docs/status.md` (S.2.3).
 
@@ -24,10 +24,18 @@ Hinweise: Tests immer über `systemctl suspend` (Hook), nie direktes `rtcwake -m
 - Mit dem Diagnose-Kernel (`s2-deep-diag`, Busfehler protokollieren) prüfen, ob es ein Abort ist. **Diagnose-Kernel nie flashen.**
 
 ### 2. Warum zieht deep noch 126 mA?
-- **ACPM-Zähler auslesen** wie Android (`acpm_flexpmu_dbg.c`): Puffer „FLEXPMU_DBG“ im APM-SRAM, `apsocdn` (SoC wirklich aus?), `mifdn` (MIF aus?), `mif_req` (wer hält MIF?). Dazu fehlt noch die Suche des Puffers über die ACPM-`initdata` (Mainline `exynos-acpm.c` kennt `initdata_base`). Damit lässt sich auch `earlywkup_sleep` richtig wählen (derzeit läuft immer `exit_sleep`).
-- **TCXO-Freigabe:** Android ruft vor dem ersten SLEEP einmal `exynos_acpm_set_rate(ACPM_DVFS_HSI0_TCXO, 0)` (`pmucal_system.c`). Über das ACPM-DVFS-Protokoll von Mainline nachbauen.
-- **PMIC-Schlafmodi:** Androids Regler-DT (`regulator-initial-mode`, PWREN-gesteuerte Schienen) gegen die Mainline-S2MPG10/11-Knoten abgleichen.
-- **Messung ohne USB-Kabel** (Nachtmethode über den Ladungszähler, `docs/suspend/2026-10-17-s2-messungen.md`), damit USB/Lader als Verbraucher ausscheiden. Kurzmessung am Kabel: `scripts/s2-3-mess.sh` (braucht die aktuelle `tools/lader/lader.py` als `/var/tmp/lader.py`).
+**Stand 2026-11-11 19:35 (Logbuch 18:40–19:35): Ursache eingegrenzt – MIF schaltet nie ab.**
+- ACPM-Zähler sind lesbar: `scripts/acpm-flexpmu.py` (`kurz`, `stats`, `puffer`), läuft auf jedem Kernel. Ergebnis: SoC geht im SLEEP und im SICD aus, **MIF nie** (`sleep_mif`/`sicd_mif` = 0).
+- **Der AoC fordert MIF beim Start einmal an und gibt es nie frei** (`mif_req AOC`). Ohne AoC (Dienst `oriole-audio` maskiert) spart s2idle ~25 mA (179 statt 204 mA), MIF bleibt im SICD trotzdem an (ein Anforderer `0x1` übrig, unbekannt).
+- **deep ohne AoC setzt beim Eintritt sofort zurück**, mit AoC läuft es (dann „SoC aus, MIF an“ = 126 mA). Ebenso tötet `MIF_en` = 0 (`acpm-flexpmu.py mif-immer-an 0`) das laufende System – **nicht benutzen**. Schluss: Unser Kernel überlebt eine echte MIF-Abschaltung noch nicht.
+- Schon ausgeschlossen als alleinige Ursache: `TCXO_DURATION` (PMU 0x3CC8, bei uns 0, Android 0x66c) und `SYSREG_MIF0–3` `DRCG_EN`/`MEMCLK` aus `pmucal_lpm_init` (Diagnosemodul `tools/mifinit`). `HSI0_TCXO` ist kein Kandidat (Android ruft es nur nach `pmucal_tcxo_demand(false)`, das niemand aufruft).
+
+Nächste Schritte dazu, in dieser Reihenfolge:
+1. **Was braucht die MIF-Abschaltung?** Rest von `pmucal_lpm_init` vollständig nachziehen (alle immer eingeschalteten Blöcke: CPUCL0–2 `HCHGEN`/`CLKDIVSTEP`/`SHORTSTOP`, CMU_TOP, BUS0–2, CORE, MISC, `SYSREG_APM_MASK_IRQ0`) als schaltbare Folge in `gs101-sleep.c`; danach deep ohne AoC erneut. Test immer mit `scripts/deep-probe.sh <s> <text>` (Zähler vorher/nachher); nach einem Reset startet der geflashte Kernel, SSH geht, von dort `reboot bootloader` und erneut RAM-Boot.
+2. **PMIC-Ist-Zustand lesen** (regmap-debugfs `firmware:power-management:pmic-{1,2}-pmic`): Freigabemodus und `PCTRLSEL` je Schiene gegen Androids `gs101-pmic.dtsi` (`regulator-initial-mode`: `SEC_OPMODE_SUSPEND` = PWREN-gesteuert). Verdacht: eine Schiene, die an `PWREN_MIF` hängt, fällt bei MIF-Aus weg, obwohl wir sie noch brauchen – oder umgekehrt bleiben Schienen an.
+3. **REA der ACPM-Firmware** (Plugin `flexpmu`, Version `15681480-83817e6`): Bedeutung von `MIF_en`, des Anforderer-Bits 0 und die Folge `mif_sequencer_*`, falls 1 und 2 nichts ergeben.
+4. **AoC dazu bringen, MIF freizugeben:** Androids `aoc_control_dev.c` (bei uns nicht portiert) meldet dem AoC den Schlaf (`CMD_AP_STATE_TRANSITION`, DT `notify-on-state-transition`) und liefert Statistik (`mif_up`, `monitor_mode`); dazu fehlen Androids Dienste, die Sensoren/Audio im AoC in den Leerlauf schicken. Erst sinnvoll, wenn 1–3 gelöst sind – vorher schützt der AoC den deep-Schlaf vor dem Reset. Bis dahin ist „AoC aus im Schlaf“ für s2idle eine mögliche Sparmaßnahme (~25 mA), kostet aber den Neustart der Audio-Kette.
+5. **Messung ohne USB-Kabel** (Nachtmethode über den Ladungszähler, `docs/suspend/2026-10-17-s2-messungen.md`), damit USB/Lader als Verbraucher ausscheiden. Kurzmessung am Kabel: `scripts/s2-3-mess.sh` bzw. `scripts/deep-probe.sh` (brauchen die aktuelle `tools/lader/lader.py` als `/var/tmp/lader.py`).
 
 ### 3. Funktion nach echtem deep
 - Wecken per Power-Taste und per WLAN-Daten (ntfy) – bisher nur RTC geprüft.

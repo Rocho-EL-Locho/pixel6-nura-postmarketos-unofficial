@@ -132,6 +132,7 @@ amixer -c0 cset numid=24 13    # R Analog PCM Volume
   cs_dsp-Cal-Sequenz recherchieren und die vier `CAL_*` nach der Messung in die Protection-fw
   schreiben; dann getrenntes **R-Tuning** (`R-…prot.bin`) und ggf. AoC-EQ/Bass. **Bis dahin:
   Verstärkung 12 = lauteste kratzfreie** (Nutzer: passt).
+- **Paketiert 2026-11-11:** `firmware-google-oriole-audio` r1 + Gerätepaket r25 (`/usr/libexec/oriole-audio`, `oriole-audio.service`), Kaltstart geprüft, Verstärkung 10; der folgende Absatz beschreibt den Stand davor.
 - **Persistenz – auf Rootfs-Ebene erledigt, Paket offen.** Bring-up-Skript
   `scripts/audio-oriole-bringup.sh` (volle Kette: Module → `aoc.bin` → auf card0 warten →
   Mixer-Routing + DSP-Preload + Verstärkung 12; idempotent, setzt bei schon laufender Karte nur

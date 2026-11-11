@@ -1,4 +1,4 @@
-# S.2.3 Schlafstrom „deep“ – wie es weitergeht (Stand 2026-11-11 20:20)
+# S.2.3 Schlafstrom „deep“ – wie es weitergeht (Stand 2026-11-11 20:30)
 
 Ausgangslage: Kernel **r188** (pmaports `0be8ce050d`, Kernel-Zweig linux-k4 `s2-3-deep`, Abbilder `stock/s2-r188/` auf dem Baurechner) schläft mit `exynos_pmu.gs101_deep=1` wirklich tief und wacht per RTC wieder auf. Gemessen 126 mA gegen 204 mA im s2idle. Geflasht und installiert ist **r180**; r188 lief nur im RAM. Verlauf: `logbuch.md` 2026-11-11 14:20–17:50, Zusammenfassung `docs/status.md` (S.2.3).
 
@@ -37,7 +37,7 @@ Hinweise: Tests immer über `systemctl suspend` (Hook), nie direktes `rtcwake -m
 **REA der ACPM-Firmware (Logbuch 19:55–20:20, Bericht `2026-11-11-s2-3-acpm-rea.md`):** MIF-Abschaltlogik verstanden (`MIF_en` = Abschaltung erlaubt; AP/AoC als Anforderer; Folgen SLC-Schritt → `dramini` → `SMC_SLEEP_DOWN` → `MIF_SLEEP_DOWN`; abgelaufene Wartezeit = absichtlicher Absturz = unser Reset). Welche Wartestelle abläuft, ist nach dem Reset nicht zu sehen (Schrittmarke gelöscht, Protokollring überschrieben).
 
 Nächste Schritte dazu, in dieser Reihenfolge (Einzelheiten im Bericht, Abschnitt „Was offen bleibt“):
-1. **MIF/INT über ACPM-DVFS wie Android anfordern** (auch für sich nützlich: MIF steht dauerhaft auf 421 MHz) und danach deep ohne AoC erneut.
+1. ~~MIF/INT über ACPM-DVFS wie Android setzen~~ – erledigt 20:23 ohne Treffer für den Reset (421 MHz ist Androids Suspend-Stufe; INT 100 MHz ändert nichts). **Dafür großer Leistungsfund:** MIF folgt bei uns nur der GPU; mit 3172 MHz läuft speicherlastige CPU-Arbeit 4–5,6× schneller → eigene Aufgabe „MIF an CPU-Last koppeln“ (Bericht `2026-11-11-s2-3-acpm-rea.md`).
 2. **Zeitgrenzen-Schalter der Firmware** (kein Absturz beim Ablaufen, Stelle wird protokolliert) – erst Adresse/Bedeutung aus dem Dekompilat sichern.
 3. **SLC-Treiber** (`slc_acpm`/`pt`) und Modus `SLEEP_SLCMON`/`SLEEP_HSI1ON` prüfen.
 4. **AoC dazu bringen, MIF freizugeben:** Androids `aoc_control_dev.c` (bei uns nicht portiert) meldet dem AoC den Schlaf (`CMD_AP_STATE_TRANSITION`, DT `notify-on-state-transition`) und liefert Statistik (`mif_up`, `monitor_mode`); dazu fehlen Androids Dienste, die Sensoren/Audio im AoC in den Leerlauf schicken. Erst sinnvoll, wenn 1–3 gelöst sind – vorher schützt der AoC den deep-Schlaf vor dem Reset. Bis dahin ist „AoC aus im Schlaf“ für s2idle eine mögliche Sparmaßnahme (~25 mA), kostet aber den Neustart der Audio-Kette.

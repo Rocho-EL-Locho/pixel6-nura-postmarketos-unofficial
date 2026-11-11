@@ -1452,3 +1452,19 @@ Format je Eintrag:
 - **Nebenbefund:** Der MIF-Takt steht bei uns dauerhaft auf der kleinsten Stufe (421 MHz, Android regelt bis 3172 MHz) – niemand fordert mehr an. Vermutlich spürbarer Leistungsverlust; eigener Punkt (MIF-/INT-devfreq über ACPM).
 - Zwischendurch stand das Handy nach dem gezielten Reset einige Minuten im Zustand „geflashter r180 + r188-Module“ (kein Bild) – der Nutzer hielt es für aufgehängt; künftig vorher ansagen.
 - **Handy 20:15:** r180 geflasht und als Paket, `oriole-audio` aktiv, normaler Betrieb. Nichts geflasht.
+
+## 2026-11-11 20:20–20:30 – S.2.3 Reststrom: MIF/INT über ACPM gesetzt – Reset bleibt, aber großer Leistungsfund beim Speichertakt
+- **Diagnosemodul `tools/mifrate`** (`insmod mifrate.ko [mif=<kHz>] [intr=<kHz>]`, bleibt nicht geladen): holt die Takte `GS101_CLK_ACPM_DVFS_MIF`/`_INT` vom Mainline-Treiber `clk-acpm` (`of_clk_get_from_provider`, Knoten `/firmware/power-management`) und setzt sie. Gegen `linux-out-r188` gebaut, lädt auch auf dem geflashten r180.
+- **Vorab aus Androids DT (`gs101.dtsi` `devfreq_0`/`devfreq_1`, `gs101-b0.dts`):** MIF `freq_info` = Start/Leerlauf/**Suspend 421000**, Maximum 3172000 kHz (Regler „simple interactive“ + ALT-DVFS über PPMU); INT Start/**Suspend 100000**, Maximum 533000 kHz. 421 MHz ist also Androids normale Schlafstufe – die Vermutung „MIF auf 421 MHz verhindert die Abschaltung“ war falsch. Bei uns steht INT auf 200000 kHz.
+- **Schlaftest (r188 im RAM, ohne AoC):** MIF 421000, INT auf 100000 gesetzt → **deep setzt weiterhin sofort zurück** (20:23). Takt-Hypothese für den Reset damit widerlegt.
+- **Leistungsfund:** MIF von 421000 auf 3172000 kHz (Firmware bestätigt, Domänentabelle 0x286D0+0xC) – gemessen auf r188 und auf dem geflashten r180:
+  | Probe | MIF 421 MHz | MIF 3172 MHz |
+  |---|---|---|
+  | 256 MiB kopieren, großer Kern (`scripts/membench.py`, cpu7) | 1840–1856 MiB/s | 10294–10328 MiB/s |
+  | dasselbe, kleiner Kern (cpu2) | 1425 MiB/s | 5926 MiB/s |
+  | Wörterbuch mit 3 Mio. Einträgen, 2 Mio. Zugriffe (`scripts/bench-speicherlast.py`) | 5,75 s | 1,26 s |
+  | zlib (rechenlastig) | 0,42 s | 0,40 s |
+  MIF 2028000 kHz: 9638 MiB/s. Speicherlastige Arbeit läuft also 4–5,6× schneller, reine Rechenlast unverändert.
+- **Warum es bisher niemand merkte / warum der Wert nicht hält:** Unser GPU-devfreq (`panfrost`, Patch 0004/pmaports 0026) zieht MIF mit der GPU-Stufe mit und stellt im Leerlauf die Ausgangstakte (421 MHz) wieder her – GPU-Last bekommt also schnellen Speicher, reine CPU-Last nie. Eine von Hand gesetzte MIF-Anforderung hält, bis die GPU das nächste Mal regelt (beobachtet mit `scripts/acpm-mifwatch.py`: einmal 35 s, einmal > 38 s). Androids Kopplung CPU-Last → MIF (devfreq MIF mit ALT-DVFS, dazu INT) fehlt bei uns ganz.
+- Stromkosten eines hohen MIF-Takts noch nicht gemessen.
+- **Handy 20:28:** r180 geflasht und als Paket, `oriole-audio` aktiv, MIF wieder 421000, INT 200000. Nichts geflasht.

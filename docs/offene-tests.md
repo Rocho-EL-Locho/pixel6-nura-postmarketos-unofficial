@@ -40,7 +40,7 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 - [ ] **Kernel r167 im Alltag** (S.3, geflasht 2026-11-10 16:27, normaler Start ok) – Kamera in Snapshot (alle drei, mehrfach öffnen/schließen), Suspend über Nacht.
 - [ ] **Kernel r176 + Gerät r24 ohne `pd_keep`** (S.3, geflasht 2026-11-11 11:28; 97 Schlafzyklen im RAM + 8 geflasht ohne Hänger) – im Alltag: Schlaf über Nacht, Aufwecken per Taste, Kamera nach dem Aufwachen. Notschalter bei Hängern: `gs101_drm.pd_keep=1`.
 - [x] **Meldungen beim Aufwachen** (✅ 2026-11-11: Ursachen geklärt, behoben in Kernel r179 – Patches 0087/0088, 12/12 Schlafzyklen im RAM) – `exynos-ufshc: dme-set: attr-id 0x4021 val 0x1 failed` und `pcieh … Unable to change power state from D3hot to D0` bei jedem Aufwachen.
-- [ ] **Kernel r179 im Alltag** (S.3, geflasht 2026-11-11 12:52, 12 Schlafzyklen im RAM + 8 geflasht ohne die Aufwach-Meldungen) – Schlaf über Nacht, **Wecken durch WLAN-Daten** (ntfy-Nachricht im Schlaf, erwartet Aufwachen in 1–2 s), WLAN nach dem Aufwachen verbunden.
+- [ ] **Kernel r179/r180 im Alltag** (S.3, r179 geflasht 2026-11-11 12:52, r180 13:45, 12 Schlafzyklen im RAM + 8 geflasht ohne die Aufwach-Meldungen) – Schlaf über Nacht, **Wecken durch WLAN-Daten** (ntfy-Nachricht im Schlaf, erwartet Aufwachen in 1–2 s), WLAN nach dem Aufwachen verbunden.
 - [x] **Root-Port-Meldungen beim Aufwachen** (✅ 2026-11-11 per Code-Vergleich: Android-gleich, keine Änderung) – `pcieport 0000:00:00.0: Unable to change power state from D3cold to D0` je Aufwachen, einmal je Start `D0 to D3hot` und die Warnung `State of device not saved by dhdpcie_pci_suspend`. Samsung isoliert den PHY beim Link-Aus und liefert für den Root-Port dann ebenfalls ~0; bcmdhd setzt `state_saved` selbst zurück.
 - [ ] **GPS aktiv beim Einschlafen** (Plan Review-Punkt 3) – Karten-App mit GPS offen lassen, Display aus, Kabel ab, 15 min warten (Schlaf), Power. Erwartet: kein Hänger, GPS liefert danach wieder Positionen.
 - [x] **Aufwachen per USB-Kabel** (✅ 2026-10-18: Einstecken weckte nach 10 min Schlaf) (Plan Review-Punkt 4) – im Schlaf (Akkubetrieb) Kabel einstecken. Erwartet: Handy wacht auf (sonst: Ladegerät/tcpm ist keine Weckquelle).
@@ -66,7 +66,7 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 - [ ] **NFC-Schiene dauerhaft an** – Strom mit Display aus kurz vergleichen (`ldo31m` ist jetzt immer an; unter Android ebenso).
 
 ## Audio (E.2) – Lautsprecher rauscht/kratzt beim Kabelabziehen – Stand 2026-10-20
-- [ ] **Nach dem Flashen von r180 prüfen:** Rauschen/Kratzen beim Abziehen des USB-Kabels noch da? Die Interrupt-Ursache ist behoben (2026-11-11, Kernel r180: DT `cirrus,gpio2-src-select`/`-output-enable`, aktiv High – Zähler 0, keine −13-Flut, kein `nobody cared`); ob das Rauschen daran hing, ist ungeprüft.
+- [ ] **Mit r180 (geflasht 2026-11-11 13:45) prüfen:** Rauschen/Kratzen beim Abziehen des USB-Kabels noch da? Die Interrupt-Ursache ist behoben (2026-11-11, Kernel r180: DT `cirrus,gpio2-src-select`/`-output-enable`, aktiv High – Zähler 0, keine −13-Flut, kein `nobody cared`); ob das Rauschen daran hing, ist ungeprüft.
 - [x] **Ursache beheben** (✅ 2026-11-11, Kernel r180, siehe Zeile darüber): Seit Kernel #87 (2026-10-19 15:00, E.2 Phase D: CS35L41 im DT) bei **jedem** Start ~500–1500×
   `cs35l41 spi2.x: pm_runtime_resume_and_get failed in cs35l41_irq: -13`, danach `irq … nobody cared` → Kernel schaltet
   IRQ 156/157 (gpa6-3 / gpa9-6, je 100001 Interrupts) ab. Starts mit #83–#86 (ohne CS35L41) fehlerfrei; **nicht von der

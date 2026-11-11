@@ -1382,3 +1382,8 @@ Format je Eintrag:
 - **Fix** Kernel `6bb1392ee` (Zweig linux-k4 `s3-aufwach`, Patch 0089): flache Mainline-Eigenschaften, Interrupt-Typ `LEVEL_HIGH`. pmaports `b85528abd0`, Abbilder `stock/e2-r180/` (boot `089a3eb6…`, vendor_boot `397d9e5b…`), RAM-Boot 13:30 (#181).
 - **Tests r180:** Interrupt-Zähler bleiben **0/0**, keine `cs35l41_irq`-Zeile, kein `nobody cared`; Verstärker im Leerlauf `suspended`, beim Testton (440 Hz über PulseAudio) `active` und `pcm0p` RUNNING, danach wieder `suspended`, zweiter Ton nach dem Einschlafen läuft; `aufwach-loop.sh 4` → 4/4, Ton danach läuft, keine der alten Aufwach-Meldungen. Nicht geprüft: ein echter Fehler-Interrupt (Kurzschluss/Übertemperatur lässt sich nicht auslösen); Hörprobe durch den Nutzer steht aus.
 - Handy 13:35: **RAM r180**, Rootfs-Kernelpaket r180; **geflasht r179** → vor einem normalen Start flashen (Freigabe) oder Paket r179 zurückspielen.
+
+## 2026-11-11 13:45 – E.2: Kernel r180 geflasht (Freigabe Nutzer […]), Kontrolle ok
+- Hörprobe des Nutzers auf r180 (RAM): Ton läuft. SHA von `/boot` = `stock/e2-r180/` (boot `089a3eb6…`, vendor_boot `397d9e5b…`), `fastboot flash boot_a` / `vendor_boot_a`, `fastboot reboot` → normaler Start #181: Display `connected`, 13 Domänen `off-0`, `oriole-audio` aktiv, nur das bekannte `plymouth-start.service`.
+- Kontrolle auf dem geflashten Stand: `aufwach-loop.sh 6` → 6/6 (RTC-Wecker, WLAN verbunden, Ping und Schreibprobe ok), Testton danach läuft, Kameras 1/2/3 liefern Bilder, CS35L41-Interrupt-Zähler 0/0, Verstärker im Leerlauf `suspended`, keine `cs35l41_irq`-/`nobody cared`-/`dme-set`-/`pcieh … D3hot to D0`-Zeile. Beleg `docs/e/2026-11-11-e2-r180-geflasht.log`.
+- Handy: **Kernel r180 geflasht und installiert**, Gerätepaket r25.

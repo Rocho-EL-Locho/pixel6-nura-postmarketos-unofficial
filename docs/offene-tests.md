@@ -172,3 +172,4 @@ von `/usr/share/libcamera/ipa/simple/imx355.yaml` ohne den `Ltm`-Abschnitt (Wire
 - [ ] PDAF im Snapshot: Nahaufnahme, Raum, draußen, Wechsel nah↔fern (soll in < 0,5 s scharf sein), wenig Licht (PD unsicher → Kontrast)
 - [ ] GN1-Rauschen bei Tageslicht messen (`tools/rauschen/rauschen_gn1.py`, RAW-Paare wie in Ledger K.6d) und mit Androids Tabelle/0,55 (libcamera r46) vergleichen
 - [ ] Wechsel Haupt/Ultraweit/Front mehrfach, Suspend mit laufender Hauptkamera
+- [ ] **Sensortakt `cis_clk1` bleibt an (K.1-Behelf in `clk-gs101.c`):** prüfen, ob der Behelf (Gate 0x2038 Bit 21, DFTMUX-QCH 0x3008) entfallen kann wie bei IMX386/GN1; Frontkamera danach über mehrere Kaltstarts testen (Logbuch 2026-11-12 21:20).

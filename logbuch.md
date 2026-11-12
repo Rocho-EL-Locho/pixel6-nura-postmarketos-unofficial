@@ -1518,3 +1518,24 @@ Format je Eintrag:
 - **Geflasht (Freigabe „ja mach 1“):** `/boot`-Abbilder auf dem Handy = `stock/mif-r190/` (boot `6770c9d0…`, vendor_boot `a52d7769…`), Slot `a`; `fastboot flash boot_a boot.img`, `fastboot flash vendor_boot_a vendor_boot.img`, `fastboot reboot` – alle OKAY.
 - **Nach dem normalen Start:** `#191`, `gs101-mif: … CPU-Kopplung an`, `oriole-audio` aktiv, `oriole-mark-boot-successful` Ergebnis success, WLAN verbunden, großer Kern 10447 MiB/s.
 - **Handy 10:40:** Kernel **r190 geflasht und als Paket**, normaler Betrieb. Offen: Alltagstest (Akku über einen Tag gegen r180), Kamera-Reset bei Display aus.
+
+## 2026-11-12 13:55–14:45 – Kamera-Reset bei Display aus: Ursache gefunden (CAM-DVFS-Stufe fehlt) – nichts geflasht
+- **Aufbau:** geflashtes r190, `pd_keep` aus, Handy am Baurechner. Virtuelle Power-Taste (`scripts/power-taste.py`) schaltet das Display; Ereignis-Spur (ftrace: clk, regulator, rpm, gpio, Funktionen `gs101_csis_*`, `exynos_pd_*`) per `trace_pipe` über SSH mitgeschnitten.
+- **Läufe (alle Display aus, DPU/DISP `off-0`):**
+  | Nr. | Bedingung | Ergebnis |
+  |---|---|---|
+  | 1 | IMX386, dann IMX355, volle Spur | IMX386 gut, IMX355 → Reset (Spur-Ende verloren) |
+  | 2 | GN1 (zuletzt auch GN1), schlanke Spur | **Oops statt Reset**: externer Abbruch in `gs101_csis_stream_off` (Lesen `PHY_STATUS` Link 0 in `wait_lp11`), `docs/kamera/2026-11-12-oops-csis-wait-lp11.log` |
+  | 3 | GPU-Domäne fest an (`power/control=on`), GN1, 26 s nach dem Start | Reset |
+  | 4 | frisch gestartet, 6× IMX386, dann GN1 | 6 von 6 gut, GN1 → Reset |
+  | 5 | wie 3, aber 114 s nach dem Start | Reset |
+  | 6 | **Minimalfall** ohne Sensor/Stream: debugfs `gs101-csis/power` = 1 (Bustakt stand von GN1 auf 465 MHz) | Oops in `gs101_csis_power` beim ersten Lesen nach dem Umschalten von OSCCLK auf `CLKCMU_CSIS_BUS` (`docs/kamera/2026-11-12-oops-csis-minimalfall.log`) |
+  | 7 | CAM-DVFS per `tools/dvfsrate` auf 664 MHz, dann 67 MHz, je Minimalfall | beide gut – die Firmware stellt Mux/Teiler von `CLKCMU_CSIS_BUS` selbst mit um |
+  | 8 | CAM 664 MHz, Streams GN1 ×5, IMX355 ×2, IMX386 ×1 | **8 von 8 gut** |
+  | 9 | CAM 67 MHz, GN1 ×3 | kein Absturz, aber Stream leer (Timeout): Takt stand von der Firmware auf 67 MHz, der Treiber schrieb nicht neu |
+  | 10 | CAM 67 MHz, IMX355 (134 MHz), dann GN1 (465 MHz) | IMX355 gut, **GN1 → Reset** |
+- **Befund:** Der CSIS-Treiber hebt den Bustakt direkt in CMU_TOP an, die ACPM-DVFS-Domäne CAM bleibt auf 67 MHz (niedrigste Spannung). Bei Display an hält DISP (400 MHz) die Versorgung; bei stromlosem DPU/DISP läuft CSIS mit 465 MHz unterversorgt. „Wechsel der Kamera“ war ein Scheinmerkmal: GN1 fällt immer aus, IMX386 nie. CMU_TOP-Register bei Display an/aus gleich (`scripts/cmutop.py`). Bei Display an: Referenzspur, `wait_lp11` für GN1 sofort erfüllt. Bericht: `docs/kamera/2026-11-12-kamera-reset-cam-dvfs.md`, Mitschrift `…-cam-dvfs.log`.
+- **Android:** devfreq-Domäne CAM über PM-QoS, `freq_info` 67000 … 664000 kHz, `dfs_id = ACPM_DVFS_CAM` (`quellen/devices-gs101/dts/gs101.dtsi`).
+- **Neu:** `tools/dvfsrate` (ACPM-DVFS-Takt lesen/setzen), `scripts/cmutop.py`, `scripts/kamera-dvfs-test.sh`, `scripts/kamera-sensor.sh`, `scripts/csis-minimal.sh`, `scripts/csis-dvfs-minimal.sh`.
+- **Kosten:** 6 Resets, 2 Oopse mit anschließendem Neustart. Testdateien auf dem Handy in `~/kt/`.
+- **Handy 14:45:** nach dem letzten Reset normal gestartet (geflashtes r190), nichts geflasht, nichts dauerhaft verändert.

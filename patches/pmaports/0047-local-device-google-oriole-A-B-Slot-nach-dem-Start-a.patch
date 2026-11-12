@@ -1,7 +1,7 @@
 From 414bf9f80bdd6cc6528b84af3b32b9a2a3b4c631 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 047/157] local: device-google-oriole: A/B-Slot nach dem Start
+Subject: [PATCH 047/160] local: device-google-oriole: A/B-Slot nach dem Start
  als erfolgreich markieren (devinfo, wie Android), pkgrel 8
 
 ---

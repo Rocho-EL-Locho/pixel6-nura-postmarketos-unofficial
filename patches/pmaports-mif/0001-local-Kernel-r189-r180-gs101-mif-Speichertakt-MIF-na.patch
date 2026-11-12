@@ -1,10 +1,10 @@
 From 4c276324e30d8f58cedcd3c7f4fd3c7a4365aa1b Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Thu, 12 Nov 2026 00:00:00 +0000
-Subject: [PATCH] =?UTF-8?q?local:=20Kernel=20r189=20(=3D=20r180=20+=20gs10?=
- =?UTF-8?q?1-mif:=20Speichertakt=20MIF=20nach=20Bedarf,=20CPU-Last=20und?=
- =?UTF-8?q?=20GPU-Stufe=20zusammengef=C3=BChrt)=20=E2=80=93=20gebaut,=20no?=
- =?UTF-8?q?ch=20ungetestet?=
+Subject: [PATCH 1/2] =?UTF-8?q?local:=20Kernel=20r189=20(=3D=20r180=20+=20?=
+ =?UTF-8?q?gs101-mif:=20Speichertakt=20MIF=20nach=20Bedarf,=20CPU-Last=20u?=
+ =?UTF-8?q?nd=20GPU-Stufe=20zusammengef=C3=BChrt)=20=E2=80=93=20gebaut,=20?=
+ =?UTF-8?q?noch=20ungetestet?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit

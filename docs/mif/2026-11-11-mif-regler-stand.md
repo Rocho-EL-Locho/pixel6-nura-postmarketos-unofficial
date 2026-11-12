@@ -30,6 +30,8 @@ Kosten: MIF dauerhaft auf 3172 MHz im Leerlauf (wach, Display aus, Lader aus) **
 - Paket: Baurechner `stock/mif-r189/linux-postmarketos-gs101-7.3-r189.apk` (gebaut 20:46, **ungetestet**; Abbilder entstehen erst beim `apk add` auf dem Handy).
 - Werkzeuge: `tools/mifrate` (Takte von Hand setzen), `scripts/acpm-mifwatch.py` (Takt der Firmware beobachten), `scripts/mif-strom.sh`, `scripts/mifgov-strom.sh` (Strommessungen), `scripts/membench.py`, `scripts/bench-speicherlast.py`.
 
+**Fortsetzung 2026-11-12: `docs/mif/2026-11-12-mif-kamera-reset.md` – r189 setzt beim Kamerastart zurück, INT muss mitgeführt werden (r190), ein seltener Reset ist noch offen.**
+
 ## Nächste Schritte (am PC)
 1. `git pull`; Handy anschließen. Ergebnis der letzten Messung ansehen: `/var/tmp/mif-strom.log` auf dem Handy (Abschnitt „MIF-Regler an/aus im Leerlauf“, lief beim Abbruch noch; falls das Handy inzwischen neu gestartet wurde, ist das Testmodul weg, die Datei bleibt).
 2. r189 aufs Handy (`apk add --no-network --allow-untrusted`), `/boot`-Abbilder nach `stock/mif-r189/` sichern, `reboot bootloader`, RAM-Boot (`fastboot stage vendor_boot.img && fastboot boot boot.img`).

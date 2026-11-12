@@ -1478,3 +1478,21 @@ Format je Eintrag:
 - **Kernel:** `linux-k4` Zweig `mif-last` (ab `s3-aufwach`), Commit `2e5be875f` (neuer Baustein + panfrost meldet nur noch den Bedarf). pmaports Zweig `local/mif` (ab r180 `b85528abd0`), Commit `4c276324e3`: Patch 0094, **pkgrel 189**; Bau 20:45–20:46 ok; Paket auf dem Baurechner `stock/mif-r189/`. Export `patches/pmaports-mif/`. **r189 ist noch nicht auf dem Handy gewesen.**
 - **Abgebrochen (Pause des Nutzers):** Leerlauf-Strommessung „Regler an gegen aus“ (`scripts/mifgov-strom.sh`, gestartet 20:45:44) – Ergebnis ggf. in `/var/tmp/mif-strom.log` auf dem Handy; das Skript schaltet den Lader am Ende selbst wieder ein.
 - **Handy beim Verlassen (20:55):** r180 geflasht und als Paket, `oriole-audio` aktiv, Testmodul `gs101_mif` geladen (bis zum nächsten Neustart). Nichts geflasht. Danach vom Laptop abgezogen.
+
+## 2026-11-12 08:15–09:20 – Speichertakt-Regler: r189 im RAM getestet → Reset beim Kamerastart; INT-Kopplung (r190) hilft nur teilweise – nichts geflasht
+- **Ausgangslage:** Handy lief die Nacht ohne Strom durch (r180 + Testmodul `gs101_mif`, 11:54 h Laufzeit, 36 Schlafphasen, morgens 46 %, kein Neustart). Leerlaufmessung vom Vorabend (`/var/tmp/mif-strom.log`): Regler an 306/296/329/273 mA gegen aus 296/328/296/305 mA → kein messbarer Unterschied im Leerlauf.
+- **r189** per `apk add` aufs Handy, Abbilder `stock/mif-r189/` (boot `ca6785ee…`, vendor_boot `f5aeab4f…`), RAM-Boot 08:21 (#190): `gs101-mif: Speichertakt 421000 kHz, CPU-Kopplung an`. Ohne Handgriff: großer Kern 10560 MiB/s, mittlerer 9358, kleiner 5928; „dict“ 1,31 s; 2 s danach wieder 421 MHz. Leerlauf 60 s (Anmeldebildschirm): 21 Taktwechsel. `aufwach-loop.sh 6` → 6/6 (WLAN, Schreibprobe, Ping ok; in Zyklus 1 ein abgelehnter erster Versuch von bcmdhd, bekannt). glmark2 **973** (Band 853–1088), `stand` zeigt `gpu 1716000` bei 572 MHz GPU, 0 Fehler.
+- **❌ Kamera:** `cam -c 1`, `cam -c 2` je 3 Bilder, **`cam -c 3` → harter Reset** (Handy startet mit dem geflashten r180). Eingegrenzt (Skript `scripts/camfolge.sh` = Kameras 1,2,3 ohne Pause, je 3 Bilder; Beleg `docs/mif/2026-11-12-kamerafolge-resets.log`):
+  | Kernel | Einstellung | Ergebnis |
+  |---|---|---|
+  | r189 | frisch, `cam -c 3` einzeln, auch 4× aus dem Leerlauf | gut |
+  | r189 | Kopplung an (Vorgabe) | Reset beim 2. bzw. 3. Start (3 von 3 Versuchen) |
+  | r189 | `cpu=0` (Kopplung aus) | 18 von 18 gut |
+  | r189 | Kopplung an, INT von Hand 465 MHz (`mifrate intr=465000`) | 18 von 18 gut |
+  | r189 | gleicher Boot, INT zurück auf 200 MHz | Reset beim 3. Start |
+  | r190 | Kopplung an (INT geführt) | 26 gut, Reset beim 27. Start |
+  | r190 | `hoch=101 mittel=101` (höchstens 1352 MHz, INT bleibt 200 MHz) | 29 gut, beim 30. Start steht der Kernel (USB-Gerät bleibt, kein Ping) |
+- **Ursache 1 (belegt):** Android zieht mit dem Speichertakt immer den Bustakt INT mit (`mif_int_map` in `gs101.dtsi`, `governor_simpleinteractive.c` `mif_to_int_freq()`: 3172 → 465 MHz, 2028/1716 → 332, 1539 → 267, ≤ 1352 → 200 und weniger). Bei uns blieb INT auf 200 MHz. LWIS hält INT bei laufender Kamera außerdem auf mindestens 200 MHz („stability issue … INT clock vote to 100 MHz“).
+- **r190** (`linux-k4` `mif-last` `2b378860b`, pmaports `local/mif` `5b3ce1ea7e`, Patch 0095, Abbilder `stock/mif-r190/` boot `6770c9d0…`, vendor_boot `a52d7769…`, Paket `223321ef…`, RAM-Boot #191): `gs101-mif` führt INT nach Androids Tabelle (anheben: INT zuerst; absenken: MIF zuerst; nie unter 200 MHz), `system_dfl_wq` statt des veralteten `system_unbound_wq`. `stand` zeigt zusätzlich `int …`.
+- **Ursache 2 (offen):** Es bleibt ein seltener Reset/Stillstand beim Kamerastart (etwa 1 von 30), auch wenn INT gar nicht umgeschaltet wird. Ungeklärt, ob das am Umschalten des Speichertakts liegt oder schon ohne Regler auftritt – die Grundlinie (r190 mit `cpu=0`, 90 Starts) konnte nicht mehr laufen, weil das Handy stand. Dieselbe Erscheinung („`cam -c 3` setzt zurück“) gab es gestern auf r188 nach einem deep-Versuch; möglicherweise derselbe Fehler.
+- **Handy 09:20:** steht (Kernel hängt nach Test I), braucht einen harten Neustart (Power lang halten). Geflasht ist weiter **r180**; auf dem Rootfs liegt das Kernelpaket **r190** → nach dem Neustart das r180-Paket zurückspielen. Nichts geflasht.

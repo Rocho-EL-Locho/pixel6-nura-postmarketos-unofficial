@@ -1554,3 +1554,11 @@ Format je Eintrag:
 - **Ergebnis:** startet vom Flash bis SSH, `#192-postmarketOS`, Kernelpaket r191, `pd_keep` nicht gesetzt.
 - **Kamerafolge bei Display aus (`~/kt/abnahme.sh 5`, DPU/DISP `off-0`):** 20 von 20 gut; CAM-Stufe 465 MHz (GN1), 233 MHz (IMX386), 134 MHz (IMX355, einzeln im Zeitverlauf gemessen), danach 67 MHz. Kein Abbruch.
 - **Offen:** Ton auf r191 (Sitzung war gesperrt, nicht geprüft). Rückweg: `stock/mif-r190/` flashen und das r190-Paket einspielen.
+
+## 2026-11-12 16:33–16:42 – Kernel r192 (Hauptlinie: r188 + Regler + CSIS-Korrektur) im RAM – nichts geflasht
+- **Änderung:** Kernel-Zweig `haupt-r192` (Worktree `linux-k4`) = `s2-3-deep` + die drei Commits von `mif-last` (Regler, INT-Kopplung, CSIS CAM-Stufe); ein Konflikt in `drivers/soc/samsung/Makefile` (beide Zeilen behalten). pmaports `local/e2-aoc`: Patches 0094–0096 neu aus dem Zweig, pkgrel 192 (`aff55ea00d`).
+- **Aufs Handy:** Paket r192 per `apk add`, Abbilder `stock/haupt-r192/` (boot `efd80175…`, vendor_boot `c7d03993…`), `fastboot stage` + `fastboot boot` → `#193`. Regler aktiv, `gs101_deep` aus, `mem_sleep` `[s2idle] deep`.
+- **Kamerafolge bei Display aus (`~/kt/abnahme.sh 10`):** 40 von 40, CAM danach 67 MHz.
+- **Schlafschleife (`aufwach-loop.sh 6`, s2idle):** 6/6, WLAN verbunden, Ping und Schreibprobe ok, 0 Meldungen. **Kamera danach:** 20 von 20, kein Abbruch.
+- **Nicht geprüft:** „deep“ (Schalter an) auf r192, Kamera nach deep-Versuch, Ton, Durchsatz/glmark2.
+- **Handy 16:42:** Paket r191 zurückgespielt (Abbilder auf dem Handy wieder `2c50a1d2…`/`61bad1c6…`), Neustart in den geflashten r191 (`#192`), Kernel und Module passen.

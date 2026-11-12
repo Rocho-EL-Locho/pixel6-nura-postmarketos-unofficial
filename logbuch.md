@@ -1510,3 +1510,5 @@ Format je Eintrag:
 - **Befund:** Bei Display aus (DPU und DISP stromlos, Vorgabe seit r176/Gerät r24) setzt der Start einer **anderen** Kamera als der zuletzt benutzten das Handy hart zurück; dieselbe Kamera wiederholt läuft. Tritt auf r180, r188 (dort als „nach deep-Versuch“ gedeutet – der Versuch schaltet das Display aus), r189 und r190 gleich auf. Im Alltag (Kamera bei eingeschaltetem Display) nicht ausgelöst. Mechanismus offen (gemeinsamer Takt/Bus/Regler zwischen Anzeige- und Kamerablöcken?). Notbehelf: `gs101_drm.pd_keep=1`.
 - **Regler:** r189 war damit nicht nachweislich fehlerhaft; die INT-Kopplung von r190 bleibt, weil Android sie so macht (`mif_int_map`), ist aber nicht als nötig belegt.
 - Neue Skripte: `scripts/cameins.sh` (eine Kamera N-mal), `scripts/campaar.sh` (zwei im Wechsel).
+- **r190, Schlafschleife (10:04–10:07, `pd_keep=1` noch gesetzt):** `aufwach-loop.sh 6` → 6/6, WLAN verbunden, Ping und Schreibprobe ok, keine Meldungen, 0 Reglerfehler. Offen für die Abnahme: Ton (braucht die entsperrte Sitzung), dann Freigabe zum Flashen.
+- **Handy 10:10:** r190 im RAM, Kernelpaket r190 auf dem Rootfs, geflasht r180. Nichts geflasht.

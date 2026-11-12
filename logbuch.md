@@ -1546,3 +1546,4 @@ Format je Eintrag:
 - **Abnahme (`scripts/kamera-abnahme-displayaus.sh 23`, Display aus, DPU/DISP `off-0`, `pd_keep` aus):** GN1, IMX386, IMX355, GN1 im Wechsel, **92 von 92 gut**. CAM-Stufe während des Streams 465 MHz (GN1) bzw. 233 MHz (IMX386), danach 67 MHz. Kein Oops, keine Treiberwarnung.
 - **Display an:** alle drei Sensoren je ein Stream gut (Bus 465/134/233 MHz).
 - **Handy 14:55:** r191 im RAM, Kernelpaket r191 auf dem Rootfs, **geflasht weiterhin r190**. Offen: Freigabe zum Flashen; vorher Schlafschleife und Ton auf r191.
+- **r191, Schlafschleife (14:54–14:57):** `aufwach-loop.sh 6` → 6/6, WLAN verbunden, Ping und Schreibprobe ok, keine Meldungen. **Danach Kamerafolge bei Display aus:** 20 von 20, CAM-Stufe im Leerlauf 67 MHz, kein Abbruch, 0 Reglerfehler. Offen für die Abnahme: Ton (braucht die entsperrte Sitzung), dann Freigabe zum Flashen.

@@ -1512,3 +1512,9 @@ Format je Eintrag:
 - Neue Skripte: `scripts/cameins.sh` (eine Kamera N-mal), `scripts/campaar.sh` (zwei im Wechsel).
 - **r190, Schlafschleife (10:04–10:07, `pd_keep=1` noch gesetzt):** `aufwach-loop.sh 6` → 6/6, WLAN verbunden, Ping und Schreibprobe ok, keine Meldungen, 0 Reglerfehler. Offen für die Abnahme: Ton (braucht die entsperrte Sitzung), dann Freigabe zum Flashen.
 - **Handy 10:10:** r190 im RAM, Kernelpaket r190 auf dem Rootfs, geflasht r180. Nichts geflasht.
+
+## 2026-11-12 10:30–10:40 – Kernel r190 (Speichertakt-Regler) dauerhaft geflasht (Freigabe des Nutzers)
+- **Ton auf r190 (RAM):** 440 Hz 3 s über PulseAudio (`paplay`, Sink `alsa_output.platform-sound-aoc.stereo-fallback`): `pcm0p` RUNNING, Periode 1024, Puffer 3840 Frames, keine neuen Fehlermeldungen. Hörprobe durch den Nutzer steht aus.
+- **Geflasht (Freigabe „ja mach 1“):** `/boot`-Abbilder auf dem Handy = `stock/mif-r190/` (boot `6770c9d0…`, vendor_boot `a52d7769…`), Slot `a`; `fastboot flash boot_a boot.img`, `fastboot flash vendor_boot_a vendor_boot.img`, `fastboot reboot` – alle OKAY.
+- **Nach dem normalen Start:** `#191`, `gs101-mif: … CPU-Kopplung an`, `oriole-audio` aktiv, `oriole-mark-boot-successful` Ergebnis success, WLAN verbunden, großer Kern 10447 MiB/s.
+- **Handy 10:40:** Kernel **r190 geflasht und als Paket**, normaler Betrieb. Offen: Alltagstest (Akku über einen Tag gegen r180), Kamera-Reset bei Display aus.

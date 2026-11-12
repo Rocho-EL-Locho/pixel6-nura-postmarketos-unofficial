@@ -10,10 +10,10 @@ Vorgeschichte: `docs/mif/2026-11-11-mif-regler-stand.md`. Messungen: Logbuch 202
 
 ## Offen
 1. **Kamera-Reset bei stromlosen Anzeige-Domänen** (eigener Fehler, betrifft den geflashten Stand): Mechanismus finden. Ansätze: `dmesg -w` und `pm_genpd_summary`/`clk_summary` unmittelbar vor dem Start der zweiten Kamera mit und ohne `pd_keep`; welche Takte/Regler/Domänen teilen Anzeige und die drei Sensoren (CSIS-Links, MCLK, I²C-Busse `usi@109000c0/109100c0/109200c0`); was sichert/schreibt `exynos-pd` beim Aus von DPU/DISP zurück (S.3, r167/r176). Nachstellen: Display aus abwarten, `sh /var/tmp/campaar.sh 1 2 3`.
-2. **Regler abschließen:** Ton auf r190, dann Freigabe zum Flashen von r190 und Alltagstest; später auf die Hauptlinie `local/e2-aoc` übernehmen.
+2. **Regler:** Alltagstest r190 (Akku über einen Tag gegen r180); später auf die Hauptlinie `local/e2-aoc` übernehmen.
 
 ## Handy
-Geflasht r180. Läuft gerade r190 im RAM, auf dem Rootfs liegt das Kernelpaket r190. Ohne Flashen von r190 vor dem nächsten normalen Start das r180-Paket zurückspielen (`~/.local/var/pmbootstrap/packages/edge/aarch64/linux-postmarketos-gs101-7.3-r180.apk`, `apk add --no-network --allow-untrusted`, `/boot/boot.img` = `089a3eb6…`).
+**r190 ist seit 2026-11-12 10:35 geflasht und als Paket installiert** (Ton geprüft). Rückweg: `stock/e2-r180/` flashen und das r180-Paket einspielen.
 
 ## Werkzeuge
 `scripts/camfolge.sh N` (Kameras 1–3 ohne Pause), `scripts/cameins.sh K N`, `scripts/campaar.sh A B N`, `tools/mifrate`.

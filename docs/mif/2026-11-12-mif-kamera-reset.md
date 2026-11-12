@@ -7,7 +7,10 @@ Vorgeschichte: `docs/mif/2026-11-11-mif-regler-stand.md`. Messungen und Tabelle:
 - **Belegt:** Hoher Speichertakt bei INT = 200 MHz ist der Auslöser (INT von Hand auf 465 MHz: 18/18 gut; zurück auf 200 MHz: sofort wieder Reset). Android führt INT mit (`mif_int_map`).
 - r190 führt INT wie Android mit. Damit 26 bzw. 29 gute Starts, dann doch ein Reset bzw. Stillstand. **Auch r190 nicht flashen.**
 
-## Offen (in dieser Reihenfolge)
+## Nachtrag 09:50 – Grundlinie
+r190 mit `cpu=0`: Reset beim 22. Start. **Reines r180 (geflasht, Paket r180): Reset beim 24. Start.** Der seltene Reset ist also ein Kamerafehler von r180 und kein Fehler des Reglers. Für den Regler heißt das: r190 (mit INT-Kopplung) ist bei der Kamera nicht schlechter als r180; Punkt 2 unten entfällt für den Regler. Der Kamerafehler wird getrennt verfolgt (Aus/Ein zwischen zwei Kameraläufen, siehe Logbuch).
+
+## Offen (in dieser Reihenfolge) – Stand vor der Grundlinie
 1. **Grundlinie:** r190 im RAM, `echo 0 > /sys/module/gs101_mif/parameters/cpu`, `sh /var/tmp/camfolge.sh 30` (90 Starts), am besten zweimal. Dasselbe auf dem reinen r180 (geflashter Stand, Paket r180). Kommt der Reset auch dort, ist es ein Kamerafehler unabhängig vom Regler (dann auch der r188-Befund „`cam -c 3` nach deep-Versuch“ neu bewerten) und der Regler ist mit der INT-Kopplung fertig.
 2. Tritt er nur mit Regler auf: per REA klären, wie Android Kamera und Speicher-/Bustakt zusammenhält, nicht weiter probieren:
    - LWIS setzt beim Einschalten jedes Kamerablocks eine Untergrenze für dessen Taktfamilie (CAM/INTCAM/TNR, `core_clock_qos = 67000`) und INT ≥ 200 MHz (`quellen/gm-lwis/platform/anchorage/lwis_platform_anchorage.c`); die HAL setzt je Szenario weitere Werte (auch MIF/INT). Unsere Treiber fordern nichts an; die ACPM-Takte CAM/INTCAM/TNR (Index 8–10) stehen auf Bootloader-Stufe.

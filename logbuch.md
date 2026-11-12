@@ -1595,3 +1595,11 @@ Format je Eintrag:
 - **deep-Schleife (`scripts/deep-loop.sh 8`, Schalter an, Drop-in `MemorySleepMode=deep`):** 7 von 8 Zyklen echter deep-Schlaf (RTC-Wecken, je 469 Register, Fehler 0). Zyklus 4: bcmdhd lehnte das Einschlafen ab (`Suspend failed because of wakelock`, `pci_pm_suspend … returns -1`), systemd wich auf s2idle aus – WLAN-Verkehr im Moment des Einschlafens, kein deep-Fehler. In allen 8 Zyklen WLAN verbunden, Ping und Schreibprobe ok, 0 Meldungen. Danach Kamerafolge bei Display aus 12 von 12, 0 GPU-Seitenfehler, 0 Abbrüche.
 - **PCIe0-Regler (`scripts/ldo-pcie0.sh`, frischer Start):** S2MPG10 0x53/0x55 (`L16M`/`L18M`) frisch `0a`/`2c`, nach 2× s2idle unverändert, **nach einem echten deep `ca`/`ec`** (an, Verbraucherzähler 0). Damit belegt: nur SYS_SLEEP schaltet sie wieder ein.
 - **Korrektur:** Kernel `haupt-r193`: Regler-Kern wiederholt beim Resume aus `PM_SUSPEND_MEM` das Aufräumen unbenutzter Regler; pmaports Patch 0099, pkgrel 196 (im Bau).
+
+## 2026-11-12 20:27–20:37 – Kernel r196 im RAM: Regler nach deep wieder aus, deep-Schleife 5/5 – nichts geflasht, keine Resets
+- **r196** (= r195 + Regler-Kern: Aufräumen unbenutzter Regler beim Resume aus `PM_SUSPEND_MEM`, Kernel `haupt-r193`, pmaports Patch 0099), Abbilder `stock/haupt-r196/` (boot `1b7fbe96…`, vendor_boot `e01445dd…`), `#197`. `stock/haupt-r195/` entfernt.
+- **Regler (`scripts/ldo-pcie0.sh`):** 0x53/0x55 frisch `0a`/`2c`, nach s2idle gleich, **nach echtem deep jetzt ebenfalls `0a`/`2c`**. Kernel meldet nach jedem deep `vdd085_pcie0/1`, `vdd18_pcie0/1: disabling` – die PCIe1-Regler (WLAN) hat ihr Treiber beim Suspend abgegeben und schaltet sie beim eigenen Resume wieder ein (danach `ca`/`ec`, WLAN verbunden).
+- **deep-Schleife 5:** 5 von 5 echter deep-Schlaf, WLAN verbunden, Ping und Schreibprobe ok, 0 Meldungen; Kamerafolge bei Display aus 12 von 12; 0 GPU-Seitenfehler, 0 Abbrüche.
+- **Funktionsprobe danach:** Bluetooth-Controller an, Display geht an (DSIM `an`), Dienste `oriole-audio` und `gnss-oriole.socket` aktiv.
+- **Nicht geprüft:** Strom im deep mit/ohne die Korrekturen, Ton, glmark2/Durchsatz, Wecken aus deep per Taste/WLAN-Daten.
+- **Handy 20:37:** Paket r191 zurückgespielt, Neustart in den geflashten r191 (`#192`).

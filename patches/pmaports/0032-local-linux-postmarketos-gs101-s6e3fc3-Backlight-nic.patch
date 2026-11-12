@@ -1,7 +1,7 @@
 From fcb1fa936e184ac74a43f25e0f76fadae3719722 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 00:00:00 +0000
-Subject: [PATCH 032/150] local: linux-postmarketos-gs101: s6e3fc3 Backlight
+Subject: [PATCH 032/151] local: linux-postmarketos-gs101: s6e3fc3 Backlight
  nicht an drm_panel koppeln, pkgrel 18
 
 ---

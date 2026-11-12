@@ -1650,10 +1650,10 @@ Format je Eintrag:
 - **Geflasht 22:10 (allgemeine Freigabe):** Hashes Handy = `stock/haupt-r202/`, `fastboot flash boot_a`/`vendor_boot_a` OKAY, startet vom Flash, Paket r202, 75 Module; direkt nach dem Start BIG 95 °C (Startlast), Kamerafolge 8 von 8.
 - **Offen / Abweichung von Android:** Die Spitze beim Lastbeginn (bis ~119 °C für Bruchteile einer Sekunde) bleibt – Android regelt in der Firmware (PI-Regler, 50 ms) und hat zusätzlich Hardware-Drosselung und das Abschalten der Kerne bei 108 °C („pause“); beides fehlt. Zonen ISP/TPU nicht angelegt. Leistung unter Dauerlast ist jetzt bewusst niedriger (großer Cluster ~1,2 statt 2,8 GHz). **Rückweg:** `stock/haupt-r198/` + Paket r198 (auf dem Handy in `~/kt/`).
 
-## 2026-11-12 22:15–22:50 – Thermal: Spitze beim Lastbeginn gesenkt, Kernel r203–r205 im RAM, r205 geflasht
+## 2026-11-12 22:15–22:40 – Thermal: Spitze beim Lastbeginn gesenkt, Kernel r203–r205 im RAM, r205 geflasht
 - **Ursache der Spitze:** Unterhalb der passiven Schwelle fragte Linux nur alle 2 s ab; der große Cluster heizt in dieser Zeit weit über 100 °C.
 - **r203 (Androids Trip 70 °C als passive Schwelle ohne Kühlgerät → ab dort Abfrage alle 50 ms; Ruheabfrage 0,5 s; Kernel `haupt-r193`, pmaports Patch 0103):** `thermal-spitze.sh 30` dreimal: Höchstwert 109/111/110 °C, ≥ 103 °C: 5/2/2 von 142, ≥ 110 °C: 0/1/1 (r202: 115–119 °C).
 - **r204 (zusätzlich Mindeststufe 8 für den großen Cluster ab 90 °C):** Höchstwert 112/108/108 °C – kein Gewinn, unter Dauerlast Stufe 14–16 (851–984 MHz) bei nur 77–79 °C. **Verworfen.**
 - **r205 (= r203), Abbilder `stock/haupt-r205/` (boot `dd92f30d…`, vendor_boot `2bb5f383…`), `#206`:** RAM-Abnahme Kamerafolge 12 von 12, s2idle 2/2, deep 1/1 mit Kamera 12 von 12, 0 Fehler, Lastspitze 112 °C (4 von 138 ≥ 103 °C).
-- **Geflasht 22:47 (allgemeine Freigabe):** Hashes Handy = `stock/haupt-r205/`, `fastboot flash boot_a`/`vendor_boot_a` OKAY, startet vom Flash, Paket r205, Kamerafolge 8 von 8.
+- **Geflasht 22:35 (allgemeine Freigabe):** Hashes Handy = `stock/haupt-r205/`, `fastboot flash boot_a`/`vendor_boot_a` OKAY, startet vom Flash, Paket r205, Kamerafolge 8 von 8.
 - **Stand:** Dauerlast BIG ~77–87 °C; Spitze beim Lastbeginn ~108–112 °C für Bruchteile einer Sekunde (Androids „hot“ liegt bei 115 °C). Weiter senken ginge nur mit einem schnelleren Mechanismus (Androids Hardware-Drosselung/Firmware-Regler). **Rückweg:** `stock/haupt-r202/` + Paket r202 (auf dem Handy in `~/kt/`).

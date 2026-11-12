@@ -173,3 +173,4 @@ von `/usr/share/libcamera/ipa/simple/imx355.yaml` ohne den `Ltm`-Abschnitt (Wire
 - [ ] GN1-Rauschen bei Tageslicht messen (`tools/rauschen/rauschen_gn1.py`, RAW-Paare wie in Ledger K.6d) und mit Androids Tabelle/0,55 (libcamera r46) vergleichen
 - [ ] Wechsel Haupt/Ultraweit/Front mehrfach, Suspend mit laufender Hauptkamera
 - [ ] **Sensortakt `cis_clk1` bleibt an (K.1-Behelf in `clk-gs101.c`):** prüfen, ob der Behelf (Gate 0x2038 Bit 21, DFTMUX-QCH 0x3008) entfallen kann wie bei IMX386/GN1; Frontkamera danach über mehrere Kaltstarts testen (Logbuch 2026-11-12 21:20).
+- [ ] **Taschenlampe (r198):** in Phosh die Schnelleinstellung „Taschenlampe“ an/aus schalten; Helligkeit ausreichend? Wird das Handy bei einigen Minuten Dauerlicht warm? (von Hand: `echo 64 > /sys/class/leds/white:torch/brightness`, `echo 0` = aus)

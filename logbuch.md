@@ -1603,3 +1603,11 @@ Format je Eintrag:
 - **Funktionsprobe danach:** Bluetooth-Controller an, Display geht an (DSIM `an`), Dienste `oriole-audio` und `gnss-oriole.socket` aktiv.
 - **Nicht geprüft:** Strom im deep mit/ohne die Korrekturen, Ton, glmark2/Durchsatz, Wecken aus deep per Taste/WLAN-Daten.
 - **Handy 20:37:** Paket r191 zurückgespielt, Neustart in den geflashten r191 (`#192`).
+
+## 2026-11-12 20:37–20:45 – r196 im RAM: Wecken aus deep über WLAN-Daten 3 von 3 – nichts geflasht, keine Resets
+- **Aufbau (`scripts/deep-ntfy.sh <thema> <s>`):** ntfy-Abo auf dem Handy (zufälliges Thema, Testtext „test“, wie S.1b), echter deep-Schlaf mit RTC-Sicherung nach 90 bzw. 120 s, Nachricht vom Baurechner per `curl` an ntfy.sh.
+- **Lauf 1:** Nachricht 38 s nach dem Einschlafen, Handy wach nach ~33–39 s, Nachricht um 20:38:43 angekommen; `WAKEUP_STAT 0x20` (RTC-Wecken zeigt `0x10`).
+- **Lauf 2 und 3:** Handy wach nach 39 bzw. 40 s mit `WAKEUP_STAT 0x20`, **bevor** ich gesendet habe (64 bzw. 74 s) – geweckt von den Keepalive-Paketen des ntfy-Servers.
+- **Befund:** WLAN-Daten (Unicast) wecken aus deep, der Chip meldet sich wie im s2idle über `wl_host_wake`. Die Latenz einer einzelnen Nachricht ist damit nur in Lauf 1 belegt (≤ ~1 s nach Versand). Eine offene Verbindung mit Keepalive hält deep-Phasen auf ~40 s – für den Alltag gilt dasselbe wie im s2idle (Paketfilter/Keepalive-Abstand).
+- **Nicht geprüft:** Wecken per Power-Taste, Strom im deep.
+- **Handy 20:45:** Paket r191 zurückgespielt, Neustart in den geflashten r191 (`#192`).

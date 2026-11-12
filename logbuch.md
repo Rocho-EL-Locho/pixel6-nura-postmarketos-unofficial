@@ -1547,3 +1547,10 @@ Format je Eintrag:
 - **Display an:** alle drei Sensoren je ein Stream gut (Bus 465/134/233 MHz).
 - **Handy 14:55:** r191 im RAM, Kernelpaket r191 auf dem Rootfs, **geflasht weiterhin r190**. Offen: Freigabe zum Flashen; vorher Schlafschleife und Ton auf r191.
 - **r191, Schlafschleife (14:54–14:57):** `aufwach-loop.sh 6` → 6/6, WLAN verbunden, Ping und Schreibprobe ok, keine Meldungen. **Danach Kamerafolge bei Display aus:** 20 von 20, CAM-Stufe im Leerlauf 67 MHz, kein Abbruch, 0 Reglerfehler. Offen für die Abnahme: Ton (braucht die entsperrte Sitzung), dann Freigabe zum Flashen.
+
+## 2026-11-12 16:29 – Kernel r191 dauerhaft geflasht (Freigabe des Nutzers)
+- **Vorher:** `/boot/boot.img` und `/boot/vendor_boot.img` auf dem Handy = `stock/dvfs-r191/` (sha256 `2c50a1d2…`, `61bad1c6…`), Slot `a`.
+- **Befehle:** `sudo systemctl reboot --reboot-argument=bootloader`; `fastboot flash boot_a stock/dvfs-r191/boot.img` (OKAY); `fastboot flash vendor_boot_a stock/dvfs-r191/vendor_boot.img` (OKAY); `fastboot reboot`.
+- **Ergebnis:** startet vom Flash bis SSH, `#192-postmarketOS`, Kernelpaket r191, `pd_keep` nicht gesetzt.
+- **Kamerafolge bei Display aus (`~/kt/abnahme.sh 5`, DPU/DISP `off-0`):** 20 von 20 gut; CAM-Stufe 465 MHz (GN1), 233 MHz (IMX386), 134 MHz (IMX355, einzeln im Zeitverlauf gemessen), danach 67 MHz. Kein Abbruch.
+- **Offen:** Ton auf r191 (Sitzung war gesperrt, nicht geprüft). Rückweg: `stock/mif-r190/` flashen und das r190-Paket einspielen.

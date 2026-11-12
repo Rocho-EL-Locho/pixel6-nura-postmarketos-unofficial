@@ -1497,3 +1497,16 @@ Format je Eintrag:
 - **Ursache 2 (offen):** Es bleibt ein seltener Reset/Stillstand beim Kamerastart (etwa 1 von 30), auch wenn INT gar nicht umgeschaltet wird. Ungeklärt, ob das am Umschalten des Speichertakts liegt oder schon ohne Regler auftritt – die Grundlinie (r190 mit `cpu=0`, 90 Starts) konnte nicht mehr laufen, weil das Handy stand. Dieselbe Erscheinung („`cam -c 3` setzt zurück“) gab es gestern auf r188 nach einem deep-Versuch; möglicherweise derselbe Fehler.
 - **Grundlinie (09:30–09:50, nach hartem Neustart durch den Nutzer):** r190 im RAM mit `cpu=0` → 21 gut, Reset beim 22. Start. **Reines r180** (Paket zurückgespielt, `/boot`-Abbilder = `stock/e2-r180/`, normaler Start) → 23 gut, **Reset beim 24. Start**. Damit ist der seltene Reset ein **Kamerafehler des geflashten r180**, unabhängig vom Regler; die letzte Kernelmeldung vor dem Reset ist jeweils das „Stream aus“ der vorigen Kamera, er fällt also in das Aus/Ein zwischen zwei Kameraläufen. Vermutlich derselbe Fehler wie auf r188 („`cam -c 3` nach deep-Versuch“).
 - **Handy 09:20 (überholt, siehe Grundlinie):** stand (Kernel hing nach Test I), braucht einen harten Neustart (Power lang halten). Geflasht ist weiter **r180**; auf dem Rootfs liegt das Kernelpaket **r190** → nach dem Neustart das r180-Paket zurückspielen. Nichts geflasht.
+
+## 2026-11-12 09:50–10:25 – Kamera-Reset aufgeklärt: Kamerawechsel bei stromlosen Anzeige-Domänen (DPU/DISP), nicht der Speichertakt – **Berichtigung des Eintrags davor**
+- **Berichtigung:** „Ursache 1 (belegt)“ oben (hoher Speichertakt bei INT 200 MHz) war ein **Fehlschluss**. Alle Resets lagen nach dem Display-Aus des Anmeldebildschirms (~84–86 s nach dem Start, `gs101-dsim/decon/dpp: Stopp`); die „guten“ Läufe (Kopplung aus, INT 465 MHz) waren schlicht vorher fertig (57–79 s). Betriebszeit beim Reset: 83,4 / 84,9 / 85,3 / 85,3 / 85,7 / 94,2 s.
+- **Tests auf dem reinen r180 (geflasht):**
+  | Lauf | Bedingung | Ergebnis |
+  |---|---|---|
+  | L | nur Kamera 1, 90× ohne Pause, Display aus | 90 von 90 gut |
+  | M | danach Wechsel 1 → 2 | Reset beim ersten Start von Kamera 2 |
+  | N | `gs101_drm.pd_keep=1` vor dem Display-Aus gesetzt (`dpu`/`disp` bleiben `on`), Display aus, Folge 1-2-3 | **90 von 90 gut** |
+- **r190 mit aktivem Regler** (RAM, `pd_keep=1`, Display aus, Folge 1-2-3; 70 Starts bei 3172 MHz, INT geführt): **90 von 90 gut**, 0 Reglerfehler.
+- **Befund:** Bei Display aus (DPU und DISP stromlos, Vorgabe seit r176/Gerät r24) setzt der Start einer **anderen** Kamera als der zuletzt benutzten das Handy hart zurück; dieselbe Kamera wiederholt läuft. Tritt auf r180, r188 (dort als „nach deep-Versuch“ gedeutet – der Versuch schaltet das Display aus), r189 und r190 gleich auf. Im Alltag (Kamera bei eingeschaltetem Display) nicht ausgelöst. Mechanismus offen (gemeinsamer Takt/Bus/Regler zwischen Anzeige- und Kamerablöcken?). Notbehelf: `gs101_drm.pd_keep=1`.
+- **Regler:** r189 war damit nicht nachweislich fehlerhaft; die INT-Kopplung von r190 bleibt, weil Android sie so macht (`mif_int_map`), ist aber nicht als nötig belegt.
+- Neue Skripte: `scripts/cameins.sh` (eine Kamera N-mal), `scripts/campaar.sh` (zwei im Wechsel).

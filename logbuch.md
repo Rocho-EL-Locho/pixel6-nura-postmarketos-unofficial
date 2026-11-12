@@ -1664,3 +1664,11 @@ Format je Eintrag:
 - **Kurzabnahme:** Kamerafolge 12 von 12, s2idle 2/2, deep 1/1 mit Kamera 12 von 12, 0 Fehler.
 - **Geflasht 22:45 (allgemeine Freigabe):** Hashes Handy = `stock/haupt-r206/` (boot `09d78354…`, vendor_boot `0472cb7c…`), `fastboot flash boot_a`/`vendor_boot_a` OKAY, startet vom Flash, Paket r206, Kamerafolge 8 von 8.
 - **Nicht geprüft:** glmark2 (braucht die entsperrte Sitzung), Dauerbetrieb über Minuten. **Rückweg:** `stock/haupt-r205/` + Paket r205 (auf dem Handy in `~/kt/`).
+
+## 2026-11-12 22:56–23:20 – Schlafstrom auf dem geflashten r206: deep 132 mA, s2idle 192 mA (am Kabel, Lader aus)
+- **Aufbau:** `scripts/s2-3-mess.sh` (wie am 2026-11-11 auf r188): Lader per `/var/tmp/lader.py aus`, Handy läuft am USB-Kabel aus dem Akku, Verbrauch aus `charge_counter` (1 mAh Auflösung), je 600 s Schlaf mit RTC-Wecker, WLAN verbunden, Display aus.
+- **deep (Schalter an, Drop-in):** 601 s, 22 mAh → **132 mA**, 1 Schlaf, WLAN danach verbunden.
+- **s2idle:** 601 s, 32 mAh → **192 mA**, 1 Schlaf, CPD +6, SICD +36.
+- **Vergleich r188 (2026-11-11, gleicher Aufbau):** deep 126 mA, s2idle 204 mA. Deep liegt im Rahmen der Auflösung (±1 mAh ≈ ±6 mA) gleich; s2idle 12 mA niedriger – passend zur jetzt abschaltenden G3D-Hauptdomäne, aber nur je eine Messung, nicht gegen r191 im selben Lauf verglichen.
+- **Beobachtung Lader:** `CHG_CNFG_00` (MAX77759 0xB9, roh per I²C) zeigte vor dem deep-Schlaf 0x00/0x05, danach 0x60 bzw. 0xc5 – die Bits 7:6/5 haben sich nach SYS_SLEEP geändert (am 2026-11-11 auf r188 nicht). Das Regmap-debugfs des Treibers zeigt weiter 0x05. Laden funktioniert (`Charging`, `Fast`, +310 mA bei 98 %). Bedeutung der Bits nicht geklärt.
+- **Handy 23:20:** Lader wieder an, r206 geflasht, nichts verändert.

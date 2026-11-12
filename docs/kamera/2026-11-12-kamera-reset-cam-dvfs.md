@@ -17,7 +17,9 @@ Vorgeschichte: `docs/mif/2026-11-12-mif-kamera-reset.md`. Belege: `2026-11-12-ka
 - DVFS-Domänen CAM, INTCAM, TNR als devfreq-Geräte (`gs101.dtsi`, `devfreq_domain_name = "CAM"`, `dfs_id = ACPM_DVFS_CAM`), gesteuert über PM-QoS `PM_QOS_CAM_THROUGHPUT`; `freq_info` Start/Leerlauf/Minimum 67000, Maximum 664000 kHz. DISP: 134000 … 664000.
 - Die Firmware stellt beim Stufenwechsel **Spannung und Takt gemeinsam**: `clk_set_rate` auf den ACPM-Takt `cam` schreibt selbst Mux und Teiler von `CLKCMU_CSIS_BUS` (gemessen: 664 MHz → MUX 1/DIV 0, 67 MHz → MUX 5/DIV 5).
 
-## Korrektur (offen)
+## Korrektur (Kernel r191, 2026-11-12 im RAM getestet: 92 von 92 Starts bei Display aus ohne `pd_keep`)
+Kernel-Commit `2c4660cff` (`mif-last`), pmaports `local/mif` Patch `0096-media-gs101-csis-cam-dvfs.patch`. Noch nicht auf `local/e2-aoc` (r188).
+
 `gs101_csis_set_bus` setzt die Stufe über den ACPM-Takt `cam` (`GS101_CLK_ACPM_DVFS_CAM`) statt über Mux und Teiler; beim Stream-Stopp zurück auf 67000 kHz. Achtung: Schreibt die Firmware Mux/Teiler, stimmt der Linux-Taktbaum für `mout_cmu_csis_bus`/`dout_cmu_csis_bus` nicht mehr (gesehen: Treiber schrieb nach einem ACPM-Wechsel nicht neu, Stream lief mit 67 MHz leer) – beide Wege nicht mischen.
 
 ## Nebenbefunde

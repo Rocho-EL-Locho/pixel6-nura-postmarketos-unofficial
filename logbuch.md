@@ -1539,3 +1539,10 @@ Format je Eintrag:
 - **Neu:** `tools/dvfsrate` (ACPM-DVFS-Takt lesen/setzen), `scripts/cmutop.py`, `scripts/kamera-dvfs-test.sh`, `scripts/kamera-sensor.sh`, `scripts/csis-minimal.sh`, `scripts/csis-dvfs-minimal.sh`.
 - **Kosten:** 6 Resets, 2 Oopse mit anschließendem Neustart. Testdateien auf dem Handy in `~/kt/`.
 - **Handy 14:45:** nach dem letzten Reset normal gestartet (geflashtes r190), nichts geflasht, nichts dauerhaft verändert.
+
+## 2026-11-12 14:45–14:55 – Kernel r191 (CAM-Stufe über ACPM) im RAM: Kamera bei Display aus 92 von 92 – nichts geflasht
+- **Änderung:** Kernel-Commit `2c4660cff` (Zweig `mif-last`): `gs101_csis_set_bus` setzt die Stufe über den ACPM-Takt `dvfs` (`GS101_CLK_ACPM_DVFS_CAM`, im DT am CSIS-Knoten), nach dem Stream zurück auf 67000 kHz. pmaports `local/mif`: Patch `0096-media-gs101-csis-cam-dvfs.patch`, pkgrel 191.
+- **Aufs Handy:** Kernelpaket r191 per `apk add` installiert, Abbilder `stock/dvfs-r191/` (boot `2c50a1d2…`, vendor_boot `61bad1c6…`), `fastboot stage` + `fastboot boot` → `#192`. Nichts geschrieben.
+- **Abnahme (`scripts/kamera-abnahme-displayaus.sh 23`, Display aus, DPU/DISP `off-0`, `pd_keep` aus):** GN1, IMX386, IMX355, GN1 im Wechsel, **92 von 92 gut**. CAM-Stufe während des Streams 465 MHz (GN1) bzw. 233 MHz (IMX386), danach 67 MHz. Kein Oops, keine Treiberwarnung.
+- **Display an:** alle drei Sensoren je ein Stream gut (Bus 465/134/233 MHz).
+- **Handy 14:55:** r191 im RAM, Kernelpaket r191 auf dem Rootfs, **geflasht weiterhin r190**. Offen: Freigabe zum Flashen; vorher Schlafschleife und Ton auf r191.

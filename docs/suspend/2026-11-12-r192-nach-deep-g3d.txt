@@ -1,0 +1,17 @@
+g3dl2 0 0 302000000
+g3d 1 1 151000000
+1c500000.gpu no_connection_id  
+1c500000.gpu mif  
+mout_cmu_g3d_switch 0 0 798720000
+gout_cmu_g3d_switch 0 0 798720000
+dout_cmu_g3d_switch 0 0 399360000
+gout_misc_lhm_ast_icc_gpugic_i_clk 0 0 199680000
+mout_cmu_g3d_busd 0 0 619861334
+gout_cmu_g3d_busd 0 0 619861334
+dout_cmu_g3d_busd 0 0 123972267
+mout_cmu_g3d_glb 0 0 1065984000
+gout_cmu_g3d_glb 0 0 1065984000
+dout_cmu_g3d_glb 0 0 532992000
+embedded_g3d                    off-0                           0
+151000000
+bo csis disp dns dpu g2d g3aa gdc ipp itp mcsc mfc pdp tnr tpu 

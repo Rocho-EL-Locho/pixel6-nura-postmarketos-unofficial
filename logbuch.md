@@ -1562,3 +1562,12 @@ Format je Eintrag:
 - **Schlafschleife (`aufwach-loop.sh 6`, s2idle):** 6/6, WLAN verbunden, Ping und Schreibprobe ok, 0 Meldungen. **Kamera danach:** 20 von 20, kein Abbruch.
 - **Nicht geprüft:** „deep“ (Schalter an) auf r192, Kamera nach deep-Versuch, Ton, Durchsatz/glmark2.
 - **Handy 16:42:** Paket r191 zurückgespielt (Abbilder auf dem Handy wieder `2c50a1d2…`/`61bad1c6…`), Neustart in den geflashten r191 (`#192`), Kernel und Module passen.
+
+## 2026-11-12 17:44–17:58 – r192 im RAM: Kamera nach deep-Versuch – Reset weg; neuer Befund GPU nach echtem deep – nichts geflasht
+- **Aufbau:** Paket r192 installiert, `fastboot stage`/`boot` aus `stock/haupt-r192/` → `#193`. Skript `scripts/deep-kamera.sh <0|1>` (Drop-in `MemorySleepMode=deep`, `rtcwake -m no -s 25`, `systemctl suspend`, danach `abnahme.sh 3` bei Display aus) als `systemd-run`-Dienst.
+- **Abgelehnter deep-Versuch (`gs101_deep=0`):** „deep nicht freigegeben“, Ausweichen auf s2idle endete sofort (ok +0, fehl +2). **Kamerafolge danach bei Display aus: 12 von 12**, auch GN1 (auf r188 setzte genau das zweimal zurück).
+- **Echter deep-Schlaf (`gs101_deep=1`):** geschlafen und per RTC aufgewacht (`WAKEUP_STAT 0x10`, 469 Register, Fehler 0). **Kamerafolge danach: 12 von 12, kein Reset.**
+- **Neuer Befund nach echtem deep:** jeder Kamerastart dauert ~11 s statt ~1,3 s. Die Bilder kommen sofort, danach je Lauf ein `panfrost … Unhandled Page fault in AS0 … TRANSLATION_FAULT_0`, `js fault … JOB_READ_FAULT` und `gpu sched timeout` (im Ringpuffer 41 Stück). Bleibt auch nach Minuten Ruhe (GPU `suspended`) so. Nach s2idle und nach dem abgelehnten Versuch nicht.
+- **Spur:** `clk_summary` nach deep gegen frisch gestartet: `dout_cmu_g3d_switch` 399,36 statt 798,72 MHz, `dout_cmu_g3d_glb` 532,99 statt 355,33 MHz; übrige G3D-Takte gleich. Androids Schlaftabelle (`gs101-sleep-cal.h`) sichert diese CMU_TOP-Teiler nicht. Ursache und richtige Werte offen (REA: wer stellt die G3D-Teiler in CMU_TOP – ACPM-DVFS G3D oder der Kernel).
+- **Belege:** `docs/suspend/2026-11-12-r192-deep-kamera.log`, `…-r192-nach-deep-dmesg.log`, `…-r192-nach-deep-g3d.txt`.
+- **Handy 17:58:** Paket r191 zurückgespielt, Neustart in den geflashten r191 (`#192`), Kernel und Module passen. Keine Resets in diesem Abschnitt.

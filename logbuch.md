@@ -1657,3 +1657,10 @@ Format je Eintrag:
 - **r205 (= r203), Abbilder `stock/haupt-r205/` (boot `dd92f30d…`, vendor_boot `2bb5f383…`), `#206`:** RAM-Abnahme Kamerafolge 12 von 12, s2idle 2/2, deep 1/1 mit Kamera 12 von 12, 0 Fehler, Lastspitze 112 °C (4 von 138 ≥ 103 °C).
 - **Geflasht 22:35 (allgemeine Freigabe):** Hashes Handy = `stock/haupt-r205/`, `fastboot flash boot_a`/`vendor_boot_a` OKAY, startet vom Flash, Paket r205, Kamerafolge 8 von 8.
 - **Stand:** Dauerlast BIG ~77–87 °C; Spitze beim Lastbeginn ~108–112 °C für Bruchteile einer Sekunde (Androids „hot“ liegt bei 115 °C). Weiter senken ginge nur mit einem schnelleren Mechanismus (Androids Hardware-Drosselung/Firmware-Regler). **Rückweg:** `stock/haupt-r202/` + Paket r202 (auf dem Handy in `~/kt/`).
+
+## 2026-11-12 22:40–22:48 – GPU-Stufen bis 848 MHz (wie Android): Kernel r206 im RAM abgenommen und geflasht
+- **Änderung:** DT-OPPs 701/762/848 MHz (Androids `gpu_dvfs_table_v2`), höchste Drosselstufe der GPU 11; Kernel `haupt-r193`, pmaports Patch 0104, pkgrel 206. L2- und Speichertakt-Zuordnung stand schon in `panfrost_devfreq.c`.
+- **RAM-Test (`scripts/gpu-last.sh 300`, GPU-Last über den GN1-Stream in voller Auflösung):** `available_frequencies` 151…848; unter Last G3D 848 MHz/L2 996 MHz bei der Firmware, 0 GPU-Fehler, 0 Abbrüche. G3D-Zone 62 → 87 °C in 10 s; in zwei direkt folgenden Läufen regelt die Drosselung an der 90-°C-Schwelle herunter (848 → 762 → 701 → 572 → 510 MHz, G3D 88–90 °C). Stream 7,5 Bilder/s im ersten, 15 Bilder/s in den folgenden Läufen (erster Lauf mit Anlauf; kein Vergleichswert mit 572 MHz gemessen).
+- **Kurzabnahme:** Kamerafolge 12 von 12, s2idle 2/2, deep 1/1 mit Kamera 12 von 12, 0 Fehler.
+- **Geflasht 22:45 (allgemeine Freigabe):** Hashes Handy = `stock/haupt-r206/` (boot `09d78354…`, vendor_boot `0472cb7c…`), `fastboot flash boot_a`/`vendor_boot_a` OKAY, startet vom Flash, Paket r206, Kamerafolge 8 von 8.
+- **Nicht geprüft:** glmark2 (braucht die entsperrte Sitzung), Dauerbetrieb über Minuten. **Rückweg:** `stock/haupt-r205/` + Paket r205 (auf dem Handy in `~/kt/`).

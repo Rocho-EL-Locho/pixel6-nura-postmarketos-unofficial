@@ -1,7 +1,7 @@
 From 32c8f720f37925daa1e3c5971f816a9a6578c0b8 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sat, 24 Oct 2026 00:00:00 +0000
-Subject: [PATCH 116/160] local: temp/libcamera: r12, Belichtung:
+Subject: [PATCH 116/161] local: temp/libcamera: r12, Belichtung:
  Lichter-Schutz und bis 15 fps im Dunkeln (K.5b)
 
 0014 IPA steuert VBLANK (Vorrang in DelayedControls, ohne Frame-Start-

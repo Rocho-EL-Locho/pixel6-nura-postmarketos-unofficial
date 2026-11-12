@@ -1,7 +1,7 @@
 From 273a1a3a9083714b0b94da5e2603e4dd0b0c0cda Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Thu, 12 Nov 2026 00:00:00 +0000
-Subject: [PATCH 157/160] =?UTF-8?q?local:=20Kernel=20r202=20(=3D=20r201=20?=
+Subject: [PATCH 157/161] =?UTF-8?q?local:=20Kernel=20r202=20(=3D=20r201=20?=
  =?UTF-8?q?+=20Thermal:=20Zonen=20vor=20dem=20Schlaf=20aus,=20danach=20wie?=
  =?UTF-8?q?der=20ein=20wie=20Android=20=E2=80=93=20nach=20deep=20lieferte?=
  =?UTF-8?q?=20die=20Firmware=2010=20=C2=B0C)=20=E2=80=93=20erst=20RAM-Test?=

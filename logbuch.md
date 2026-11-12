@@ -1618,3 +1618,10 @@ Format je Eintrag:
 - **Ergebnis:** startet vom Flash bis SSH, `#197-postmarketOS`, Paket r196, 72 Module, `gs101_deep` aus (Vorgabe).
 - **Abnahme auf dem geflashten Stand:** Kamerafolge bei Display aus 20 von 20; s2idle-Schleife 4/4 (WLAN verbunden, Ping, Schreibprobe ok, 0 Meldungen); Kamerafolge danach 12 von 12; 128 G3D-Schaltvorgänge, 0 Fehler im Kernelprotokoll.
 - **Nicht geprüft:** Ton, glmark2/Durchsatz, Strom. **Rückweg:** `stock/dvfs-r191/` flashen und Paket r191 einspielen (liegt auf dem Handy in `~/kt/`).
+
+## 2026-11-12 21:05–21:18 – Tonprobe r196; Kernel r197 (clk: shared1_div4) im RAM abgenommen und geflasht
+- **Tonprobe r196 (ohne Hörkontrolle):** `aplay -D plughw:0,0 Front_Center.wav` endet mit 0; während der Wiedergabe `state: RUNNING`, `hw_ptr` läuft, period 1920/buffer 7680 Frames, keine Fehlermeldung von AoC/ALSA. Ob es richtig klingt, ist damit nicht geprüft.
+- **r197** (= r196 + `clk-gs101`: `dout_cmu_shared1_div4` hängt an `dout_cmu_shared1_div2` wie in Androids `cmucal-node.c`; Kernel `haupt-r193`, pmaports Patch 0100), Abbilder `stock/haupt-r197/` (boot `d6d8138b…`, vendor_boot `0b0cb1bb…`), `#198`.
+- **RAM-Abnahme:** `clk_summary` gegen r196: nur `dout_cmu_shared1_div4` halbiert (465 statt 930 MHz), kein Takt hängt derzeit darunter; übrige Abweichungen sind Laufzeitzustände (CPU-/MIF-/G3D-Stufen, USB-Referenz nach Fastboot-Start, CSIS-Bus vor dem ersten Stream). Kamerafolge bei Display aus 20 von 20, s2idle 3 Zyklen, deep 2 von 2, Kamera danach 12 von 12, 0 Fehler.
+- **Geflasht 21:16 (allgemeine Freigabe):** Hashes Handy = `stock/haupt-r197/`, Slot `a`; `fastboot flash boot_a …/boot.img` (OKAY), `fastboot flash vendor_boot_a …/vendor_boot.img` (OKAY), `fastboot reboot`. Startet vom Flash, Paket r197, 72 Module; Kamerafolge bei Display aus 12 von 12.
+- **Rückweg:** `stock/haupt-r196/` flashen und Paket r196 einspielen (liegt auf dem Handy in `~/kt/`; das r191-Paket dort habe ich gelöscht, es liegt weiter im pmbootstrap-Paketordner des Baurechners).

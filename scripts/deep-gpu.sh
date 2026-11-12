@@ -1,5 +1,5 @@
 #!/bin/sh
-# deep-gpu.sh: echter deep-Schlaf, danach Kamerazeit; G3D-DVFS-Stufe einmal wechseln; Kamerazeit erneut
+# deep-gpu.sh: echter deep-Schlaf, danach Kameraläufe mit Zählung der GPU-Seitenfehler; Stufenwunsch bei ruhender GPU
 L=/var/tmp/deep-gpu.log; K=/home/user/kt
 kam() { c=$(su user -c "cam -l 2>/dev/null" | grep -i 109000c0 | cut -d: -f1); a=$(date +%s%N)
   n=$(su user -c "timeout 40 cam -c $c --capture=3 2>&1" | grep -c fps)
@@ -14,6 +14,11 @@ rtcwake -m no -s 25 >/dev/null 2>&1; systemctl suspend; sleep 12
 rm -f /run/systemd/sleep.conf.d/99-deep-test.conf; echo 0 > /sys/module/exynos_pmu/parameters/gs101_deep
 dmesg | grep -iE "gs101-sleep" | tail -1 | sed 's/^/  /' >> $L
 kam nach-deep-1; kam nach-deep-2; dv "" 14
-dv "id=5 khz=302000"; dv "id=5 khz=151000"; kam nach-g3d-wechsel
-dv "id=6 khz=${1:-400000}"; dv "id=6 khz=302000"; kam nach-l2-wechsel
+# r194: Stufenwunsch bei ruhender GPU über devfreq (min_freq) – darf die Firmware erst beim Einschalten erreichen.
+# (dvfsrate id=5/6 bei g3d off-0 setzt das Handy zurück: Firmware fasst die PLL der stromlosen CMU_G3D an.)
+F=/sys/class/devfreq/1c500000.gpu
+echo "  GPU $(cat /sys/bus/platform/devices/1c500000.gpu/power/runtime_status), $(grep -E '^g3d ' /sys/kernel/debug/pm_genpd/pm_genpd_summary | tr -s ' '), cur $(cat $F/cur_freq)" >> $L; sync
+echo 302000000 > $F/min_freq; sleep 1; echo "  min_freq 302 MHz gesetzt, cur $(cat $F/cur_freq)" >> $L; sync
+kam nach-min-302; echo "  cur $(cat $F/cur_freq)" >> $L
+echo 0 > $F/min_freq; sleep 1; kam nach-min-0; echo "  cur $(cat $F/cur_freq)" >> $L
 echo fertig >> $L; sync

@@ -1,7 +1,7 @@
 From 6afa16b0456dfb2536d3405feacb0e37648d521e Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Thu, 15 Oct 2026 00:00:00 +0000
-Subject: [PATCH 067/147] local: gnss-google-oriole: GPS bei Bedarf
+Subject: [PATCH 067/150] local: gnss-google-oriole: GPS bei Bedarf
  (Broadcom-Kette, privat)
 
 ---

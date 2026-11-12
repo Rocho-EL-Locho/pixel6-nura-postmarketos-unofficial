@@ -1611,3 +1611,10 @@ Format je Eintrag:
 - **Befund:** WLAN-Daten (Unicast) wecken aus deep, der Chip meldet sich wie im s2idle über `wl_host_wake`. Die Latenz einer einzelnen Nachricht ist damit nur in Lauf 1 belegt (≤ ~1 s nach Versand). Eine offene Verbindung mit Keepalive hält deep-Phasen auf ~40 s – für den Alltag gilt dasselbe wie im s2idle (Paketfilter/Keepalive-Abstand).
 - **Nicht geprüft:** Wecken per Power-Taste, Strom im deep.
 - **Handy 20:45:** Paket r191 zurückgespielt, Neustart in den geflashten r191 (`#192`).
+
+## 2026-11-12 20:57 – Kernel r196 dauerhaft geflasht (allgemeine Freigabe des Nutzers: […])
+- **Vorher:** Paket r196 installiert, `/boot/boot.img`/`vendor_boot.img` auf dem Handy = `stock/haupt-r196/` (sha256 `1b7fbe96…`, `e01445dd…`), Slot `a`.
+- **Befehle:** `sudo systemctl reboot --reboot-argument=bootloader`; `fastboot flash boot_a stock/haupt-r196/boot.img` (OKAY); `fastboot flash vendor_boot_a stock/haupt-r196/vendor_boot.img` (OKAY); `fastboot reboot`.
+- **Ergebnis:** startet vom Flash bis SSH, `#197-postmarketOS`, Paket r196, 72 Module, `gs101_deep` aus (Vorgabe).
+- **Abnahme auf dem geflashten Stand:** Kamerafolge bei Display aus 20 von 20; s2idle-Schleife 4/4 (WLAN verbunden, Ping, Schreibprobe ok, 0 Meldungen); Kamerafolge danach 12 von 12; 128 G3D-Schaltvorgänge, 0 Fehler im Kernelprotokoll.
+- **Nicht geprüft:** Ton, glmark2/Durchsatz, Strom. **Rückweg:** `stock/dvfs-r191/` flashen und Paket r191 einspielen (liegt auf dem Handy in `~/kt/`).

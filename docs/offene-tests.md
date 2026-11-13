@@ -178,3 +178,4 @@ von `/usr/share/libcamera/ipa/simple/imx355.yaml` ohne den `Ltm`-Abschnitt (Wire
 - [ ] **GPU 848 MHz (r206):** glmark2 in der entsperrten Sitzung (offene SSH-Sitzung, Display an) – Wert gegen die früheren ~850–1090; läuft die Oberfläche ruckelfrei, bleibt das Handy bei längerer GPU-Last handwarm?
 - [x] **Laderegister nach deep:** aufgeklärt 2026-11-13 – Fehler in `lader.py` (Lesen in zwei Zugriffen, fremdes Register zurückgeschrieben), berichtigt; deep ändert `CHG_CNFG_00` nicht (Logbuch 2026-11-13 08:17).
 - [x] **Schlafstrom r206 wiederholt** 2026-11-13 mit berichtigtem `lader.py`: deep 132 mA, s2idle 191 mA (Register durchgehend 0x00/0x05)
+- [ ] **Temperaturregelung r214 im Alltag:** fühlt sich das Handy unter Last (Kamera, Browser) flüssig an? Die großen Kerne werden jetzt wie bei Android auf 90 °C geregelt; Messwerte in `docs/e/2026-11-13-thermal-rea.md`.

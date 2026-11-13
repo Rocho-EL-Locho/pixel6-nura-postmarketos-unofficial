@@ -1,0 +1,32 @@
+#!/bin/sh
+# ram-boot.sh <pkgrel> [flash]: Kernelpaket r<pkgrel> aufs Handy spielen, dort erzeugte Abbilder nach
+# stock/haupt-r<pkgrel>/ holen (Hashvergleich), in den Bootloader neu starten und im RAM booten.
+# Mit "flash": statt RAM-Boot boot_a/vendor_boot_a schreiben (nur nach bestandener RAM-Abnahme) und neu starten.
+# Handy-sudo-PIN in $PIN (nicht im Repo). Außerhalb der Sandbox ausführen (fastboot).
+set -e
+R=$1; H=user@172.16.42.1; D=$(dirname "$0")/../stock/haupt-r$R
+A=$HOME/.local/var/pmbootstrap/packages/edge/aarch64/linux-postmarketos-gs101-7.3-r$R.apk
+su_() { timeout 240 ssh -o ServerAliveInterval=5 -o ServerAliveCountMax=3 $H "echo $PIN | sudo -S sh -c '$1' 2>&1" | grep -v "sudo: authenticate"; }
+if [ "$2" != flash ]; then
+  scp -q -l 48000 "$A" $H:kt/
+  su_ "apk add --no-network --allow-untrusted /home/user/kt/linux-postmarketos-gs101-7.3-r$R.apk | tail -1"
+  mkdir -p "$D"; scp -q $H:/boot/boot.img $H:/boot/vendor_boot.img "$D/"
+  a=$(su_ "sha256sum /boot/boot.img /boot/vendor_boot.img" | cut -c1-64 | tr '\n' ' ')
+  b=$(sha256sum "$D/boot.img" "$D/vendor_boot.img" | cut -c1-64 | tr '\n' ' ')
+  [ "$a" = "$b" ] || { echo "HASH UNGLEICH"; exit 1; }
+  echo "Abbilder: $b"
+fi
+pgrep -a fastboot && { echo "fastboot läuft noch"; exit 1; }
+su_ "systemctl reboot --reboot-argument=bootloader" || true
+until timeout 5 fastboot devices 2>/dev/null | grep -q SERIENNUMMER; do sleep 2; done
+[ "$(timeout 30 fastboot getvar current-slot 2>&1 | head -1)" = "current-slot: a" ] || { echo "Slot nicht a"; exit 1; }
+if [ "$2" = flash ]; then
+  timeout 120 fastboot flash boot_a "$D/boot.img" 2>&1 | grep -E "OKAY|FAIL"
+  timeout 120 fastboot flash vendor_boot_a "$D/vendor_boot.img" 2>&1 | grep -E "OKAY|FAIL"
+  timeout 30 fastboot reboot 2>&1 | tail -1
+else
+  timeout 60 fastboot stage "$D/vendor_boot.img" 2>&1 | tail -1
+  timeout 60 fastboot boot "$D/boot.img" 2>&1 | tail -1
+fi
+until timeout 6 ssh -o ConnectTimeout=4 $H true 2>/dev/null; do sleep 4; done
+ssh $H 'uname -v; apk info -v 2>/dev/null | grep linux-postmarketos-gs101'; date +%T

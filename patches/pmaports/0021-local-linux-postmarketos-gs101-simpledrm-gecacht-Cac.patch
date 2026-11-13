@@ -1,7 +1,7 @@
 From af3dc0fad91f7c6081452299aa6960e50c7d1687 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 00:00:00 +0000
-Subject: [PATCH 021/162] local: linux-postmarketos-gs101: simpledrm gecacht +
+Subject: [PATCH 021/169] local: linux-postmarketos-gs101: simpledrm gecacht +
  Cache-Invalidierung je Damage-Zeile statt WC, pkgrel 6
 
 ---

@@ -1694,3 +1694,16 @@ Format je Eintrag:
 
 ## 2026-11-13 – Rückmeldung Nutzer zu r207
 - Taschenlampe (Phosh) und Ton funktionieren. Übrige offene Tests (Power-Taste aus deep, Alltag) folgen später.
+
+## 2026-11-13 09:00–10:15 – Temperaturregelung wie Android: TMU-Interrupt, Schwellen in der Firmware, PI-Regler; Kernel r208–r214 im RAM, r214 geflasht
+- **Ausgang r207 (geflasht), `thermal-spitze.sh 30` ×3:** Höchstwert 111/114/110 °C, 5–11 Messungen ≥ 103 °C.
+- **r208 (TMU-Interrupt SPI 769/770, Schwellen aus den Trips):** Interrupt gemeldet, Spitze unverändert 111–112 °C. `thermal-anlauf.py`: 90 °C nach 73 ms, erste Drosselung nach 423 ms bei 110 °C. Mitschnitt (`thermal-spur.sh`): die Auswertung kam von der 500-ms-Abfrage, der Interrupt 3 ms danach. `thermal-irqtest.sh` (Zonen aus, 0,3 s Last): kein Interrupt.
+- **r209 (+ `TMU_IPC_INIT`):** Interrupt kommt von selbst, aber erst 260–470 ms nach Lastbeginn. `scripts/tmureg.py`: in den TMU-Registern stehen Schwellen 80–115 °C in 5-°C-Schritten, Freigabe nur Platz 7 – nicht unsere.
+- **REA Firmware:** Schwellen werden erst beim Einschalten der Zone geschrieben (`FUN_00015e88`).
+- **r210 (Schwellen vor dem Einschalten):** Register zeigen 70/90/103/115 °C, Freigabe 0x0f – aber die Temperatur stieg unter Last nicht mehr über 59 °C und die Kerne liefen ~30-fach gebremst (3 Mio. Schleifen: cpu6 4,8 s, cpu0 20 s). Ursache: Plätze 4–7 standen auf 0 °C bzw. Platz 0 (Kälteschwelle der Firmware) auf 70 °C.
+- **r211 (je Zone Androids acht Schwellen in Androids Reihenfolge):** cpu6 0,36 s; Interrupt bei jeder Schwelle innerhalb von Millisekunden; erste Drosselung nach 88 ms bei 90 °C; Spitze 100/102/102 °C; `thermal-leistung.sh 30`: Mittel 83–85 °C, Arbeit 48 458–48 960.
+- **r212 (hardlimit als „active“, `sustainable-power`):** Vergleich zur Laufzeit: step_wise Spitze 96 °C/Arbeit 50 530; `power_allocator` (Beiwerte roh 60/60/50, cutoff 10 m°C) Spitze 90–92 °C, Arbeit 44 084–45 430.
+- **r213 (Regler fest im Treiber):** Beiwerte wurden vom Regler beim Anbinden überschrieben (k_po 102, k_pu 204), Arbeit 41 800. Eigener Fehler dabei: `thermal-pi.sh zeig` stellte auf step_wise zurück (berichtigt).
+- **r214 (Beiwerte nach dem Reglerwechsel, Einheiten umgerechnet: 61/61/51, cutoff 10000 m°C):** Spitze 94/95/95 °C, Mittel 88–89 °C, Arbeit 47 818–48 190. **Abnahme im RAM:** `deep-loop.sh 3` – 3 deep-Eintritte (WAKEUP_STAT 0x10), Kameras 12/12, GPU-Fehler 0; danach TMU-Schwellen unverändert, Interrupt zählt weiter, Spitze 91 °C; `gpu-last.sh`: G3D 90 °C, GPU drosselt 701 → 400 MHz, 0 Fehler; `abnahme.sh 20` (auf r213, gleicher Treiberstand bis auf die Beiwerte): 80/80.
+- **Geflasht 10:13 (allgemeine Freigabe):** `boot_a`/`vendor_boot_a` OKAY (boot `d2709a97…`, vendor_boot `5a2ac3e1…`), startet vom Flash (`#215`, Paket r214), `power_allocator` aktiv, Kameras 8/8, Spitze 91 °C. Beim Neustart in den Bootloader hing die SSH-Sitzung (Skript `ram-boot.sh` jetzt mit Zeitgrenze).
+- **Handy 10:15:** r214 geflasht und installiert, Lader an. Rückweg `stock/haupt-r207/` + Paket r207.

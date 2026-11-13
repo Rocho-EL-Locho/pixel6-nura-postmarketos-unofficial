@@ -1,7 +1,7 @@
 From 52a8da7ac865a0afbd6a4b75cb27a1746028af6e Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 11 Nov 2026 00:00:00 +0000
-Subject: [PATCH 143/162] =?UTF-8?q?local:=20Kernel=20r179=20(UFS:=20T=5FPe?=
+Subject: [PATCH 143/169] =?UTF-8?q?local:=20Kernel=20r179=20(UFS:=20T=5FPe?=
  =?UTF-8?q?erDeviceID=20nicht=20bei=20verbundenem=20CPort;=20PCIe:=20Bus-1?=
  =?UTF-8?q?-Zugriffe=20bei=20Link=20aus=20wie=20Samsung)=20=E2=80=93=20Auf?=
  =?UTF-8?q?wach-Meldungen=20dme-set=200x4021=20und=20pcieh=20D3hot?=

@@ -1683,3 +1683,11 @@ Format je Eintrag:
 - **Gegenprobe:** 3× aus/an im Wachzustand – Dumps durchgehend stimmig; `deep-lader.sh 2 aus`: zwei deep-Zyklen, 0xB9 = 0x00 → 0x00 → 0x05, restlicher Block gleich, danach `Charging`. Beleg `docs/suspend/2026-11-13-r206-deep-lader.log`.
 - **Folge:** Der Vorbehalt „deep nicht im Alltag wegen Laderegister“ entfällt. Die Schlafstrommessung vom 12.11. (132/192 mA) lief mit Modus „aus“; ob währenddessen `CP_EN` gesetzt war, ist nicht mehr feststellbar – bei Gelegenheit einmal wiederholen.
 - **Handy 08:25:** r206 geflasht, Lader an (`Charging`), deep-Schalter aus, nichts verändert.
+
+## 2026-11-13 08:24–08:55 – Schlafstrom wiederholt; Taschenlampe wie Android (REA), Kernel r207 im RAM abgenommen und geflasht
+- **Schlafstrom r206 (geflasht, `scripts/s2-3-mess.sh`, berichtigtes `lader.py`, je 602 s am Kabel):** deep 22 mAh → **132 mA**, s2idle 32 mAh → **191 mA** (CPD +6, SICD +10); `CHG_CNFG_00` durchgehend 0x00/0x05. Bestätigt die Werte vom 12.11.
+- **REA Taschenlampe** (`liblyric_hwl.so`/`liblyric_base.so` aus dem Kamera-HAL-APEX, Notiz `docs/e/2026-11-13-taschenlampe-rea.md`): beide LEDs gleich über Register 0x05 mit Bit 7; Torch 1,954 mA + n × 2,8 mA; Vorgabe 57,5 mA je LED (Stufe 21), Obergrenze 125 mA (Stufe 45; Rolle des 125-mA-Felds nicht einzeln belegt); Blitz 10,9–1500 mA, Vorgabe 600 mA.
+- **r207** (= r206 + DT `led-max-microamp = <125160>`, Kernel-Commit auf `haupt-r193`, pmaports `22d2f95cfa`, Patch 0105): Paket per `apk add` aufs Handy, Abbilder `stock/haupt-r207/` (boot `79d5db93…`, vendor_boot `6668d108…`, Hashes Handy = Rechner).
+- **RAM-Boot 08:48 (`#208`):** `leds-lm3644 3-0063: Kennung 0x04, Torch bis Stufe 45 (125160 µA je Ausgang)`; `scripts/lampe-led-test.sh` (Ultraweit, Mittel R/G/B): Stufe 0 → 0/0/0, 1 → 4/2/0, 21 → 27/44/79, 45 → 59/69/84, 0 → 0/0/0; Abnahme `abnahme.sh 20`: 80 von 80, 0 Abbrüche/Seitenfehler.
+- **Geflasht 08:51 (allgemeine Freigabe):** `fastboot flash boot_a`/`vendor_boot_a` OKAY, startet vom Flash (`#208`, Paket r207), Kamerafolge 8 von 8, Lader `Charging`.
+- **Handy 08:55:** r207 geflasht und installiert, deep-Schalter aus, Lader an. Rückweg `stock/haupt-r206/` + Paket r206 (`~/kt/`).

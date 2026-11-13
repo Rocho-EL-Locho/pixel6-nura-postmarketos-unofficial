@@ -5,7 +5,8 @@
 # Ausführen auf dem Handy als root:
 #   python3 acpm-flexpmu.py            alle Werte
 #   python3 acpm-flexpmu.py kurz       eine Zeile (für Vorher/Nachher-Vergleich)
-#   python3 acpm-flexpmu.py mif-immer-an 0|1   Schalter wie Androids debugfs mif_always_on
+#   python3 acpm-flexpmu.py mif-immer-an 0|1   NICHT BENUTZEN: jeder Schreibzugriff ins APM-SRAM setzt das Handy
+#                                      zurück (2026-11-13), unabhängig vom Wert. War gedacht als Androids mif_always_on
 #                                      (schreibt ein Wort ins SRAM, gilt bis zum Neustart)
 #   python3 acpm-flexpmu.py puffer     nur die Liste der benannten Puffer
 #   Firmware-Protokoll: scripts/acpm-logroh.py + scripts/acpm-log-dekod.py (nie Textzeigern folgen)

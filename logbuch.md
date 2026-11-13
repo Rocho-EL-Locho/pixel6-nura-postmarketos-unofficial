@@ -1691,3 +1691,6 @@ Format je Eintrag:
 - **RAM-Boot 08:48 (`#208`):** `leds-lm3644 3-0063: Kennung 0x04, Torch bis Stufe 45 (125160 µA je Ausgang)`; `scripts/lampe-led-test.sh` (Ultraweit, Mittel R/G/B): Stufe 0 → 0/0/0, 1 → 4/2/0, 21 → 27/44/79, 45 → 59/69/84, 0 → 0/0/0; Abnahme `abnahme.sh 20`: 80 von 80, 0 Abbrüche/Seitenfehler.
 - **Geflasht 08:51 (allgemeine Freigabe):** `fastboot flash boot_a`/`vendor_boot_a` OKAY, startet vom Flash (`#208`, Paket r207), Kamerafolge 8 von 8, Lader `Charging`.
 - **Handy 08:55:** r207 geflasht und installiert, deep-Schalter aus, Lader an. Rückweg `stock/haupt-r206/` + Paket r206 (`~/kt/`).
+
+## 2026-11-13 – Rückmeldung Nutzer zu r207
+- Taschenlampe (Phosh) und Ton funktionieren. Übrige offene Tests (Power-Taste aus deep, Alltag) folgen später.

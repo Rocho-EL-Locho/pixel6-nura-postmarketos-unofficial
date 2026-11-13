@@ -6,7 +6,7 @@ mkdir -p /run/systemd/sleep.conf.d; printf "[Sleep]\nMemorySleepMode=deep\n" > /
 sh $K/aufwach-loop.sh ${1:-6}
 rm -f /run/systemd/sleep.conf.d/99-deep-test.conf; echo 0 > /sys/module/exynos_pmu/parameters/gs101_deep
 { echo "== $(date +%T) $(uname -v | cut -d' ' -f1) deep-Schleife ${1:-6}"; cat /var/tmp/aufwach-loop.log
-  echo "deep-Eintritte: $(dmesg | grep -c 'gs101-sleep: aufgewacht'), abgelehnt/Fehler: $(dmesg | grep -ciE 'gs101-sleep.*(fehl|nicht)')"
+  echo "deep-Eintritte: $(dmesg | grep -c 'gs101-sleep: aufgewacht'), abgelehnt: $(dmesg | grep -ciE 'gs101-sleep.*(nicht|abgelehnt)')"
   dmesg | grep -iE "gs101-sleep" | tail -2
   sh $K/abnahme.sh 3 2>&1 | grep -E "^gut|OOPS"
   echo "GPU-Seitenfehler $(dmesg | grep -c 'Unhandled Page fault'), sched timeout $(dmesg | grep -c 'gpu sched timeout'), Abbrüche $(dmesg | grep -ciE 'external abort|Internal error|failed: -110')"

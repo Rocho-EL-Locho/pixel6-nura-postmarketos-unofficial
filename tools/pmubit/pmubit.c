@@ -8,6 +8,7 @@
  *
  *   insmod pmubit.ko off=0x3a0c maske=4 wert=4
  *   insmod pmubit.ko off=0x3a0c                 nur lesen
+ *   insmod pmubit.ko off=0x810 maske=0xff wert=0xfc   Reboot-Modus „Bootloader“ vormerken (für fastboot oem dmesg nach einem Firmware-Absturz)
  *   … atomar=1                                  über den Atomar-Alias (+0xc000/+0x8000)
  *
  * Nur Register, deren Bedeutung aus der Firmware oder Androids Quellen bekannt ist.
@@ -32,7 +33,8 @@ static int __init pmubit_init(void)
 
 	if (IS_ERR_OR_NULL(pmu))
 		return -ENODEV;
-	if (off != 0x3a0c || (maske & ~0x4))
+	/* erlaubt: SYSTEM_OPTION Bit 2 (Zeitmessung) und SYSIP_DAT0 (Reboot-Modus, 0xfc = Bootloader) */
+	if (!((off == 0x3a0c && !(maske & ~0x4)) || (off == 0x810 && !(maske & ~0xff) && !atomar)))
 		return -EPERM;
 	regmap_read(pmu, off, &alt);
 	neu = alt;

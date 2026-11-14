@@ -1754,3 +1754,8 @@ Format je Eintrag:
 - Neues Skript `scripts/deep-kabel-ab.sh`: wartet, bis der UDC nicht mehr `configured` ist, und startet dann `deep-ohne-aoc.sh`. `oriole-audio` maskiert, Neustart, Timer; Nutzer zog das Kabel 10:10:43 ab.
 - **Lauf 10:11:04 ungültig:** `dhdpcie_bus_suspend(): Suspend failed because of wakelock` (rx-Sperre, kurz nach dem Abziehen lief DHCP über WLAN) → `pci_pm_suspend returns -1`, systemd wich auf s2idle aus (0,4 s). Kein deep, kein Reset. Nebenbei `WARNING pci-driver.c:889` im folgenden s2idle-Versuch (Zustand des PCI-Geräts nach dem abgelehnten Suspend).
 - Skript wartet jetzt 45 s nach dem Abziehen und wiederholt bis zu viermal, wenn ein Treiber den Schlaf ablehnt. Neu gestartet, wartet aufs Abziehen.
+
+## 2026-11-14 10:24–10:30 – S.2.3: deep ohne AoC bei abgezogenem Kabel → Reset wie immer (USB-Vermutung widerlegt)
+- **Lauf 10:25:14 (gültig):** Kabel ab 10:24:28, 45 s gewartet, `deep-ohne-aoc.sh` ohne AoC (MIF-Anforderer 1, Maske 0x1, `MIF_OUT` 0x0c0cdf1f, UDC `not attached`, WLAN verbunden im Schlafmodus des Treibers). Letzter Protokolleintrag `schlafe 10:25:14`, danach neuer Start im Journal (~10:25:30) – **Reset beim Eintritt in deep wie bei jedem Lauf ohne AoC.**
+- **Befund:** Eine bestehende USB-Verbindung ist nicht der Grund, dass die MIF-Abschaltung scheitert. Übrig bleiben die Kandidaten aus Nachtrag 2 des REA-Berichts: SLC-Plugin/`PT_VERSION`, Gates in CMU_TOP/BUS0/CORE wie Android.
+- **Handy 10:29:** `oriole-audio` freigegeben, neu gestartet, r216, AoC aktiv (Anforderer 2, Maske 0x3), `power_allocator`, WLAN verbunden.

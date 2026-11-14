@@ -1787,3 +1787,7 @@ Format je Eintrag:
 - **Befund:** Der Reset ist der Watchdog des APM-Kerns (kein PMIC-/Spannungsreset, kein Reset des AP). Ob die Firmware an einer Wartestelle absichtlich abstürzt oder ohne Zeitgrenze hängt, zeigt der Bericht nicht.
 - **Nächster Schritt dazu:** herausfinden, was Android dem DBGC schickt (debug-snapshot-Kopf in `dss-log-reserved@fd3f0000`, `exynos-adv-tracer`), damit der Bootloader nach dem Absturz Register, Folge und Zustand der Firmware ausgibt – das wäre die bisher fehlende Spur der Absturzstelle.
 - Handy danach: normal gestartet, r216, `oriole-audio` aktiv, 0x810 = 0, Diagnosemodule nicht geladen.
+
+## 2026-11-14 12:00 – Übergabe
+- Sitzung am Baurechner beendet, Nutzer macht zuhause weiter. Handy war beim letzten Zugriff (11:20) normal auf r216 gestartet, `oriole-audio` aktiv, Diagnosemodule nicht geladen; um 12:00 schon vom Baurechner abgezogen (kein `usb0`), Zustand daher nicht noch einmal abgefragt.
+- Übergabestand in `docs/suspend/2026-11-11-s2-3-naechste-schritte.md` (Abschnitt oben). `.gitignore` um die Bauausgaben unter `tools/` ergänzt, `tools/hal-sfr/RefsInRange.java` (Ghidra-Skript aus K.6) nachgetragen.

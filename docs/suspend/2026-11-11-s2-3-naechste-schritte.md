@@ -1,4 +1,45 @@
-# S.2.3 Schlafstrom „deep“ – wie es weitergeht (Stand 2026-11-11 20:30)
+# S.2.3 Schlafstrom „deep“ – wie es weitergeht
+
+## Übergabe 2026-11-14 12:00 (Baurechner → zuhause)
+
+**Dieser Abschnitt ist der aktuelle Stand; alles darunter ist der Stand vom 2026-11-11 und nur noch als Verlauf zu lesen.**
+
+### Handy (zuletzt gesehen 11:20, danach vom Baurechner abgezogen)
+- Kernel **r216** geflasht und als Paket installiert, normal gestartet (letzter Reset ≈ 11:10 durch einen deep-Versuch). Nichts dauerhaft verändert.
+- `oriole-audio` aktiv (nicht maskiert), AoC läuft, WLAN verbunden, `power_allocator`, Schalter `gs101_deep` aus, kein Drop-in in `/run/systemd/sleep.conf.d`, PMU-Register 0x810 = 0.
+- Diagnosemodule sind nicht geladen (nicht dauerhaft). Sie liegen passend zu r216 in `~/kt/` auf dem Handy: `slcipc.ko`, `aoc_control_dev.ko`, `aoc_char_dev.ko`, `pmubit.ko`, dazu `acpm-flexpmu.py`, `acpm-sram.py`, `aoc-debug.py`, `bldr-log.py`, `deep-ohne-aoc.sh`, `deep-kabel-ab.sh`, `tdm-mess.sh`, `lader.py`.
+- TDM-Pfad `TDM_0_RX Mixer EP1` steht auf an (Vorgabe von `oriole-audio`) – der Stromfund ist **noch nicht eingebaut**.
+
+### Rechner
+- Hauptrepo: alles committet und gepusht (`main`). pmaports `local/e2-aoc` (`4464ffc952`, Kernel r216, Gerät r25) sauber, Patches bis `0171` exportiert. Kernel-Worktree `linux-k4` Zweig `haupt-r193` sauber.
+- Nur auf dem Baurechner (gitignored): `quellen/` (u. a. `gm-aoc` = Googles `kernel/google-modules/aoc`, Zweig `android17-6.18-gs101`, `c276754`; `soc/gs`; `acpm-fw/` mit `acpm-sram.bin`, `acpm-dekomp.c`, `fw.elf`), `stock/` (Abbilder `haupt-r216/`, `fw-aoc/aoc.bin`), Bauausgabe `linux-out-r188`. Von zuhause über `user@192.0.2.1` (Gedächtnis „Baurechner von zuhause“).
+- Modulbau: in `linux-k4` `bash -c 'make ARCH=arm64 LLVM=1 LOCALVERSION= KBUILD_MODPOST_WARN=1 O=../linux-out-r188 M=$PWD/../tools/<name> modules'`.
+- Handy-sudo: per `sudo -S`, PIN beim Nutzer erfragen (steht bewusst nirgends).
+
+### Was am 2026-11-14 herauskam (Einzelheiten: Logbuch 09:20–11:20, REA-Bericht Nachträge 3–5)
+1. **USB ist nicht die Ursache:** deep ohne AoC bei abgezogenem Kabel setzt genauso zurück (`scripts/deep-kabel-ab.sh`).
+2. **`exynos-dwc3` abhängen und/oder PCIe `aus` + `chip-aus` vor dem Schlaf lässt das Handy hängen** (auch mit AoC) – nicht tun. Welches von beiden, ist ungeprüft.
+3. **SLC-Schnittstelle der Firmware geprüft, kein Hebel** (`tools/slcipc`, ACPM-Kanal 10: `PT_VERSION` 0xd005, `PT_ENABLE` 0xd001, `PT_DISABLE` 0xd002, `PT_MUTATE` 0xd004). Android schickt beim Start nur `PT_VERSION`.
+4. **AoC-Werkzeuge:** Androids `aoc_control_dev.c`/`aoc_char_dev.c` bauen unverändert als Module (`tools/aocctl`, `tools/aocchar`). Statistik unter `/sys/devices/platform/19000000.aoc/control/`, Debug-Shell der AoC-Firmware über `/dev/acd-debug` (`scripts/aoc-debug.py <befehl>`, z. B. `mif votes`, `dbg power`, `sys stats`).
+5. **Wer MIF hält:** App 1, App 3, App 29 im AoC. `ap_sleep_notify entering` nimmt App 29 zurück, `mif -i 1 down` und `mif -i 3 down` die beiden anderen → der AoC gibt MIF frei (`mif_req_master` 0x3 → 0x1).
+6. **deep mit laufendem AoC und freigegebenem MIF setzt genauso zurück** (2×). Das Problem ist also die MIF-Abschaltung selbst, nicht der fehlende AoC.
+7. **Reset-Grund:** Bootloader-Protokoll (`scripts/bldr-log.py`, Bereich `bldr-log-reserved@fd800000`) meldet `RST_STAT: 0x4 - APM_CPU_WDTRESET`. ACPM-Register und „ACPM Additional Info“ sind leer – vermutlich, weil der Debug-Kern (DBGC, Android `exynos-adv-tracer`/debug-snapshot, `dss-log-reserved@fd3f0000`) bei uns nicht eingerichtet ist.
+8. **Stromfund:** `oriole-audio` lässt `TDM_0_RX Mixer EP1` dauernd an → s2idle **192 mA** gegen **174 mA** mit Pfad aus (je 10 min, `scripts/tdm-mess.sh`).
+
+### Nächste Schritte, in dieser Reihenfolge
+1. **TDM-Pfad im Gerätepaket** (r26): wie Android nur während der Wiedergabe an, mindestens im Schlaf-Hook `oriole-s2idle` aus/an. Danach Ton prüfen (Nutzer) und s2idle nachmessen. Bringt sofort ~18 mA.
+2. **Debug-Kern wie Android einrichten** (DBGC/debug-snapshot per REA von `exynos-adv-tracer`, `debug-snapshot` in `quellen/soc/gs` und dem Android-DT), damit der Bootloader nach dem Watchdog-Reset ACPM-Register und FlexPMU-Zustand (`CUR_SEQ`, `STATES_MIF`) ausgibt = Absturzstelle.
+3. Nebenkandidat: Gates in CMU_TOP/BUS0/CORE gegen Android vergleichen.
+4. App 1/3 im AoC benennen und klären, was sie unter Android zurücknimmt – erst nötig, wenn die MIF-Abschaltung überlebt.
+5. Niedrig: trennen, ob `exynos-dwc3`-unbind oder PCIe `chip-aus` den Schlaf hängen lässt.
+
+Offen beim Nutzer (siehe `docs/offene-tests.md`): Wecken aus deep per Power-Taste, Nachtlauf im Akkubetrieb, Entscheidung deep als Vorgabe, glmark2, Alltagstest r216.
+
+**Weiter gilt:** nie ins APM-SRAM schreiben, `MIF_en` nicht auf 0 setzen, kein direktes `rtcwake -m mem`, vor deep-Tests `sync`, keine offene SSH-Sitzung während des Schlafs.
+
+---
+
+# Stand 2026-11-11 20:30 (Verlauf)
 
 Ausgangslage: Kernel **r188** (pmaports `0be8ce050d`, Kernel-Zweig linux-k4 `s2-3-deep`, Abbilder `stock/s2-r188/` auf dem Baurechner) schläft mit `exynos_pmu.gs101_deep=1` wirklich tief und wacht per RTC wieder auf. Gemessen 126 mA gegen 204 mA im s2idle. Geflasht und installiert ist **r180**; r188 lief nur im RAM. Verlauf: `logbuch.md` 2026-11-11 14:20–17:50, Zusammenfassung `docs/status.md` (S.2.3).
 

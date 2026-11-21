@@ -6,6 +6,8 @@ Die Einträge bis 2026-10-25 sind unverändert aus der früheren `CLAUDE.md` üb
 
 - **2026-11-21 – Kernel r217 geflasht (E.2/S.2):** AoC-Wiedergabepfad wird erst beim Start des Streams gebunden und beim Schließen gelöst (`aoc_alsa_path.c`, Kernel `haupt-r193` `b453043ab`, pmaports `local/e2-aoc` `07c13a0a02`, Patch 0110, Abbilder `stock/haupt-r217/`); bewusste Abweichung von Googles Treiber, Verhalten wie Androids HAL. Userspace-Wege (UCM, alsa-lib-`hooks`) scheiden aus, weil die Route vor dem Öffnen des PCM stehen muss. s2idle 186 mA (2×, 10 min) gegen 192 mA auf r216; Gewinn noch nicht sauber belegt (Logbuch 2026-11-21).
 
+- **2026-11-21 – Kernel r218 geflasht (S.2.3):** reserviert den DSS-Kopf (0xd8100000) und die SRAM-Kopie von bl2 (0x90014000); `scripts/acpm-absturz.py` liest nach einem Reset die vom Debug-Kern abgelegten Register des APM-Kerns. Ergebnis für deep mit und ohne AoC: Absturz-PC 0x165f8 = abgelaufene Bit-Wartezeit in `FUN_0001653c` der ACPM-Firmware; welches Bit, ist offen (SRAM nach dem harten Reset des Bootloaders leer). REA-Bericht Nachtrag 6, Abbilder `stock/haupt-r218/`.
+
 ## Grundlagen (Phasen 1–4, Akku)
 - Phase 1 (Booten + SSH): ✅ abgeschlossen 2026-10-12
 - Phase 2 (Phosh + Touch): ✅ abgeschlossen 2026-10-12 – Spec/Plan unter `docs/superpowers/`

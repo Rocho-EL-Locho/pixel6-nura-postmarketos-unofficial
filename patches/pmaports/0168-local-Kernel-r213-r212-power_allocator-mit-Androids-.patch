@@ -1,7 +1,7 @@
 From 77805053c8bb51ab34b842cdf7990131eb61f6e8 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Fri, 13 Nov 2026 00:00:00 +0000
-Subject: [PATCH 168/172] =?UTF-8?q?local:=20Kernel=20r213=20(=3D=20r212=20?=
+Subject: [PATCH 168/173] =?UTF-8?q?local:=20Kernel=20r213=20(=3D=20r212=20?=
  =?UTF-8?q?+=20power=5Fallocator=20mit=20Androids=20PI-Beiwerten=20f=C3=BC?=
  =?UTF-8?q?r=20die=20CPU-Zonen)=20=E2=80=93=20erst=20RAM-Test?=
 MIME-Version: 1.0

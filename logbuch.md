@@ -1854,3 +1854,10 @@ Format je Eintrag:
 - **`tools/mifinit` neu gebaut (r218), `was=0`:** 53 Abweichungen von Androids `pmucal_lpm_init`, darunter `SYSREG_CORE_BUS_COMPONENT0_DRCG_EN` 0 statt 0xffffffff, `SYSREG_BUS0_BUS_COMPONENT_DRCG_EN` 0 (nach dem Schreiben 0x3ff), `…_MEMCLK`.
 - **Versuch 13:20 (`mifinit was=127`, FSHIP gelöscht, AoC läuft, Stimmen 3 → 1, deep):** Reset nach 21 s, „APM Watchdog“, **Firmware-Protokoll unverändert** (`NOT_IDLE` für dieselben Register, Abbruch nach `PMLKIDLE 4` im zweiten Handschlag). Die `lpm_init`-Werte (DRCG der Buskomponenten eingeschlossen) sind es nicht.
 - **Handy 13:25:** r218, normal gestartet, `oriole-audio` aktiv, `pm_test` = none, Ramdump-Schalter „disabled“.
+
+## 2026-11-21 13:30–14:00 – S.2.3: REA PMLINK (Agent), CIS-Dummykanäle wie Android gesetzt – Wartestelle bleibt
+- REA-Ergebnis: REA-Bericht Nachtrag 8 (Android stellt vor dem Schlaf an CORE/BUS0/TOP nichts um; einziger Unterschied CIS-DMYQCH in CMU_TOP; `NOT_IDLE` in BUS0/CORE = Datenweg des APM-Blocks).
+- Im Betrieb gelesen (kein Hänger): CMU_TOP 0x3000–0x3024 = 0x2, 0x7000–0x7024 = 0; CORE 0x800–0x810 = 0xf1000000, 0x820 = 0x4111, 0x840 = 0x11, 0x600 = 0x10; CORE-DMYQCH 0x3000–0x302c = 0x2 (DBG 0 bzw. 0x3000 ab 0x3020). Abtastung 20000×: (`D_APM`, `TREX_D_BUS0`, `CCI`, `ACE_D0_CL0`, `ACE_D1_CL0`, `TREX_D_CORE`) = (4,4,0,0,4,0) 18410×, (4,4,0,0,0,0) 1277×, (0,0,0,0,4,0) 188×, (0,0,0,0,0,0) 60×.
+- **CMU_TOP 0x3004–0x3020 per `/dev/mem` auf 0x4** (wie Android bei ausgeschalteter Kamera): `DBG_NFO` 0x7004–0x7020 → 4.
+- **Versuch 13:50 (so gesetzt, FSHIP gelöscht, AoC läuft, Stimmen 3 → 1, deep):** Reset nach 22 s, „APM Watchdog“; im Protokoll `NOT_IDLE` nur noch für 0x1E807050, 0x1E807070, 0x1E0070F4, 0x1E087000, 0x1E087024; Abbruch unverändert nach `PMLKIDLE 4` (Schritt 0x78, CORE).
+- Handy danach normal gestartet (r218); die `/dev/mem`-Änderung ist mit dem Neustart weg.

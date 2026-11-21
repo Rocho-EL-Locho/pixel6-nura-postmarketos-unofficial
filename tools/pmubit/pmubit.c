@@ -9,12 +9,14 @@
  *   insmod pmubit.ko off=0x3a0c maske=4 wert=4
  *   insmod pmubit.ko off=0x3a0c                 nur lesen
  *   insmod pmubit.ko off=0x810 maske=0xff wert=0xfc   Reboot-Modus „Bootloader“ vormerken (für fastboot oem dmesg nach einem Firmware-Absturz)
+ *   insmod pmubit.ko off=0x1c00 maske=1 wert=0        Domäne EH aus wie Androids eh_off (wartet auf EH_STATUS), wert=1 wieder an
  *   … atomar=1                                  über den Atomar-Alias (+0xc000/+0x8000)
  *
  * Nur Register, deren Bedeutung aus der Firmware oder Androids Quellen bekannt ist.
  * Das Modul bleibt nicht geladen (init liefert -EAGAIN), der Wert bleibt.
  */
 #include <linux/arm-smccc.h>
+#include <linux/delay.h>
 #include <linux/module.h>
 #include <linux/regmap.h>
 #include <linux/soc/samsung/exynos-pmu.h>
@@ -34,7 +36,8 @@ static int __init pmubit_init(void)
 	if (IS_ERR_OR_NULL(pmu))
 		return -ENODEV;
 	/* erlaubt: SYSTEM_OPTION Bit 2 (Zeitmessung) und SYSIP_DAT0 (Reboot-Modus, 0xfc = Bootloader) */
-	if (!((off == 0x3a0c && !(maske & ~0x4)) || (off == 0x810 && !(maske & ~0xff) && !atomar)))
+	if (!((off == 0x3a0c && !(maske & ~0x4)) || (off == 0x810 && !(maske & ~0xff) && !atomar) ||
+	      (off == 0x1c00 && !(maske & ~0x1) && !atomar)))
 		return -EPERM;
 	regmap_read(pmu, off, &alt);
 	neu = alt;
@@ -48,6 +51,18 @@ static int __init pmubit_init(void)
 	} else if (maske) {
 		r = regmap_write(pmu, off, (alt & ~maske) | (wert & maske));
 		regmap_read(pmu, off, &neu);
+		if (off == 0x1c00) {
+			u32 st = 0;
+			int i;
+
+			for (i = 0; i < 200; i++) {
+				regmap_read(pmu, off + 4, &st);
+				if ((st & 1) == (wert & 1))
+					break;
+				udelay(500);
+			}
+			pr_info("pmubit: EH_STATUS %08x nach %d Abfragen\n", st, i);
+		}
 	}
 	pr_info("pmubit: %04x ist %08x -> %08x (Schreiben: %d)\n", off, alt, neu, r);
 	return -EAGAIN;

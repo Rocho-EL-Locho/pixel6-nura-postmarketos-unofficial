@@ -9,8 +9,10 @@ import sys
 
 # Domänen, die Linux über google,gs101-pd schaltet. g3d/embedded_g3d (S.2.3):
 # embedded_g3d hat Schritte vor dem An (PLL-Mux, EMBEDDED_G3D_OUT, Pause) und
-# nach dem Aus (PLL auf Umgehung).
-DOMAENEN = ["dpu", "disp", "g2d", "mfc", "csis", "pdp", "dns", "g3aa", "ipp",
+# nach dem Aus (PLL auf Umgehung). eh (S.2.3): ohne Treiber, bleibt aus – an
+# gelassen hält sie den Datenbus von CORE wach, die MIF-Abschaltung der
+# ACPM-Firmware bricht dann ab.
+DOMAENEN = ["eh", "dpu", "disp", "g2d", "mfc", "csis", "pdp", "dns", "g3aa", "ipp",
             "itp", "mcsc", "gdc", "tnr", "bo", "tpu", "g3d", "embedded_g3d"]
 PMU = 0x17460000
 ZAHL = re.compile(r'^[0-9a-fA-Fx<>()|&~ ]+$')

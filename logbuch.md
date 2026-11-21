@@ -1819,3 +1819,9 @@ Format je Eintrag:
 - **Bootloader-Protokoll:** erster Durchlauf `RST_STAT 0x4 APM_CPU_WDTRESET` mit „ACPM DUMP GPR - EXCEPTION ff“ (Nullen), danach „Power/Hard Reset“ durch den Bootloader, zweiter Durchlauf `PIN_RESET | PO_RESET`. Das APM-SRAM ist danach leer (live 0x3fe00 = Zufallswerte = Inhalt der Kopie) → Protokollring der Firmware verloren.
 - **Stolperer:** Nach dem Auslösen wartet `deep-ohne-aoc.sh` auf das Ende der SSH-Sitzung; ein „nach dem Reset“-Abruf traf deshalb noch den alten Start. Uhrzeit im Journal springt um den Reset (Bootliste überlappt) – Start immer über `/proc/uptime` prüfen. Zwei SSH-Zeitüberschreitungen direkt nach dem Start.
 - **Handy 11:02:** r218 geflasht und als Paket, `oriole-audio` aktiv (Maske entfernt), Akku 33 %, lädt; Diagnosemodule nach dem Reset nicht geladen.
+
+## 2026-11-21 11:20–11:30 – S.2.3: USB-Ramdump des Bootloaders eingeschaltet – greift beim APM-Watchdog nicht
+- Nutzer hat den Weg freigegeben. Im Bootloader: `fastboot oem ramdump` → „ramdump disabled“; **`fastboot oem ramdump usb`** → „ramdump enabled (USB)“; nur abgefragt: `compression` → enabled, `encryption` → enabled, `misc` → „not available: -2“. `storage`/`encryption …` nicht verändert.
+- **Versuch 11:24 (AoC läuft, Stimmen 3 → 1, deep):** Reset, aber **kein Ramdump-Modus**: gleicher Ablauf wie zuvor (1. Durchlauf `RST_STAT 0x4`, DSS LOGS, dann „Power/Hard Reset“, 2. Durchlauf `PIN_RESET | PO_RESET`), im Protokoll kein Wort zu ramdump. DSS-Bereich danach wieder mit Absturz-PC 0x165f8 (dritter Lauf, gleiche Stelle).
+- Im DSS-Block des Bootloaders außerdem: „S2D Magic didn't detect“, „S2D status: No PD user consent“, „linux debug info is not valid“, „cdd_param is out of boundary“.
+- **Stand:** Ramdump-Schalter steht noch auf „USB“ (zurück: `fastboot oem ramdump disable`). Folge-REA im `abl` läuft: welche Bedingung entscheidet über Ramdump bzw. harten Reset.

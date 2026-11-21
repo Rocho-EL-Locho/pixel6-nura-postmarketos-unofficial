@@ -2,7 +2,8 @@
 
 ## Stand 2026-11-21 14:30 (aktuell)
 - **Ursache des Resets „deep ohne AoC“ gefunden und behoben (Kernel r219):** die Energiedomäne EH blieb an und hielt Block CORE in der MIF-Abschaltung der Firmware wach. Ab r219 verwaltet der Kernel `pd_eh`, genpd schaltet sie ab. Ohne AoC schläft deep jetzt mit abgeschaltetem MIF (78 mA gegen 126–132 mA) und wacht auf. Einzelheiten: REA-Bericht Nachtrag 6–9.
-- **Nächste Schritte:** (1) AoC: warum halten Apps 1, 3 und 29 das MIF, was gibt sie unter Android frei (von Hand per `mif -i N down` entziehen lässt die Firmware in der AoC-Behandlung abstürzen – kein gültiger Weg); (2) HSI0 wie Android abschalten, wenn kein USB verbunden ist; (3) Reststrom 78 mA zerlegen (Messung ohne Kabel, WLAN aus); (4) CIS-Dummykanäle von CMU_TOP in den Takttreiber.
+- **r220 (15:50):** Sensor-Versorgung am AoC wie Android; REA: App 1 = USF, App 3 = CHRE, App 29 = APM-Mailbox (`CMD_AP_STATE_TRANSITION` ID 213 bzw. Mailbox-Automat). Stimmen 1 und 3 bleiben trotzdem stehen; deep ohne AoC mit WLAN-Funk aus 66 mA.
+- **Nächste Schritte:** (1) AoC: warum halten USF (App 1) und CHRE (App 3) das MIF ohne Gegenstelle auf dem AP, was gibt sie unter Android frei (von Hand per `mif -i N down` entziehen lässt die Firmware in der AoC-Behandlung abstürzen – kein gültiger Weg); (2) HSI0 wie Android abschalten, wenn kein USB verbunden ist; (3) Reststrom 78 mA zerlegen (Messung ohne Kabel, WLAN aus); (4) CIS-Dummykanäle von CMU_TOP in den Takttreiber.
 - Werkzeuge: `scripts/fship.py clear` vor jedem Versuch, danach `scripts/bldr-log.py alles` (`[ACPM_LOG]`), `scripts/acpm-absturz.py`.
 
 ## Übergabe 2026-11-14 12:00 (Baurechner → zuhause)

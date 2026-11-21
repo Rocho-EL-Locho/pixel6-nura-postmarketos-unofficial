@@ -1,7 +1,7 @@
 From a3cb3e12466d2281e349370f43ddae89abe78852 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 12 Oct 2026 00:00:00 +0000
-Subject: [PATCH 012/174] local: linux-postmarketos-gs101: Akku-Treiber fest
+Subject: [PATCH 012/175] local: linux-postmarketos-gs101: Akku-Treiber fest
  einbauen (MAX17042/MAX77759-FG, MAX77759-Lader, TCPCI-Maxim)
 
 ---

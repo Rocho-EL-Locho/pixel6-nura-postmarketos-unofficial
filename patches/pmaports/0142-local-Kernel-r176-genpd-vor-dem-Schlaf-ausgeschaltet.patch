@@ -1,7 +1,7 @@
 From ff7a17d14bb886f8d1d5b480aa7d64959c4eb907 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 11 Nov 2026 00:00:00 +0000
-Subject: [PATCH 142/177] =?UTF-8?q?local:=20Kernel=20r176=20(genpd:=20vor?=
+Subject: [PATCH 142/178] =?UTF-8?q?local:=20Kernel=20r176=20(genpd:=20vor?=
  =?UTF-8?q?=20dem=20Schlaf=20ausgeschaltete=20Dom=C3=A4nen=20bleiben=20bei?=
  =?UTF-8?q?m=20Aufwachen=20aus),=20Ger=C3=A4t=20r24=20ohne=20gs101=5Fdrm.p?=
  =?UTF-8?q?d=5Fkeep=3D1=20(S.3)?=

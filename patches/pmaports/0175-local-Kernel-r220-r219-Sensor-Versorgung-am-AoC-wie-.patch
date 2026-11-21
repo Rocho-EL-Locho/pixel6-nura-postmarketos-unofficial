@@ -1,7 +1,7 @@
 From 925235e04ba2fa13c1b5b9b9167f2b192da9071c Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sat, 21 Nov 2026 00:00:00 +0000
-Subject: [PATCH 175/177] local: Kernel r220 (= r219 + Sensor-Versorgung am AoC
+Subject: [PATCH 175/178] local: Kernel r220 (= r219 + Sensor-Versorgung am AoC
  wie Android)
 
 ---

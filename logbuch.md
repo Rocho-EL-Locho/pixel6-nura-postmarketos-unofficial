@@ -1832,3 +1832,9 @@ Format je Eintrag:
 - **Versuch 11:45 (FSHIP gelöscht, AoC läuft, Stimmen 3 → 1, deep):** Reset; Bootloader: „reset message: APM Watchdog“, `Reboot reason 0xcbcd`, 45 Zeilen `[ACPM_LOG]`. Gesichert als `docs/suspend/2026-11-21-bldr-absturz-apm-wdt.txt`.
 - **Befund:** letzte Einträge `PMLKIDLE 4` → (0x177008c Takte) → `pdn_err 110` → `fsm_step 80`: im zweiten PMLINK-Handschlag der MIF-Abschaltung (Anforderung 0x78) wird nach BUS0 der Block **CORE nicht „idle“** (`CORE_IN` Bit 6). Davor `NOT_IDLE` u. a. für CMU_CORE +0x70F4.
 - Ramdump-Schalter des Bootloaders steht weiter auf „USB“ (wirkungslos; bei nächster Gelegenheit `fastboot oem ramdump disable`).
+
+## 2026-11-21 11:55–12:10 – S.2.3: `NOT_IDLE`-Register benannt; Gegenprobe ohne AoC identisch
+- Im Betrieb gelesen (`/dev/mem`, CMU_CORE 0x1e000000 / CMU_TOP 0x1e080000 / CMU_BUS0 0x1e800000, Offsets 0x800, 0x3000–0x30f8, 0x7000–0x70f8, 0x2194/0x2198): kein Hänger. `DBG_NFO_QCH_CON_*` meist 4, `TREX_D_CORE` 0; `QCH_CON_*` 0x3f0002; TREX_D_CORE-Gates 0x200000.
+- **Versuch 12:05 (ohne AoC, FSHIP gelöscht):** Reset, „APM Watchdog“, Protokoll deckungsgleich mit 11:45 (Abbruch nach `PMLKIDLE 4` im zweiten Handschlag). → `docs/suspend/2026-11-21-bldr-absturz-apm-wdt-ohne-aoc.txt`.
+- **Handy 12:10:** r218, `oriole-audio` wieder freigegeben und gestartet, WLAN an, lädt. Ramdump-Schalter des Bootloaders noch „USB“.
+- **Ablauf für weitere Läufe:** `sudo python3 ~/kt/fship.py clear` → Absturz auslösen → nach dem Neustart `sudo python3 ~/kt/bldr-log.py alles | grep ACPM_LOG` (neueste Zeile zuerst).

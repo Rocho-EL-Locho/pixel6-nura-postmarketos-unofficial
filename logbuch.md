@@ -1825,3 +1825,10 @@ Format je Eintrag:
 - **Versuch 11:24 (AoC läuft, Stimmen 3 → 1, deep):** Reset, aber **kein Ramdump-Modus**: gleicher Ablauf wie zuvor (1. Durchlauf `RST_STAT 0x4`, DSS LOGS, dann „Power/Hard Reset“, 2. Durchlauf `PIN_RESET | PO_RESET`), im Protokoll kein Wort zu ramdump. DSS-Bereich danach wieder mit Absturz-PC 0x165f8 (dritter Lauf, gleiche Stelle).
 - Im DSS-Block des Bootloaders außerdem: „S2D Magic didn't detect“, „S2D status: No PD user consent“, „linux debug info is not valid“, „cdd_param is out of boundary“.
 - **Stand:** Ramdump-Schalter steht noch auf „USB“ (zurück: `fastboot oem ramdump disable`). Folge-REA im `abl` läuft: welche Bedingung entscheidet über Ramdump bzw. harten Reset.
+
+## 2026-11-21 11:35–11:55 – S.2.3: FSHIP-Bit gelöscht → Bootloader gibt das ACPM-Protokoll aus; Wartestelle = PMLINK CORE „idle“ im 2. Handschlag
+- Folge-REA `abl` (Agent): Ramdump braucht auf diesem Gerät vermutlich eine signierte Debug-Policy; der harte Reset nach dem Absturz-Durchlauf ist fest. Aber: Der Reboot-Grund wird durch `FSHIP_NOT_RD` des MAX77759 verfälscht, und nur beim echten Grund druckt der Bootloader das ACPM-Protokoll (REA-Bericht Nachtrag 7).
+- `scripts/fship.py` (neu, I2C_RDWR auf `/dev/i2c-5`, 0x66/0x26 und 0x69/0xb8): `TOPSYS_INT_MASK=0xff FSHIP_NOT_RD=1 CHG_DETAILS_03=0xc2 FSHIP_EXIT_DTLS=3`; `clear` → 0xfe.
+- **Versuch 11:45 (FSHIP gelöscht, AoC läuft, Stimmen 3 → 1, deep):** Reset; Bootloader: „reset message: APM Watchdog“, `Reboot reason 0xcbcd`, 45 Zeilen `[ACPM_LOG]`. Gesichert als `docs/suspend/2026-11-21-bldr-absturz-apm-wdt.txt`.
+- **Befund:** letzte Einträge `PMLKIDLE 4` → (0x177008c Takte) → `pdn_err 110` → `fsm_step 80`: im zweiten PMLINK-Handschlag der MIF-Abschaltung (Anforderung 0x78) wird nach BUS0 der Block **CORE nicht „idle“** (`CORE_IN` Bit 6). Davor `NOT_IDLE` u. a. für CMU_CORE +0x70F4.
+- Ramdump-Schalter des Bootloaders steht weiter auf „USB“ (wirkungslos; bei nächster Gelegenheit `fastboot oem ramdump disable`).

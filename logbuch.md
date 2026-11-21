@@ -1871,3 +1871,8 @@ Format je Eintrag:
 - **Strom 14:12–14:22 (`s2-mess.sh`, 602 s, Lader aus, Kabel steckt, WLAN verbunden, EH aus, ohne AoC):** 13 mAh → **78 mA** (deep mit gehaltenem MIF 126–132 mA, s2idle 191 mA).
 - **Kernel r219** (Kernel `haupt-r193` `bde6a820a`, Patch 0112, pmaports `1178534f2e`): `pd_eh` als `google,gs101-pd` mit Androids `eh_save`-Liste (`scripts/gen-gs101-pd-cal.py`), `dtzpc_eh`; genpd schaltet EH nach dem Start ab. RAM-Abnahme: `eh off-0`, PMU 0x1c04 = 0, deep mit laufendem AoC schläft und wacht (MIF gehalten wie bisher), `abnahme.sh` 4 von 4 Kameraläufen, `oriole-audio` aktiv, WLAN verbunden. **14:28 geflasht** (`stock/haupt-r219/`), Paket r219 installiert, `oriole-audio` wieder freigegeben.
 - **Offen:** Im Alltag hält der AoC das MIF weiter (Apps 1, 3, 29) – der Gewinn kommt erst an, wenn der AoC es wie unter Android selbst freigibt. Reststrom 78 mA ist noch weit über Androids Schlafstrom (HSI0 bleibt bei uns an; WLAN verbunden; Kabel steckt).
+
+## 2026-11-21 15:20–15:35 – S.2.3: deep ohne AoC auf r219, WLAN-Funk aus – 66 mA
+- Aufbau wie 14:12 (`s2-mess.sh`, 601 s, Lader aus, Kabel steckt, `oriole-audio` maskiert, r219 geflasht, EH von genpd aus), zusätzlich `nmcli radio wifi off`: 11 mAh → **66 mA** (mit verbundenem WLAN 78 mA; Auflösung 1 mAh ≈ 6 mA). WLAN im Schlaf kostet also grob 10 mA; der Rest (66 mA) liegt woanders – Kandidaten: USB/HSI0 (Kabel steckt, Verbindung aktiv), PMIC-Schienen ohne Schlafmodus.
+- Danach WLAN-Funk an, `oriole-audio` freigegeben und gestartet (ohne Neustart).
+- Im Hintergrund: REA der AoC-Firmware (`stock/fw-aoc/aoc.bin`) zu den MIF-Stimmen der Apps 1, 3, 29 (Stand im Leerlauf: App 1, 3, 29 je 1 dauerhaft; App 5/24/26/27 pendeln).

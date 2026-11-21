@@ -1,7 +1,7 @@
 From 46b4078dad4798055d9ebbd2c3a9b47b4ac6cb67 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 20 Oct 2026 00:00:00 +0000
-Subject: [PATCH 103/171] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20Ka?=
+Subject: [PATCH 103/172] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20Ka?=
  =?UTF-8?q?mera=20K.1=20=E2=80=93=20ldo=5Fdummy=20(Bit=207)=20+=20NFC-Schi?=
  =?UTF-8?q?ene=20always-on,=20IMX355=20probt=20(Patches=200033,=200035),?=
  =?UTF-8?q?=20pkgrel=20113?=
@@ -307,5 +307,5 @@ index 49f66c1089..b8ee26e08c 100644
  97070e695c0f567ae8619a2902e62ec3d035e5b8676e5fae26f561f3d822d29cfce1553dea33cafd770e7699af8a86a3f4e63bea30d4ef57519b583b9dc84bf8  bcmdhd-oriole.diff
  "
 -- 
-2.56.0
+2.56.1
 

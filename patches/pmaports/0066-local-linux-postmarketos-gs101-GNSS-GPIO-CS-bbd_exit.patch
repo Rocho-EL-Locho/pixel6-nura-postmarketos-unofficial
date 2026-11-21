@@ -1,7 +1,7 @@
 From d54a5f17eb8cd0f33cbeb1793df456ca4f3688b7 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 066/171] local: linux-postmarketos-gs101: GNSS GPIO-CS,
+Subject: [PATCH 066/172] local: linux-postmarketos-gs101: GNSS GPIO-CS,
  bbd_exit-Fix (G.1), pkgrel 58
 
 ---
@@ -150,5 +150,5 @@ index c89fc0fee0..d1a3f990f4 100644
  5199c9ae7bba425c4e0a0c7de4d81a89eb768d365115ae41b0f746993c5f37806a058305ec184765f1370e12d37465bc07c1387266ef3b933ddcba8c5f9d8c03  bcmdhd-oriole.diff
  "
 -- 
-2.56.0
+2.56.1
 

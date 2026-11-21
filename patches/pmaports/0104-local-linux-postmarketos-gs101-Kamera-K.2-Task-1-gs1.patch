@@ -1,7 +1,7 @@
 From d03ef27260c7aca65a12c7485aad091f746f71d2 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 20 Oct 2026 00:00:00 +0000
-Subject: [PATCH 104/171] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20Ka?=
+Subject: [PATCH 104/172] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20Ka?=
  =?UTF-8?q?mera=20K.2=20Task=201=20=E2=80=93=20gs101-csis-Ger=C3=BCst=20(P?=
  =?UTF-8?q?atch=200036),=20pkgrel=20114?=
 MIME-Version: 1.0
@@ -531,5 +531,5 @@ index 6481bd875c..188f76467e 100644
  CONFIG_AOC_ALSA=m
 +CONFIG_VIDEO_GS101_CSIS=m
 -- 
-2.56.0
+2.56.1
 

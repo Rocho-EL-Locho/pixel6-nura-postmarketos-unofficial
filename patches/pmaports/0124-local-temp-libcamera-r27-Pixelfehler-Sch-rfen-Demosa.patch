@@ -1,7 +1,7 @@
 From 662233f8029d126f1d49f8b4c060b5402de47198 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 25 Oct 2026 00:00:00 +0000
-Subject: [PATCH 124/171] =?UTF-8?q?local:=20temp/libcamera=20r27,=20Pixelf?=
+Subject: [PATCH 124/172] =?UTF-8?q?local:=20temp/libcamera=20r27,=20Pixelf?=
  =?UTF-8?q?ehler,=20Sch=C3=A4rfen,=20Demosaik=20wie=20Android=20(K.5d)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -727,5 +727,5 @@ index d25cd864b5..8c724866d4 100644
  1b1f6d36311bee38006eaa1e380571fc9fbd5625fd72f63309426d3651483cef52a176d56cdebd2ce46cbb264684ede186740df169027d2bf27d0f3057da2f86  imx371.yaml
  1b1f6d36311bee38006eaa1e380571fc9fbd5625fd72f63309426d3651483cef52a176d56cdebd2ce46cbb264684ede186740df169027d2bf27d0f3057da2f86  imx376.yaml
 -- 
-2.56.0
+2.56.1
 

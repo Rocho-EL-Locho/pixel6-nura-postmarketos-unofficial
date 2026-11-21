@@ -1,7 +1,7 @@
 From 161f068c3ba58661e5b6b2472f44044573521d1a Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 25 Oct 2026 00:00:00 +0000
-Subject: [PATCH 129/171] local: linux-postmarketos-gs101 r148, GN1 vorerst
+Subject: [PATCH 129/172] local: linux-postmarketos-gs101 r148, GN1 vorerst
  nicht am CSIS (K.6b offen)
 
 ---
@@ -98,5 +98,5 @@ index 59904ba9b3..6c44f5dfc3 100644
  97070e695c0f567ae8619a2902e62ec3d035e5b8676e5fae26f561f3d822d29cfce1553dea33cafd770e7699af8a86a3f4e63bea30d4ef57519b583b9dc84bf8  bcmdhd-oriole.diff
  "
 -- 
-2.56.0
+2.56.1
 

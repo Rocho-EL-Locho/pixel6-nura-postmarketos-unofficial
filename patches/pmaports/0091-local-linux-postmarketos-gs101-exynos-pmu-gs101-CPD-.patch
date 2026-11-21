@@ -1,7 +1,7 @@
 From 81e2269142c8cab4fe8363b039b64cbe2f96071a Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 18 Oct 2026 00:00:00 +0000
-Subject: [PATCH 091/171] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20ex?=
+Subject: [PATCH 091/172] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20ex?=
  =?UTF-8?q?ynos-pmu=20gs101=20=E2=80=93=20CPD/SICD=20im=20s2idle=20(Schalt?=
  =?UTF-8?q?er=20exynos=5Fpmu.gs101=5Ftief,=20Standard=200),=20Patch=200014?=
  =?UTF-8?q?=20erweitert=20(S.2.2),=20pkgrel=2077?=
@@ -258,5 +258,5 @@ index 0379327ed0..e9827c3182 100644
  c5f2ba6bf3eca0b2dac2eee3ebc72d186f19a3e7ee859131eb63f97e18d4bc67eb8fad408956b5d88d9a5210069c941d318aeeaf6ba17a5bdd04ac992018092b  0016-pinctrl-gs101-s2idle-filter.patch
  2990e551ba47690e49d296a2c8c1489836d8ff154829db3385d988ce20e83c0160effcbfd5fdf63618323753d4d501119064e129d924042a7c6547dda9ef50bd  bcmdhd4389-3c27c64d.tar.gz
 -- 
-2.56.0
+2.56.1
 

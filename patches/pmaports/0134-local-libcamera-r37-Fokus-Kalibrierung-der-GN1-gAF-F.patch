@@ -1,7 +1,7 @@
 From 4aa9ede25e0beb4d4992093c439d7956b8edc561 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 25 Oct 2026 00:00:00 +0000
-Subject: [PATCH 134/171] local: libcamera r37 (Fokus-Kalibrierung der GN1,
+Subject: [PATCH 134/172] local: libcamera r37 (Fokus-Kalibrierung der GN1,
  gAF-Flachkurve und Fehlschlagposition) (K.6d)
 
 ---
@@ -256,5 +256,5 @@ index 3a458d3f3b..b8180d7911 100644
  1b1f6d36311bee38006eaa1e380571fc9fbd5625fd72f63309426d3651483cef52a176d56cdebd2ce46cbb264684ede186740df169027d2bf27d0f3057da2f86  imx371.yaml
  1b1f6d36311bee38006eaa1e380571fc9fbd5625fd72f63309426d3651483cef52a176d56cdebd2ce46cbb264684ede186740df169027d2bf27d0f3057da2f86  imx376.yaml
 -- 
-2.56.0
+2.56.1
 

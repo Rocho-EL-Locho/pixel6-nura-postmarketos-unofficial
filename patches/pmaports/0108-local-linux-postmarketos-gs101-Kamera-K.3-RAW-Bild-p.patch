@@ -1,7 +1,7 @@
 From a9f3c69415fa0305c4cce9bd96a75b8466d84385 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 20 Oct 2026 00:00:00 +0000
-Subject: [PATCH 108/171] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20Ka?=
+Subject: [PATCH 108/172] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20Ka?=
  =?UTF-8?q?mera=20K.3=20=E2=80=93=20RAW-Bild=20per=20CSIS-DMA=20(Patches?=
  =?UTF-8?q?=200045=E2=80=930057),=20pkgrel=20134?=
 MIME-Version: 1.0
@@ -2533,5 +2533,5 @@ index 7fb5001c08..e68ef2e7a4 100644
  97070e695c0f567ae8619a2902e62ec3d035e5b8676e5fae26f561f3d822d29cfce1553dea33cafd770e7699af8a86a3f4e63bea30d4ef57519b583b9dc84bf8  bcmdhd-oriole.diff
  "
 -- 
-2.56.0
+2.56.1
 

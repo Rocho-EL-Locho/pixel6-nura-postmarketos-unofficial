@@ -1,7 +1,7 @@
 From 46ed57f1d6f5d5d0b080f54a72ccad2beb85305a Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 19 Oct 2026 00:00:00 +0000
-Subject: [PATCH 099/171] local: linux-postmarketos-gs101: cs40l2x FF nur aus
+Subject: [PATCH 099/172] local: linux-postmarketos-gs101: cs40l2x FF nur aus
  IDLE/VIBE, Stopp-Worker-Fix (E.1, Review), pkgrel 82
 
 ---
@@ -134,5 +134,5 @@ index 72dbe157bc..b50a801c03 100644
  2990e551ba47690e49d296a2c8c1489836d8ff154829db3385d988ce20e83c0160effcbfd5fdf63618323753d4d501119064e129d924042a7c6547dda9ef50bd  bcmdhd4389-3c27c64d.tar.gz
  97070e695c0f567ae8619a2902e62ec3d035e5b8676e5fae26f561f3d822d29cfce1553dea33cafd770e7699af8a86a3f4e63bea30d4ef57519b583b9dc84bf8  bcmdhd-oriole.diff
 -- 
-2.56.0
+2.56.1
 

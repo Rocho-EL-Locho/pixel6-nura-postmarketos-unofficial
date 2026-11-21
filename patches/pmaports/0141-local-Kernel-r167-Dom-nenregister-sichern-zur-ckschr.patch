@@ -1,7 +1,7 @@
 From 0e7daf3bc004b3327af5924141f3c19535aed8a7 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 10 Nov 2026 00:00:00 +0000
-Subject: [PATCH 141/171] =?UTF-8?q?local:=20Kernel=20r167=20(Dom=C3=A4nenr?=
+Subject: [PATCH 141/172] =?UTF-8?q?local:=20Kernel=20r167=20(Dom=C3=A4nenr?=
  =?UTF-8?q?egister=20sichern/zur=C3=BCckschreiben=20und=20UFS=20spm=5Flvl?=
  =?UTF-8?q?=205=20wie=20Android,=20CSIS-Stopp=20wie=20die=20HAL)=20(S.3)?=
 MIME-Version: 1.0
@@ -1292,5 +1292,5 @@ index 80b77e3c02..82ad9a060a 100644
  97070e695c0f567ae8619a2902e62ec3d035e5b8676e5fae26f561f3d822d29cfce1553dea33cafd770e7699af8a86a3f4e63bea30d4ef57519b583b9dc84bf8  bcmdhd-oriole.diff
  "
 -- 
-2.56.0
+2.56.1
 

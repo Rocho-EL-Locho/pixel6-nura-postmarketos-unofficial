@@ -1,7 +1,7 @@
 From fe7d8ad93b53e047e1264d0389a841577e040982 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 25 Oct 2026 00:00:00 +0000
-Subject: [PATCH 132/171] local: Kernel r160 (AK7377-Fokusaktor der GN1) +
+Subject: [PATCH 132/172] local: Kernel r160 (AK7377-Fokusaktor der GN1) +
  libcamera r34 (Linsenweg, Kontraststatistik, Kontrast-AF) (K.6d)
 
 ---
@@ -1401,5 +1401,5 @@ index 663fecfae9..17a3a29c96 100644
  1b1f6d36311bee38006eaa1e380571fc9fbd5625fd72f63309426d3651483cef52a176d56cdebd2ce46cbb264684ede186740df169027d2bf27d0f3057da2f86  imx371.yaml
  1b1f6d36311bee38006eaa1e380571fc9fbd5625fd72f63309426d3651483cef52a176d56cdebd2ce46cbb264684ede186740df169027d2bf27d0f3057da2f86  imx376.yaml
 -- 
-2.56.0
+2.56.1
 

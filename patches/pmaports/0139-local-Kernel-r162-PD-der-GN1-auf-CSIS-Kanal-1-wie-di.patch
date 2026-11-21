@@ -1,7 +1,7 @@
 From 639e848f66697f13fd792833abf687bd36cd9cee Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 25 Oct 2026 00:00:00 +0000
-Subject: [PATCH 139/171] local: Kernel r162 (PD der GN1 auf CSIS-Kanal 1 wie
+Subject: [PATCH 139/172] local: Kernel r162 (PD der GN1 auf CSIS-Kanal 1 wie
  die HAL, im Videopuffer hinter dem Bild) (K.6e)
 
 ---
@@ -636,5 +636,5 @@ index 77fb799e86..80b77e3c02 100644
  97070e695c0f567ae8619a2902e62ec3d035e5b8676e5fae26f561f3d822d29cfce1553dea33cafd770e7699af8a86a3f4e63bea30d4ef57519b583b9dc84bf8  bcmdhd-oriole.diff
  "
 -- 
-2.56.0
+2.56.1
 

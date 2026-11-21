@@ -1,7 +1,7 @@
 From 3d84103926074421491b79983ec7a1a1b32f3298 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Fri, 16 Oct 2026 00:00:00 +0000
-Subject: [PATCH 072/171] local: linux-postmarketos-gs101: GPS-Treiber meldet
+Subject: [PATCH 072/172] local: linux-postmarketos-gs101: GPS-Treiber meldet
  PM-Notifier ab, pkgrel 61
 
 ---
@@ -63,5 +63,5 @@ index d1a3f990f4..92ea4783f3 100644
  5199c9ae7bba425c4e0a0c7de4d81a89eb768d365115ae41b0f746993c5f37806a058305ec184765f1370e12d37465bc07c1387266ef3b933ddcba8c5f9d8c03  bcmdhd-oriole.diff
  "
 -- 
-2.56.0
+2.56.1
 

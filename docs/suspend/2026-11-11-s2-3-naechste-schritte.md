@@ -26,6 +26,12 @@
 7. **Reset-Grund:** Bootloader-Protokoll (`scripts/bldr-log.py`, Bereich `bldr-log-reserved@fd800000`) meldet `RST_STAT: 0x4 - APM_CPU_WDTRESET`. ACPM-Register und „ACPM Additional Info“ sind leer – vermutlich, weil der Debug-Kern (DBGC, Android `exynos-adv-tracer`/debug-snapshot, `dss-log-reserved@fd3f0000`) bei uns nicht eingerichtet ist.
 8. **Stromfund:** `oriole-audio` lässt `TDM_0_RX Mixer EP1` dauernd an → s2idle **192 mA** gegen **174 mA** mit Pfad aus (je 10 min, `scripts/tdm-mess.sh`).
 
+### Nachtrag 2026-11-21: Schritt 1 umgesetzt (Kernel r217, geflasht)
+- Nicht im Gerätepaket, sondern im Treiber: Der Mixer-Regler ist zugleich DAPM-Route, ohne ihn lässt sich das PCM nicht öffnen; PulseAudio nimmt Routen beim Suspend der Senke nicht zurück, ein alsa-lib-`hooks`-PCM kommt zu spät. `aoc_alsa_path.c` bindet gewöhnliche Wiedergabepfade jetzt in `be_prepare` und löst sie in `be_shutdown` (Patch 0110). `oriole-audio` bleibt unverändert (Regler an).
+- Geprüft: TDM-Zähler steht im Leerlauf, läuft während der Wiedergabe, `unbind` 5–6 s nach dem Ende; HF-Kern des AoC aus.
+- Strom s2idle (je 10 min, Akku 6–10 %): r217 2× 31 mAh = 186 mA (SICD +359, +10); Gegenprobe mit Regler aus 39 mAh = 234 mA (Ausreißer, Ursache offen – evtl. Gauge bei niedrigem Ladestand oder PulseAudio ohne nutzbares Profil). Der Gewinn von 18 mA vom 14.11. ist damit **nicht** bestätigt; längerer A/B-Lauf bei vollerem Akku offen (altes Modul aus dem r216-Paket lässt sich auf r217 zum Vergleich laden, gleiche vermagic).
+- Offen: Höreindruck des Nutzers.
+
 ### Nächste Schritte, in dieser Reihenfolge
 1. **TDM-Pfad im Gerätepaket** (r26): wie Android nur während der Wiedergabe an, mindestens im Schlaf-Hook `oriole-s2idle` aus/an. Danach Ton prüfen (Nutzer) und s2idle nachmessen. Bringt sofort ~18 mA.
 2. **Debug-Kern wie Android einrichten** (DBGC/debug-snapshot per REA von `exynos-adv-tracer`, `debug-snapshot` in `quellen/soc/gs` und dem Android-DT), damit der Bootloader nach dem Watchdog-Reset ACPM-Register und FlexPMU-Zustand (`CUR_SEQ`, `STATES_MIF`) ausgibt = Absturzstelle.

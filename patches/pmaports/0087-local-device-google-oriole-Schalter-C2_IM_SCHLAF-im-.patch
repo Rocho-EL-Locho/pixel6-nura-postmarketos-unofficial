@@ -1,7 +1,7 @@
 From 378affeacc3a4ef9cc84387c41e86d74055cffb2 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sat, 17 Oct 2026 00:00:00 +0000
-Subject: [PATCH 087/171] local: device-google-oriole: Schalter C2_IM_SCHLAF im
+Subject: [PATCH 087/172] local: device-google-oriole: Schalter C2_IM_SCHLAF im
  Sleep-Hook (S.2-Messungen, Standard aus), pkgrel 19
 
 ---
@@ -74,5 +74,5 @@ index b533844ef0..85e7b0fd02 100644
  	if [ "$WLAN_IM_SCHLAF" = aus ]; then
  		wlan_oben && ip link set wlan0 down && touch "$merker"
 -- 
-2.56.0
+2.56.1
 

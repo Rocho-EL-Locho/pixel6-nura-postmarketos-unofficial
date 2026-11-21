@@ -1,7 +1,7 @@
 From f958551ca51aedac9d21707cc7608baec84fa71f Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 18 Oct 2026 00:00:00 +0000
-Subject: [PATCH 088/171] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20GP?=
+Subject: [PATCH 088/172] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20GP?=
  =?UTF-8?q?U-Shader-Dom=C3=A4ne=20embedded=5Fg3d=20an=20genpd=20(panfrost?=
  =?UTF-8?q?=20schaltet=20sie=20im=20Leerlauf=20ab,=20Spike=20S.2.1),=20pkg?=
  =?UTF-8?q?rel=2071?=
@@ -136,5 +136,5 @@ index 0fc31cbb2e..1e5278d575 100644
  a8d696afcb204c8459371b861b88d560484996a9db1fd4536c68be18dcc984b93e28044e42eb5679d9b6ad0f7ef8c8c9b52b41a4b5da2db7bda88abf8570072f  0010-clk-gs101-cmu-dpu-pm.patch
  c07f22c68ea08793f175986eba7406b4235aca91f6665afbe8481d74acbbedd411cc7c05bf9fa5c5e6d90acb8e605632465822b10618b424f6944b07eb2e52d8  0011-pci-gs101.patch
 -- 
-2.56.0
+2.56.1
 

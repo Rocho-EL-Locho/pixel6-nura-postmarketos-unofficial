@@ -1,7 +1,7 @@
 From 638a38b931b8082bd03349bd3e1c379a14792788 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sat, 24 Oct 2026 00:00:00 +0000
-Subject: [PATCH 117/171] local: temp/libcamera: r14, Googles Belichtung (gcam
+Subject: [PATCH 117/172] local: temp/libcamera: r14, Googles Belichtung (gcam
  AE) als Algorithmus GcamAe (K.5c)
 
 0016 Statistik: 64x48-AE-Raster je Bayer-Kanal + 256x192-Vorschaubild,
@@ -1283,5 +1283,5 @@ index 6b06e2d58a..a95668d578 100644
  2ee566653b17d565d2c0de67cbe6ebad25df5aac6051cad78e6bae52016fa2ca0247e964d735ac776b3e0bd447ead9c4fcb26cd7629228cdba3ceb91b46f378f  hi846.yaml
  65a7bc404f1d77f0ba49ea503ff0ce692914d20edb852a6e1a55edc1b5a439980dd567c250866ba926631de2ff1a43f0988f2993d4d82d297a41f7bd7c133fc6  imx355.yaml
 -- 
-2.56.0
+2.56.1
 

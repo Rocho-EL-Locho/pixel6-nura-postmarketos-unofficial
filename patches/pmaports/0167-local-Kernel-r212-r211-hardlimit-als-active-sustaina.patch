@@ -1,7 +1,7 @@
 From 3444d835ec5e7f23d3e4d0f0c90a6d2806802980 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Fri, 13 Nov 2026 00:00:00 +0000
-Subject: [PATCH 167/171] =?UTF-8?q?local:=20Kernel=20r212=20(=3D=20r211=20?=
+Subject: [PATCH 167/172] =?UTF-8?q?local:=20Kernel=20r212=20(=3D=20r211=20?=
  =?UTF-8?q?+=20hardlimit=20als=20active,=20sustainable-power=20wie=20Andro?=
  =?UTF-8?q?id=20(Versuch=20PI-Regler))=20=E2=80=93=20erst=20RAM-Test?=
 MIME-Version: 1.0
@@ -244,5 +244,5 @@ index 492c6b7d16..7a2f5835ac 100644
  97070e695c0f567ae8619a2902e62ec3d035e5b8676e5fae26f561f3d822d29cfce1553dea33cafd770e7699af8a86a3f4e63bea30d4ef57519b583b9dc84bf8  bcmdhd-oriole.diff
  "
 -- 
-2.56.0
+2.56.1
 

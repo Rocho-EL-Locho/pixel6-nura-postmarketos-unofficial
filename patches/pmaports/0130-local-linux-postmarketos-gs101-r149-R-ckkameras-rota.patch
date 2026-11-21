@@ -1,7 +1,7 @@
 From 0ff0074f8ff0027aa4e2a87b0f6841ab25ee5b40 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 25 Oct 2026 00:00:00 +0000
-Subject: [PATCH 130/171] =?UTF-8?q?local:=20linux-postmarketos-gs101=20r14?=
+Subject: [PATCH 130/172] =?UTF-8?q?local:=20linux-postmarketos-gs101=20r14?=
  =?UTF-8?q?9,=20R=C3=BCckkameras=20rotation=20270=20(K.6)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89,5 +89,5 @@ index 6c44f5dfc3..e38c8a6567 100644
  97070e695c0f567ae8619a2902e62ec3d035e5b8676e5fae26f561f3d822d29cfce1553dea33cafd770e7699af8a86a3f4e63bea30d4ef57519b583b9dc84bf8  bcmdhd-oriole.diff
  "
 -- 
-2.56.0
+2.56.1
 

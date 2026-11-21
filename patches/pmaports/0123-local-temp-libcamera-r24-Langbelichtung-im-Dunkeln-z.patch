@@ -1,7 +1,7 @@
 From 96432467d3509385773c676db7d14a140b11dc77 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 25 Oct 2026 00:00:00 +0000
-Subject: [PATCH 123/171] local: temp/libcamera r24, Langbelichtung im Dunkeln,
+Subject: [PATCH 123/172] local: temp/libcamera r24, Langbelichtung im Dunkeln,
  zeitliches Entrauschen, MHC-Demosaik (K.5d)
 
 ---
@@ -641,5 +641,5 @@ index 4aa1ce70b8..d25cd864b5 100644
  1b1f6d36311bee38006eaa1e380571fc9fbd5625fd72f63309426d3651483cef52a176d56cdebd2ce46cbb264684ede186740df169027d2bf27d0f3057da2f86  imx371.yaml
  1b1f6d36311bee38006eaa1e380571fc9fbd5625fd72f63309426d3651483cef52a176d56cdebd2ce46cbb264684ede186740df169027d2bf27d0f3057da2f86  imx376.yaml
 -- 
-2.56.0
+2.56.1
 

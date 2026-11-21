@@ -1,7 +1,7 @@
 From 4a83e1157e7ccada2539b204e493e80c28b2d9c5 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 00:00:00 +0000
-Subject: [PATCH 025/171] local: linux-postmarketos-gs101: Messversuch G3DL2
+Subject: [PATCH 025/172] local: linux-postmarketos-gs101: Messversuch G3DL2
  572 MHz + MIF 1716 MHz, pkgrel 10
 
 ---
@@ -66,5 +66,5 @@ index a7ee17c0a1..b326c2e884 100644
 +b04519c1c77dc0c42af3b79ee2e6d16cde236c7c48483313ab88d2921c579a02b0d8560c3e07cf517544491e010bf14f202ded5c65f604b9b8f98dd97e473889  0003-dts-gs101-gpu-acpm-takt.patch
  "
 -- 
-2.56.0
+2.56.1
 

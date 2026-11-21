@@ -1,7 +1,7 @@
 From 35a23e2fd05036823b17cdf22b08fa9d180c3d01 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 18 Oct 2026 00:00:00 +0000
-Subject: [PATCH 094/171] local: firmware-google-oriole-haptics:
+Subject: [PATCH 094/172] local: firmware-google-oriole-haptics:
  CS40L25A-Firmware aus Stock (E.1), pkgrel 1
 
 ---
@@ -66,5 +66,5 @@ index 0000000000..4d1231c8db
 +2074377529050d6b0e3947f79217a59f8e5079f92821da7cc173a9dcf08291065dccce6c5439020cfc18f2d6705a7de1e49a284e997be88ea1fff24456bf40b6  cs40l25a_par.wmfw
 +"
 -- 
-2.56.0
+2.56.1
 

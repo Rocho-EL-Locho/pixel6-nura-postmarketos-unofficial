@@ -1,7 +1,7 @@
 From ed2bde495dc4a8735b56a7cf1840724ce8f9a5d3 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 19 Oct 2026 00:00:00 +0000
-Subject: [PATCH 102/171] local: linux-postmarketos-gs101: Kamera K.1
+Subject: [PATCH 102/172] local: linux-postmarketos-gs101: Kamera K.1
  Frontsensor IMX355 (Patches 0022-0032), pkgrel 110
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1112,5 +1112,5 @@ index 72a3a5b8f2..6481bd875c 100644
  # CONFIG_VIDEO_IMX415 is not set
  # CONFIG_VIDEO_MT9M001 is not set
 -- 
-2.56.0
+2.56.1
 

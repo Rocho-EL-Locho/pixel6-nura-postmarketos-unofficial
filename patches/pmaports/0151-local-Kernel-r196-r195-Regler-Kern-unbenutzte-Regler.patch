@@ -1,7 +1,7 @@
 From f6d1e553256623b3ec871741560eb8cff8562d74 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Thu, 12 Nov 2026 00:00:00 +0000
-Subject: [PATCH 151/171] =?UTF-8?q?local:=20Kernel=20r196=20(=3D=20r195=20?=
+Subject: [PATCH 151/172] =?UTF-8?q?local:=20Kernel=20r196=20(=3D=20r195=20?=
  =?UTF-8?q?+=20Regler-Kern:=20unbenutzte=20Regler=20nach=20deep=20erneut?=
  =?UTF-8?q?=20abschalten)=20=E2=80=93=20nur=20RAM-Test,=20nicht=20flashen?=
 MIME-Version: 1.0
@@ -113,5 +113,5 @@ index 45454c8fb9..f7e85d5569 100644
  97070e695c0f567ae8619a2902e62ec3d035e5b8676e5fae26f561f3d822d29cfce1553dea33cafd770e7699af8a86a3f4e63bea30d4ef57519b583b9dc84bf8  bcmdhd-oriole.diff
  "
 -- 
-2.56.0
+2.56.1
 

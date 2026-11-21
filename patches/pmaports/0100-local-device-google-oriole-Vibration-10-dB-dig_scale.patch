@@ -1,7 +1,7 @@
 From 495f4f17c3f79a2dbf258014c62b5002639e4d07 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 19 Oct 2026 00:00:00 +0000
-Subject: [PATCH 100/171] =?UTF-8?q?local:=20device-google-oriole:=20Vibrat?=
+Subject: [PATCH 100/172] =?UTF-8?q?local:=20device-google-oriole:=20Vibrat?=
  =?UTF-8?q?ion=20=E2=88=9210=20dB=20(dig=5Fscale=2080)=20per=20udev=20(E.1?=
  =?UTF-8?q?),=20pkgrel=2023?=
 MIME-Version: 1.0
@@ -48,5 +48,5 @@ index eea4f7bd1b..8b7db9a6b8 100644
  9e6ff8278180579ebf0ad18b70434d5217b1dab41c7b67be40fcf0da8732619312945d3ed5aab47a91456bbe7f9ccde1cc95f7f8a41712b424e6abaa501a4132  oriole-s2idle.conf
  92ba55bcbc394f5a2de166849a791df26fb02c7f9fee49c7ae44be9e9b1a4155ff892674f71daf24a438e72478cd6725006b405c6861a50d8f24da24e9cc2d23  wlan-schlafmodus
 -- 
-2.56.0
+2.56.1
 

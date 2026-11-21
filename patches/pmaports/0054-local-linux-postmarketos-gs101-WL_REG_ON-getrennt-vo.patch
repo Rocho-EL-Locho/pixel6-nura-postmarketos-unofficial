@@ -1,7 +1,7 @@
 From 95445dc14d856c42896e8ecace6984192d3c6da1 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 054/171] local: linux-postmarketos-gs101: WL_REG_ON getrennt
+Subject: [PATCH 054/172] local: linux-postmarketos-gs101: WL_REG_ON getrennt
  vom Link, bcmdhd ohne BUG_ON-Speicherabzug (C.2), pkgrel 49
 
 ---
@@ -389,5 +389,5 @@ index cc9319a9ec..2b07d4572c 100644
   #if defined(BCMPCIE_OOB_HOST_WAKE)
   	dhd_bus_oob_intr_set(dhdp, TRUE);
 -- 
-2.56.0
+2.56.1
 

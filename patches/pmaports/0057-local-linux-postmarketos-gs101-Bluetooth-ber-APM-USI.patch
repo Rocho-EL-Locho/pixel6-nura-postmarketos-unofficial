@@ -1,7 +1,7 @@
 From 16705e88228d278095a8f76bb57caa9f61c872b2 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 057/171] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20Bl?=
+Subject: [PATCH 057/172] =?UTF-8?q?local:=20linux-postmarketos-gs101:=20Bl?=
  =?UTF-8?q?uetooth=20=C3=BCber=20APM-USI1-UART=20(DT),=20clk-gs101=20APM-M?=
  =?UTF-8?q?ux-Felder=20wie=20CAL=20(C.3),=20pkgrel=2050?=
 MIME-Version: 1.0
@@ -312,5 +312,5 @@ index f91ea227ac..b9a39e95b8 100644
  2990e551ba47690e49d296a2c8c1489836d8ff154829db3385d988ce20e83c0160effcbfd5fdf63618323753d4d501119064e129d924042a7c6547dda9ef50bd  bcmdhd4389-3c27c64d.tar.gz
  5199c9ae7bba425c4e0a0c7de4d81a89eb768d365115ae41b0f746993c5f37806a058305ec184765f1370e12d37465bc07c1387266ef3b933ddcba8c5f9d8c03  bcmdhd-oriole.diff
 -- 
-2.56.0
+2.56.1
 

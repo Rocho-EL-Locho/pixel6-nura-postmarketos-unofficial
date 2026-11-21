@@ -1,7 +1,7 @@
 From ccedab9f9977662150d1dbf7d54f6e5b87c73112 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 20 Oct 2026 00:00:00 +0000
-Subject: [PATCH 112/171] local: temp/gst-plugins-base: 1.28.7-r100, EGLDisplay
+Subject: [PATCH 112/172] local: temp/gst-plugins-base: 1.28.7-r100, EGLDisplay
  fremder wl_display nicht beenden (Patch 0001)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -187,5 +187,5 @@ index 0000000000..d2ef1491ba
 +4e65572f5de070eb66d4df97a49610bcb827c188d81b3414d82529eca1b0af521ffd836ae15b7ae80a7f34aa8f1808f80a070c3cd8c6215a588e5d1e50a03f61  0001-gl-egl-keep-the-EGLDisplay-of-a-foreign-wl_display.patch
 +"
 -- 
-2.56.0
+2.56.1
 

@@ -1,7 +1,7 @@
 From fba63ea3e612ed69d1cd275bc3810ee2ef454014 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 12 Oct 2026 00:00:00 +0000
-Subject: [PATCH 018/171] =?UTF-8?q?local:=20device-google-oriole:=20Suspen?=
+Subject: [PATCH 018/172] =?UTF-8?q?local:=20device-google-oriole:=20Suspen?=
  =?UTF-8?q?d=20abschalten=20(kommt=20auf=20gs101=20nicht=20zur=C3=BCck),?=
  =?UTF-8?q?=20pkgrel=205?=
 MIME-Version: 1.0
@@ -64,5 +64,5 @@ index 0bbb8cfae7..ebb7e967f7 100644
 +e2900aa61b399696e159758ba9aa7d2c483a9c7e282d2f4e4ad14324f75a8e2e8d1a29e4b2dfb9df9696dfdc096dcf6c6e83724db45238e0e09fc58646a53d17  90-google-oriole-kein-suspend.conf
  "
 -- 
-2.56.0
+2.56.1
 

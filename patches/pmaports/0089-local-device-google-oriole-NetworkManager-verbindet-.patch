@@ -1,7 +1,7 @@
 From 6dd88c5cc7a633cde40f69df261b72926ccbfde4 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 18 Oct 2026 00:00:00 +0000
-Subject: [PATCH 089/171] local: device-google-oriole: NetworkManager verbindet
+Subject: [PATCH 089/172] local: device-google-oriole: NetworkManager verbindet
  nach AP-Ausfall unbegrenzt neu (connection.autoconnect-retries=0), pkgrel 20
 
 ---
@@ -42,5 +42,5 @@ index 5b078ac06e..166a0f6efb 100644
 +6cd40a5ddb1c57f611fbd869e56bd6c245bbc29f136bf30c4b613fd2f4f56b1596c68acb98b9657b27e828eb776c366ba505104d0e27941fffeff3b8bd0a1b05  90-oriole-wlan.conf
  "
 -- 
-2.56.0
+2.56.1
 

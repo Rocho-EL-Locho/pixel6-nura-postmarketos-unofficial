@@ -1,7 +1,7 @@
 From f023afa9a20542aea8431322add129cb5c8dbe40 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 25 Oct 2026 00:00:00 +0000
-Subject: [PATCH 133/171] local: libcamera r35 (AF-Suchlauf und Schaerfewert
+Subject: [PATCH 133/172] local: libcamera r35 (AF-Suchlauf und Schaerfewert
  wie Googles gAF) (K.6d)
 
 ---
@@ -683,5 +683,5 @@ index 17a3a29c96..3a458d3f3b 100644
  1b1f6d36311bee38006eaa1e380571fc9fbd5625fd72f63309426d3651483cef52a176d56cdebd2ce46cbb264684ede186740df169027d2bf27d0f3057da2f86  imx371.yaml
  1b1f6d36311bee38006eaa1e380571fc9fbd5625fd72f63309426d3651483cef52a176d56cdebd2ce46cbb264684ede186740df169027d2bf27d0f3057da2f86  imx376.yaml
 -- 
-2.56.0
+2.56.1
 

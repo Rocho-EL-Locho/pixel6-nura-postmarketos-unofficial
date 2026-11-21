@@ -1,7 +1,7 @@
 From 85ce19eb3f27a02bbbd41ec82fb70ec905e8567e Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Fri, 13 Nov 2026 00:00:00 +0000
-Subject: [PATCH 170/171] =?UTF-8?q?local:=20Kernel=20r215=20(=3D=20r214=20?=
+Subject: [PATCH 170/172] =?UTF-8?q?local:=20Kernel=20r215=20(=3D=20r214=20?=
  =?UTF-8?q?+=20CIS=5FCLK1-Behelf=20entfernt,=20Thermal-Zonen=20ISP/TPU)=20?=
  =?UTF-8?q?=E2=80=93=20erst=20RAM-Test?=
 MIME-Version: 1.0
@@ -261,5 +261,5 @@ index 6f3646abaf..9fb6fdf736 100644
  97070e695c0f567ae8619a2902e62ec3d035e5b8676e5fae26f561f3d822d29cfce1553dea33cafd770e7699af8a86a3f4e63bea30d4ef57519b583b9dc84bf8  bcmdhd-oriole.diff
  "
 -- 
-2.56.0
+2.56.1
 

@@ -1,7 +1,7 @@
 From 7eaaeb07f0cd4adc8fefc370b3863eb8ea62cf7c Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 25 Oct 2026 00:00:00 +0000
-Subject: [PATCH 121/171] local: temp/libcamera r21, Entrauschen vor dem
+Subject: [PATCH 121/172] local: temp/libcamera r21, Entrauschen vor dem
  Debayer (K.5d)
 
 ---
@@ -651,5 +651,5 @@ index d7071aef02..aa88e8632a 100644
  1b1f6d36311bee38006eaa1e380571fc9fbd5625fd72f63309426d3651483cef52a176d56cdebd2ce46cbb264684ede186740df169027d2bf27d0f3057da2f86  imx371.yaml
  1b1f6d36311bee38006eaa1e380571fc9fbd5625fd72f63309426d3651483cef52a176d56cdebd2ce46cbb264684ede186740df169027d2bf27d0f3057da2f86  imx376.yaml
 -- 
-2.56.0
+2.56.1
 

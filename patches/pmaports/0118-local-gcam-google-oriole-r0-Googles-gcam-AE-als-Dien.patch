@@ -1,7 +1,7 @@
 From d9baf636f694ce6ae68f64e4dd88db50a70e7dfd Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 25 Oct 2026 00:00:00 +0000
-Subject: [PATCH 118/171] local: gcam-google-oriole r0 (Googles gcam AE als
+Subject: [PATCH 118/172] local: gcam-google-oriole r0 (Googles gcam AE als
  Dienst) + temp/libcamera r15 (GcamAe im imx355.yaml)
 
 gcam-google-oriole: libgcam_ae.so aus der Stock-HAL + gcam-ae-dienst (NDK),
@@ -277,5 +277,5 @@ index a95668d578..bb7e066b18 100644
  1b1f6d36311bee38006eaa1e380571fc9fbd5625fd72f63309426d3651483cef52a176d56cdebd2ce46cbb264684ede186740df169027d2bf27d0f3057da2f86  imx371.yaml
  1b1f6d36311bee38006eaa1e380571fc9fbd5625fd72f63309426d3651483cef52a176d56cdebd2ce46cbb264684ede186740df169027d2bf27d0f3057da2f86  imx376.yaml
 -- 
-2.56.0
+2.56.1
 

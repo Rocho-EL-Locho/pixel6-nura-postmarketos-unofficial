@@ -1,7 +1,7 @@
 From dc4910431db15e75312c2b5409846c0544851a80 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 051/171] local: firmware-google-oriole-wlan:
+Subject: [PATCH 051/172] local: firmware-google-oriole-wlan:
  BCM4389-Firmware/NVRAM/CLM aus Stock (privat, C.2)
 
 ---
@@ -51,5 +51,5 @@ index 0000000000..591d586fe9
 +d9621ffc0d707d63afaaf90982978c98d4b1eac192d1fd18e840f7c4fd66d58f8e8a3decbface4f9cd9d7518fd1ad2f9e06c65b4e543d8be14c5a8b2bea41978  bcmdhd_clm.blob_ROW
 +"
 -- 
-2.56.0
+2.56.1
 

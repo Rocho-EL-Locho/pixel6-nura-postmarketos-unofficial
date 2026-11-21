@@ -1,7 +1,7 @@
 From cb4f122b0ae19bb92e7d1f75e1a65a18f4d16c64 Mon Sep 17 00:00:00 2001
 From: Lukas Timmermann <foss@timmermann.space>
 Date: Sun, 11 Oct 2026 00:00:00 +0000
-Subject: [PATCH 007/171] linux-postmarketos-gs101: fix uefi booting
+Subject: [PATCH 007/172] linux-postmarketos-gs101: fix uefi booting
 
 Change the build target to rely on make for installation and add a
 compressed efi image. To mount the root filesystem,
@@ -97,5 +97,5 @@ index 4a1ee486d4..8a0baf9247 100644
  # CONFIG_NLS_ISO8859_2 is not set
  # CONFIG_NLS_ISO8859_3 is not set
 -- 
-2.56.0
+2.56.1
 

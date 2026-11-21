@@ -12,7 +12,7 @@ import sys
 # nach dem Aus (PLL auf Umgehung). eh (S.2.3): ohne Treiber, bleibt aus – an
 # gelassen hält sie den Datenbus von CORE wach, die MIF-Abschaltung der
 # ACPM-Firmware bricht dann ab.
-DOMAENEN = ["eh", "dpu", "disp", "g2d", "mfc", "csis", "pdp", "dns", "g3aa", "ipp",
+DOMAENEN = ["eh", "hsi0", "dpu", "disp", "g2d", "mfc", "csis", "pdp", "dns", "g3aa", "ipp",
             "itp", "mcsc", "gdc", "tnr", "bo", "tpu", "g3d", "embedded_g3d"]
 PMU = 0x17460000
 ZAHL = re.compile(r'^[0-9a-fA-Fx<>()|&~ ]+$')
@@ -84,8 +84,12 @@ def main():
         if len(k) != 1 or aus[k[0]][5] != 0 or aus[k[0] + 1][0] != "PMUCAL_WAIT" or aus[k[0] + 1][3] != cfg + 4:
             raise SystemExit(f"{d}_off weicht ab")
         vor, nach = aus[:k[0]], aus[k[0] + 2:]
-        if any(e[0] != "PMUCAL_COND_WRITE" for e in vor):
-            raise SystemExit(f"{d}_off: unbekannter Schritt vor dem Aus")
+        # hsi0_off: unbedingtes Schreiben vor dem Aus (PLL_USB auf Umgehung)
+        for e in vor:
+            if e[0] == "PMUCAL_WRITE" and e[2] != PMU and not e[6] and not e[7]:
+                continue
+            if e[0] != "PMUCAL_COND_WRITE":
+                raise SystemExit(f"{d}_off: unbekannter Schritt vor dem Aus")
 
         def schritte(liste, wo):
             erg = []
@@ -123,6 +127,9 @@ def main():
         if vor:
             w(f"static const struct gs101_pd_cal_op gs101_cal_{d}_pre_off[] = {{")
             for typ, name, base, off, mask, value, cbase, coff, cmask, cvalue in vor:
+                if typ == "PMUCAL_WRITE":
+                    w(f"\t{{ GS101_CAL_WRITE, 0x{base + off:08x}, 0x{mask:08x}, 0x{value:08x}, 0, 0, 0 }}, /* {name} */")
+                    continue
                 w(f"\t{{ GS101_CAL_COND_WRITE, 0x{base + off:08x}, 0x{mask:08x}, 0x{value:08x}, 0x{cbase + coff:08x}, 0x{cmask:08x}, 0x{cvalue:08x} }}, /* {name} */")
             w("};")
             w("")

@@ -338,3 +338,24 @@ Jeder Schritt wird zuerst im RAM gebootet; der geflashte Kernel (r224) bleibt de
 - [V] Der Probe-SMC und das spätere An/Aus sind für HSI0 in der Firmware implementiert (bei Android ja; der Port prüft es über `-ENOENT`).
 - Am Gerät zu lesen: tatsächliche Spannungen L7M–L10M; ob `HSI0_STATUS` beim Kernel-Start 1 ist; ob nach dem Abziehen ein Disconnect-Ereignis kommt (Schritt 0).
 - Nicht untersucht: warum das Abhängen von `exynos-dwc3` (Unbind) hängt; USB-Host-Betrieb (Rolle Host) mit der neuen Kette – die Referenz aus Schritt 5 hält den Kern auch dort wach, der `power_down_ok`-Nachbau aus Schritt 7 deckt den Schlaf ab.
+
+## 7. Umsetzung und Abweichungen (Ledger, Stand 2026-11-23, Kernel r246)
+
+Alle Schritte 1–8 sind umgesetzt und geflasht (Verlauf `logbuch.md` 2026-11-21 bis 2026-11-23). Was vom Plan oder von Android abweicht:
+
+| Punkt | Android | Port (r246) | Grund |
+|---|---|---|---|
+| USB-PHY: Link-Reset | erster Schritt jeder UTMI-Init (`phy_exynos_usb_v3p1_link_sw_reset`) | übernommen (Patch 0125) | fehlte in Mainline; ohne ihn verriegelte die PLL der USB3-PMA beim ersten Init nicht, sobald CMU_HSI0 an der Domäne hing. Im Plan nicht vorgesehen. |
+| PLL_USB | nie per Software geschaltet; `hsi0_off` stellt nur den Mux auf den Oszillator, `hsi0_save` stellt sie nach dem An mit Lock-Warten her | `fout_usb_pll` ohne enable/disable/set_rate (0132); exynos-pd schreibt `PLL_CON3` immer eingeschaltet zurück (0131); PLL-Register nicht im Runtime-Sichern der CMU | Mit automatischer Taktsteuerung hält die CMU die unbenutzte PLL selbst an, das Lock-Bit fällt, und Mainlines `clk_enable` wartete vergeblich. Der Plan hatte nur die Reihenfolge des Rückschreibens als Risiko gesehen. |
+| Nachlauf beim Abziehen | sofort (`pm_runtime_put_sync_suspend`) | ~5 s (Mainline-Autosuspend des dwc3-Kerns) | `put_sync_suspend` scheitert, solange das Disconnect-Ereignis noch nicht verarbeitet ist. Bewusst. |
+| Reines Ladegerät | Datenstrecke bleibt aus (BC1.2-Erkennung in `bc_max77759.c`), HSI0 aus | Rolle „Gerät“ hält den Kern wach, HSI0 bleibt an | dem Port fehlt die BC1.2-Erkennung. Offen (eigene Aufgabe). |
+| Gerätemodus mit Datenverbindung im Systemschlaf | Android schläft nicht (Wakelock „dwc3-otg“) | Handy schläft, HSI0 bleibt über den Schlaf an (`power_down_ok`-Nachbau im Domänentreiber über `pm_suspend_target_state`) | Schlafen am Rechner ist für die Messläufe nötig. Stufe 2 (HSI0 mit Kabel im Schlaf aus bzw. Weckquelle halten) ist eine offene Entscheidung des Nutzers. |
+| Kriterium „Aus überspringen“ | `!dwc3_otg_is_connect()` (nur Host-Zweig) | jeder Aus-Aufruf während eines Systemschlafs | einfacher und ohne Abhängigkeit zwischen den Treibern; zur Laufzeit ruft genpd das Aus ohnehin nur, wenn alle Verbraucher ruhen. |
+| Regler-Gerät | `sub_pd_hsi0` (`exynos-pd-hsi0`) mit `power-domains = <&pd_hsi0>` | `google,gs101-pd-hsi0-supplies` ohne `power-domains`; Anmeldung unter einer Sperre gegen An/Aus | ohne genpd-Anbindung keine zusätzliche Abhängigkeit; die Stimmen hängen am Zustand der Domäne beim Anmelden. |
+| Glue/Kern-Freigabe | `pm_runtime_allow` im Glue | Glue zuerst gesperrt (`forbid`), Freigabe von Glue und Kern gemeinsam, wenn der Kern beim Anlegen gebunden ist; Schalter `dwc3_exynos.gs101_rpm` | r239 (Glue frei, Kern gesperrt) hatte nach dem Flashen einmal kein USB im Kaltstart; nicht nachstellbar, mit „beide frei“ 19 von 19 Kaltstarts in Ordnung. |
+| INT-PM-QoS ≥ 200 MHz bei aktiver Rolle (`usb-pm-qos-int`), idle-ip | vorhanden | nicht umgesetzt | offen, kein Fehlerbild bekannt. |
+| S2MPU-Haken | wirkungslos auf gs101 | entfällt | wie im Plan (1.5). |
+
+Gemessen (r245, am Kabel, Lader aus, je 10 min): deep 70 → 53 mA, s2idle 177 → 135 mA mit abgeschalteter Domäne.
+
+Offen: echter Kabeltest durch den Nutzer, Ladegerät ohne Daten, Nachtlauf ohne Kabel, BC1.2, Kandidat C1 der Bestandsaufnahme (AoC-Absturz nach MIF-Aus) mit HSI0 aus erneut prüfen – deep mit HSI0 aus und laufendem AoC lief in den Tests ohne Absturz.

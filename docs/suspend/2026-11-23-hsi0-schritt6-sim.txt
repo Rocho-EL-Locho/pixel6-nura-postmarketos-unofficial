@@ -1,0 +1,12 @@
+19:24:59 SIM Runde 1 vorher: udc=configured rpm=aaaa hsi0=on # hsi0: Aus im Systemschlaf 4× übersprungen # hsi0: 0× zurückgeschrieben 
+19:25:14 SIM Runde 1 ab: udc=not attached rpm=ssss hsi0=off-0 # hsi0: Aus im Systemschlaf 4× übersprungen # hsi0: 0× zurückgeschrieben 
+19:26:27 SIM Runde 1 an (ok=0 nach 30s): udc=not attached rpm=ssss hsi0=off-0 # hsi0: Aus im Systemschlaf 4× übersprungen # hsi0: 1× zurückgeschrieben  fehler=0
+19:26:47 SIM Notschalter: udc=not attached rpm=sasa hsi0=on # hsi0: Aus im Systemschlaf 4× übersprungen # hsi0: 2× zurückgeschrieben 
+19:26:47 SIM kein USB -> Neustart
+pixel6 kernel: Could not lock PLL fout_usb_pll
+pixel6 kernel: Could not lock PLL fout_usb_pll
+pixel6 kernel: Could not lock PLL fout_usb_pll
+pixel6 kernel: Could not lock PLL fout_usb_pll
+pixel6 kernel: udc 11110000.usb: failed to start g1: -110
+pixel6 kernel: configfs-gadget.g1 gadget.0: probe with driver configfs-gadget.g1 failed with error -110
+pixel6 kernel: Could not lock PLL fout_usb_pll

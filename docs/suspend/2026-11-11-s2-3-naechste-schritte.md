@@ -1,15 +1,16 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
-## Stand 2026-11-23 18:55 (Laptop `x1`) – gilt vor der Übergabe darunter
+## Stand 2026-11-23 19:30 (Laptop `x1`) – gilt vor der Übergabe darunter
 
 - **Kernel r240 geflasht** (18:54, `stock/haupt-r240/`, Paket r240) = HSI0 Schritte 1–5: `pd_hsi0` (noch immer an), `cmu_hsi0` mit Runtime-PM in der Domäne, Androids Link-Reset vor der USB-PHY-Init (r237), PHY merkt die Orientierung (r238), dwc3-Glue mit Runtime-PM und „Rolle hält den Kern wach“ (r239), Glue und Kern in der Vorgabe **gesperrt wach** (r240) – das Verhalten im Alltag ist damit wie r238. Rückweg `stock/haupt-r238/` + Paket r238 (in `~/kt/`).
 - **Geprüft mit dem Nutzer (r239, Kern zur Laufzeit auf `auto`):** Kabel ab → Kern, Glue, PHY, CMU_HSI0 ruhen nach 5–7 s; Kabel an → USB in 3 s; beide Orientierungen; Kabel im Schlaf gezogen und danach gesteckt (`docs/suspend/2026-11-23-hsi0-schritt5-kabeltest.txt`).
-- **Offener Befund:** r239 (Glue nicht gesperrt) kam nach dem Flashen beim **Kaltstart ohne USB** hoch, aus dem RAM lief er. Mechanismus ungeklärt (der Kern ist auch im Kaltstart sofort gebunden). Solange das offen ist, `dwc3_exynos.gs101_rpm=1` nicht zur Vorgabe machen.
-- **Rechner:** Baurechner vom Laptop über `ssh -i ~/.ssh/baurechner user@192.0.2.1`. `linux-k4` `haupt-r193` `d5417fdb6`, pmaports `local/e2-aoc` `25dd3f8e82` = r240, Patches bis `0184` exportiert. Nächste freie Paketnummer: r241.
+- **Kaltstart-Befund nachuntersucht:** r240 mit `gs101_rpm=1` (Glue und Kern frei) 10 von 10 Kaltstarts mit USB; der Ausfall von r239 (Glue frei, Kern gesperrt) ist nicht nachstellbar. Werkzeug dafür: `scripts/kaltstart-rettung.sh` (schreibt bei fehlendem USB das alte `vendor_boot` selbst zurück).
+- **Kernel r241 (nur RAM, nicht flashen)** = Schritte 6/7: Domäne schaltet wirklich, bleibt im Systemschlaf mit gestecktem Kabel an. Schlaf mit Kabel bestanden; **echtes Aus/An scheitert: nach dem Einschalten `Could not lock PLL fout_usb_pll`, USB tot bis zum Neustart** (`docs/suspend/2026-11-23-hsi0-schritt6-sim.txt`).
+- **Rechner:** Baurechner vom Laptop über `ssh -i ~/.ssh/baurechner user@192.0.2.1`. `linux-k4` `haupt-r193` und pmaports `local/e2-aoc` = **r241 (nur RAM)**, geflasht ist r240; Patches bis `0185` exportiert. Nächste freie Paketnummer: r242.
 - **Weiter so:**
-  1. Kaltstart-Befund klären (siehe Logbuch 18:47–18:55): Runtime-Zustände von Kern/Glue/PHY/CMU beim Start mitschreiben, Androids Probe-Reihenfolge in `dwc3-exynos.c` danebenlegen; den Kaltstart mit `gs101_rpm=1` nur wiederholen, wenn der Nutzer am Handy ist (Rückweg Power + Leiser → Fastboot).
-  2. `scripts/kabel-rpm.sh` so anpassen, dass es Kern **und** Glue auf `auto` stellt; Kabeltest damit wiederholen (erwartet weiter `rpm=ssss`).
-  3. HSI0 Schritt 6 (Domäne wirklich schalten: `hsi0_immer_an=0`), danach 7–9 nach `2026-11-21-hsi0-portierungsplan.md`; bei jedem Schritt zuerst Androids Gegenstück lesen, nach jedem Flashen den Kaltstart mit dem Nutzer prüfen.
+  1. **PLL_USB nach dem Einschalten von HSI0** (Einzelheiten Logbuch 19:20–19:30): Register nach dem An lesen, dann Androids Reihenfolge herstellen (PLL an → Lock abwarten → Mux), PLL-Register aus dem Runtime-Sichern der CMU nehmen. Test ohne Nutzer mit `scripts/kabel-sim.sh <Runden>` auf einem RAM-gestarteten Kernel (Marke `oriole-testboot` setzen; nach einem Fehlschlag startet das Skript neu → Paket r240 zurückspielen).
+  2. Danach r24x mit dem Nutzer: Kabeltest `scripts/kabel-rpm.sh` (erwartet `rpm=ssss` und `hsi0 off-0` nach dem Ziehen), Kaltstart nach dem Flashen prüfen, Strom ohne Kabel gegen r240 messen.
+  3. Schritt 8 (Regler L7M–L10M wirklich schalten, über ein eigenes Gerät wie Androids `exynos-pd-hsi0`), Schritt 9 (Notschalter in `CLAUDE.md`, Ledger).
   4. Übrige Posten der Bestandsaufnahme (USF-Registry Rang 2, PCIe 8 – dazu die alte `pci_pm_suspend`-Warnung und das gelegentliche `dhdpcie_pci_suspend returns -1` –, CPD/SICD 9, DVFS 10).
   5. Offen beim Nutzer wie unten (Ton seit r217, glmark2, Power-Taste aus deep, Nachtlauf, deep als Vorgabe, HSI0 bei gestecktem Kabel im Schlaf).
 

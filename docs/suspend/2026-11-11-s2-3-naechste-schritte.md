@@ -1,6 +1,29 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
-## Stand 2026-11-21 20:15 (aktuell)
+## Übergabe 2026-11-23 16:15 (Baurechner → zuhause) – aktueller Stand
+
+### Handy
+- **Geflasht Kernel r226**, Kernelpaket r226, Gerätepaket r29, normal gestartet; `oriole-audio` und `oriole-aoc-registry` aktiv, WLAN verbunden. Schalter `gs101_deep` aus, kein Drop-in, keine Marke `/var/lib/oriole-testboot`.
+- Tiefschlaf (von Hand eingeschaltet) schaltet MIF ab, auch mit AoC: **64 mA** (Stunden-Messung r224, AoC, WLAN, Kabel). Vorgabe im Alltag ist weiter s2idle.
+- In `~/kt/` auf dem Handy: `linux-postmarketos-gs101-7.3-r226.apk`, `…-r229.apk`, `device-google-oriole-6-r29.apk`, Skripte (`deep-ohne-aoc.sh`, `abnahme.sh`, `aufwach-loop.sh`, `fship.py`, `bldr-log.py`, `acpm-flexpmu.py`, `aoc-debug.py`), Messskripte in `/var/tmp/` (`s2-mess.sh`, `deep-eh-mess.sh`, `lader.py`).
+
+### Rechner (Baurechner `baurechner`)
+- Hauptrepo `main` gepusht. pmaports `local/e2-aoc` `d077477c30` = **Kernel r229 (ungetestet!) + Gerät r29**, sauber, Patches exportiert (`patches/pmaports/`). Kernel-Worktree `linux-k4` Zweig `haupt-r193` `e6803c087`, sauber.
+- Abbilder: `stock/haupt-r226/` (geflasht), `stock/haupt-r229/` (ungetestet, aus dem Paket r229). Von zuhause holen: `scp user@192.0.2.1:Projekte/Pixel6/stock/haupt-r229/*.img …`.
+- Pakete: `~/.local/var/pmbootstrap/packages/edge/aarch64/` (Kernel r226, r229; Gerät r29).
+
+### Wo es weitergeht
+1. **r229 aus dem RAM testen** (HSI0 Schritte 2/3: `cmu_hsi0` mit Runtime-PM in `pd_hsi0`; die `*-supply` an `pd_hsi0` sind wieder entfernt). Ablauf mit Selbstrettung:
+   `sudo apk add --no-network --allow-untrusted ~/kt/linux-postmarketos-gs101-7.3-r229.apk` → `sudo touch /var/lib/oriole-testboot; sync` → Bootloader → `fastboot stage vendor_boot.img && fastboot boot boot.img` (aus `stock/haupt-r229/`). Kommt binnen 150 s kein USB zustande, startet das Handy hart neu in den geflashten r226 – **dann sofort das Paket r226 zurückspielen und noch einmal neu starten** (sonst passen die Module nicht: Bildschirm dunkel, `greetd`-Schleife).
+   Abnahme: `pm_genpd_summary` (`hsi0 on`), `11000000.clock-controller` Runtime-Status, `abnahme.sh 1`, `deep-ohne-aoc.sh` (`sleep_mif=1`), `aufwach-loop.sh 2`.
+2. Danach HSI0 Schritte 4–9 nach `docs/suspend/2026-11-21-hsi0-portierungsplan.md` (PHY, Glue mit Runtime-PM, wirklich schalten, Regler über ein eigenes Gerät wie Androids `exynos-pd-hsi0` – **nicht** als `*-supply` an `pd_hsi0`). Kabel ab/an lässt sich über `/sys/class/usb_role/*/role` nachstellen (Skript mit Selbstrückstellung).
+3. Übrige Posten der Bestandsaufnahme `docs/suspend/2026-11-21-android-kernel-bestandsaufnahme.md`: echte USF-Registry laden (Rang 2), PCIe (8), CPD/SICD im Leerlauf (9), DVFS (10).
+4. Offen beim Nutzer: Höreindruck Ton seit r217, glmark2, Wecken per Power-Taste aus deep, Nachtlauf, Entscheidung „deep als Vorgabe“, Entscheidung HSI0 bei gestecktem Kabel im Schlaf (Plan Schritt 7).
+
+### Was seit der letzten Übergabe (2026-11-14) erledigt ist
+r217 TDM-Pfad nur bei Wiedergabe · r218 Absturzbericht lesbar · r219 Domäne EH aus (Ursache des deep-Resets) · r220 Sensor-Versorgung wie Android · r221/r222 Googles AoC-Kanal-/Zeichen-/Steuertreiber (Schlafmeldung an USF) · Gerät r26 USF-Registry-Marke · r223 PMIC-Schlafsteuerung · r224 `lpm_init` · r225 PDN-Pins, Früh-Aufwach-Erkennung · r226 Domäne HSI0 angelegt (immer an) · Gerät r27–r29 Hardware-Watchdog und Selbstrettung für RAM-Tests. Einzelheiten: `logbuch.md` ab 2026-11-21, REA-Bericht Nachtrag 6–11.
+
+## Stand 2026-11-21 20:15
 - **MIF schaltet im deep auch mit laufendem AoC ab (r222 + Gerät r26): 72 mA.** Kette: EH aus (r219), USF-Registry-Marke (Dienst `oriole-aoc-registry`), Androids Kanaltreiber mit Schlafmeldung an USF (r221). Weiter nach `docs/suspend/2026-11-21-android-kernel-bestandsaufnahme.md` (Reihenfolge dort): echte USF-Registry, PMIC-Schlafsteuerung, HSI0-Domäne, `lpm_init` dauerhaft, PDN-Pins, Früh-Aufwach-Erkennung. Die Punkte unter „14:30“ sind damit überholt.
 
 ## Stand 2026-11-21 14:30

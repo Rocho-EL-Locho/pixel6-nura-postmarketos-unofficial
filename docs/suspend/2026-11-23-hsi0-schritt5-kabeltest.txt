@@ -1,0 +1,26 @@
+== start 18:25:33 #240-postmarketOS
+18:25:33 udc=configured ori=reverse rolle=device rpm=aaaa vbus=1 schlaf=3
+18:26:33 SKRIPT power/control=auto
+18:26:33 SKRIPT Runde 1: Licht an = Kabel ziehen
+18:26:42 udc=not attached ori=unknown rolle=device rpm=aaaa vbus=0 schlaf=3
+18:26:49 udc=not attached ori=unknown rolle=device rpm=ssss vbus=0 schlaf=3
+18:26:55 SKRIPT Runde 1: 12 s nach dem Ziehen (erwartet rpm=ssss)
+18:26:55 SKRIPT Runde 1: Licht an = Kabel stecken
+18:26:58 udc=configured ori=reverse rolle=device rpm=aaaa vbus=1 schlaf=3
+18:26:58 SKRIPT Runde 1: USB eingerichtet
+18:27:06 SKRIPT Runde 2 (gedreht): Licht an = Kabel ziehen
+18:27:10 udc=not attached ori=unknown rolle=device rpm=aaaa vbus=0 schlaf=3
+18:27:15 udc=not attached ori=unknown rolle=device rpm=ssss vbus=0 schlaf=3
+18:27:22 SKRIPT Runde 2 (gedreht): 12 s nach dem Ziehen (erwartet rpm=ssss)
+18:27:22 SKRIPT Runde 2 (gedreht): Licht an = Kabel stecken
+18:27:25 udc=configured ori=normal rolle=device rpm=aaaa vbus=1 schlaf=3
+18:27:25 SKRIPT Runde 2 (gedreht): USB eingerichtet
+18:27:33 SKRIPT Runde 3: 3x Blinken, dann Schlaf 45 s – Kabel im Schlaf ziehen
+18:27:52 udc=not attached ori=unknown rolle=device rpm=aaaa vbus=0 schlaf=4
+18:27:57 SKRIPT Runde 3: wach, udc=not attached
+18:27:57 SKRIPT Runde 3: Licht an = Kabel stecken
+18:28:00 udc=not attached ori=unknown rolle=device rpm=ssss vbus=0 schlaf=4
+18:28:01 udc=default ori=reverse rolle=device rpm=aaaa vbus=1 schlaf=4
+18:28:02 udc=configured ori=reverse rolle=device rpm=aaaa vbus=1 schlaf=4
+18:28:02 SKRIPT Runde 3: USB eingerichtet
+18:28:02 SKRIPT fertig; power/control=on

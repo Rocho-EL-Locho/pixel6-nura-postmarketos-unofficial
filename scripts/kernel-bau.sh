@@ -16,6 +16,8 @@ git add -A device/testing/linux-postmarketos-gs101
 git -c user.email=user@example.org commit -qm "local: Kernel r$R ($M) – erst RAM-Test
 
 $T"
+# Verlauf leeren: sonst trifft die Warteschleife eine alte BAU-ENDE-Zeile desselben pkgrel (2026-11-23, r234)
+tmux send-keys -t pixel6-build:0.0 "clear" Enter; sleep 1; tmux clear-history -t pixel6-build:0.0
 tmux send-keys -t pixel6-build:0.0 "clear; cd ~/Projekte/Pixel6/pmaports && pmbootstrap build --lax --force linux-postmarketos-gs101; echo BAU-ENDE-r$R \$?" Enter
 until tmux capture-pane -p -t pixel6-build:0.0 -S -60 | grep -q "BAU-ENDE-r$R [0-9]"; do sleep 10; done
 tmux capture-pane -p -t pixel6-build:0.0 -S -60 | grep -E "BAU-ENDE|rror" | tail -5

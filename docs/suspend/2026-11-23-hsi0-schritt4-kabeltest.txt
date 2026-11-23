@@ -1,0 +1,24 @@
+== start 17:33:34 #239-postmarketOS
+17:33:34 udc=configured ori=reverse rolle=device phy=active vbus=1 schlaf=0
+17:39:12 udc=not attached ori=unknown rolle=device phy=active vbus=0 schlaf=0
+17:39:26 udc=not attached ori=normal rolle=device phy=active vbus=1 schlaf=0
+17:39:27 udc=configured ori=normal rolle=device phy=active vbus=1 schlaf=0
+17:39:39 udc=not attached ori=unknown rolle=device phy=active vbus=0 schlaf=0
+17:39:48 udc=not attached ori=reverse rolle=device phy=active vbus=1 schlaf=0
+17:39:49 udc=configured ori=reverse rolle=device phy=active vbus=1 schlaf=0
+17:41:26 SKRIPT Runde A: Licht an = Kabel ziehen
+17:42:00 udc=configured ori=unknown rolle=device phy=active vbus=0 schlaf=0
+17:42:03 udc=not attached ori=unknown rolle=device phy=active vbus=0 schlaf=1
+17:42:05 udc=configured ori=reverse rolle=device phy=active vbus=1 schlaf=1
+17:42:36 udc=default ori=reverse rolle=device phy=active vbus=1 schlaf=2
+17:42:37 udc=configured ori=reverse rolle=device phy=active vbus=1 schlaf=2
+17:42:43 SKRIPT Schlaf vorbei, ok=+1
+17:42:43 SKRIPT A: Licht an = Kabel stecken
+17:42:43 SKRIPT A: USB eingerichtet
+17:42:58 SKRIPT Runde B: 3x Blinken, dann Schlaf mit Kabel – im Schlaf ziehen
+17:43:49 udc=default ori=reverse rolle=device phy=active vbus=1 schlaf=3
+17:43:50 udc=configured ori=reverse rolle=device phy=active vbus=1 schlaf=3
+17:43:56 SKRIPT Schlaf vorbei, ok=+1
+17:43:56 SKRIPT B: wach, udc=configured – Licht an = Kabel stecken (falls gezogen)
+17:44:01 SKRIPT B: USB eingerichtet
+17:44:01 SKRIPT fertig

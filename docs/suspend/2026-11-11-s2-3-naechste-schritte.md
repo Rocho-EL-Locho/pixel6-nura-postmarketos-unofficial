@@ -1,13 +1,12 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
-## Stand 2026-11-23 17:35 (Laptop `x1`) – gilt vor der Übergabe darunter
+## Stand 2026-11-23 18:20 (Laptop `x1`) – gilt vor der Übergabe darunter
 
-- **Kernel r237 geflasht** (17:21, `stock/haupt-r237/`, Paket r237): = r229 (HSI0 Schritte 2/3: `cmu_hsi0` mit Runtime-PM in `pd_hsi0`, `sysreg_hsi0` ohne `clocks`) + Androids Link-Reset als erster Schritt der USB-PHY-Init. Abnahme im RAM und nach dem Flashen bestanden. Rückweg `stock/haupt-r226/` + Paket r226.
-- **Was heute dazwischen lag:** r229 zeigte beim ersten Start `timed out waiting for PLL lock` am USB3-PHY. Fünf eigene Ansätze (r230–r236, nur RAM) halfen nicht; der Vergleich mit Androids PHY-Treiber fand den fehlenden Link-Reset sofort. Einzelheiten: `logbuch.md` 2026-11-23 16:25–17:25.
-- **Rechner:** vom Laptop `x1` ist der Baurechner über `ssh -i ~/.ssh/baurechner user@192.0.2.1` erreichbar (Schlüssel). `linux-k4` `haupt-r193` `d46872045` und pmaports `local/e2-aoc` `3deeef789b` = **r238** (Schritt 4, im RAM abgenommen, **nicht geflasht**), Patches exportiert (`0182`). Nächste freie Paketnummer: r239.
+- **Kernel r238 geflasht** (18:17, `stock/haupt-r238/`, Paket r238) = HSI0 Schritte 1–4: `pd_hsi0` (noch immer an), `cmu_hsi0` mit Runtime-PM in der Domäne, `sysreg_hsi0` ohne `clocks`, Androids Link-Reset vor der USB-PHY-Init (r237), PHY merkt die Orientierung und ist Verbraucher der Domäne (r238). Abnahme im RAM und Kabeltest mit dem Nutzer bestanden (`docs/suspend/2026-11-23-hsi0-schritt4-kabeltest.txt`). Rückweg `stock/haupt-r237/` + Paket r237 (in `~/kt/`).
+- **Rechner:** vom Laptop `x1` ist der Baurechner über `ssh -i ~/.ssh/baurechner user@192.0.2.1` erreichbar (Schlüssel). `linux-k4` `haupt-r193` `d46872045`, pmaports `local/e2-aoc` `3deeef789b` = r238, Patches bis `0182` exportiert. Nächste freie Paketnummer: r239.
 - **Weiter so:**
-  1. **r238 fertig abnehmen und flashen** (HSI0 Schritt 4: PHY merkt die Orientierung, Verbraucher von `pd_hsi0`): Paket r238 liegt in `~/kt/`, Abbilder `stock/haupt-r238/`. RAM-Start mit Marke wie gehabt; offen ist nur der **Kabeltest durch den Nutzer**: Kabel ziehen, 10 s warten, stecken → USB-Netz kommt; dasselbe mit gedrehtem Stecker; einmal Kabel im Schlaf ziehen und nach dem Aufwachen stecken. Alles andere (USB, Kameras, deep, s2idle) ist bestanden.
-  2. Schritte 5–9 nach `2026-11-21-hsi0-portierungsplan.md`; bei jedem Schritt zuerst Androids Gegenstück lesen.
+  1. HSI0 Schritt 5 nach `2026-11-21-hsi0-portierungsplan.md`: Glue `dwc3-exynos.c` mit Runtime-PM (doppelte `susp_clk`-Freigabe weg), Kern per Schalter `dwc3_exynos.gs101_rpm` freigeben, „Rolle hält wach“ im Rollenschalter, `power-domains` am Glue. Vorher Androids `dwc3-exynos.c`/`dwc3-exynos-otg.c` danebenlegen. Abnahme braucht wieder den Kabeltest (`scripts/kabel-log.sh`, `scripts/kabel-schlaf.sh`); dabei auch „Kabel im Schlaf ziehen“ nachholen.
+  2. Schritte 6–9 (Domäne wirklich schalten, Systemschlaf, Regler, Abschluss).
   3. Übrige Posten der Bestandsaufnahme (USF-Registry Rang 2, PCIe 8 – dazu gehört die alte `pci_pm_suspend`-Warnung beim Einschlafen –, CPD/SICD 9, DVFS 10).
   4. Offen beim Nutzer wie unten (Ton seit r217, glmark2, Power-Taste aus deep, Nachtlauf, deep als Vorgabe, HSI0 bei gestecktem Kabel im Schlaf).
 

@@ -1,0 +1,15 @@
+=== 2026-11-23 20:35:07 #246-postmarketOS je 1200 s, Akku 99 %
+CHG_CNFG_00 = 0x00 (Modus aus)
+20:40:02 HSI0 an (genpd vorher: on): 275 s, 7 mAh, 91 mA, Schlaf +1, sleep_mif=0 -> sleep_mif=1, WLAN wlan0:connected
+21:00:37 HSI0 aus (genpd vorher: off-0): 1210 s, 47 mAh, 139 mA, Schlaf +1, sleep_mif=1 -> sleep_mif=1, WLAN wlan0:connected
+21:21:08 HSI0 an (genpd vorher: on): 1210 s, 25 mAh, 74 mA, Schlaf +1, sleep_mif=1 -> sleep_mif=2, WLAN wlan0:connected
+CHG_CNFG_00 = 0x05 (Modus Lader+Buck)
+=== fertig 21:21:18, Akku 97 %
+=== 2026-11-23 21:22:46 #246-postmarketOS je 600 s: deep-an deep-aus s2idle-an s2idle-aus, Akku 97 %
+CHG_CNFG_00 = 0x00 (Modus aus)
+21:33:16 deep-an (genpd vorher: on, geschlafen als (deep), MIF-Aus +1): 610 s, 12 mAh, 70 mA, gültig: ja
+21:43:51 deep-aus (genpd vorher: off-0, geschlafen als (deep), MIF-Aus +1): 610 s, 9 mAh, 53 mA, gültig: ja
+21:54:20 s2idle-an (genpd vorher: on, geschlafen als (s2idle), MIF-Aus +0): 610 s, 30 mAh, 177 mA, gültig: ja
+22:04:55 s2idle-aus (genpd vorher: off-0, geschlafen als (s2idle), MIF-Aus +0): 610 s, 23 mAh, 135 mA, gültig: ja
+CHG_CNFG_00 = 0x05 (Modus Lader+Buck)
+=== fertig 22:05:14, Akku 94 %

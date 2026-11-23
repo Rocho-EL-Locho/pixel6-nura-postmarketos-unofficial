@@ -1,18 +1,18 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
-## Stand 2026-11-23 20:35 (Laptop `x1`) – gilt vor der Übergabe darunter
+## Stand 2026-11-23 22:25 (Laptop `x1`) – gilt vor der Übergabe darunter
 
-- **Kernel r245 geflasht** (20:24, `stock/haupt-r245/`, Paket r245) = HSI0 Schritte 1–7: Die Energiedomäne HSI0 (USB) wird jetzt wie bei Android verwaltet. Ohne Datenrolle am Typ-C-Port ruhen dwc3-Kern, Glue, PHY und CMU_HSI0 nach ~5 s und die Domäne geht aus; beim Stecken ist USB nach 2–3 s da; im Systemschlaf mit gestecktem Kabel bleibt die Domäne an. PLL_USB wird wie bei Android nicht per Software geschaltet. Rückweg `stock/haupt-r240/` + Paket r240 (in `~/kt/`).
-- **Geprüft:** Aus/An der Domäne 7× (simuliert, `scripts/kabel-sim.sh`), s2idle und deep bei abgeschalteter Domäne, deep/s2idle mit Kabel, Kameras, Kaltstart 5 von 5 nach dem Flashen. Einzelheiten: `logbuch.md` 2026-11-23 19:30–20:35.
-- **Notschalter:** `exynos_pm_domains.hsi0_immer_an=1` und/oder `dwc3_exynos.gs101_rpm=0` in der Kernel-Zeile; zur Laufzeit `echo on > /sys/bus/platform/devices/11110000.usb/power/control` (und `soc@0:usb@11110000`).
-- **Rechner:** Baurechner vom Laptop über `ssh -i ~/.ssh/baurechner user@192.0.2.1`. `linux-k4` `haupt-r193` `7db6c5694`, pmaports `local/e2-aoc` `75ff0387b1` = r245, Patches bis `0188` exportiert. Nächste freie Paketnummer: r246.
-- **Werkzeuge neu:** `scripts/kabel-sim.sh` (Kabel ab/an ohne Hand am Kabel: Gadget lösen + Rolle `none`), `scripts/kabel-rpm.sh` (geführter Kabeltest mit Taschenlampe), `scripts/kabel-log.sh`, `scripts/kaltstart-rettung.sh` (Selbstrettung für Kaltstart-Tests, auch für einen frisch geflashten Kernel).
+- **Kernel r246 geflasht** (22:16, `stock/haupt-r246/`, Paket r246) = HSI0 Schritte 1–8: Die Energiedomäne HSI0 (USB) wird wie bei Android verwaltet. Ohne Datenrolle am Typ-C-Port ruhen dwc3-Kern, Glue, PHY und CMU_HSI0 nach ~5 s, die Domäne geht aus und mit ihr die vier USB-Schienen L7M–L10M; beim Stecken ist USB nach 2–3 s da; im Systemschlaf mit gestecktem Kabel bleibt die Domäne an. Rückweg `stock/haupt-r245/` + Paket r245 (in `~/kt/`).
+- **Gemessen (r245, je 10 min, Richtwerte):** deep 70 → 53 mA, s2idle 177 → 135 mA mit abgeschalteter Domäne (`docs/suspend/2026-11-23-hsi0-strom-r245.txt`); die Messung mit abgeschalteten Schienen (r246) steht im Logbuch.
+- **Geprüft:** Aus/An der Domäne über 10× (simuliert, `scripts/kabel-sim.sh`), s2idle und deep bei abgeschalteter Domäne, deep/s2idle mit Kabel, Kameras, Kaltstart nach dem Flashen (r245 5 von 5, r246 4 von 4).
+- **Notschalter (Kernel-Zeile):** `exynos_pm_domains.hsi0_immer_an=1` (Domäne nie aus), `exynos_pm_domains.hsi0_schienen=0` (Schienen nie aus), `dwc3_exynos.gs101_rpm=0` (dwc3 ruht nie); zur Laufzeit `echo on > /sys/bus/platform/devices/11110000.usb/power/control` (und `soc@0:usb@11110000`).
+- **Rechner:** Baurechner vom Laptop über `ssh -i ~/.ssh/baurechner user@192.0.2.1`. `linux-k4` `haupt-r193` und pmaports `local/e2-aoc` = r246, Patches bis `0189` exportiert. Nächste freie Paketnummer: r247.
+- **Werkzeuge:** `scripts/kabel-sim.sh` (Kabel ab/an ohne Hand am Kabel), `scripts/kabel-rpm.sh` (geführter Kabeltest mit Taschenlampe), `scripts/kabel-log.sh`, `scripts/kaltstart-rettung.sh` (Selbstrettung für Kaltstart-Tests, auch für einen frisch geflashten Kernel), `scripts/hsi0-strom.sh` (Schlafstrom Domäne an/aus mit Gültigkeitsprüfung).
 - **Weiter so:**
-  1. **Mit dem Nutzer:** echter Kabeltest auf r245 (`scripts/kabel-rpm.sh`: nach dem Ziehen `rpm=ssss` und `hsi0 off-0`, nach dem Stecken USB), dabei auch ein reines Ladegerät probieren.
-  2. **Strom messen:** deep und s2idle **ohne Kabel** gegen r240 (Nachtmethode über den Ladungszähler, `docs/suspend/2026-10-17-s2-messungen.md`) – am Kabel bleibt HSI0 an, dort ist kein Gewinn zu erwarten.
-  3. HSI0 Schritt 8 (Regler L7M–L10M wirklich schalten, über ein eigenes Gerät wie Androids `exynos-pd-hsi0`, nicht als `*-supply` an `pd_hsi0`), Schritt 9 (Abweichungen ins Ledger, Kandidat C1 der Bestandsaufnahme mit HSI0 aus erneut prüfen).
-  4. Übrige Posten der Bestandsaufnahme (USF-Registry Rang 2, PCIe 8 – dazu die alte `pci_pm_suspend`-Warnung und das gelegentliche `dhdpcie_pci_suspend returns -1` –, CPD/SICD 9, DVFS 10).
-  5. Offen beim Nutzer wie unten (Ton seit r217, glmark2, Power-Taste aus deep, Nachtlauf, deep als Vorgabe).
+  1. **Mit dem Nutzer:** echter Kabeltest auf r246 (`scripts/kabel-rpm.sh`: nach dem Ziehen `rpm=ssss` und `hsi0 off-0`, nach dem Stecken USB), auch ein reines Ladegerät; Nachtlauf ohne Kabel.
+  2. HSI0 Schritt 9: Abweichungen von Android ins Ledger (5 s Nachlauf statt sofort; Ladegerät ohne Daten hält HSI0 an, weil BC1.2 fehlt; PLL_USB ohne Software-Schalten; Schienen-Gerät ohne `power-domains`), Kandidat C1 der Bestandsaufnahme mit HSI0 aus erneut prüfen; offen daraus: BC1.2, INT-PM-QoS ≥ 200 MHz bei aktiver Rolle.
+  3. Übrige Posten der Bestandsaufnahme (USF-Registry Rang 2, PCIe 8 – dazu die alte `pci_pm_suspend`-Warnung und das gelegentliche `dhdpcie_pci_suspend returns -1`, das deep auf s2idle ausweichen lässt –, CPD/SICD 9, DVFS 10).
+  4. Offen beim Nutzer wie unten (Ton seit r217, glmark2, Power-Taste aus deep, deep als Vorgabe).
 
 ## Übergabe 2026-11-23 16:15 (Baurechner → zuhause) – aktueller Stand
 

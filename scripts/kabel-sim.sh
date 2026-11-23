@@ -6,7 +6,9 @@
 L=/var/tmp/kabel-log.txt; U=/sys/kernel/config/usb_gadget/g1/UDC; R=$(ls -d /sys/class/usb_role/*/ | head -1)role
 P=/sys/bus/platform/devices; S=/sys/kernel/debug/pm_genpd/pm_genpd_summary
 r() { cat "$P/$1/power/runtime_status" 2>/dev/null | cut -c1; }
-zust() { echo "udc=$(cat /sys/class/udc/*/state) rpm=$(r 11110000.usb)$(r soc@0:usb@11110000)$(r 11100000.phy)$(r 11000000.clock-controller) hsi0=$(grep -E '^hsi0 ' $S | tr -s ' ' | cut -d' ' -f2) $(head -2 /sys/kernel/debug/exynos-pd/hsi0 | tr '\n' ' ')"; }
+# Nutzungszähler der USB-Schienen vdd_hsi/vdd085/vdd18/vdd33 (ab HSI0 Schritt 8: 1111 an, 0000 aus)
+schienen() { awk '$1=="vdd_hsi"||$1=="vdd085_usb"||$1=="vdd18_usb"||$1=="vdd33_usb"{printf "%s", $2}' /sys/kernel/debug/regulator/regulator_summary; }
+zust() { echo "schienen=$(schienen) udc=$(cat /sys/class/udc/*/state) rpm=$(r 11110000.usb)$(r soc@0:usb@11110000)$(r 11100000.phy)$(r 11000000.clock-controller) hsi0=$(grep -E '^hsi0 ' $S | tr -s ' ' | cut -d' ' -f2) $(head -2 /sys/kernel/debug/exynos-pd/hsi0 | tr '\n' ' ')"; }
 sag() { echo "$(date +%T) SIM $1" >> $L; sync; }
 # Registerbild von HSI0 (gesichert/jetzt) – nur wenn CMU_HSI0 aktiv ist (sonst kein Bustakt)
 bild() { [ "$(r 11000000.clock-controller)" = a ] && { echo "--- Registerbild $1" >> $L; cat /sys/kernel/debug/exynos-pd/hsi0 >> $L; sync; }; }

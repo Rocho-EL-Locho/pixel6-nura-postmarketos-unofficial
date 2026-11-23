@@ -1,7 +1,7 @@
 From fe7d8ad93b53e047e1264d0389a841577e040982 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 25 Oct 2026 00:00:00 +0000
-Subject: [PATCH 132/180] local: Kernel r160 (AK7377-Fokusaktor der GN1) +
+Subject: [PATCH 132/181] local: Kernel r160 (AK7377-Fokusaktor der GN1) +
  libcamera r34 (Linsenweg, Kontraststatistik, Kontrast-AF) (K.6d)
 
 ---

@@ -1,14 +1,15 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
-## Stand 2026-11-23 17:15 (Laptop `x1`) – gilt vor der Übergabe darunter
+## Stand 2026-11-23 17:25 (Laptop `x1`) – gilt vor der Übergabe darunter
 
-- **r229 ist im RAM abgenommen** (USB, `hsi0 on`, CMU_HSI0 mit Runtime-PM, Kameras 4 von 4, deep `sleep_mif=1`, 2× s2idle) – **aber nicht geflasht**: einmal je Start meldet der USB-PHY `timed out waiting for PLL lock: 0x00000037` (PLL der USB3-PMA bei der ersten Init; r226 meldet das nie; nach jedem Systemschlaf verriegelt sie sofort; USB 2.0 läuft). Ursache offen, fünf Ansätze ohne Wirkung – Einzelheiten und was ausgeschlossen ist: `logbuch.md` 2026-11-23 16:25–17:15.
-- **Handy:** geflasht r226, Paket r226, Gerät r29, normal gestartet. In `~/kt/` liegt das Paket r229; r230–r236 sind gelöscht.
-- **Rechner:** vom Laptop `x1` ist der Baurechner über `ssh -i ~/.ssh/baurechner user@192.0.2.1` erreichbar (Schlüssel, kein Passwort). Abbilder `stock/haupt-r229/` und `stock/haupt-r226/` liegen auch auf dem Laptop. `linux-k4` `haupt-r193` und pmaports `local/e2-aoc` unverändert (= r229). Versuchs- und Diagnosezweige in beiden Bäumen: `versuch-pll-usb-aus-r232`, `versuch-phy-iso-r233`, `versuch-cmu-wach-r235`, `diag-pll-r231`, `diag-pll-r234`, `diag-pll-r236` (nie flashen). Nächste freie Paketnummer: r237.
+- **Kernel r237 geflasht** (17:21, `stock/haupt-r237/`, Paket r237): = r229 (HSI0 Schritte 2/3: `cmu_hsi0` mit Runtime-PM in `pd_hsi0`, `sysreg_hsi0` ohne `clocks`) + Androids Link-Reset als erster Schritt der USB-PHY-Init. Abnahme im RAM und nach dem Flashen bestanden. Rückweg `stock/haupt-r226/` + Paket r226.
+- **Was heute dazwischen lag:** r229 zeigte beim ersten Start `timed out waiting for PLL lock` am USB3-PHY. Fünf eigene Ansätze (r230–r236, nur RAM) halfen nicht; der Vergleich mit Androids PHY-Treiber fand den fehlenden Link-Reset sofort. Einzelheiten: `logbuch.md` 2026-11-23 16:25–17:25.
+- **Rechner:** vom Laptop `x1` ist der Baurechner über `ssh -i ~/.ssh/baurechner user@192.0.2.1` erreichbar (Schlüssel). `linux-k4` `haupt-r193` und pmaports `local/e2-aoc` `d90da55b8a` = r237, Patches exportiert (`0181`). Überholte Zweige `versuch-*`/`diag-pll-*` in beiden Bäumen können weg. Nächste freie Paketnummer: r238.
 - **Weiter so:**
-  1. PLL-Meldung klären, ohne weitere Fix-Versuche auf Verdacht: zuerst Androids `phy_exynos_usbdp_g2_v4_enable` (`quellen/soc/gs/drivers/phy/samsung/phy-exynos-usbdp-gen2-v4.c`) Schritt für Schritt gegen `exynos5_usbdrd_gs101_pipe3_init` legen; dann die zwei ungeprüften Unterschiede von r229 einzeln (`sysreg_hsi0` wieder mit `clocks`; Zeitpunkt der ersten PHY-Init auf r226 per Diagnosezeile).
-  2. Danach HSI0 Schritt 4: Entwurf liegt auf `linux-k4`-Zweig `hsi0-schritt4-entwurf` (ungebaut): PHY merkt die Orientierung, schreibt nur bei laufendem PHY, `power-domains = <&pd_hsi0>` am PHY, VBUS-Erzwingung aus dem Merker.
-  3. Schritte 5–9 und die übrigen Posten wie unten.
+  1. HSI0 Schritt 4 (PHY merkt die Orientierung, schreibt nur bei laufendem PHY, `power-domains = <&pd_hsi0>` am PHY, VBUS-Erzwingung aus dem Merker): Entwurf auf `linux-k4`-Zweig `hsi0-schritt4-entwurf` (ungebaut, Basis r229) auf `haupt-r193` übernehmen, bauen, RAM-Abnahme mit Kabel ab/an (`/sys/class/usb_role/*/role`, Skript mit Selbstrückstellung).
+  2. Schritte 5–9 nach `2026-11-21-hsi0-portierungsplan.md`; bei jedem Schritt zuerst Androids Gegenstück lesen.
+  3. Übrige Posten der Bestandsaufnahme (USF-Registry Rang 2, PCIe 8 – dazu gehört die alte `pci_pm_suspend`-Warnung beim Einschlafen –, CPD/SICD 9, DVFS 10).
+  4. Offen beim Nutzer wie unten (Ton seit r217, glmark2, Power-Taste aus deep, Nachtlauf, deep als Vorgabe, HSI0 bei gestecktem Kabel im Schlaf).
 
 ## Übergabe 2026-11-23 16:15 (Baurechner → zuhause) – aktueller Stand
 

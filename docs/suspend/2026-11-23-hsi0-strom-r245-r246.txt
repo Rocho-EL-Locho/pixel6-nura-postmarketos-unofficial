@@ -13,3 +13,11 @@ CHG_CNFG_00 = 0x00 (Modus aus)
 22:04:55 s2idle-aus (genpd vorher: off-0, geschlafen als (s2idle), MIF-Aus +0): 610 s, 23 mAh, 135 mA, gültig: ja
 CHG_CNFG_00 = 0x05 (Modus Lader+Buck)
 === fertig 22:05:14, Akku 94 %
+=== 2026-11-23 22:21:25 #247-postmarketOS je 600 s: deep-an deep-aus s2idle-an s2idle-aus, Akku 96 %
+CHG_CNFG_00 = 0x00 (Modus aus)
+22:32:00 deep-an (genpd vorher: on, geschlafen als (deep), MIF-Aus +1): 615 s, 13 mAh, 76 mA, gültig: ja
+22:42:35 deep-aus (genpd vorher: off-0, geschlafen als (deep), MIF-Aus +1): 610 s, 9 mAh, 53 mA, gültig: ja
+22:53:04 s2idle-an (genpd vorher: on, geschlafen als (s2idle), MIF-Aus +0): 610 s, 29 mAh, 171 mA, gültig: ja
+23:03:39 s2idle-aus (genpd vorher: off-0, geschlafen als (s2idle), MIF-Aus +0): 610 s, 22 mAh, 129 mA, gültig: ja
+CHG_CNFG_00 = 0x05 (Modus Lader+Buck)
+=== fertig 23:03:58, Akku 94 %

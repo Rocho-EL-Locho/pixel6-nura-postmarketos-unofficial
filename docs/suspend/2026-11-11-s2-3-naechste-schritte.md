@@ -3,7 +3,8 @@
 ## Stand 2026-11-23 22:25 (Laptop `x1`) – gilt vor der Übergabe darunter
 
 - **Kernel r246 geflasht** (22:16, `stock/haupt-r246/`, Paket r246) = HSI0 Schritte 1–8: Die Energiedomäne HSI0 (USB) wird wie bei Android verwaltet. Ohne Datenrolle am Typ-C-Port ruhen dwc3-Kern, Glue, PHY und CMU_HSI0 nach ~5 s, die Domäne geht aus und mit ihr die vier USB-Schienen L7M–L10M; beim Stecken ist USB nach 2–3 s da; im Systemschlaf mit gestecktem Kabel bleibt die Domäne an. Rückweg `stock/haupt-r245/` + Paket r245 (in `~/kt/`).
-- **Gemessen (r245, je 10 min, Richtwerte):** deep 70 → 53 mA, s2idle 177 → 135 mA mit abgeschalteter Domäne (`docs/suspend/2026-11-23-hsi0-strom-r245.txt`); die Messung mit abgeschalteten Schienen (r246) steht im Logbuch.
+- **Gemessen (je 10 min, Richtwerte, `docs/suspend/2026-11-23-hsi0-strom-r245-r246.txt`):** mit abgeschalteter Domäne deep 70 → 53 mA (r245) bzw. 76 → 53 mA (r246), s2idle 177 → 135 mA bzw. 171 → 129 mA; die Schienen bringen nichts Messbares zusätzlich.
+- **Gerätepaket r30:** Schlaf-Hook wartet wie Androids libsuspend auf ruhende Weckquellen – bcmdhd lehnte das Einschlafen sonst nach einem empfangenen Paket ab und deep wurde zu s2idle (Logbuch 22:21–23:30).
 - **Geprüft:** Aus/An der Domäne über 10× (simuliert, `scripts/kabel-sim.sh`), s2idle und deep bei abgeschalteter Domäne, deep/s2idle mit Kabel, Kameras, Kaltstart nach dem Flashen (r245 5 von 5, r246 4 von 4).
 - **Notschalter (Kernel-Zeile):** `exynos_pm_domains.hsi0_immer_an=1` (Domäne nie aus), `exynos_pm_domains.hsi0_schienen=0` (Schienen nie aus), `dwc3_exynos.gs101_rpm=0` (dwc3 ruht nie); zur Laufzeit `echo on > /sys/bus/platform/devices/11110000.usb/power/control` (und `soc@0:usb@11110000`).
 - **Rechner:** Baurechner vom Laptop über `ssh -i ~/.ssh/baurechner user@192.0.2.1`. `linux-k4` `haupt-r193` und pmaports `local/e2-aoc` = r246, Patches bis `0189` exportiert. Nächste freie Paketnummer: r247.

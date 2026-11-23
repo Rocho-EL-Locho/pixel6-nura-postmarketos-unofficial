@@ -1,7 +1,7 @@
 From d371eaad2ad14535cf52609a08103177479c6fa5 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 25 Oct 2026 00:00:00 +0000
-Subject: [PATCH 135/181] local: libcamera r38 (AF: Neustart bei
+Subject: [PATCH 135/182] local: libcamera r38 (AF: Neustart bei
  Belichtungsaenderung, zwei Feinproben, Warten auf stabile Szene wie gAF)
  (K.6d)
 

@@ -1,7 +1,7 @@
 From 46ed57f1d6f5d5d0b080f54a72ccad2beb85305a Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 19 Oct 2026 00:00:00 +0000
-Subject: [PATCH 099/182] local: linux-postmarketos-gs101: cs40l2x FF nur aus
+Subject: [PATCH 099/184] local: linux-postmarketos-gs101: cs40l2x FF nur aus
  IDLE/VIBE, Stopp-Worker-Fix (E.1, Review), pkgrel 82
 
 ---

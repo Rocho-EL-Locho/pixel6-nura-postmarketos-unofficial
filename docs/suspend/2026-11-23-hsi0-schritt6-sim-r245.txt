@@ -1,0 +1,57 @@
+20:32:15 SIM Runde 1 vorher: udc=configured rpm=aaaa hsi0=on # hsi0: Aus im Systemschlaf 0× übersprungen # hsi0: 0× zurückgeschrieben 
+--- Registerbild vorher
+# hsi0: Aus im Systemschlaf 0× übersprungen
+# hsi0: 0× zurückgeschrieben
+# hsi0: STATUS 0x1, Spalte 3 = jetzt gelesen
+11000004: 00000000 (alt) 0000012c
+11000148: 00000000 (alt) 000000ff
+11000150: 00000000 (alt) 0000f340
+11001800: 00000000 (alt) 00000002
+11001000: 00000000 (alt) 00000000
+11001004: 00000000 (alt) 00000000
+11001008: 00000000 (alt) 00000000
+11000660: 00000000 (alt) 00000010
+11000650: 00000000 (alt) 00000010
+11000640: 00000000 (alt) 00000000
+11000630: 00000000 (alt) 00000010
+11000620: 00000000 (alt) 00000010
+11000610: 00000000 (alt) 00000010
+11000600: 00000000 (alt) 00000000
+1100014c: 00000000 (alt) a0640206
+11000140: 00000000 (alt) 00000010
+11000144: 00000000 (alt) 10000001
+11003078: 00000000 (alt) 003f0002
+11003074: 00000000 (alt) 003f0002
+11003070: 00000000 (alt) 003f0002
+1100306c: 00000000 (alt) 003f0002
+11003068: 00000000 (alt) 003f0002
+11003064: 00000000 (alt) 003f0002
+11003060: 00000000 (alt) 003f0002
+1100305c: 00000000 (alt) 003f0002
+11003058: 00000000 (alt) 003f0002
+11003054: 00000000 (alt) 003f0002
+11003050: 00000000 (alt) 003f0002
+1100304c: 00000000 (alt) 003f0002
+11003048: 00000000 (alt) 003f0002
+11003044: 00000000 (alt) 003f0002
+11003040: 00000000 (alt) 003f0002
+1100303c: 00000000 (alt) 003f0002
+11003038: 00000000 (alt) 003f0002
+11003034: 00000000 (alt) 003f0002
+11003030: 00000000 (alt) 003f0002
+1100302c: 00000000 (alt) 003f0002
+11003028: 00000000 (alt) 003f0002
+11003024: 00000000 (alt) 003f0002
+11003020: 00000000 (alt) 003f0002
+1100301c: 00000000 (alt) 003f0002
+11003004: 00000000 (alt) 00000002
+11003000: 00000000 (alt) 00000002
+11000800: 00000000 (alt) f1000000
+11020104: 00000000 (alt) 80000fff
+11020108: 00000000 (alt) 00000000
+20:32:30 SIM Runde 1 ab: udc=not attached rpm=ssss hsi0=off-0 # hsi0: Aus im Systemschlaf 0× übersprungen # hsi0: 0× zurückgeschrieben 
+20:32:32 SIM Runde 1 an (ok=1 nach 2s): udc=configured rpm=aaaa hsi0=on # hsi0: Aus im Systemschlaf 0× übersprungen # hsi0: 1× zurückgeschrieben  fehler=0
+20:32:37 SIM Runde 2 vorher: udc=configured rpm=aaaa hsi0=on # hsi0: Aus im Systemschlaf 0× übersprungen # hsi0: 1× zurückgeschrieben 
+20:32:52 SIM Runde 2 ab: udc=not attached rpm=ssss hsi0=off-0 # hsi0: Aus im Systemschlaf 0× übersprungen # hsi0: 1× zurückgeschrieben 
+20:32:55 SIM Runde 2 an (ok=1 nach 2s): udc=configured rpm=aaaa hsi0=on # hsi0: Aus im Systemschlaf 0× übersprungen # hsi0: 2× zurückgeschrieben  fehler=0
+20:33:00 SIM fertig

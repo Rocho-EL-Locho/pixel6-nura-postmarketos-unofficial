@@ -1,5 +1,11 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
+## Nachtrag 2026-11-24 07:30 (Laptop `x1`) – zuerst lesen
+
+- **Reset beim Einschlafen in deep mit HSI0 aus** (2026-11-23 23:27:42, Stunden-Lauf `scripts/hsi0-strom.sh 3600 "deep-aus deep-an"`, r246 + Gerät r30): letzte Journalzeile `PM: suspend entry (deep)`, davor `fts spi1.0: SPI transfer failed: -5`. Handy startete von selbst neu und ist in Ordnung (r246 geflasht + Paket r246, Ladegerät an). Kein Messwert, Ursache offen (Logbuch 23:27). **Vor „deep als Vorgabe“ und vor dem Nachtlauf ohne Kabel klären:** nachstellen mit `fship.py clear` vorher und `bldr-log.py alles` nachher; prüfen, ob es an HSI0 aus, an der langen Weckzeit oder am Hook r30 hängt (erst Quellen/Protokoll, keine Versuchsreihe).
+- **Kernel r247** (= r246 + debugfs `gs101-meter` für die PMIC-Leistungsmesser, pmaports `42980c3a1b`, Patch `0191`) ist auf dem Baurechner gebaut, **noch nie gestartet**. Nächster Schritt: RAM-Test, dann `tools/odpm/odpm.py` (ungetestet) – Schlafstrom 53 mA nach Schienen zerlegen.
+- Nächste freie Paketnummer: r248.
+
 ## Stand 2026-11-23 22:25 (Laptop `x1`) – gilt vor der Übergabe darunter
 
 - **Kernel r246 geflasht** (22:16, `stock/haupt-r246/`, Paket r246) = HSI0 Schritte 1–8: Die Energiedomäne HSI0 (USB) wird wie bei Android verwaltet. Ohne Datenrolle am Typ-C-Port ruhen dwc3-Kern, Glue, PHY und CMU_HSI0 nach ~5 s, die Domäne geht aus und mit ihr die vier USB-Schienen L7M–L10M; beim Stecken ist USB nach 2–3 s da; im Systemschlaf mit gestecktem Kabel bleibt die Domäne an. Rückweg `stock/haupt-r245/` + Paket r245 (in `~/kt/`).

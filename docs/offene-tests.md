@@ -186,3 +186,5 @@ von `/usr/share/libcamera/ipa/simple/imx355.yaml` ohne den `Ltm`-Abschnitt (Wire
 - [x] **HSI0 Schritt 4 (Kernel r238)** – Kabel ab/an, gedreht, Stecken im Schlaf bestanden 2026-11-23, r238 geflasht. Kabel im Schlaf ziehen mit r239 nachgeholt (bestanden).
 - [x] **HSI0 Schritt 5: Kaltstart mit freigegebenem Glue** – r240 mit `gs101_rpm=1`: 10 von 10 Kaltstarts mit USB (2026-11-23, ohne Nutzer über `scripts/kaltstart-rettung.sh`); der Ausfall von r239 ist nicht nachstellbar.
 - [ ] **HSI0 ab Kernel r245/r246 (USB-Domäne und USB-Schienen schalten bei Kabel ab)** – (1) Alltag: Kabel ziehen/stecken/drehen, auch nach längerer Zeit ohne Kabel und nach dem Schlaf; USB-Netz bzw. Laden muss von selbst kommen. (2) Reines Ladegerät: lädt es normal? (3) Strom ohne Kabel über eine Nacht gegen r240 (deep bzw. s2idle). Bei Problemen Notschalter in `CLAUDE.md` (USB/HSI0).
+- [ ] Reset beim Einschlafen in deep mit HSI0 aus (2026-11-23 23:27, Stunden-Lauf auf r246/Gerät r30) nachstellen und klären – vorher `fship.py clear`, nachher `bldr-log.py alles`
+- [ ] Kernel r247 im RAM starten, `tools/odpm/odpm.py` prüfen, Schlafstrom nach Schienen zerlegen

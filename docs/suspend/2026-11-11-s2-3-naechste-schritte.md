@@ -1,6 +1,19 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
-## Nachtrag 2026-11-24 07:30 (Laptop `x1`) – zuerst lesen
+## Stand 2026-11-24 09:50 (Baurechner) – zuerst lesen
+
+- **Geflasht Kernel r248** (09:27, `stock/haupt-r248/`, Paket r248, Gerät r30) = r246 + debugfs `gs101-meter` (PMIC-Leistungsmesser, r247) + PCIe1-Schienen L17M/L19M wie Android dauernd an und vom PMIC geschaltet (r248). Rückweg `stock/haupt-r246/` + Paket r246 (`~/kt/`). Nächste freie Paketnummer: **r249**.
+- **Reset vom 23.11. 23:27** (Einschlafen in deep, HSI0 aus): Grund `APM_CPU_WDTRESET`. Mit 600 s und Gerät r30 nicht nachstellbar. Einziger gefundener Unterschied: der Touch-SPI-Bus (`fts spi1.0: SPI transfer failed: -5`, `TX overrun`) war seit einem Aufwachen um 23:19:36 dauerhaft gestört. **Offen:** Ursache der SPI-Störung (Quellen `spi-s3c64xx`, `fts`; Journal des Starts liegt auf dem Handy) und ob sie den Reset auslöst; ein Stunden-Lauf (3600 s) ist noch nie durchgelaufen.
+- **PCIe-Link nach deep tot** (r246, 1 von 6 Läufen, WLAN bis `rmmod`/`modprobe bcmdhd4389` weg): das Regler-Aufräumen nahm die PCIe1-Schienen 24 ms vor dem Link-Training weg. Seit r248 wie Android (7 von 7 in Ordnung – Behebung nicht bewiesen, weiter beobachten: `dmesg | grep "kein Link"`).
+- **Schlafstrom nach Schienen** (`tools/odpm/odpm.py`, `scripts/odpm-schlaf.sh`, Ergebnis `docs/suspend/2026-11-24-odpm-deep-zerlegung.md`): größter Posten im deep ist der Buck-Boost **BB_HLDO** (gemessen 174 mW, nach Akku-Bilanz eher ~90 mW; Last außerhalb der PMIC-LDOs), alle übrigen Bucks zusammen ~99 mW.
+- **Weiter so:**
+  1. BB_HLDO: Messer eichen (Offset-Abgleich `DSM_TRIM` wie Android, Gegenprobe Ladungszähler), Verbraucher an der 3,4-V-Schiene finden (Schaltplan-Namen, REA) und Androids Schlafzustand dafür.
+  2. Touch-SPI-Störung nach dem Aufwachen klären; danach Stunden-Lauf deep mit Wächter auf Boot-ID.
+  3. Kleine Posten aus der Zerlegung (Touch L25M/L26M im Schlaf, „unused“-LDOs L3S/L5S/L12S, UWB, NFC, S2S_VDD_G3D) – jeweils erst Androids DT/Treiber lesen.
+  4. Mit dem Nutzer und übrige Posten wie im Abschnitt vom 2026-11-23 22:25 (Kabeltest, Nachtlauf ohne Kabel, Ledger-Rest HSI0, USF-Registry, PCIe Rang 8, CPD/SICD-Plan `2026-11-24-cpd-sicd-leerlauf-plan.md`).
+- **Merke für RAM-Tests:** Nach dem RAM-Start mit Marke erst „USB eingerichtet“ von `oriole-testboot` abwarten (150 s), bevor ein Test das USB-Gadget löst – sonst startet der Dienst das Handy neu.
+
+## Nachtrag 2026-11-24 07:30 (Laptop `x1`) – überholt durch den Stand 09:50 darüber
 
 - **Reset beim Einschlafen in deep mit HSI0 aus** (2026-11-23 23:27:42, Stunden-Lauf `scripts/hsi0-strom.sh 3600 "deep-aus deep-an"`, r246 + Gerät r30): letzte Journalzeile `PM: suspend entry (deep)`, davor `fts spi1.0: SPI transfer failed: -5`. Handy startete von selbst neu und ist in Ordnung (r246 geflasht + Paket r246, Ladegerät an). Kein Messwert, Ursache offen (Logbuch 23:27). **Vor „deep als Vorgabe“ und vor dem Nachtlauf ohne Kabel klären:** nachstellen mit `fship.py clear` vorher und `bldr-log.py alles` nachher; prüfen, ob es an HSI0 aus, an der langen Weckzeit oder am Hook r30 hängt (erst Quellen/Protokoll, keine Versuchsreihe).
 - **Kernel r247** (= r246 + debugfs `gs101-meter` für die PMIC-Leistungsmesser, pmaports `42980c3a1b`, Patch `0191`) ist auf dem Baurechner gebaut, **noch nie gestartet**. Nächster Schritt: RAM-Test, dann `tools/odpm/odpm.py` (ungetestet) – Schlafstrom 53 mA nach Schienen zerlegen.

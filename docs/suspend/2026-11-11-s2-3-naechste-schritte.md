@@ -1,11 +1,12 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
-## Stand 2026-11-24 16:50 (Baurechner) – zuerst lesen
+## Stand 2026-11-24 18:10 (Baurechner) – zuerst lesen
 
 - **Geflasht Kernel r251 + Gerät r32** (16:39, `stock/haupt-r251/`, Paket r251): r248 + **ASPM L1/L1-Substates am WLAN-PCIe-Link wie Android** (`pcie_gs101.l1ss=1` und `pcie_aspm=off` auf der Kernel-Zeile). Der WLAN-Chip kostet wach nichts Messbares mehr: **203,5 mA gegen 281 mA** (10 min, Lader aus, Display aus). Durchsatz unverändert (41–50 gegen 43–46 Mbit/s), deep und s2idle in Ordnung, Kaltstart 4 von 4. Rückweg `stock/haupt-r248/` + Paket r248. Nächste freie Paketnummer: **r252**.
 - **Lehre:** Für gs101 ist Androids PCIe-Treiber `quellen/soc/gs/drivers/pci/controller/dwc-whi/`, nicht `dwc/` (Zuma). Der vermeintliche Link-Tod mit L1ss war ein Softwarefehler bei uns (`link_up` ohne Recovery-Zustände), Logbuch 15:55.
-- **Offen dazu:** Stunden-Lauf deep mit L1ss (gestartet 16:46) gegen 44 mA; Alltagstest (WLAN über Stunden, Wecken per ntfy); ATU nur einmal je Link-Aufbau programmieren wie Android; PMU `TCXO_BUF_CTRL` 0x3C10 lesen; Hänger „Chip stromlos + deep“ (Androids `resumed_phydown`); `DHD_PCIE_RUNTIMEPM` (Android schaltet den Link nach 0,5 s Leerlauf ganz ab) – Plan Schritt 8.
-- **Beobachtung:** Der Akku-Messchip (`max170xx_battery`, IRQ gpa9-3) weckt aus deep, wenn der Akku nahe 100 % ist (zweimal nach 326 s/690 s) – verfälscht Messläufe; prüfen, wie Android die Alarmschwellen im Schlaf setzt.
+- **Stunden-Lauf deep auf r251 mit L1ss: 43 mA** (3610 s, 44 mAh, gültig; Bezugswert r248: 44 mA) – L1ss ändert den Schlafstrom nicht, kein Rückschritt; WLAN und Link danach in Ordnung.
+- **Offen dazu:** Alltagstest (WLAN über Stunden, Wecken per ntfy); ATU nur einmal je Link-Aufbau programmieren wie Android; PMU `TCXO_BUF_CTRL` 0x3C10 lesen; Hänger „Chip stromlos + deep“ (Androids `resumed_phydown`); `DHD_PCIE_RUNTIMEPM` (Android schaltet den Link nach 0,5 s Leerlauf ganz ab) – Plan Schritt 8.
+- **Akku-Messchip weckt aus deep** (`max170xx_battery`, IRQ gpa9-3; heute nach 326 s, 690 s, 980 s bei 96–100 %): laut Quellen wie Android (dort Weckquelle, Meldung je 1 % Ladestand; unser Treiber setzt dieselbe ±1-%-Schwelle). Kein Fehler, aber Messläufe nicht direkt nach dem Abschalten des Laders bei fast vollem Akku starten. `hsi0-strom.sh` wiederholt einen vorzeitig geweckten Lauf einmal – vom Rechner aus sieht das wie ein Hänger aus (bis zu doppelte Laufzeit abwarten).
 - Die Punkte des Stands 12:25 darunter (Rest ~110 mW, Touch-SPI, Modem) gelten weiter.
 
 ## Stand 2026-11-24 12:25 (Baurechner) – überholt durch 16:50

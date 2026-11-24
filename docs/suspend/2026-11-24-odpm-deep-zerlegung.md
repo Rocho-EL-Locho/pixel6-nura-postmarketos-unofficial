@@ -26,9 +26,22 @@ ohne Androids Offset-Abgleich.
 - So oder so ist **BB_HLDO der größte Einzelposten** im Tiefschlaf (ein Drittel bis zwei Drittel), und seine Last liegt
   außerhalb der gemessenen PMIC-LDOs – also an Bausteinen, die direkt an der 3,4-V-Schiene hängen.
 
+## Gegenprobe des BB-Messers (2026-11-24 10:05, r248, wach) – Absolutwert nicht belastbar
+- **UFS-Last** (`dd … oflag=direct`, je 8 s, 2 Runden): Buck D (UFS-VCC, Eingang = BB_HLDO, eigener Messer) 0 → 286 / 288 mW,
+  BB_HLDO 194 → 418 bzw. 188 → 421 mW, also **+228 mW am BB-Messer für +287 mW Ausgangsleistung eines Verbrauchers
+  an derselben Schiene** (erwartet wären > 287 mW). Die Auflösungen in `odpm.py` stimmen mit Androids Treiber überein
+  (`BB_POWER` 0,010989 mW/LSB, `VM_POWER` für Buck D/A/7S).
+- **Display an/aus:** L22M_DISP_VCI +12,8 mW, BB_HLDO nur +6 mW (ein Fenster je 10 s, grob).
+- Der BB-Messer folgt Laständerungen also nur zu etwa 0,5–0,8; zusammen mit der Akku-Bilanz (Summe der Messer zu hoch)
+  heißt das: er hat einen großen positiven Offset. **Die 174 mW sind kein gültiger Absolutwert**, und „BB_HLDO ist der
+  größte Posten“ ist damit **nicht belegt**. Androids Offset-Abgleich (`DSM_TRIM`) betrifft nur den S2MPG10, nicht diesen Kanal.
+- Belastbar bleibt: Akku-Bilanz im deep ≈ 190–200 mW; gemessene Bucks ohne BB ≈ 99 mW (mit Wandlerverlusten ~110 mW);
+  **Rest ≈ 80–90 mW** für BB_HLDO **und** alles, was nicht an PMIC-Bucks hängt (Verbraucher direkt an der Systemschiene,
+  Ruhestrom der PMICs, Lader/Gauge). Wie sich dieser Rest aufteilt, ist offen.
+
 ## Nächste Schritte
-1. BB-Messer eichen: bekannte Last an BB schalten (z. B. Taschenlampe/Vibration/Display je nach Schaltplan) oder gegen den
-   Ladungszähler über eine Stunde; Androids Offset-Abgleich (`DSM_TRIM`) nachtragen.
+1. Den Rest von 80–90 mW anders eingrenzen (der BB-Messer taugt dafür nicht): Differenzmessungen am Ladungszähler über
+   lange Fenster (z. B. WLAN-Chip aus, AoC aus, einzelne Schienen aus), Androids Offset-Abgleich (`DSM_TRIM`, nur S2MPG10) nachtragen.
 2. Herausfinden, was außer den PMIC-LDOs an BB_HLDO hängt (Android-DT: Verbraucher von `s_buckboost_reg`, Schaltplan-Namen;
    Kandidaten: WLAN/BT-Chip, UWB, Haptik, Display-Treiber, Fingerabdruck, Kamera-PMIC, NFC) und was Android davon im Schlaf abschaltet.
 3. Kleine, sichere Posten: Touch (L25M/L26M) im Schlaf, „unused“-LDOs L3S/L5S/L12S (zusammen ~7 mW), UWB (L4S/L14S), NFC (L31M),

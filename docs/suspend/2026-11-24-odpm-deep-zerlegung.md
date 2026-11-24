@@ -60,7 +60,7 @@ ohne Androids Offset-Abgleich.
   System in Ruhe): 272,4 / 271,7 mA mit verbundenem WLAN gegen 195,0 / 197,8 mA nach `rmmod bcmdhd4389`
   (Chip stromlos). Ursache laut eigener Quelle: der PCIe-Treiber läuft ohne ASPM/L1-Substates
   (`pcie-gs101-drv.c`, `exynos_pcie_rc_l1ss_ctrl()` ist ein Stub) – Link dauernd in L0, PHY und Referenztakt an,
-  der Chip kann nicht schlafen. Das betrifft wach und s2idle; Portierungsplan `docs/wlan/2026-11-24-pcie-l1ss-portierungsplan.md`.
+  der Chip kann nicht schlafen. Das betrifft den Wachzustand; im Schlaf (s2idle wie deep) schaltet bcmdhd den Link laut Quellen ganz ab, der Anteil dort ist ungemessen. Portierungsplan `docs/wlan/2026-11-24-pcie-l1ss-portierungsplan.md`.
 
 ## Nächste Schritte
 1. Den Rest von 80–90 mW anders eingrenzen (der BB-Messer taugt dafür nicht): Differenzmessungen am Ladungszähler über

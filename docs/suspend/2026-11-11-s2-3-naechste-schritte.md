@@ -1,5 +1,16 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
+## Nachtrag 2026-11-24 23:25 (Baurechner) – Vorarbeit während der Nacht-Dauerprobe
+
+- **Quellenanalysen** (nur gelesen, Berichte in `docs/vorarbeit/`): Schlafstrom-Rest außerhalb der PMIC-Messer, Touch-Schlafpfad, Leerlauf CPD/SICD/DVFS, USF-Registry/Sensoren, Bluetooth-Stromsparen, USB/BC1.2/HSI0-Rest, Wecken aus deep als Vorgabe, kleine Posten; PCIe-Restpunkte läuft noch.
+- **Gebaut noch nichts Neues; vorbereitet (ungetestet, alles nach der r258-Abnahme):**
+  - Kernel `linux-k4`: `f20a1bba5` + `6d4523bd8` Kamera-PMIC SLG51000 nur bei Zugriff versorgt wie Googles slg51000-core (1 s Frist, Ein-/Ausschaltfolge wie Google, Spannungen nach dem Einschalten zurück; Notschalter `slg51000_regulator.immer_an=1`, Zähler `/sys/bus/i2c/devices/*-0075/an_aus`). **Abnahme:** alle drei Kameras (`scripts/kamera-sensor.sh`), danach `an_aus` = aus; Risiko: der Chip latcht bei falscher Folge bis zu einem Kaltstart (K.1) – dann Kamera tot, Rest unberührt.
+  - Kernel (Agent, läuft): Touch-Schlafablauf wie Androids ftm5 (Sense off/IRQ aus/Pins bei Display aus über `drm_panel_follower`), SPI-Autosuspend 0 ms und USI-Neueinrichtung im System-Resume wie Android – Hauptkandidat für die Touch-SPI-Störung vom 23.11.
+  - bcmdhd `41d876c` + `f1a3014`: MAC-Änderung bei heruntergefahrener Schnittstelle merken und beim Hochfahren anwenden (Zufalls-MAC per NetworkManager möglich; scheitert das Anwenden, schlägt das Öffnen fehl). Ändert ohne NM-Einstellung nichts; `wifi.cloned-mac-address=stable` entscheidet der Nutzer. Export per `scripts/export-bcmdhd.sh` beim nächsten Kernelbau.
+  - Gerät **r33** (pmaports `819d7f5bbb`, Patch 0205, nicht gebaut): `SuspendState=mem` (kein stilles Ausweichen auf s2idle, Einschlafdienst versucht nach 20 s erneut) und `wakeup_count` zurückschreiben wie libsuspend.
+- **Zurückgestellt:** Lader-Interrupt gpa8-3 als Weckquelle (Android `max77759_charger.c:3171`): Androids Maske (AICL, CHGIN, WCIN, BAT, THM2; INSEL, SYS_UVLO1/2, STA_TO, STA_DONE) weicht von den im Mainline-Lader angeforderten ab (zusätzlich CHG, INLIM, STA_CC, STA_CV) – ohne Angleichung weckte das beim Laden öfter als Android.
+- **Auffällig aus der USB-Analyse (am Gerät prüfen):** `pd-disable` im DT (nur 5 V, Android 9 V/PPS); an Rp-Default (A→C-Kabel) meldet tcpm 0 mA und der Mainline-Lader schaltet ab (`max77759_charger.c:620–631`) – laut Code lädt das Handy dort nicht.
+
 ## Stand 2026-11-24 21:36 (Baurechner) – zuerst lesen
 
 - **Geflasht Kernel r257** (21:32, `stock/haupt-r257/`, Paket r257) = r256 + CPD/SICD nur in der s2idle-Schleife. Nächste freie Paketnummer: **r258**. Rückweg `stock/haupt-r256/` + Paket r256. **Nacht-Dauerprobe läuft seit 21:35** (5 × deep 3600 s + 1 × s2idle 3600 s, Ergebnis `/var/tmp/hsi0-strom.log`).

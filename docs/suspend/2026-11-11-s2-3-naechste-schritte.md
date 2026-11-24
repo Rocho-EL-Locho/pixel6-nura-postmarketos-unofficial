@@ -3,6 +3,7 @@
 ## Stand 2026-11-24 21:36 (Baurechner) – zuerst lesen
 
 - **Geflasht Kernel r257** (21:32, `stock/haupt-r257/`, Paket r257) = r256 + CPD/SICD nur in der s2idle-Schleife. Nächste freie Paketnummer: **r258**. Rückweg `stock/haupt-r256/` + Paket r256. **Nacht-Dauerprobe läuft seit 21:35** (5 × deep 3600 s + 1 × s2idle 3600 s, Ergebnis `/var/tmp/hsi0-strom.log`).
+- **Kernel r258 gebaut, ungetestet** (Befunde der Code-Durchsicht: PCIe `.prepare`/`.complete` wie Android, SPI-Abbruch nach Fehler; Logbuch 21:37). Nach der Dauerprobe: RAM-Abnahme (s2idle, deep), dann flashen. Nächste freie Paketnummer danach **r259**.
 - Davor: Kernel r256 (20:28, `stock/haupt-r256/`, Paket r256, Gerät r32) = r253 + PCIe-Schlaf-Rückrufe wie Android (`resumed_phydown`, r254) + SPI-Fehlerzweig wie Android (r255) + USI-Neueinrichtung im SPI-Runtime-Resume wie Android (r256). Nächste freie Paketnummer: r257.
 - **Touch-SPI-Störung:** Quellenanalyse in `2026-11-24-touch-spi-quellenanalyse.md`. Ursache nicht belegt; USI-Neueinrichtung im Runtime-Resume seit r256 umgesetzt, SICD-Fenster seit r257 geschlossen; Ursache der Störung weiter unbelegt (idle-ip bzw. `in_s2idle` früher löschen). Beim nächsten Auftreten die dort genannten Daten sichern.
 - **Zuerst mit dem Nutzer am Handy:** Test „`sudo rmmod bcmdhd4389`, dann `hsi0-strom.sh 300 deep-aus`“ – bisher hing das Handy dabei (Power ~30 s). Kommt es zurück, ist der Hänger behoben und der Schlafstrom ohne WLAN-Chip messbar (Anteil des Chips am Rest von ~110 mW).

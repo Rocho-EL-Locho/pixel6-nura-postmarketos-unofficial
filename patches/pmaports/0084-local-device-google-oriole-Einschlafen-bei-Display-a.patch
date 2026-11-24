@@ -1,7 +1,7 @@
 From f8e3d83634e6760426a7b20029ad9940c63b4282 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sat, 17 Oct 2026 00:00:00 +0000
-Subject: [PATCH 084/203] local: device-google-oriole: Einschlafen bei Display
+Subject: [PATCH 084/204] local: device-google-oriole: Einschlafen bei Display
  aus (oriole-einschlafen), WoWLAN-Timer im Hook mit 100 ms Genauigkeit (S.1c),
  pkgrel 17
 

@@ -1,6 +1,10 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
-## Stand 2026-11-24 18:55 (Baurechner) – zuerst lesen
+## Stand 2026-11-24 19:30 (Baurechner) – zuerst lesen
+
+- **Geflasht Kernel r254** (19:26, `stock/haupt-r254/`, Paket r254, Gerät r32) = r253 + PCIe-Schlaf-Rückrufe wie Android (`resumed_phydown`). Nächste freie Paketnummer: **r255**. Rückweg `stock/haupt-r253/` + Paket r253.
+- **Zuerst mit dem Nutzer am Handy:** Test „`sudo rmmod bcmdhd4389`, dann `hsi0-strom.sh 300 deep-aus`“ – bisher hing das Handy dabei (Power ~30 s). Kommt es zurück, ist der Hänger behoben und der Schlafstrom ohne WLAN-Chip messbar (Anteil des Chips am Rest von ~110 mW).
+- **Rest ~110 mW, ausgeschlossen:** Modem (PS_HOLD gpa9-5 = 0, aus), Modem-PCIe-PHY (isoliert), Bluetooth/Verstärker/Haptik (im Leerlauf suspendiert). Weiter offen: Verbraucher direkt an BB_HLDO/VSYS (WLAN-Chip im Schlaf, UWB, NFC, Titan, Anzeige).
 
 - **Geflasht Kernel r253** (18:47, `stock/haupt-r253/`, Paket r253, Gerät r32) = r251 + **bcmdhd mit `DHD_PCIE_RUNTIMEPM` wie Google** (WLAN-Bus nach 0,5 s Leerlauf in D3, Link aus; Plan Schritt 8 erledigt). Wach 201,8 mA (L1ss allein 203,5 mA) – der WLAN-Chip kostet wach nichts Messbares mehr, mehr ist hier nicht zu holen. Abnahme und Kaltstart 3 von 3 in Ordnung, Logbuch 18:07–18:55. Rückweg `stock/haupt-r251/` + Paket r251. Nächste freie Paketnummer: **r254**.
 
@@ -8,7 +12,7 @@
 - **Lehre:** Für gs101 ist Androids PCIe-Treiber `quellen/soc/gs/drivers/pci/controller/dwc-whi/`, nicht `dwc/` (Zuma). Der vermeintliche Link-Tod mit L1ss war ein Softwarefehler bei uns (`link_up` ohne Recovery-Zustände), Logbuch 15:55.
 - **Stunden-Lauf deep auf r251 mit L1ss: 43 mA** (3610 s, 44 mAh, gültig; Bezugswert r248: 44 mA) – L1ss ändert den Schlafstrom nicht, kein Rückschritt; WLAN und Link danach in Ordnung.
 - **Geprüft 18:06 (nur gelesen):** PMU `TCXO_BUF_CTRL` 0x3C10 = 0xf0f (Androids Maske 0x40C erfüllt); PHY des ungenutzten Modem-PCIe-Kanals isoliert (PMU 0x3EC0 = 0) wie nach Androids `resumed_phydown`; ATU je Zugriff statt einmal je Link-Aufbau = Mainline-Rahmen, bewusst so gelassen.
-- **Offen dazu:** Alltagstest (WLAN über Stunden, Wecken per ntfy); Hänger „Chip stromlos + deep“ (Androids `resumed_phydown`); ~~`DHD_PCIE_RUNTIMEPM`~~ (erledigt r253; Android schaltet den Link nach 0,5 s Leerlauf ganz ab) – Plan Schritt 8.
+- **Offen dazu:** Alltagstest (WLAN über Stunden, Wecken per ntfy); Hänger „Chip stromlos + deep“ (Androids `resumed_phydown` ab r254 portiert, Test offen); ~~`DHD_PCIE_RUNTIMEPM`~~ (erledigt r253; Android schaltet den Link nach 0,5 s Leerlauf ganz ab) – Plan Schritt 8.
 - **Akku-Messchip weckt aus deep** (`max170xx_battery`, IRQ gpa9-3; heute nach 326 s, 690 s, 980 s bei 96–100 %): laut Quellen wie Android (dort Weckquelle, Meldung je 1 % Ladestand; unser Treiber setzt dieselbe ±1-%-Schwelle). Kein Fehler, aber Messläufe nicht direkt nach dem Abschalten des Laders bei fast vollem Akku starten. `hsi0-strom.sh` wiederholt einen vorzeitig geweckten Lauf einmal – vom Rechner aus sieht das wie ein Hänger aus (bis zu doppelte Laufzeit abwarten).
 - Die Punkte des Stands 12:25 darunter (Rest ~110 mW, Touch-SPI, Modem) gelten weiter.
 

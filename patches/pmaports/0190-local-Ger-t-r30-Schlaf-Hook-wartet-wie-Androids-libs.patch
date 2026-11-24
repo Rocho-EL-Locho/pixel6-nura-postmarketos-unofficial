@@ -1,7 +1,7 @@
 From 85c06d2ed8b63bc0113310c17b1ca0ea14824440 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 23 Nov 2026 00:00:00 +0000
-Subject: [PATCH 190/199] =?UTF-8?q?local:=20Ger=C3=A4t=20r30=20=E2=80=93?=
+Subject: [PATCH 190/200] =?UTF-8?q?local:=20Ger=C3=A4t=20r30=20=E2=80=93?=
  =?UTF-8?q?=20Schlaf-Hook=20wartet=20wie=20Androids=20libsuspend,=20bis=20?=
  =?UTF-8?q?keine=20Weckquelle=20mehr=20aktiv=20ist=20(bcmdhd=20lehnte=20da?=
  =?UTF-8?q?s=20Einschlafen=20sonst=20ab)?=

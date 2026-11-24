@@ -1,7 +1,7 @@
 From f2695dfb6415a86774899580451494f31bceda8a Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 23 Nov 2026 00:00:00 +0000
-Subject: [PATCH 187/199] =?UTF-8?q?local:=20Kernel=20r243=20(=3D=20r242=20?=
+Subject: [PATCH 187/200] =?UTF-8?q?local:=20Kernel=20r243=20(=3D=20r242=20?=
  =?UTF-8?q?+=20PLL=5FUSB=20nach=20dem=20Einschalten=20von=20HSI0=20wie=20A?=
  =?UTF-8?q?ndroid)=20=E2=80=93=20erst=20RAM-Test?=
 MIME-Version: 1.0

@@ -1,7 +1,7 @@
 From ccedab9f9977662150d1dbf7d54f6e5b87c73112 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 20 Oct 2026 00:00:00 +0000
-Subject: [PATCH 112/190] local: temp/gst-plugins-base: 1.28.7-r100, EGLDisplay
+Subject: [PATCH 112/195] local: temp/gst-plugins-base: 1.28.7-r100, EGLDisplay
  fremder wl_display nicht beenden (Patch 0001)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8

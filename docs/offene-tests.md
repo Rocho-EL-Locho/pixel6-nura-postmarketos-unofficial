@@ -19,7 +19,7 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 
 ## WLAN (C.2, Task 7 aus dem Plan)
 
-- [ ] **Touch nach r255 (2026-11-24)** – kurz bedienen (Wischen, Tippen, nach einem Aufwachen); bei `fts spi1.0: SPI transfer failed` im Journal nicht neu starten, sondern Bescheid geben (Daten laut `docs/suspend/2026-11-24-touch-spi-quellenanalyse.md` sichern).
+- [ ] **Touch nach r255/r256 (2026-11-24)** – kurz bedienen (Wischen, Tippen, nach einem Aufwachen); bei `fts spi1.0: SPI transfer failed` im Journal nicht neu starten, sondern Bescheid geben (Daten laut `docs/suspend/2026-11-24-touch-spi-quellenanalyse.md` sichern).
 - [ ] **WLAN-Modul entladen + deep (r254, 2026-11-24)** – nur am Handy: `sudo rmmod bcmdhd4389`, dann `sudo systemd-run /var/tmp/hsi0-strom.sh 300 deep-aus`. Erwartet: nach ~6 min wieder per USB da (`/var/tmp/hsi0-strom.log`), danach `sudo modprobe bcmdhd4389`. Hängt es (kein USB nach 10 min): Power ~30 s, Bescheid geben.
 - [ ] **PCIe-L1ss und Leerlauf-Abschaltung des WLAN-Busses im Alltag (r253, Gerät r32, geflasht 2026-11-24; fühlt sich WLAN träger an, bricht etwas ab?)** – WLAN über einen Tag nutzen (Streaming, Downloads, Schlaf, Wecken per ntfy). Erwartet: bleibt verbunden; `dmesg | grep -ciE "PCIE Link down|Invalid cfg"` = 0. Bei Problemen: `echo 0 | sudo tee /sys/module/pcie_gs101/parameters/l1ss`, dann `rmmod bcmdhd4389; modprobe bcmdhd4389`.
 - [ ] **Aus/An über Phosh** – WLAN im Schnellmenü 5× aus- und einschalten. Erwartet: verbindet jedes Mal wieder mit dem bekannten Netz, `dmesg` ohne Oops.

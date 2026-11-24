@@ -1,9 +1,9 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
-## Stand 2026-11-24 19:55 (Baurechner) – zuerst lesen
+## Stand 2026-11-24 20:32 (Baurechner) – zuerst lesen
 
-- **Geflasht Kernel r255** (19:50, `stock/haupt-r255/`, Paket r255, Gerät r32) = r253 + PCIe-Schlaf-Rückrufe wie Android (`resumed_phydown`, r254) + SPI-Fehlerzweig wie Android (r255). Nächste freie Paketnummer: **r256**. Rückweg `stock/haupt-r254/` + Paket r254.
-- **Touch-SPI-Störung:** Quellenanalyse in `2026-11-24-touch-spi-quellenanalyse.md`. Ursache nicht belegt; offen als Android-Portierung: USI-Neueinrichtung im Runtime-Resume des SPI-Controllers und SICD-Sperre (idle-ip bzw. `in_s2idle` früher löschen). Beim nächsten Auftreten die dort genannten Daten sichern.
+- **Geflasht Kernel r256** (20:28, `stock/haupt-r256/`, Paket r256, Gerät r32) = r253 + PCIe-Schlaf-Rückrufe wie Android (`resumed_phydown`, r254) + SPI-Fehlerzweig wie Android (r255) + USI-Neueinrichtung im SPI-Runtime-Resume wie Android (r256). Nächste freie Paketnummer: **r257**. Rückweg `stock/haupt-r255/` + Paket r255.
+- **Touch-SPI-Störung:** Quellenanalyse in `2026-11-24-touch-spi-quellenanalyse.md`. Ursache nicht belegt; USI-Neueinrichtung im Runtime-Resume seit r256 umgesetzt; offen als Android-Portierung: SICD-Sperre (idle-ip bzw. `in_s2idle` früher löschen). Beim nächsten Auftreten die dort genannten Daten sichern.
 - **Zuerst mit dem Nutzer am Handy:** Test „`sudo rmmod bcmdhd4389`, dann `hsi0-strom.sh 300 deep-aus`“ – bisher hing das Handy dabei (Power ~30 s). Kommt es zurück, ist der Hänger behoben und der Schlafstrom ohne WLAN-Chip messbar (Anteil des Chips am Rest von ~110 mW).
 - **Rest ~110 mW, ausgeschlossen:** Modem (PS_HOLD gpa9-5 = 0, aus), Modem-PCIe-PHY (isoliert), Bluetooth/Verstärker/Haptik (im Leerlauf suspendiert). Weiter offen: Verbraucher direkt an BB_HLDO/VSYS (WLAN-Chip im Schlaf, UWB, NFC, Titan, Anzeige).
 

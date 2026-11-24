@@ -15,7 +15,7 @@ Androids fts-Touch-Treiber liegt nicht in `quellen/` – ein Vergleich der Touch
   4. Pins `default`/`idle` am Controller (Android-DT `ts_spi_*_sleep`) – Abweichung, aber keine Erklärung für diesen Fehler.
 
 ## Offen (Korrektur wie Android, noch nicht umgesetzt)
-- USI-Neueinrichtung im Runtime-Resume des SPI-Controllers (braucht eine exportierte Funktion aus `exynos-usi`).
+- ~~USI-Neueinrichtung im Runtime-Resume des SPI-Controllers~~ – umgesetzt in r256 (`exynos_usi_reconfigure()`).
 - SICD-Fenster schließen (`in_s2idle` früher löschen oder idle-ip-Prüfung).
 
 ## Beim nächsten Auftreten vor dem Neustart sichern

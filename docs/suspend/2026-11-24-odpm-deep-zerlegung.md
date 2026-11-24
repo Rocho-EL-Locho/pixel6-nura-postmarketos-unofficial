@@ -39,6 +39,29 @@ ohne Androids Offset-Abgleich.
   **Rest ≈ 80–90 mW** für BB_HLDO **und** alles, was nicht an PMIC-Bucks hängt (Verbraucher direkt an der Systemschiene,
   Ruhestrom der PMICs, Lader/Gauge). Wie sich dieser Rest aufteilt, ist offen.
 
+## Nachtrag 2026-11-24 11:10 – PMIC-Freigaben gegen Android, Messer-Offsets, WLAN im Wachzustand
+- **Freigabe-Register beider PMICs gelesen** (regmap-debugfs `firmware:power-management:pmic-{1,2}-pmic`, Bits 7:6 der
+  `*_CTRL`-Register: 0 aus, 1 extern gesteuert/`SEC_OPMODE_SUSPEND`, 2 Low-Power, 3 dauernd an) und mit Androids
+  Regler-DT für **Oriole** verglichen (aus dem Stock-`dtbo.img`, Eintrag 0 „Oriole DVT“; die Namen in
+  `gs101-pmic.dtsi` gelten für das Referenzboard). Ergebnis: **keine Schiene ist bei uns an, die Android abschaltet.**
+  Abweichungen nur in die andere Richtung: L1M/L2M, L21M, L25M/L26M, L31M, L6S/L7S, L9S–L11S, S4S stehen auf 2
+  (Android 3), S3S auf 1 (Android 3), L27M (UDFPS, bei Android dauernd an) und L16M/L18M (PCIe0) sind aus.
+- **Oriole-Namen:** L31M ist auf Oriole `DISP_VDDI` (dauernd an), nicht NFC; L4S/L14S (UWB) haben auf Oriole keinen
+  Verbraucher.
+- **Die „unused“- und UWB-LDOs sind aus** (L3S, L5S, L12S, L15S, L4S, L14S, L24M, L29M, L30M, L23M, L28M: Freigabe 0).
+  Ihre Anzeige in der Zerlegung (0,8–3,3 mW) ist also **Messer-Offset**. LDO-Kanäle haben damit einen Offset bis
+  etwa 3 mW; Posten in dieser Größe (Schritt 3 der Liste unten) sind nicht belegt.
+- **Bucks mit `odpm_disable_in_sleep`** (S2M–S7M, S10M, S1S, S2S, S8S, SD): Android schaltet deren Messer vor dem Schlaf
+  ab und verwirft die Werte (`odpm.c:1046–1084`). Auch bei uns zeigen abgeschaltete Bucks teils einen festen Wert
+  (S1M_VDD_MIF 3,7 mW trotz `sleep_mif +1`; S10M_VDD_TPU und S2S_VDD_G3D wach wie schlafend gleich). Die rund 25 mW
+  dieser Kanäle zählen nicht. **Belastbar an Bucks: etwa 71 mW** (S7S 16, S6S 16, S8M 12, S3S 7, S4S 6,5, S10S 6,
+  S9M 4, S9S 1,5, SA 1,2, S5S 0,5), der **Rest zur Akku-Bilanz also etwa 110 mW**.
+- **WLAN-Chip im Wachzustand: 75 mA.** A/B am Akkustrom (`scripts/strom-mittel.py`, je 90 s, Lader aus, Display aus,
+  System in Ruhe): 272,4 / 271,7 mA mit verbundenem WLAN gegen 195,0 / 197,8 mA nach `rmmod bcmdhd4389`
+  (Chip stromlos). Ursache laut eigener Quelle: der PCIe-Treiber läuft ohne ASPM/L1-Substates
+  (`pcie-gs101-drv.c`, `exynos_pcie_rc_l1ss_ctrl()` ist ein Stub) – Link dauernd in L0, PHY und Referenztakt an,
+  der Chip kann nicht schlafen. Das betrifft wach und s2idle; Portierungsplan `docs/wlan/2026-11-24-pcie-l1ss-portierungsplan.md`.
+
 ## Nächste Schritte
 1. Den Rest von 80–90 mW anders eingrenzen (der BB-Messer taugt dafür nicht): Differenzmessungen am Ladungszähler über
    lange Fenster (z. B. WLAN-Chip aus, AoC aus, einzelne Schienen aus), Androids Offset-Abgleich (`DSM_TRIM`, nur S2MPG10) nachtragen.

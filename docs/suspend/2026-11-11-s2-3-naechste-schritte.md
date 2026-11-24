@@ -1,6 +1,6 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
-## Stand 2026-11-24 12:45 (Baurechner) – zuerst lesen
+## Stand 2026-11-24 12:25 (Baurechner) – zuerst lesen
 
 - **Handy hängt seit 11:14** (deep-Lauf mit entladenem WLAN-Modul – bekannte Falle „Chip stromlos vor dem Schlaf“); Nutzer muss Power ~30 s halten. Danach: `/var/tmp/hsi0-strom.log`, `bldr-log.py alles` sichern, Paketstand prüfen (geflasht r248 + Paket r248).
 - **WLAN-Chip kostet wach 75 mA** (272 gegen 196 mA, `scripts/strom-mittel.py`): kein ASPM am PCIe-Link. **Kernel r249 gebaut, ungetestet:** ASPM L1/L1-Substates wie Android hinter `pcie_gs101.l1ss` (Vorgabe aus), Plan und Abnahme `docs/wlan/2026-11-24-pcie-l1ss-portierungsplan.md` (Abschnitt 7). Reihenfolge: Vorprüfung nur lesend (Schritt 0) → r249 aus dem RAM mit Schalter aus → Kernel-Zeile `pcie_aspm=off` → Schalter an, A/B am Akkustrom. Nächste freie Paketnummer **r250**.

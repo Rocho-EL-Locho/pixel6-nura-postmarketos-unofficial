@@ -3,6 +3,8 @@
 /linux
 /linux-k4
 /linux-out
+/linux-out-*
+/linux-wt-*
 /linux-kunit
 /quellen
 bcmdhd/

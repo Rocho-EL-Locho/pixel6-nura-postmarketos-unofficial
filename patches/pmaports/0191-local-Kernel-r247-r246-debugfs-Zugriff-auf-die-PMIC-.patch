@@ -1,7 +1,7 @@
 From 42980c3a1b5e8b7efa91807bafb0b5fe6908993d Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 23 Nov 2026 00:00:00 +0000
-Subject: [PATCH 191/197] =?UTF-8?q?local:=20Kernel=20r247=20(=3D=20r246=20?=
+Subject: [PATCH 191/199] =?UTF-8?q?local:=20Kernel=20r247=20(=3D=20r246=20?=
  =?UTF-8?q?+=20debugfs-Zugriff=20auf=20die=20PMIC-Leistungsmesser)=20?=
  =?UTF-8?q?=E2=80=93=20erst=20RAM-Test?=
 MIME-Version: 1.0

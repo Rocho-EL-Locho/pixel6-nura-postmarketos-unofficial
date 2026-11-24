@@ -19,7 +19,7 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 
 ## WLAN (C.2, Task 7 aus dem Plan)
 
-- [ ] **PCIe-L1ss im Alltag (r251, Gerät r32, geflasht 2026-11-24)** – WLAN über einen Tag nutzen (Streaming, Downloads, Schlaf, Wecken per ntfy). Erwartet: bleibt verbunden; `dmesg | grep -ciE "PCIE Link down|Invalid cfg"` = 0. Bei Problemen: `echo 0 | sudo tee /sys/module/pcie_gs101/parameters/l1ss`, dann `rmmod bcmdhd4389; modprobe bcmdhd4389`.
+- [ ] **PCIe-L1ss und Leerlauf-Abschaltung des WLAN-Busses im Alltag (r253, Gerät r32, geflasht 2026-11-24; fühlt sich WLAN träger an, bricht etwas ab?)** – WLAN über einen Tag nutzen (Streaming, Downloads, Schlaf, Wecken per ntfy). Erwartet: bleibt verbunden; `dmesg | grep -ciE "PCIE Link down|Invalid cfg"` = 0. Bei Problemen: `echo 0 | sudo tee /sys/module/pcie_gs101/parameters/l1ss`, dann `rmmod bcmdhd4389; modprobe bcmdhd4389`.
 - [ ] **Aus/An über Phosh** – WLAN im Schnellmenü 5× aus- und einschalten. Erwartet: verbindet jedes Mal wieder mit dem bekannten Netz, `dmesg` ohne Oops.
 - [ ] **Treiber entladen/laden** – `sudo modprobe -r bcmdhd4389 && sudo modprobe bcmdhd4389`. Erwartet: `wlan0` kommt wieder, verbindet sich.
 - [ ] **WPA3 und 802.1X** – mit einem WPA3-Netz bzw. einem Firmen-/Eduroam-Netz (802.1X) verbinden. Erwartet: Verbindung kommt zustande.

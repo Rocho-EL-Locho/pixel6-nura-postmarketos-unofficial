@@ -6,12 +6,15 @@
 #
 #   python3 -I scripts/gen-pcie-gs101-cal.py \
 #       quellen/soc/gs/drivers/pci/controller/dwc-whi/pcie-exynos-gs101-rc-cal.c \
-#       > linux/drivers/pci/controller/dwc/pcie-gs101-cal.c
+#       quellen/soc/gs/drivers/pci/controller/dwc-whi/pcie-exynos-rc.c \
+#       > linux-k4/drivers/pci/controller/dwc/pcie-gs101-cal.c
 #
 # Übersetzt die Funktionen phy_all_pwrdn, phy_all_pwrdn_clear und
 # pcie_phy_config Anweisung für Anweisung in Ablauf-Schritte, mit
-# num_lanes = 1 (Android-Board-DT gs101-common.dtsi). Streng: Jede Zeile,
-# die nicht erkannt wird, bricht mit Fehler ab – nichts wird geraten.
+# num_lanes = 1 (Android-Board-DT gs101-common.dtsi). Dazu aus
+# pcie-exynos-rc.c den I/A-Sequenzer exynos_pcie_rc_use_ia (L1.2-Ausstieg,
+# Plan docs/wlan/2026-11-24-pcie-l1ss-portierungsplan.md 1.5). Streng: Jede
+# Zeile, die nicht erkannt wird, bricht mit Fehler ab – nichts wird geraten.
 import ast
 import re
 import sys
@@ -58,8 +61,38 @@ def ev(expr):
     return walk(ast.parse(expr, mode="eval").body) & 0xFFFFFFFF
 
 
+# exynos_pcie_rc_use_ia: nur exynos_elbi_write/exynos_ia_write(exynos_pcie, Wert, Offset)
+RE_IA = re.compile(rf"^exynos_(elbi|ia)_write\(exynos_pcie,\s*([\w>-]+),\s*{NUM}\);")
+IA_BASES = {"elbi": "GS101_PCIE_RG_ELBI", "ia": "GS101_PCIE_RG_IA"}
+IA_PHYS = {  # Android nimmt die Ressourcen-Anfänge; Kanal 1 fest (pcie-gs101-seq.h)
+    "exynos_pcie->elbi_base_physical_addr": "GS101_PCIE_ELBI_PHYS",
+    "exynos_pcie->phy_base_physical_addr": "GS101_PCIE_PHY_PHYS",
+    "exynos_pcie->ia_base_physical_addr": "GS101_PCIE_IA_PHYS",
+}
+# der Abzweig „use_ia = false“ am Anfang: der Treiber ruft den Ablauf nur mit L1ss
+IA_IGNORE = re.compile(r"^(if \(!exynos_pcie->use_ia\) \{|pr_info\(|return;|\})")
+
+
+def translate_ia(text):
+    ops = []
+    lines = [l.strip() for l in strip_comments(text).splitlines()]
+    for l in (l for l in lines if l):
+        if m := RE_IA.match(l):
+            val = IA_PHYS.get(m.group(2))
+            if val is None:
+                if not re.fullmatch(NUM, m.group(2)):
+                    sys.exit(f"I/A: unbekannter Wert: {l}")
+                val = int(m.group(2), 0)
+            ops.append(("W", IA_BASES[m.group(1)], int(m.group(3), 0), 0xFFFFFFFF, val))
+            continue
+        if IA_IGNORE.match(l):
+            continue
+        sys.exit(f"I/A: unbekannte Zeile: {l}")
+    return ops
+
+
 def body(src, name):
-    m = re.search(rf"^void {name}\(.*?\)\n\{{\n(.*?)^\}}", src, re.S | re.M)
+    m = re.search(rf"^(?:static )?void {name}\(.*?\)\n\{{\n(.*?)^\}}", src, re.S | re.M)
     if not m:
         sys.exit(f"Funktion {name} nicht gefunden")
     return m.group(1)
@@ -128,7 +161,9 @@ def translate(text):
 def emit(cname, ops, out):
     out.append(f"static const struct gs101_pcie_op {cname}_ops[] = {{")
     for kind, rg, off, mask, val in ops:
-        if kind == "W":
+        if kind == "W" and isinstance(val, str):
+            out.append(f"\tGS101_PCIE_W({rg}, 0x{off:03X}, {val}),")
+        elif kind == "W":
             out.append(f"\tGS101_PCIE_W({rg}, 0x{off:03X}, 0x{val:02X}),")
         elif kind == "RMW":
             out.append(f"\tGS101_PCIE_RMW({rg}, 0x{off:03X}, 0x{mask:X}, 0x{val:X}),")
@@ -147,7 +182,8 @@ def main():
         " * PHY-Abläufe des gs101-PCIe-Kanals 1 (WLAN) als Daten. ERZEUGT von",
         " * scripts/gen-pcie-gs101-cal.py aus Googles pcie-exynos-gs101-rc-cal.c",
         " * (soc/gs, android-gs-raviole-6.1-android16), num_lanes = 1 – nicht von",
-        " * Hand ändern, sondern neu erzeugen. Phase C.1.",
+        " * Hand ändern, sondern neu erzeugen. Phase C.1. Dazu der I/A-Sequenzer",
+        " * (exynos_pcie_rc_use_ia aus pcie-exynos-rc.c) für den L1.2-Ausstieg.",
         " *",
         " * Lokal für das Pixel 6, nicht für upstream.",
         " */",
@@ -158,6 +194,8 @@ def main():
     ]
     for fn, cname in FUNCS:
         emit(cname, translate(body(src, fn)), out)
+    rc = open(sys.argv[2], encoding="utf-8").read()
+    emit("gs101_pcie_ia", translate_ia(body(rc, "exynos_pcie_rc_use_ia")), out)
     sys.stdout.write("\n".join(out))
 
 

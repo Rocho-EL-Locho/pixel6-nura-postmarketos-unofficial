@@ -1,6 +1,14 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
-## Stand 2026-11-24 12:25 (Baurechner) – zuerst lesen
+## Stand 2026-11-24 16:50 (Baurechner) – zuerst lesen
+
+- **Geflasht Kernel r251 + Gerät r32** (16:39, `stock/haupt-r251/`, Paket r251): r248 + **ASPM L1/L1-Substates am WLAN-PCIe-Link wie Android** (`pcie_gs101.l1ss=1` und `pcie_aspm=off` auf der Kernel-Zeile). Der WLAN-Chip kostet wach nichts Messbares mehr: **203,5 mA gegen 281 mA** (10 min, Lader aus, Display aus). Durchsatz unverändert (41–50 gegen 43–46 Mbit/s), deep und s2idle in Ordnung, Kaltstart 4 von 4. Rückweg `stock/haupt-r248/` + Paket r248. Nächste freie Paketnummer: **r252**.
+- **Lehre:** Für gs101 ist Androids PCIe-Treiber `quellen/soc/gs/drivers/pci/controller/dwc-whi/`, nicht `dwc/` (Zuma). Der vermeintliche Link-Tod mit L1ss war ein Softwarefehler bei uns (`link_up` ohne Recovery-Zustände), Logbuch 15:55.
+- **Offen dazu:** Stunden-Lauf deep mit L1ss (gestartet 16:46) gegen 44 mA; Alltagstest (WLAN über Stunden, Wecken per ntfy); ATU nur einmal je Link-Aufbau programmieren wie Android; PMU `TCXO_BUF_CTRL` 0x3C10 lesen; Hänger „Chip stromlos + deep“ (Androids `resumed_phydown`); `DHD_PCIE_RUNTIMEPM` (Android schaltet den Link nach 0,5 s Leerlauf ganz ab) – Plan Schritt 8.
+- **Beobachtung:** Der Akku-Messchip (`max170xx_battery`, IRQ gpa9-3) weckt aus deep, wenn der Akku nahe 100 % ist (zweimal nach 326 s/690 s) – verfälscht Messläufe; prüfen, wie Android die Alarmschwellen im Schlaf setzt.
+- Die Punkte des Stands 12:25 darunter (Rest ~110 mW, Touch-SPI, Modem) gelten weiter.
+
+## Stand 2026-11-24 12:25 (Baurechner) – überholt durch 16:50
 
 - **Handy hängt seit 11:14** (deep-Lauf mit entladenem WLAN-Modul – bekannte Falle „Chip stromlos vor dem Schlaf“); Nutzer muss Power ~30 s halten. Danach: `/var/tmp/hsi0-strom.log`, `bldr-log.py alles` sichern, Paketstand prüfen (geflasht r248 + Paket r248).
 - **WLAN-Chip kostet wach 75 mA** (272 gegen 196 mA, `scripts/strom-mittel.py`): kein ASPM am PCIe-Link. **Kernel r249 gebaut, ungetestet:** ASPM L1/L1-Substates wie Android hinter `pcie_gs101.l1ss` (Vorgabe aus), Plan und Abnahme `docs/wlan/2026-11-24-pcie-l1ss-portierungsplan.md` (Abschnitt 7). Reihenfolge: Vorprüfung nur lesend (Schritt 0) → r249 aus dem RAM mit Schalter aus → Kernel-Zeile `pcie_aspm=off` → Schalter an, A/B am Akkustrom. Nächste freie Paketnummer **r250**. Gerätepaket **r31** gebaut (Kernel-Zeile `pcie_aspm=off`), noch nicht installiert.

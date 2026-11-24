@@ -292,3 +292,11 @@ aus und sperrt), dauerhaft `/etc/modprobe.d/pcie-gs101.conf` mit `options pcie_g
 5. Zustand von PMU `TCXO_BUF_CTRL` (0x3C10) im Port und ob er für den Referenztakt in L1.2 eine Rolle spielt
    (Android setzt ihn nur in `resumed_phydown`).
 6. Ob `pinmux`-Funktion 2 an gph2-1 CLKREQ# wirklich dem Controller übergibt (Name im DT, kein Datenblatt).
+
+## Ergebnis 2026-11-24 (r251 geflasht)
+
+- Schritte 0–7 erledigt, Abnahme bestanden (Logbuch 14:55–16:50). Wachstrom 281 → 203,5 mA; Durchsatz unverändert.
+- **Berichtigung der Quelle:** gs101 nutzt `dwc-whi/pcie-exynos-rc.c`; Zeilenangaben dieses Plans aus `dwc/` (Zuma) gelten nur, soweit beide gleich sind. `APP_XFER_PENDING` gibt es nur in `dwc/`.
+- **Fehler im Port:** `link_up` ohne Recovery-Zustände (behoben r251).
+- Zu den offenen Fragen: (I/A-Takt) WLAN-Kanal = `pcie_003` = GEN4A; CMU_HSI2 läuft im Automatikmodus, die Takte schaltet die Hardware. (Capabilities) Chip 0xAC/0x1B0/0x240 wie Android. (Anteil L1ss) praktisch die ganzen 75 mA auch ohne Runtime-PM.
+- Offen: ATU einmal je Link-Aufbau wie Android (`atu_ok`), LNKCAP mit 8 GT/s wie Android, PMA-Register sichern/zurückschreiben, `TCXO_BUF_CTRL`, Link-Abbruch-Rettung über den bcmdhd-Rückruf, Schritt 8 (`DHD_PCIE_RUNTIMEPM`).

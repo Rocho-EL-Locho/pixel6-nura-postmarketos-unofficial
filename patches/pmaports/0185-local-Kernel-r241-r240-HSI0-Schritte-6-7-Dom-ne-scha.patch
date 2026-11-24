@@ -1,7 +1,7 @@
 From abfe74005c10123205ce8ab32a0ec4d825824093 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 23 Nov 2026 00:00:00 +0000
-Subject: [PATCH 185/202] =?UTF-8?q?local:=20Kernel=20r241=20(=3D=20r240=20?=
+Subject: [PATCH 185/203] =?UTF-8?q?local:=20Kernel=20r241=20(=3D=20r240=20?=
  =?UTF-8?q?+=20HSI0=20Schritte=206/7:=20Dom=C3=A4ne=20schaltet=20bei=20Kab?=
  =?UTF-8?q?el=20ab,=20bleibt=20im=20Schlaf=20mit=20USB=20an)=20=E2=80=93?=
  =?UTF-8?q?=20erst=20RAM-Test?=

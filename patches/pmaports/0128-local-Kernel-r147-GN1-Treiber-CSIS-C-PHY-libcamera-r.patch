@@ -1,7 +1,7 @@
 From 98713557349d6bbab16286f4f1c3fae6a064a703 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 25 Oct 2026 00:00:00 +0000
-Subject: [PATCH 128/202] local: Kernel r147 (GN1-Treiber, CSIS C-PHY) +
+Subject: [PATCH 128/203] local: Kernel r147 (GN1-Treiber, CSIS C-PHY) +
  libcamera r30 (GN1-Helfer, Android-Abstimmung Ultraweit) (K.6b)
 
 ---

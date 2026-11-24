@@ -1,7 +1,7 @@
 From d162d2f03619f9a6e0c627a24e9668b2d0b38c50 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 25 Oct 2026 00:00:00 +0000
-Subject: [PATCH 119/202] local: gcam-google-oriole r1 (HDRnet-Gewichte) +
+Subject: [PATCH 119/203] local: gcam-google-oriole r1 (HDRnet-Gewichte) +
  temp/libcamera r20, lokale Tonwertanpassung (K.5c)
 
 libcamera r20: 0020 Algorithmus Ltm (Googles HDRnet-Netz Modell 0 aus

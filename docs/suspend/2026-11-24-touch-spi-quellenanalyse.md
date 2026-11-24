@@ -16,7 +16,7 @@ Androids fts-Touch-Treiber liegt nicht in `quellen/` – ein Vergleich der Touch
 
 ## Offen (Korrektur wie Android, noch nicht umgesetzt)
 - ~~USI-Neueinrichtung im Runtime-Resume des SPI-Controllers~~ – umgesetzt in r256 (`exynos_usi_reconfigure()`).
-- SICD-Fenster schließen (`in_s2idle` früher löschen oder idle-ip-Prüfung).
+- ~~SICD-Fenster schließen~~ – umgesetzt in r257 (CPD/SICD nur bei `idle_should_enter_s2idle()`).
 
 ## Beim nächsten Auftreten vor dem Neustart sichern
 - Die neue Kernelzeile `CH_CFG … MODE_CFG … CS_REG … STATUS … PACKET_CNT …` (ab r255) und ob die Fehler nach dem FIFO-Leeren von selbst enden.

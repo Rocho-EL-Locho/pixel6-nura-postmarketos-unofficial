@@ -1,6 +1,10 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
-## Stand 2026-11-24 11:00 (Baurechner) – zuerst lesen
+## Stand 2026-11-24 12:45 (Baurechner) – zuerst lesen
+
+- **Handy hängt seit 11:14** (deep-Lauf mit entladenem WLAN-Modul – bekannte Falle „Chip stromlos vor dem Schlaf“); Nutzer muss Power ~30 s halten. Danach: `/var/tmp/hsi0-strom.log`, `bldr-log.py alles` sichern, Paketstand prüfen (geflasht r248 + Paket r248).
+- **WLAN-Chip kostet wach 75 mA** (272 gegen 196 mA, `scripts/strom-mittel.py`): kein ASPM am PCIe-Link. **Kernel r249 gebaut, ungetestet:** ASPM L1/L1-Substates wie Android hinter `pcie_gs101.l1ss` (Vorgabe aus), Plan und Abnahme `docs/wlan/2026-11-24-pcie-l1ss-portierungsplan.md` (Abschnitt 7). Reihenfolge: Vorprüfung nur lesend (Schritt 0) → r249 aus dem RAM mit Schalter aus → Kernel-Zeile `pcie_aspm=off` → Schalter an, A/B am Akkustrom. Nächste freie Paketnummer **r250**.
+- **PMIC-Freigaben wie Android oder darunter**; belastbar an Bucks ~71 mW, Rest zur Akku-Bilanz ~110 mW (Nachtrag in `2026-11-24-odpm-deep-zerlegung.md`). Ob das Modem versorgt ist, ist ungeprüft (Pins im HSI1-Pinctrl, nicht gefahrlos lesbar).
 
 - **Stunden-Lauf deep mit HSI0 aus durchgelaufen** (r248 geflasht, 09:57–10:58, AoC, WLAN, Lader aus): **44 mA** (45 mAh in 3610 s, ≈ 190 mW), kein Neustart, Link und WLAN danach in Ordnung, keine SPI-Fehler. Neuer Bezugswert (vorher 64 mA mit HSI0 an, r224).
 - **Geflasht Kernel r248** (09:27, `stock/haupt-r248/`, Paket r248, Gerät r30) = r246 + debugfs `gs101-meter` (PMIC-Leistungsmesser, r247) + PCIe1-Schienen L17M/L19M wie Android dauernd an und vom PMIC geschaltet (r248). Rückweg `stock/haupt-r246/` + Paket r246 (`~/kt/`). Nächste freie Paketnummer: **r249**.

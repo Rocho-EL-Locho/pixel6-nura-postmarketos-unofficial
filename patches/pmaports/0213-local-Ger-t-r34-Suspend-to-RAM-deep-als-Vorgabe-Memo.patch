@@ -1,7 +1,7 @@
 From 959ebc96ab6ad1ee949eacbebb6b3bb16e2654bf Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 25 Nov 2026 00:00:00 +0000
-Subject: [PATCH 213/215] =?UTF-8?q?local:=20Ger=C3=A4t=20r34=20=E2=80=93?=
+Subject: [PATCH 213/216] =?UTF-8?q?local:=20Ger=C3=A4t=20r34=20=E2=80=93?=
  =?UTF-8?q?=20Suspend-to-RAM=20=E2=80=9Edeep=E2=80=9C=20als=20Vorgabe=20(M?=
  =?UTF-8?q?emorySleepMode=3Ddeep,=20exynos=5Fpmu.gs101=5Fdeep=3D1)=20?=
  =?UTF-8?q?=E2=80=93=20erst=20nach=20Power-Taste-Test=20installieren?=

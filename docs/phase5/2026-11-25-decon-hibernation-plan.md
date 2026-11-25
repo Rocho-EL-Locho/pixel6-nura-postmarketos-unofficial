@@ -14,6 +14,12 @@ Pfade: `A/` = `quellen/display/samsung/`, `CAL/` = `A/cal_9845/`, `P/` = `A/pane
 `PHY` = `quellen/soc/gs/drivers/phy/samsung/phy-exynos-mipi-dsim.c`, `K/` = `linux-k4/` (Zweig `haupt-r193`, Spitze
 `df75d5e80`), `G/` = `K/drivers/gpu/drm/gs101/`, `DRM/` = `K/drivers/gpu/drm/`.
 
+## Stand der Umsetzung (2026-11-25 14:00)
+
+- **Schritt 1 erledigt** (Kernel `f1544adcb`): `gs101_dsim_ulps_enter_seq()`/`gs101_dsim_ulps_exit_seq()` nach `cal_9845` (Samsung-DDI), Init in `seq_init()`/`seq_start()` geteilt (Folge unverändert), neue Operation `GS101_OP_DELAY`. KUnit 42/42, Gegenprobe (100 → 10 µs) rot.
+- **Schritt 2 programmiert** (Kernel `ba00b5143`): debugfs `gs101-drm/ulps-probe` (`echo <ms>`), Ergebnis in `gs101-drm/dsim`; Testskript `scripts/ulps-probe.sh [n_kurz] [n_lang]`.
+- Beides im Kernelpaket **r268** (Patch 0154, auf r267). RAM-Abnahme offen; die Sichtprüfung „Bild bleibt stehen, Touch zeichnet danach“ braucht den Nutzer, CMD_LOCK und Befehlsergebnisse liest das Skript selbst.
+
 ## 0. Kurzfassung
 
 - **Androids „Hibernation“ ist DRM-Self-Refresh.** Ein Zeitgeber startet nach jedem Commit neu. Laufen 50 ms ab, ohne

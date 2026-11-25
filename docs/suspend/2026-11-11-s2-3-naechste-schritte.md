@@ -3,7 +3,7 @@
 ## Stand 2026-11-25 13:40 (Baurechner) – zuerst lesen
 
 - **Auftrag des Nutzers 13:00: […].** Der Vierstundenlauf lässt sich nicht vorzeitig beenden (USB getrennt, Handy über WLAN von hier nicht erreichbar); er endet ~16:28, der Notfall-Zeitgeber verbindet spätestens ~16:38. Keine weiteren Langläufe; „rmmod + deep“ zurückgestellt.
-- **Programmiert:** SICD im Betrieb, Schritte 5/6 des Plans `2026-11-24-cpd-sicd-leerlauf-plan.md` (idle-ip wie Android, Trockenlauf `exynos_pmu.gs101_sicd_zaehlen`, alle Teilnehmer). Nächster Schritt: Kernel r267 bauen (`BEREICH=a50d64742..HEAD scripts/kernel-bau.sh 267 0153-… "…" neu`), sobald das Handy zurück ist kurzer RAM-Test mit `scripts/sicd-trocken.sh` (zählt nur), danach Schritte 4/7/8/9.
+- **Programmiert und gebaut:** Kernel **r268** (= r267 SICD-Trockenlauf/idle-ip + DSIM-ULPS-Folgen und `ulps-probe`). Sobald das Handy zurück ist: RAM-Test r268 mit Rettungsmarke, `scripts/sicd-trocken.sh 120 "usb ab"` (zählt nur) und bei Display an `scripts/ulps-probe.sh 100 0` (CMD_LOCK, Befehle nach ULPS); danach passendes Paket zurück. SICD wirklich betreten liegt auf `vorarbeit-sicd` (Schritte 4/7/9), Hibernation-Plan `docs/phase5/2026-11-25-decon-hibernation-plan.md` (Schritte 3–8 offen).
 - Android-Bezugswerte (`power_profile.xml`): Schlaf 10 mA (wir 15–17 mA), wach im Leerlauf 28,6 mA (wir ~160 mA bei Display aus) – der größere Abstand liegt im Wachzustand.
 
 ## Stand 2026-11-25 12:30 (Baurechner) – überholt durch 13:40

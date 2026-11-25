@@ -1,7 +1,7 @@
 From 33d539a1ee25a4ace64a269334e271b74b71127e Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 25 Oct 2026 00:00:00 +0000
-Subject: [PATCH 125/215] local: temp/libcamera r28, LSC im Dunkeln nur
+Subject: [PATCH 125/216] local: temp/libcamera r28, LSC im Dunkeln nur
  Helligkeit ausblenden (K.5d)
 
 ---

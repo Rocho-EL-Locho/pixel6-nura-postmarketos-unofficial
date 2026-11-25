@@ -295,7 +295,7 @@ Rückfall: Bit 2 = 0; Watchdog.
 1. [V] Prüft die Firmware beim CPD-Hinweis selbst, ob alle Kerne des Clusters aus sind? Nicht aus dem Kernel ersichtlich; bl31 verschlüsselt. Indiz nur über Schritt 2 (`NONCPU_STATUS`). Ggf. REA der ACPM-Firmware (`docs/suspend/2026-11-11-s2-3-acpm-rea.md` behandelt bisher nur SLEEP/SICD-Folgen).
 2. [V] Welches Gerät ist im Port Tick und Broadcast, und weckt es aus dem SICD (Schritt 0, Schritt 9)? Android nutzt lokale MCT-Ticks; ob der globale Komparator dieselbe Weckwirkung hat, ist unbelegt.
 3. [V] Ist 0xBFFFF000 im Port lesbar und nicht Teil der Speicherkarte (Schritt 0, Schritt 4)?
-4. [V] Wer schreibt PMU `IDLE_IP` 0x3E0 („dbg_core“), und welchen Wert hat es im Port? Bei dauerhaft 0 wäre SICD nach Androids Regel immer gesperrt.
+4. [V] Wer schreibt PMU `IDLE_IP` 0x3E0 („dbg_core“), und welchen Wert hat es im Port? Bei dauerhaft 0 wäre SICD nach Androids Regel immer gesperrt. Nachtrag 2026-11-25: In `quellen/soc/gs` schreibt kein Treiber `IDLE_IP(n)` (grep auf `IDLE_IP(`, `0x3e0`, `dbg_core`) – vermutlich ein Hardware-Eingang (Debug-Block); der Trockenlauf in r267 zeigt den Wert als „jetzt beschäftigt/ruhend“.
 5. [V] Rückt die Firmware `rx.front` auch bei antwortlosen DVFS-Anfragen nach (Voraussetzung der Flush-Prüfung, Schritt 6)?
 6. [V] `pinctrl_select_state` im atomaren Kontext: unter Android so aufgerufen; für den Port ist die sichere Form zu wählen (direktes Setzen der zwei Pins gegen Pinctrl-Kern). Zu klären, ob der BT-UART-Takt (APM-Block) im SICD überhaupt steht.
 7. [V] SoC-Revision des Geräts gegen die `init.gs101.rc`-Regel (SICD aus bei Rev. 0/1). Die rc-Datei selbst wurde hier nicht neu gelesen (Angabe aus der Bestandsaufnahme).

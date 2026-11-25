@@ -2372,3 +2372,16 @@ Format je Eintrag:
   - **Rest:** In 30 s mit Modus 1 gab es 0 Sendepakete und keine Weckung, aber 5 Linkwechsel. bcmdhd baut den PCIe-Link also selbst etwa alle 6 s auf. Nächster Punkt (REA).
   - Schlafzyklus: `systemctl suspend` mit RTC 40 s, deep, aufgewacht. Vor dem Schlaf 1, danach bei Display aus keine 0.
 
+## 2026-11-25 17:30–17:57 (Baurechner) – bcmdhd: Stationsabfrage ohne Busweckung, Kernel r270 geflasht
+
+- **Ursache der restlichen PCIe-Weckungen** (cfg80211-Tracepoints, nur lesend): NetworkManager ruft genau alle 6,0 s `dump_station` auf (`periodic_update`). Jede Abfrage weckt über `dhd_wl_ioctl` den PCIe-Link. Android stellt RSSI-Abfragen bei Display aus ein (`enableRssiPolling(false)`); NetworkManager hat dafür keine Einstellung.
+- **SICD-Trockenlauf** (r269 im RAM, Gerät r35, Display aus, Kabel ab nachgestellt, 120 s): **SICD 68 %** (vorher 3 %), PCIe beschäftigt in 745 von 3123 Versuchen.
+- **bcmdhd `36780b6`:** Im Suspend-Modus (`dhd->early_suspended`) beantworten `get_station`/`dump_station` Abfragen aus der letzten vollständigen Antwort, ohne den Bus zu wecken. Modul von Hand geladen (r269 im RAM): 3 statt ~10 Linkaufbauten pro Minute bei Display aus, NetworkManager bekommt weiter Antworten (Signal 58). **SICD-Trockenlauf: 87 %**, PCIe 43 von 2822 (1,5 %).
+- **Kernel r270** (= r269 + bcmdhd `36780b6`) gebaut. **RAM-Test bestanden:** Start, WLAN, 0 Linkaufbauten in 60 s bei Display aus, deep-Zyklus mit RTC, danach WLAN (Ping 192.0.2.1).
+- **Geflasht 17:54 mit Kaltstart-Rettung:**
+  1. Gute r266-Abbilder (`haupt-r266-g34`) und Paket r266 nach `/var/lib/kaltstart/` gelegt.
+  2. Rettungsweg mit Marke `probe` geprüft: 17:51:51 zurückgeschrieben, r266 installiert, Neustart.
+  3. r270 installiert, Marke scharf gesetzt, `ram-boot.sh 270 flash`.
+  - **Kaltstart r270:** „USB eingerichtet“ 17:56:27 (keine Rettung), `gs101_drm` geladen, deep Vorgabe, WLAN verbunden, Display an/aus mit laufendem Bildzähler, Suspend-Modus folgt dem Display.
+  - Abbilder `stock/haupt-r270/`, Rückweg `stock/haupt-r266-g34/` + Paket r266 (liegt auch in `/var/lib/kaltstart/`).
+

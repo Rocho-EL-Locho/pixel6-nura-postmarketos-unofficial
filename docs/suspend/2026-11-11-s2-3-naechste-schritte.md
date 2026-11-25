@@ -1,6 +1,8 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
-## Stand 2026-11-25 17:30 (Baurechner) – zuerst lesen
+## Stand 2026-11-25 17:57 (Baurechner) – zuerst lesen
+
+- **Geflasht Kernel r270** (17:54, Kaltstart geprüft, Rückweg `stock/haupt-r266-g34/`), Gerät r35. Nächste freie Paketnummer Kernel r271, Gerät r36.
 
 - **Vierstundenlauf ohne Kabel (nachgestellt) fertig:** 14 mA je ungestörter Stunde. Die erste Stunde lag wegen 40 WLAN-Ereignissen bei 18 mA, die letzte wegen des Notfall-Einschaltens von USB bei 24 mA. Neuer Bezugswert deep im Alltag: **14 mA**. Android liegt bei 10 mA.
 - **Gerät r35 installiert:** Der WLAN-Suspend-Modus folgt dem Display wie Android. Bei Display aus und wachem Gerät kommen 0 statt ~9 Pakete/s an, und es gibt keine WLAN-Weck-Interrupts mehr. Ein Schlafzyklus (deep, RTC) ist geprüft.
@@ -8,7 +10,7 @@
   - idle-ip: 28 Einträge.
   - SICD-Trockenlauf ohne USB: nur 155 Eintritte (3 %). Gesperrt wird er vom **WLAN-PCIe-Link, der zu ~96 % oben ist**.
 - **Nächste Schritte:**
-  1. **WLAN-Link:** Warum baut bcmdhd den PCIe-Link auch mit Suspend-Modus 1, ohne Pakete und ohne Weckung, alle ~6 s auf? Ursache per REA (Runtime-PM-Zeitgeber, `MAX_IDLE_COUNT=5`, Watchdog) und Vergleich mit Android. Erst danach kann SICD im Wachzustand greifen.
+  1. ~~WLAN-Link~~ **erledigt 17:57:** Die Ursache war NetworkManagers `dump_station` alle 6 s. Kernel r270 (geflasht) bedient die Abfrage im Suspend-Modus ohne Busweckung. SICD-Trockenlauf jetzt 87 %. **Nächster großer Schritt: echtes SICD** (Vorarbeitszweig `vorarbeit-sicd`, Abnahme `sicd-echt.sh notify/nscode/echt`), auf r270 heben.
   2. **DSIM-Rettung:** Nach einer DSIM-Störung bleibt der DECON in „aus-ohne-reset“ und startet nicht mehr (r269, ULPS-Probe). Die Rettung muss den DECON zurücksetzen. Das betrifft auch den Normalbetrieb.
   3. **ULPS-Austritt:** 1 von 100 scheitert, weil die Datenlanes auf die erneute ULPS-Anforderung nicht reagieren. Ablauf und Zeitgrenzen sind wie in der CAL. Erst nach 1 und 2 klären; bis dahin wird `vorarbeit-hiber` nicht übernommen.
   4. Mit dem Nutzer: Power-Tastendruck aus deep, Touch per Hand, „rmmod + deep“ (zurückgestellt), BC1.2 E0.

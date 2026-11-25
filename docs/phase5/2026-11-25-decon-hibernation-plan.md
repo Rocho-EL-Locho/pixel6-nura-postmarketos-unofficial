@@ -32,6 +32,18 @@ Pfade: `A/` = `quellen/display/samsung/`, `CAL/` = `A/cal_9845/`, `P/` = `A/pane
     - Bei Display an hält der DSIM seine Referenz, die Rückrufe laufen nur bei Display aus und tun dann nichts.
     - Einzige Änderung: Die Domäne geht bei Display aus bis zu 20 ms später aus, nämlich dann, wenn der letzte Panelbefehl jünger als 20 ms ist.
   - **Gerätelink DSIM→DECON und DECON-Takte in Runtime-Rückrufen auf Schritt 4 verschoben.** Begründung: Im Systemschlaf hält die Referenz aus `device_prepare` den DECON aktiv. Mit Takten nur in den Rückrufen blieben die cmu_dpu-Gates über deep eingeschaltet, und der Resume schriebe sie nicht neu. Bis r269 schaltet `gs101_pd_off` sie ausdrücklich ab und `gs101_pd_on` wieder an. Ein Mischweg (Takte in `gs101_pd_on/off` **und** in den Rückrufen) öffnete ein Fenster: DECON aktiv über den Link, aber Takte aus, und die debugfs-Lesewege prüfen nur „aktiv“. Beides gehört zum DECON-Hibernationszustand in Schritt 4 und wird dort gemeinsam gelöst.
+- **Schritt 4 programmiert (16:15, Agent, nur gebaut)** auf `vorarbeit-hiber`, Durchsicht läuft:
+  - Commits:
+    - `fafeb73c6`: Zustände und Entscheidungen als reine Funktionen, KUnit.
+    - `a96a2801d`: Gerätelink DSIM→DECON. Die cmu_dpu-Gates von DECON und DPP liegen nur noch in den Runtime-Rückrufen, sodass „aktiv“ ⇔ „Gates an“ gilt. Im Systemschlaf laufen `pm_runtime_force_suspend/_resume` in suspend_late/resume_early.
+    - `3d0b7904a`: Self-Refresh-Zweige in DECON und DSIM.
+    - `ac2ddac31`: `gs101_hiber.c` mit Schalter `gs101_drm.hibernation` (Vorgabe 0), debugfs `hibernation` und eigenem `atomic_commit` mit Stall-Regel.
+  - KUnit 45/45 mit Gegenprobe, W=1 sauber.
+  - **Auch mit Schalter 0 ändert sich etwas (aus `a96a2801d`):** Bei Display aus gehen die Gates erst mit dem Runtime-Suspend aus. Im Systemschlaf gehen sie in suspend_late aus statt im DRM-Suspend.
+  - Vor jedem Gerätetest:
+    - Regressionslauf mit Schalter 0: 20 × Display aus/an, glmark2, `recover`, 20 × s2idle, 5 × deep, Kaltstart, Gate-Zähler `clk_enable_count` = 0 nach Display aus und über deep.
+    - Danach die Abnahme von Schritt 4 mit `hibernation=1` und `pd_keep=1`.
+  - Befehle in der Hibernation wecken wie bei Android nur den DSIM. Die Stelle ist im Transfer mit „HIBERNATION-BEFEHLSWEG“ markiert, falls CMD_LOCK einen Austritt mit Bild verlangt.
 
 ## 0. Kurzfassung
 

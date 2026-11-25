@@ -38,3 +38,23 @@ Dazu `res/xml/irq_device_map.xml`: Android ordnet die Weckquellen `rtc-alarm0` (
   Aufwachphasen im Mittel (der Einschlafdienst wartet 20–28 s wach statt Androids Wakelock-Takt).
 - Der Haptik-Treiber (Googles cs40l2x, `cirrus,hiber-enable` wie Stock) legt den Chip nach 3 s über Runtime-PM in
   Hibernation – wie Android; am Gerät noch über `runtime_status` zu bestätigen.
+
+## Geprüfte Kandidaten für den Rest (Quellen, 2026-11-25 13:00–13:30)
+
+- **Bluetooth-Schlafmodus:** Androids HAL (`/vendor/bin/hw/android.hardware.bluetooth-service.bcmbtlinux`, Funktion bei
+  Datei-Offset 0x1109d4: `mov w1, #0xfc27; mov w2, #0xc`) schickt dem Chip „Set Sleep Mode“ mit einem von zwei
+  12-Byte-Sätzen: `01 01 01 01 01 01 01 00 00 00 00 00` (Offset 0x2a564) bzw. `01 18 18 01 …` (0x2a570, Leerlaufschwellen
+  24 statt 1, abhängig von einer globalen Betriebsart). Felder wie in `hci_bcm` (`struct bcm_set_sleep_mode`):
+  UART-Schlafmodus, Leerlaufschwelle Host/Chip, BT_WAKE und HOST_WAKE aktiv high, Host-Schlaf bei SCO erlaubt,
+  Schlaf und LPM kombiniert, kein Tristate, **HOST_WAKE als Pegel** (letztes Byte 0). Mainline-`hci_bcm` schickt
+  `01 02 02 01 01 01 01 00 00 00 00 01` (Schwellen 2 × 300 ms, HOST_WAKE gepulst; HOST_WAKE-Polarität aus dem Pin
+  gpa6-6 = high wie Android). Für den Schlafstrom gleichwertig; ob der Chip wirklich schläft (Runtime-PM des
+  serdev-Geräts nach 5 s, BT_WAKE gpp14-3 low), ist am Gerät zu prüfen.
+- **NFC-Taktausgang:** Googles `st21nfc` (google-modules/nfc, Zweig android-gs-raviole-mainline) setzt Bit 0 im
+  PMU-Register `pmu_clk_pad` = 0x3e80 (`PAD_CTRL_CLKOUT0`) nur, solange das Gerät offen ist (NFC-Dienst an), und
+  löscht es beim Schließen; im Systemschlaf fasst er das Register nicht an, `reset-gpios` bleibt nach dem Probe high.
+  Der Port hat keinen NFC-Treiber und schreibt das Register nie – der Wert stammt vom Bootloader. Lesen mit
+  `scripts/pmu-reg-lesen.sh 3e80` (nur dieses Register über die SMC-Regmap).
+- **BB_HLDO:** im Android-DT (`gs101-pmic.dtsi`) ohne eigene Verbraucher, versorgt die Hochvolt-LDOs des S2MPG11
+  (`subsys-name = "LDO"`) – kein weiterer Kandidat.
+

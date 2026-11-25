@@ -1,6 +1,12 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
-## Stand 2026-11-25 11:15 (Baurechner) – zuerst lesen
+## Stand 2026-11-25 12:30 (Baurechner) – zuerst lesen
+
+- **deep ist Vorgabe** (Gerät r34, Kernel r266). Alltagsweg am Kabel bestätigt: **Stundenlauf 3593 von 3602 s am Stück deep, 33 mA** (Kabel steckt, Lader aus – HSI0 bleibt mit Kabel an; ohne Kabel Bezugswert 15–17 mA). WLAN hat in der Stunde nicht geweckt.
+- **Läuft (12:28 bis ~16:30):** Vierstundenlauf im Alltag mit nachgestellt abgezogenem Kabel (`alltag-kabel.sh "deep deep deep deep" 3600 ab`: Gadget gelöst, Rolle none → HSI0 aus; Notfall-Zeitgeber verbindet USB spätestens ~16:38 wieder). Ersatz für den Nachtlauf im Akkubetrieb, ohne dass jemand das Kabel zieht. SSH ist bis dahin weg.
+- **Offen mit dem Nutzer:** echter Power-Tastendruck aus deep, Touch per Hand, „rmmod + deep“, BC1.2 E0 (Checkliste `docs/offene-tests.md`).
+
+## Stand 2026-11-25 11:15 (Baurechner) – überholt durch 12:30
 
 - **deep ist Vorgabe** (Gerät r34, geflasht 11:05, Kernel r266). Kaltstart 1/1, Standardweg schläft deep. Notschalter: `/etc/systemd/sleep.conf.d/99-s2idle.conf` mit `MemorySleepMode=s2idle`.
 - **Offen mit dem Nutzer:** echter Power-Tastendruck aus deep (Taste als Weckquelle belegt scharfgeschaltet), Touch per Hand, „rmmod + deep“, BC1.2 E0 (Checkliste `docs/offene-tests.md`).

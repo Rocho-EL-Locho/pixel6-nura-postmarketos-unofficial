@@ -1,7 +1,7 @@
 From f6d1e553256623b3ec871741560eb8cff8562d74 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Thu, 12 Nov 2026 00:00:00 +0000
-Subject: [PATCH 151/208] =?UTF-8?q?local:=20Kernel=20r196=20(=3D=20r195=20?=
+Subject: [PATCH 151/210] =?UTF-8?q?local:=20Kernel=20r196=20(=3D=20r195=20?=
  =?UTF-8?q?+=20Regler-Kern:=20unbenutzte=20Regler=20nach=20deep=20erneut?=
  =?UTF-8?q?=20abschalten)=20=E2=80=93=20nur=20RAM-Test,=20nicht=20flashen?=
 MIME-Version: 1.0

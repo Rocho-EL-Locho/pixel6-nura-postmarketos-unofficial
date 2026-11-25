@@ -1,7 +1,7 @@
 From 2c21d6276ee9a36538358767d1559a99e8c967e1 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 23 Nov 2026 00:00:00 +0000
-Subject: [PATCH 183/221] =?UTF-8?q?local:=20Kernel=20r239=20(=3D=20r238=20?=
+Subject: [PATCH 183/222] =?UTF-8?q?local:=20Kernel=20r239=20(=3D=20r238=20?=
  =?UTF-8?q?+=20HSI0=20Schritt=205:=20dwc3-Glue=20mit=20Runtime-PM,=20Rolle?=
  =?UTF-8?q?=20h=C3=A4lt=20wach)=20=E2=80=93=20erst=20RAM-Test?=
 MIME-Version: 1.0

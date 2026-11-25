@@ -2398,3 +2398,17 @@ Format je Eintrag:
 - **Gerät r36:** Kernel-Zeile `exynos_pmu.gs101_cpd_betrieb=6 exynos_pmu.gs101_sicd_betrieb=1`. RAM-Start mit den neuen Abbildern: Schalter ab Start aktiv. 60 s ohne USB: 1125 SICD-Eintritte, kein Fehler. Ohne Abbruch-Merker (der Parameter ist auf der Kernel-Zeile nicht sicher, `ioremap` liefe zu früh) läuft jeder Austritt bewusst über `earlywkup_sicd` (Obermenge von `exit_sicd`, wie im s2idle).
 - **Geflasht 18:24** r271 + Gerät r36 (`stock/haupt-r271/`), Kaltstart-Rettung mit r270 hinterlegt. Kaltstart ok: keine Rettung, `gs101_drm` geladen, deep, CPD 6, SICD an, WLAN verbunden, Display an/aus ok.
 
+## 2026-11-25 18:27–18:43 (Baurechner) – Kernel r272: Abbruch-Merker im Probe, DECON-Rettung; geflasht
+
+- **r272** = r271 + `ee01c4357` + `92299738e` (Patch 0157):
+  - Der Abbruch-Merker (nscode 0xBFFFF000) wird wie bei Android im PMU-Probe abgebildet.
+  - Steht der DECON nach einer Rettung in „aus-ohne-reset“, holt der Flush Sofort-Stopp, Reset und Init nach.
+- **RAM-Abnahme** (Boot 18:33, Gerät r36):
+  - `gs101_nscode_probe` = 1 ab dem Start.
+  - SICD-Zähllauf 60 s ohne USB: 1151 Eintritte, davon 12 Abbrüche über `earlywkup_sicd`, der Rest über `exit_sicd` wie bei Android.
+  - **200 ULPS-Proben bei Display an:**
+    - 191 ok, **4 echte Austritts-Ausfälle (-110, 2 %)**. Dazu 5 × -19, weil Phosh das Display gegen Ende ausschaltete.
+    - **Alle 4 Rettungen gelangen:** „Stopp im Flush nachgeholt: an“, „Rettung fertig (0)“, kein „kein Start“ mehr. Vorher (r269) blieb das Bild nach dem ersten Ausfall stehen.
+- **Geflasht 18:40** mit Kaltstart-Rettung (gut = r271 + Gerät r36). Kaltstart ok: „USB eingerichtet“ 18:42:17, `gs101_drm` geladen, SICD an, Merker abgebildet, WLAN verbunden.
+  - Abbilder `stock/haupt-r272/`, Rückweg `stock/haupt-r271/` + Paket r271.
+

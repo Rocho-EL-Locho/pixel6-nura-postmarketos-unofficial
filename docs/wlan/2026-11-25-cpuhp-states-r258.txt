@@ -1,0 +1,85 @@
+  0: offline
+  1: threads:prepare
+ 10: slub:dead
+ 12: mm/writeback:dead
+ 13: mm/vmstat:dead
+ 14: softirq:dead
+ 17: arm64/fpsimd:dead
+ 19: irq_poll:dead
+ 20: block/softirq:dead
+ 21: block/bio:dead
+ 24: block/mq:dead
+ 25: fs/buffer:dead
+ 26: printk:dead
+ 27: mm/memctrl:dead
+ 28: lib/percpu_cnt:dead
+ 29: lib/radix:dead
+ 30: mm/page_alloc:pcp
+ 31: net/dev:dead
+ 32: iommu/iova:dead
+ 35: random:prepare
+ 36: workqueue:prepare
+ 38: hrtimers:prepare
+ 40: smpcfd:prepare
+ 41: relay:prepare
+ 43: RCU/tree:prepare
+ 51: base/topology:prepare
+ 54: trace/RB:prepare
+ 57: block/zram:prepare
+ 58: timers:prepare
+ 59: tmigr:prepare
+ 61: irqchip/arm/gicv3:checkrdist
+ 62: fork:vm_stack_cache
+ 63: scs:scs_cache
+ 64: soc/exynos-pmu:prepare
+ 65: block/bio:complete:dead
+ 83: cpu:bringup
+ 84: idle:dead
+ 85: ap:offline
+ 87: sched:starting
+ 88: RCU/tree:dying
+ 89: cpuidle/psci:online
+ 90: irqchip/arm/gicv3:starting
+108: arm64/debug_monitors:starting
+109: perf/arm64/hw_breakpoint:starting
+111: perf/arm/pmu:starting
+114: clockevents/exynos4/mct_timer:starting
+115: clockevents/arm/arch_timer:starting
+116: clockevents/arm/arch_timer_evtstrm:starting
+132: clockevents/dummy_timer:starting
+136: smpcfd:dying
+137: hrtimers:dying
+138: tick:dying
+141: ap:online
+142: cpu:teardown
+146: sched:waitempty
+147: smpboot/threads:online
+148: irq/affinity:online
+149: block/mq:online
+153: perf:online
+184: tmigr:online
+185: lockup_detector:online
+186: workqueue:online
+187: random:online
+188: RCU/tree:online
+189: kthreads:online
+190: base/cacheinfo:online
+191: mm/writeback:online
+192: mm/vmstat:online
+193: padata:online
+194: arm64/topology:online
+195: soc/exynos-pmu:online
+196: block/bio:complete:online
+197: io-wq/online
+198: topology/cpu-capacity
+199: arm64/cpuinfo:online
+200: lib/percpu_cnt:online
+201: leds/trigger:starting
+202: printk:online
+203: arm_dsu_pmu
+204: trusty-irq:cpu:online
+205: trusty:online
+206: cpufreq:online
+207: dhd
+234: sched:active
+235: online

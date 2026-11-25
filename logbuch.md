@@ -2192,3 +2192,8 @@ Format je Eintrag:
 - Gezielt gelesen (Zeilen 868/949 der PMU-Regmap, berechnet aus den lesbaren Bereichen; Zeile 212 = 0x1800 als Gegenprobe): **0x3EC4 = 0** bei Link aus (PHY isoliert – das `.complete` aus r258 wirkt), **0x3C10 = 0xf0f** (TCXO).
 - Meldungen „pcieport … Unable to change power state … device inaccessible“ je Schlaf: nicht neu (Journal des r257-Starts: 8 bei 7 Schlafvorgängen); Ursache H2 der PCIe-Analyse (Root-Port bei Zustand „aus“ als unerreichbar gemeldet), Android-Abweichung, bewusst nicht angefasst.
 - **Geflasht 03:49** (vom Handy per `dd`, `cmp` gegen die Partitionen; `stock/haupt-r258/`: `boot` `71420e31…`, `vendor_boot` `3ab6b1ca…`; Rettung mit r257 samt Paket scharf). **Kaltstart 1 von 1** mit USB, WLAN, Touch-Probe, keine Rettung; Rettungsdateien gelöscht.
+
+## 2026-11-25 03:55 (Baurechner) – cpuhp-Befund in bcmdhd am Gerät belegt (nur gelesen)
+
+- `/sys/devices/system/cpu/hotplug/states` auf r258 (bcmdhd noch ohne Fix) gelesen, gesichert als `docs/wlan/2026-11-25-cpuhp-states-r258.txt`: `190: base/cacheinfo:online`, `191: mm/writeback:online` … `207: dhd`. Laut `include/linux/cpuhotplug.h` ist `CPUHP_AP_ONLINE_DYN` = 191 (direkt nach `CPUHP_AP_BASE_CACHEINFO_ONLINE`).
+- Googles `dhd_unregister_cpuhp_callback()` entfernt fest `CPUHP_AP_ONLINE_DYN` = **191 = mm/writeback**, der eigene Eintrag **207 „dhd“** bliebe mit Zeigern ins entladene Modul stehen → der nächste Hotplug (deep) springt ins Leere. Befund damit belegt; `rmmod` bewusst nicht ausgeführt (hätte die Writeback-Rückrufe abgemeldet). Fix bcmdhd `26a7150` in r259.

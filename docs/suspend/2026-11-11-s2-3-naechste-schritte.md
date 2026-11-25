@@ -1,5 +1,10 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
+## Weitere vorbereitete Zweige im Kernel-Repo (2026-11-25, nur kompiliert, Vorgabe aus)
+
+- `vorarbeit-bc12` (Worktree `linux-wt-bc12`, auf r260 `27069e25b`): `d1f92d84c` + `d7938bb57` – BC1.2-Auswertung des MAX77759 wie Androids bc_max77759 (Vendor-Alert, Netzteil `usb`), Stromwahl wie Androids usb_psy (Rp-Wert, sonst SDP 100 mA/CDP 1,5 A/DCP 0,5→1,5 A), Lader nimmt bei tcpm-0 das `usb`-Netzteil; Schalter `tcpci_maxim.bc12` (Vorgabe 0), DT `usb-psy-name = "usb"` an dwc3. Abnahme zuerst lesend (E0/A0 im Bericht `docs/vorarbeit/2026-11-24-usb-bc12-hsi0-rest.md`), dann mit dem Nutzer (Kabel umstecken).
+- `vorarbeit-cpd` (Worktree `linux-wt-cpd`, auf r260): `d1873d6d8` – Trockenlauf `exynos_pmu.gs101_cpd_zaehlen=1` (debugfs `gs101-cpupm/time_in_state`) und CPD im Betrieb `exynos_pmu.gs101_cpd_betrieb` (Bitmaske Cluster 1/2, Vorgabe 0) wie Androids exynos-cpupm, ohne SICD. Abnahme: erst Zahlen, dann Cluster 2.
+
 ## Abnahmeplan für den Morgen (2026-11-25), Stand 2026-11-24 23:35
 
 Gebaut (pmbootstrap-Paketordner): Kernel **r258** (PCIe prepare/complete, SPI-Abbruch), **r259** (= r258 + SLG51000 nur bei Zugriff, TCXO-Prüfung, bcmdhd cpuhp- und MAC-Fix), **r260** (= r259 + Touch-Schlafablauf wie ftm5, SPI-Autosuspend 0 ms), Gerät **r33** (SuspendState=mem, wakeup_count). Kernelbaum: r259 = `c9fe5205f`, r260 = `27069e25b` (Einzelcommits gesichert in den Zweigen `sicher-vor-r259-r260`, `sicher-r260-einzeln`). Nächste freie Paketnummer **r261**.

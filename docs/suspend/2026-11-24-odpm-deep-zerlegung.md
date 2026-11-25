@@ -158,3 +158,10 @@ Schlafleistung je Schiene (mW), Mittel über die Sätze:
 PMIC m: Bucks 42.2 mW, LDOs 25.6 mW
 PMIC s: Bucks 230.9 mW, LDOs 28.1 mW
 ```
+
+## Nachtrag 2026-11-25 08:35 – Zerlegung auf r263 (Kamera-PMIC aus): Rest erklärt
+
+Gleicher Aufbau (`odpm-schlaf.sh "0 1 2 3 4 5" "60 360"`, Lader aus, HSI0 aus, WLAN verbunden, alle 12 Fenster gültig als deep mit `sleep_mif +1`), Kernel r263 + Gerät r33, Protokoll `2026-11-25-odpm-deep-r263.log`.
+- **Akku:** lange Fenster zusammen 11 mAh in 2202 s = **18 mA** (24.11.: 32 mAh = 52 mA); Differenz lang − kurz 7 mAh in 1800 s ≈ 14 mA reine Schlafzeit (1-mAh-Auflösung). Am Akku also etwa **55–77 mW**.
+- **Bucks ohne BB praktisch unverändert:** S6S_LLDO4 15,7, S7S_MLDO 11,0, S8M_LLDO2 11,2, S3M_VDD_CPUCL1 7,4, S3S_LLDO1 7,2, S10S_VDD2L 6,9, S4S_VDD2H_MEM 6,8, S6M 4,4, S9M 4,3, S4M 4,1, S1M_VDD_MIF 3,6, S7M 3,2, S2S 2,2, S2M 1,9, S10M 1,9, S9S 1,6, SA 1,2 mW (davon ~25 mW Messer-Offsets laut Nachtrag 24.11. 11:10). BB_HLDO-Messer 176 mW (Offset, wie zuvor nicht belastbar).
+- **Folgerung:** Die gesparten ~34 mA (~130 mW) erscheinen in keinem PMIC-Messer – der Kamera-PMIC SLG51000 hängt mit seinen externen Wandlern (Freigaben bb/buck) direkt an der Systemschiene. Die Akku-Bilanz (~70 mW) deckt sich jetzt mit den belastbaren Bucks (~71 mW samt Wandlerverlusten): **der bisher ungeklärte Rest von ~110 mW ist erklärt und beseitigt.** Weiteres Sparen im deep nur noch über die Lasten an S6S/S7S/S8M/S3S (LLDO-Schienen) und die Speicher-/CPU-Schienen; dafür zuerst Androids Freigaben dieser LDOs im Schlaf vergleichen (Nachtrag 24.11. 11:10, Schritt 3).

@@ -28,3 +28,18 @@ Nur mit USB: L8M_USB 57, L9M_USB 62, L7M_VDD_HSI 17, L10M_USB 7 mW. Bei Kabel ab
   - Messen, ob L3M mit CPU-Last, UFS-Zugriffen, WLAN-Verkehr oder MIF-Stufe skaliert.
   - Androids Schienenwerte (`dumpsys powerstats` bzw. ODPM-iio unter Stock) zum Vergleich, falls je ein Android-Lauf möglich ist.
 - Messhilfe: `scripts/odpm-ab.sh <Satz>` (USB nachgestellt ab, 60 s, Protokoll `/var/tmp/odpm-ab.log`).
+
+## Nachtrag 19:00 – woran L3M/L4M hängen
+
+- **WLAN an/aus:** keine Änderung (L3M 124,4 gegen 124,7 mW, L4M 65,3 gegen 65,2 mW). Weder WLAN-PCIe noch USB (siehe oben) hängen daran.
+- **UFS-Lesen** (`dd` von `/dev/sda`, 20 s): L3M 124 → **192 mW**, L4M 65 → 76 mW, L8S_UFS_VCCQ 11 → 495 mW, S9M_LLDO3 221 → 305 mW. Die UFS-PHY hängt also (auch) an L3M.
+- **UFS im Leerlauf:**
+  - Der Port nutzt Clock-Gating mit Hibern8 (150 ms, `UFSHCD_CAP_HIBERN8_WITH_CLK_GATING`). Auto-Hibern8 meldet er als „Not supported“.
+  - Die SCSI-LUs stehen auf `power/control=on`, eine UFS-Runtime-PM gibt es also nicht.
+  - Android (`quellen/soc/gs/drivers/ufs/ufs-exynos.c`) nutzt Auto-Hibern8 (`ah8_ahit`, `hba->ahit`). Einstellungen zur Runtime-PM fehlen dort; der Suspend-Rückruf zieht wie im Port die Reset-Leitung und schaltet die PHY ab.
+  - Der Ruhewert von L3M dürfte bei Android deshalb ähnlich liegen. Belegt ist das nicht.
+- **Offen:**
+  - Was den Ruhewert von L3M (124 mW) ausmacht, wenn UFS ruht.
+  - Ob Auto-Hibern8 wie bei Android (statt 150 ms Software-Gating) messbar spart.
+  - Androids Werte je Schiene zum Vergleich (Stock-ODPM).
+

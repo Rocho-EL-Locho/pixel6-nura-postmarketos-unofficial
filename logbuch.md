@@ -2412,3 +2412,8 @@ Format je Eintrag:
 - **Geflasht 18:40** mit Kaltstart-Rettung (gut = r271 + Gerät r36). Kaltstart ok: „USB eingerichtet“ 18:42:17, `gs101_drm` geladen, SICD an, Merker abgebildet, WLAN verbunden.
   - Abbilder `stock/haupt-r272/`, Rückweg `stock/haupt-r271/` + Paket r271.
 
+## 2026-11-25 18:44–18:55 (Baurechner) – Wachstrom bei Display aus nach PMIC-Schienen (r272)
+
+- ODPM-Sätze 1–5, je 60 s, Display aus, CPD und SICD an. Ergebnis in `docs/suspend/2026-11-25-odpm-wach-zerlegung.md`.
+- **L3M 120–123 mW und L4M 65 mW** („IO“-Schienen laut Android-DT), S9M_LLDO3 220 mW, S7S_MLDO 135 mW (USB ab) bzw. 217 mW (USB an), L2M_ALIVE 37,5 mW. L3M und L4M hängen nicht an USB (HSI0 aus: 120,5/65,3 mW, `scripts/odpm-ab.sh 1`). In deep liegen sie unter 1 mW.
+

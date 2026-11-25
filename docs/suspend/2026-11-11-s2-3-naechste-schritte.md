@@ -6,7 +6,7 @@
 - Nächste freie Paketnummern: Kernel r272, Gerät r37.
 - **Nächste Schritte:**
   1. ~~Abbruch-Merker~~ **erledigt (r272, geflasht 18:40)**, ebenso ~~DSIM-Rettung~~ (Punkt 3, erster Teil). Nächste freie Paketnummer: Kernel r273.
-  2. **S7S_MLDO trägt wach 135 mW** (ODPM, Display aus). Herausfinden, welche LDOs daran hängen und was davon Android im Leerlauf abschaltet; Zuordnung in `docs/suspend/2026-11-24-odpm-deep-zerlegung.md`.
+  2. **Wachstrom nach Schienen zerlegt** (`docs/suspend/2026-11-25-odpm-wach-zerlegung.md`). Größter Posten sind **L3M/L4M („IO“) mit ~185 mW**, gespeist über S9M_LLDO3 (220 mW). In deep liegen sie unter 1 mW, und mit USB haben sie nichts zu tun. Als Nächstes herausfinden, was an den IO-Schienen hängt und wovon ihr Verbrauch abhängt.
   3. ULPS-Austritt klären: 2 % scheitern (Datenlanes reagieren nicht auf die erneute ULPS-Anforderung). Erst danach wird `vorarbeit-hiber` übernommen. Den Zweig vorher auf `92299738e` heben; er ändert dieselben DECON-Stellen.
   4. Alltagsbeobachtung mit SICD: Bluetooth-Audio, Kopplung, Touch.
 

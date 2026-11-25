@@ -4,6 +4,7 @@
 
 - **Auftrag des Nutzers 13:00: […].** Der Vierstundenlauf lässt sich nicht vorzeitig beenden (USB getrennt, Handy über WLAN von hier nicht erreichbar); er endet ~16:28, der Notfall-Zeitgeber verbindet spätestens ~16:38. Keine weiteren Langläufe; „rmmod + deep“ zurückgestellt.
 - **Programmiert und gebaut:** Kernel **r269** (= r267 SICD-Trockenlauf/idle-ip + r268 DSIM-ULPS-Folgen und `ulps-probe` + Korrekturen einer unabhängigen Durchsicht: Rettung nach gescheitertem ULPS-Austritt, ACPM-Zeiger erst nach erfolgreichem Probe, DSIM-idle-ip vor der Bootprüfung, PCIe-Fehlerpfad). Sobald das Handy zurück ist: RAM-Test r269 mit Rettungsmarke, `scripts/sicd-trocken.sh 120 "usb ab"` (zählt nur) und bei Display an `scripts/ulps-probe.sh 100 0` (CMD_LOCK, Befehle nach ULPS); danach passendes Paket zurück. SICD wirklich betreten liegt auf `vorarbeit-sicd` (Schritte 4/7/9), Hibernation-Plan `docs/phase5/2026-11-25-decon-hibernation-plan.md` (Schritte 3–8 offen).
+- **Vorbereitet (15:48):** Hibernation Schritt 3 (DSIM-Runtime-PM mit ULPS, Autosuspend 20 ms) auf dem Zweig `vorarbeit-hiber`, nur gebaut. Wird übernommen, sobald `ulps-probe` auf r269 CMD_LOCK = 0 nach dem Austritt zeigt.
 - Android-Bezugswerte (`power_profile.xml`): Schlaf 10 mA (wir 15–17 mA), wach im Leerlauf 28,6 mA (wir ~160 mA bei Display aus) – der größere Abstand liegt im Wachzustand.
 
 ## Stand 2026-11-25 12:30 (Baurechner) – überholt durch 13:40

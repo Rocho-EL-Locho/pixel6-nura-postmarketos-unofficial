@@ -19,6 +19,19 @@ Pfade: `A/` = `quellen/display/samsung/`, `CAL/` = `A/cal_9845/`, `P/` = `A/pane
 - **Schritt 1 erledigt** (Kernel `f1544adcb`): `gs101_dsim_ulps_enter_seq()`/`gs101_dsim_ulps_exit_seq()` nach `cal_9845` (Samsung-DDI), Init in `seq_init()`/`seq_start()` geteilt (Folge unverändert), neue Operation `GS101_OP_DELAY`. KUnit 42/42, Gegenprobe (100 → 10 µs) rot.
 - **Schritt 2 programmiert** (Kernel `ba00b5143`): debugfs `gs101-drm/ulps-probe` (`echo <ms>`), Ergebnis in `gs101-drm/dsim`; Testskript `scripts/ulps-probe.sh [n_kurz] [n_lang]`.
 - Beides im Kernelpaket **r268** (Patch 0154, auf r267). RAM-Abnahme offen; die Sichtprüfung „Bild bleibt stehen, Touch zeichnet danach“ braucht den Nutzer, CMD_LOCK und Befehlsergebnisse liest das Skript selbst.
+- **Schritt 3 vorbereitet (DSIM-Teil)** auf dem Vorarbeitszweig `vorarbeit-hiber` (Worktree `linux-wt-hiber`, auf `e15bef6fa`). Er wird erst nach der Abnahme von Schritt 2 übernommen, also wenn CMD_LOCK nach dem Austritt 0 ist und Befehle gehen.
+  - Inhalt:
+    - Zustand `ulps`.
+    - Runtime-Rückrufe wie `dsim_runtime_suspend/_resume`: ULPS-Eintritt nur aus „an“/„übernommen“, Austritt nur aus `ulps`, idle-ip ruhend/beschäftigt, `cmd_lock` im Rückruf.
+    - Autosuspend 20 ms.
+    - Transfer holt die Referenz vor `cmd_lock` und gibt sie mit Autosuspend ab.
+    - Encoder-enable holt die Domäne ohne `cmd_lock`.
+    - Zähler in debugfs `dsim` (Zeile „Runtime-PM“).
+  - Bewusste Abweichung: Bei Display aus (`aus`/`fehler`) lehnt der Transfer ab, bevor er die Domäne weckt. Android weckt erst und lehnt dann ab.
+  - Verhalten ohne Auslöser:
+    - Bei Display an hält der DSIM seine Referenz, die Rückrufe laufen nur bei Display aus und tun dann nichts.
+    - Einzige Änderung: Die Domäne geht bei Display aus bis zu 20 ms später aus, nämlich dann, wenn der letzte Panelbefehl jünger als 20 ms ist.
+  - **Gerätelink DSIM→DECON und DECON-Takte in Runtime-Rückrufen auf Schritt 4 verschoben.** Begründung: Im Systemschlaf hält die Referenz aus `device_prepare` den DECON aktiv. Mit Takten nur in den Rückrufen blieben die cmu_dpu-Gates über deep eingeschaltet, und der Resume schriebe sie nicht neu. Bis r269 schaltet `gs101_pd_off` sie ausdrücklich ab und `gs101_pd_on` wieder an. Ein Mischweg (Takte in `gs101_pd_on/off` **und** in den Rückrufen) öffnete ein Fenster: DECON aktiv über den Link, aber Takte aus, und die debugfs-Lesewege prüfen nur „aktiv“. Beides gehört zum DECON-Hibernationszustand in Schritt 4 und wird dort gemeinsam gelöst.
 
 ## 0. Kurzfassung
 

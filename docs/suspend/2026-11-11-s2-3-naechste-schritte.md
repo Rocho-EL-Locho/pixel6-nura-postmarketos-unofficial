@@ -6,7 +6,7 @@ Gebaut (pmbootstrap-Paketordner): Kernel **r258** (PCIe prepare/complete, SPI-Ab
 
 Jeweils einzeln, mit Rettungsmarke und „USB eingerichtet“ abwarten; nach Bestehen flashen, Kaltstart prüfen:
 1. ~~Dauerprobe auswerten~~ **erledigt 03:35:** deep 5 × 1 h: 48/43/43/42/43 mA, alle gültig, kein Neustart, WLAN und Link in Ordnung, 0 Fehlerzeilen; s2idle zweimal vorzeitig geweckt (130/137 mA, ungültig). Logbuch 2026-11-25 03:35.
-2. **r258** RAM: s2idle 3/3, deep 300 s gültig, 0 Fehlerzeilen, PMU 0x3EC4 nach Aufwachen ohne Link = 0 (isoliert). Flashen.
+2. ~~r258~~ **erledigt, geflasht 03:49:** s2idle 3/3, deep 309 s gültig, 0 Fehlerzeilen, 0x3EC4 = 0 bei Link aus, Kaltstart 1/1 (Logbuch 03:36).
 3. **Vor r259 einmal lesend (auf r258):** `cat /sys/devices/system/cpu/hotplug/states | grep -n dhd`, dann `rmmod bcmdhd4389`, erneut lesen → steht „dhd“ noch da, ist der cpuhp-Befund belegt. **Danach sofort neu starten** (kein deep, kein Hotplug).
 4. **r259** RAM: wie 2.; zusätzlich alle drei Kameras (`scripts/kamera-sensor.sh`), danach nach >1 s `cat /sys/bus/i2c/devices/*-0075/an_aus` → „Zustand aus“; `dmesg | grep -i slg`. Mit dem Fix: hotplug/states nach `rmmod` ohne „dhd“, dann `modprobe` – Neustart vor deep erst entfallen lassen, wenn r259 geflasht ist. Kamera tot → Kaltstart (Latch, K.1) und `slg51000_regulator.immer_an=1`.
 5. **r260** RAM (nur mit Bildschirm-Bedienung sinnvoll, also wenn der Nutzer da ist oder per `wlr-randr`/dpms): Touch nach Display aus/an (evtest auf event1), Journal „Sense OFF“, bei Display aus keine fts-IRQs in `/proc/interrupts`, `10d40000.spi/power/runtime_status` = suspended kurz nach Berührung, s2idle 3/3 und deep mit Touch danach, Ton (spi13) und GPS. Notschalter `fts_touch_spi.immer_an=1`.

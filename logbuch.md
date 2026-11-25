@@ -2185,3 +2185,10 @@ Format je Eintrag:
 - Danach: Boot-ID unverändert `855f7f1f…` (kein Neustart, kein Reset), WLAN verbunden, Ping 5/5, 0 Fehlerzeilen, PCIe „Link-Aufbauten 278“, „PHY-Aus nach Schlaf 7“, „gescheitert insgesamt 0“; SICD 21, s2idle 2.
 - Damit laufen L1ss, bcmdhd-Runtime-PM, `resumed_phydown`, USI-Neueinrichtung und CPD/SICD-nur-in-s2idle über eine Nacht ohne Auffälligkeit.
 - Nachts am Rechner vorbereitet (nicht am Gerät): Kernel r258, r259, r260 und Gerät r33 gebaut, Berichte in `docs/vorarbeit/`, Abnahmeplan in `docs/suspend/2026-11-11-s2-3-naechste-schritte.md`.
+
+## 2026-11-25 03:36–03:53 (Baurechner) – Kernel r258 abgenommen und geflasht (PCIe prepare/complete, SPI-Abbruch nach Fehler)
+
+- r258 im RAM (Rettungsmarke, „USB eingerichtet“ 03:39:46 abgewartet): 0 relevante Fehlerzeilen (nur bekannte Probe-Meldungen von Touch, AoC, bcmdhd-Firmwaresuche). s2idle 3/3 (`aufwach-loop.sh 3`, WLAN und Ping je Zyklus in Ordnung). deep `hsi0-strom.sh 300 deep-aus`: 309 s, gültig, 58 mA (1 mAh Auflösung, wie r255–r257), WLAN verbunden, Ping 3/3, PCIe 0 Abbrüche, „PHY-Aus nach Schlaf 4“.
+- Gezielt gelesen (Zeilen 868/949 der PMU-Regmap, berechnet aus den lesbaren Bereichen; Zeile 212 = 0x1800 als Gegenprobe): **0x3EC4 = 0** bei Link aus (PHY isoliert – das `.complete` aus r258 wirkt), **0x3C10 = 0xf0f** (TCXO).
+- Meldungen „pcieport … Unable to change power state … device inaccessible“ je Schlaf: nicht neu (Journal des r257-Starts: 8 bei 7 Schlafvorgängen); Ursache H2 der PCIe-Analyse (Root-Port bei Zustand „aus“ als unerreichbar gemeldet), Android-Abweichung, bewusst nicht angefasst.
+- **Geflasht 03:49** (vom Handy per `dd`, `cmp` gegen die Partitionen; `stock/haupt-r258/`: `boot` `71420e31…`, `vendor_boot` `3ab6b1ca…`; Rettung mit r257 samt Paket scharf). **Kaltstart 1 von 1** mit USB, WLAN, Touch-Probe, keine Rettung; Rettungsdateien gelöscht.

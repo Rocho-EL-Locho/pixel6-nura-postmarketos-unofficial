@@ -1,6 +1,12 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
-## Stand 2026-11-25 12:30 (Baurechner) – zuerst lesen
+## Stand 2026-11-25 13:40 (Baurechner) – zuerst lesen
+
+- **Auftrag des Nutzers 13:00: […].** Der Vierstundenlauf lässt sich nicht vorzeitig beenden (USB getrennt, Handy über WLAN von hier nicht erreichbar); er endet ~16:28, der Notfall-Zeitgeber verbindet spätestens ~16:38. Keine weiteren Langläufe; „rmmod + deep“ zurückgestellt.
+- **Programmiert:** SICD im Betrieb, Schritte 5/6 des Plans `2026-11-24-cpd-sicd-leerlauf-plan.md` (idle-ip wie Android, Trockenlauf `exynos_pmu.gs101_sicd_zaehlen`, alle Teilnehmer). Nächster Schritt: Kernel r267 bauen (`BEREICH=a50d64742..HEAD scripts/kernel-bau.sh 267 0153-… "…" neu`), sobald das Handy zurück ist kurzer RAM-Test mit `scripts/sicd-trocken.sh` (zählt nur), danach Schritte 4/7/8/9.
+- Android-Bezugswerte (`power_profile.xml`): Schlaf 10 mA (wir 15–17 mA), wach im Leerlauf 28,6 mA (wir ~160 mA bei Display aus) – der größere Abstand liegt im Wachzustand.
+
+## Stand 2026-11-25 12:30 (Baurechner) – überholt durch 13:40
 
 - **deep ist Vorgabe** (Gerät r34, Kernel r266). Alltagsweg am Kabel bestätigt: **Stundenlauf 3593 von 3602 s am Stück deep, 33 mA** (Kabel steckt, Lader aus – HSI0 bleibt mit Kabel an; ohne Kabel Bezugswert 15–17 mA). WLAN hat in der Stunde nicht geweckt.
 - **Läuft (12:28 bis ~16:30):** Vierstundenlauf im Alltag mit nachgestellt abgezogenem Kabel (`alltag-kabel.sh "deep deep deep deep" 3600 ab`: Gadget gelöst, Rolle none → HSI0 aus; Notfall-Zeitgeber verbindet USB spätestens ~16:38 wieder). Ersatz für den Nachtlauf im Akkubetrieb, ohne dass jemand das Kabel zieht. SSH ist bis dahin weg.

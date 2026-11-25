@@ -9,6 +9,15 @@ Kennzeichnung: **[B]** = aus dem Quelltext belegt (Datei:Zeile), **[V]** = Vermu
 Pfade: `A/` = `quellen/soc/gs/`, `D/` = `quellen/devices-gs101/dts/`, `K/` = `linux-k4/` (Zweig `haupt-r193`, Spitze `f7b9a19c8`),
 `cal/` = `A/drivers/soc/google/cal-if/`, `cpupm.c` = `A/drivers/soc/google/exynos-cpupm.c`, `pmu.c` = `K/drivers/soc/samsung/exynos-pmu.c`.
 
+## Stand 2026-11-25 (Umsetzung)
+
+- Schritte 0–3 (CPD im Betrieb, Trockenlauf): Kernel r265, Schalter `gs101_cpd_betrieb`/`gs101_cpd_zaehlen`, gemessen ohne Stromgewinn (Logbuch 2026-11-25 09:00).
+- **Schritte 5 und 6 programmiert (Kernel-Zweig `haupt-r193`, ab `6d7e4b976`, noch nicht gebaut/getestet):**
+  - idle-ip-Verzeichnis in `exynos-pmu.c` (`exynos_get_idle_ip_index`, `exynos_update_ip_idle_status`, festes Feld mit 64 Plätzen; ein schon bekannter Name bekommt seinen Eintrag zurück – Abweichung von Android, sonst liefe das Feld bei `-EPROBE_DEFER`/Modul-Neuladen voll), externes idle-ip `dbg_core` = PMU `IDLE_IP(0)`, SICD-Sperre `exynos_cpupm_sicd_sperren/_freigeben` (= `disable/enable_power_mode(SYSTEM)`).
+  - Schalter **`exynos_pmu.gs101_sicd_zaehlen`** (Vorgabe 0): Trockenlauf von Androids `entry_allow()` für „sicd“ samt `cluster_busy()`, `ip_busy()` und ACPM-Flush (`exynos_acpm_fvp_geleert()`, im Trockenlauf nur ein Blick statt Androids 5 ms Warten); schaltet die CPD-Zählung mit ein. debugfs `gs101-cpupm/time_in_state`: Zeile `sicd`, „IDLE-IP statistics“ wie Android (mit „jetzt beschäftigt/ruhend“) und die Ablehnungsgründe.
+  - Teilnehmer wie Android: Energiedomänen ohne `skip-idle-ip` (DT wie Android: eh, g3d, hsi0, disp, dpu mit `skip-idle-ip`; eine beim Probe schon ausgeschaltete Domäne gilt sofort als ruhend), HS-I2C (Takt offen), SPI (Runtime-PM), UFS (`setup_clocks` PRE_CHANGE), PCIe-WLAN (`use-sicd = "true"`, PHY versorgt), dwc3-Glue (Runtime-PM), DSIM (eigene Init bis eigener Stopp; „übernommen“ = beschäftigt), AoC (SICD-Sperre 2 s beim Firmware-Start; bei gescheitertem GSA-Start wieder freigegeben – Android ließe sie stehen).
+- Offen: Schritt 4 (`CANCEL_FLAG`), 7 (UART-RTS), 8 (Reihenfolge/Austritt), 9 (SICD wirklich betreten); vorher Abnahme des Trockenlaufs (Schritt 5: Display aus, WLAN-Bus ruhend, Kabel ab → „eintritte“ steigt; Display an → `dsim` beschäftigt).
+
 ## 0. Kurzfassung
 
 - **CPD ist kernelseitig nur ein Hinweis.** `cal_cluster_disable` schreibt `CPU_INFORM` des eintretenden Kerns = 2; die Cluster-Folgen der Kernel-Tabelle sind leer. Alles Weitere macht die ACPM-Firmware. Was Android zusätzlich hat und dem Port fehlt, ist allein die **Eintrittsentscheidung**: alle Kerne des Clusters ruhen, nächster Timer jedes Kerns ≥ 10 ms entfernt, kein anderer Kern des Clusters „last core detecting“.

@@ -1,0 +1,177 @@
+0x1a000800   L 1214 _DAT_1a000800 | 0xf1000000               AOC_CMU_AOC_CONTROLLER_OPTION                 save=- lokal=- lxregs=- clk= abl=
+0x1ca01800   L 1226 1                                        CLK_CON_DIV_DIV_CLK_BO_BUSP                   save=Y lokal=- lxregs=- clk= abl=
+0x1ca00600   L 1227 |=0x10                                   PLL_CON0_MUX_CLKCMU_BO_BUS_USER               save=Y lokal=- lxregs=- clk= abl=
+0x1ca00800   L 1228 _DAT_1ca00800 | 0xf1000000               BO_CMU_BO_CONTROLLER_OPTION                   save=Y lokal=- lxregs=- clk= abl=
+0x1a401800   L 1240 1                                        CLK_CON_DIV_DIV_CLK_CSIS_BUSP                 save=Y lokal=- lxregs=- clk= abl=
+0x1a400600   L 1241 |=0x10                                   PLL_CON0_MUX_CLKCMU_CSIS_BUS_USER             save=Y lokal=- lxregs=- clk= abl=
+0x1a400800   L 1242 _DAT_1a400800 | 0xf1000000               CSIS_CMU_CSIS_CONTROLLER_OPTION               save=Y lokal=- lxregs=- clk= abl=
+0x1c201800   L 1258 3                                        CLK_CON_DIV_DIV_CLK_DISP_BUSP                 save=Y lokal=- lxregs=- clk= abl=
+0x1c201800   L 1261 1                                        CLK_CON_DIV_DIV_CLK_DISP_BUSP                 save=Y lokal=- lxregs=- clk= abl=
+0x1c200600   L 1263 |=0x10                                   PLL_CON0_MUX_CLKCMU_DISP_BUS_USER             save=Y lokal=- lxregs=- clk= abl=
+0x1c200800   L 1264 _DAT_1c200800 | 0xf1000000               DISP_CMU_DISP_CONTROLLER_OPTION               save=- lokal=- lxregs=- clk= abl=
+0x1b001800   L 1276 1                                        CLK_CON_DIV_DIV_CLK_DNS_BUSP                  save=Y lokal=- lxregs=- clk= abl=
+0x1b000600   L 1277 |=0x10                                   PLL_CON0_MUX_CLKCMU_DNS_BUS_USER              save=Y lokal=- lxregs=- clk= abl=
+0x1b000800   L 1278 _DAT_1b000800 | 0xf1000000               DNS_CMU_DNS_CONTROLLER_OPTION                 save=Y lokal=- lxregs=- clk= abl=
+0x1c001800   L 1294 3                                        CLK_CON_DIV_DIV_CLK_DPU_BUSP                  save=Y lokal=- lxregs=Y clk=dout_dpu_busp abl=
+0x1c001800   L 1297 1                                        CLK_CON_DIV_DIV_CLK_DPU_BUSP                  save=Y lokal=- lxregs=Y clk=dout_dpu_busp abl=
+0x1c000600   L 1299 |=0x10                                   PLL_CON0_MUX_CLKCMU_DPU_BUS_USER              save=Y lokal=- lxregs=Y clk=mout_dpu_bus_user abl=
+0x1c000800   L 1300 _DAT_1c000800 | 0xf1000000               DPU_CMU_DPU_CONTROLLER_OPTION                 save=Y lokal=- lxregs=Y clk= abl=
+0x17001800   L 1312 2                                        CLK_CON_DIV_DIV_CLK_EH_BUSP                   save=Y lokal=- lxregs=- clk= abl=
+0x17001004   L 1313 0                                        CLK_CON_MUX_MUX_CLK_EH_BUS                    save=Y lokal=- lxregs=- clk= abl=
+0x17000600   L 1314 |=0x10                                   PLL_CON0_MUX_CLKCMU_EH_BUS_USER               save=Y lokal=- lxregs=- clk= abl=
+0x17000800   L 1315 _DAT_17000800 | 0xf1000000               EH_CMU_EH_CONTROLLER_OPTION                   save=Y lokal=- lxregs=- clk= abl=
+0x1c601800   L 1327 1                                        CLK_CON_DIV_DIV_CLK_G2D_BUSP                  save=Y lokal=- lxregs=- clk= abl=
+0x1c600600   L 1328 |=0x10                                   PLL_CON0_MUX_CLKCMU_G2D_G2D_USER              save=Y lokal=- lxregs=- clk= abl=
+0x1c600610   L 1329 |=0x10                                   PLL_CON0_MUX_CLKCMU_G2D_MSCL_USER             save=Y lokal=- lxregs=- clk= abl=
+0x1c600800   L 1330 _DAT_1c600800 | 0xf1000000               G2D_CMU_G2D_CONTROLLER_OPTION                 save=Y lokal=- lxregs=- clk= abl=
+0x1a801800   L 1342 1                                        CLK_CON_DIV_DIV_CLK_G3AA_BUSP                 save=Y lokal=- lxregs=- clk= abl=
+0x1a800600   L 1343 |=0x10                                   PLL_CON0_MUX_CLKCMU_G3AA_G3AA_USER            save=Y lokal=- lxregs=- clk= abl=
+0x1a800800   L 1344 _DAT_1a800800 | 0xf1000000               G3AA_CMU_G3AA_CONTROLLER_OPTION               save=Y lokal=- lxregs=- clk= abl=
+0x1ba01800   L 1356 1                                        CLK_CON_DIV_DIV_CLK_GDC_BUSP                  save=Y lokal=- lxregs=- clk= abl=
+0x1ba00600   L 1357 |=0x10                                   PLL_CON0_MUX_CLKCMU_GDC_GDC0_USER             save=Y lokal=- lxregs=- clk= abl=
+0x1ba00610   L 1358 |=0x10                                   PLL_CON0_MUX_CLKCMU_GDC_GDC1_USER             save=Y lokal=- lxregs=- clk= abl=
+0x1ba00620   L 1359 |=0x10                                   PLL_CON0_MUX_CLKCMU_GDC_SCSC_USER             save=Y lokal=- lxregs=- clk= abl=
+0x1ba00800   L 1360 _DAT_1ba00800 | 0xf1000000               GDC_CMU_GDC_CONTROLLER_OPTION                 save=Y lokal=- lxregs=- clk= abl=
+0x11000140   L 1377 &=~0x10                                  PLL_CON0_PLL_USB                              save=- lokal=- lxregs=- clk=mout_pll_usb abl=
+0x11000004   L 1378 300                                      PLL_LOCKTIME_PLL_USB                          save=- lokal=- lxregs=- clk=fout_usb_pll abl=
+0x1100014c   L 1379 0x80640206                               PLL_CON3_PLL_USB                              save=- lokal=- lxregs=- clk=fout_usb_pll abl=
+0x11001800   L 1380 2                                        CLK_CON_DIV_DIV_CLK_HSI0_USB31DRD             save=- lokal=- lxregs=Y clk=dout_hsi0_usb31drd abl=
+0x11001000   L 1381 0                                        CLK_CON_MUX_MUX_CLK_HSI0_BUS                  save=- lokal=- lxregs=Y clk=mout_hsi0_bus abl=
+0x11001004   L 1383 0                                        CLK_CON_MUX_MUX_CLK_HSI0_USB20_REF            save=- lokal=- lxregs=Y clk=mout_hsi0_usb20_ref abl=[(10699, '1')]
+0x11001008   L 1384 0                                        CLK_CON_MUX_MUX_CLK_HSI0_USB31DRD             save=- lokal=- lxregs=Y clk=mout_hsi0_usb31drd abl=
+0x11001004   L 1387 1                                        CLK_CON_MUX_MUX_CLK_HSI0_USB20_REF            save=- lokal=- lxregs=Y clk=mout_hsi0_usb20_ref abl=[(10699, '1')]
+0x11001008   L 1388 1                                        CLK_CON_MUX_MUX_CLK_HSI0_USB31DRD             save=- lokal=- lxregs=Y clk=mout_hsi0_usb31drd abl=
+0x11000630   L 1389 |=0x10                                   PLL_CON0_MUX_CLKCMU_HSI0_TCXO_USER            save=Y lokal=- lxregs=Y clk=mout_hsi0_tcxo_user abl=
+0x11000610   L 1391 |=0x10                                   PLL_CON0_MUX_CLKCMU_HSI0_BUS_USER             save=Y lokal=- lxregs=Y clk=mout_hsi0_bus_user abl=
+0x11000620   L 1392 |=0x10                                   PLL_CON0_MUX_CLKCMU_HSI0_DPGTC_USER           save=Y lokal=- lxregs=Y clk=mout_hsi0_dpgtc_user abl=
+0x11000650   L 1393 |=0x10                                   PLL_CON0_MUX_CLKCMU_HSI0_USB31DRD_USER        save=Y lokal=- lxregs=Y clk=mout_hsi0_usb31drd_user abl=
+0x11000660   L 1394 |=0x10                                   PLL_CON0_MUX_CLKCMU_HSI0_USPDPDBG_USER        save=Y lokal=- lxregs=Y clk=mout_hsi0_usbdpdbg_user abl=
+0x11000140   L 1397 |=0x10                                   PLL_CON0_PLL_USB                              save=- lokal=- lxregs=- clk=mout_pll_usb abl=
+0x11000144   L 1398 _DAT_11000144 & 0xcffffffc | 0x10000001  PLL_CON1_PLL_USB                              save=- lokal=- lxregs=- clk= abl=
+0x11000800   L 1399 _DAT_11000800 | 0xf1000000               HSI0_CMU_HSI0_CONTROLLER_OPTION               save=Y lokal=- lxregs=Y clk= abl=
+0x1ac01800   L 1412 1                                        CLK_CON_DIV_DIV_CLK_IPP_BUSP                  save=Y lokal=- lxregs=- clk= abl=
+0x1ac00600   L 1413 |=0x10                                   PLL_CON0_MUX_CLKCMU_IPP_BUS_USER              save=Y lokal=- lxregs=- clk= abl=
+0x1ac00800   L 1414 _DAT_1ac00800 | 0xf1000000               IPP_CMU_IPP_CONTROLLER_OPTION                 save=Y lokal=- lxregs=- clk= abl=
+0x1b401800   L 1426 1                                        CLK_CON_DIV_DIV_CLK_ITP_BUSP                  save=Y lokal=- lxregs=- clk= abl=
+0x1b400600   L 1427 |=0x10                                   PLL_CON0_MUX_CLKCMU_ITP_BUS_USER              save=Y lokal=- lxregs=- clk= abl=
+0x1b400800   L 1428 _DAT_1b400800 | 0xf1000000               ITP_CMU_ITP_CONTROLLER_OPTION                 save=Y lokal=- lxregs=- clk= abl=
+0x1b701800   L 1440 1                                        CLK_CON_DIV_DIV_CLK_MCSC_BUSP                 save=Y lokal=- lxregs=- clk= abl=
+0x1b700600   L 1441 |=0x10                                   PLL_CON0_MUX_CLKCMU_MCSC_ITSC_USER            save=Y lokal=- lxregs=- clk= abl=
+0x1b700610   L 1442 |=0x10                                   PLL_CON0_MUX_CLKCMU_MCSC_MCSC_USER            save=Y lokal=- lxregs=- clk= abl=
+0x1b700800   L 1443 _DAT_1b700800 | 0xf1000000               MCSC_CMU_MCSC_CONTROLLER_OPTION               save=Y lokal=- lxregs=- clk= abl=
+0x1c801800   L 1455 3                                        CLK_CON_DIV_DIV_CLK_MFC_BUSP                  save=Y lokal=- lxregs=- clk= abl=
+0x1c800600   L 1456 |=0x10                                   PLL_CON0_MUX_CLKCMU_MFC_MFC_USER              save=Y lokal=- lxregs=- clk= abl=
+0x1c800800   L 1457 _DAT_1c800800 | 0xf1000000               MFC_CMU_MFC_CONTROLLER_OPTION                 save=Y lokal=- lxregs=- clk= abl=
+0x1aa01800   L 1469 1                                        CLK_CON_DIV_DIV_CLK_PDP_BUSP                  save=Y lokal=- lxregs=- clk= abl=
+0x1aa00600   L 1470 |=0x10                                   PLL_CON0_MUX_CLKCMU_PDP_BUS_USER              save=Y lokal=- lxregs=- clk= abl=
+0x1aa00610   L 1471 |=0x10                                   PLL_CON0_MUX_CLKCMU_PDP_VRA_USER              save=Y lokal=- lxregs=- clk= abl=
+0x1aa00800   L 1472 _DAT_1aa00800 | 0xf1000000               PDP_CMU_PDP_CONTROLLER_OPTION                 save=Y lokal=- lxregs=- clk= abl=
+0x1bc01800   L 1484 1                                        CLK_CON_DIV_DIV_CLK_TNR_BUSP                  save=Y lokal=- lxregs=- clk= abl=
+0x1bc00600   L 1485 |=0x10                                   PLL_CON0_MUX_CLKCMU_TNR_BUS_USER              save=Y lokal=- lxregs=- clk= abl=
+0x1bc00800   L 1486 _DAT_1bc00800 | 0xf1000000               TNR_CMU_TNR_CONTROLLER_OPTION                 save=Y lokal=- lxregs=- clk= abl=
+0x1e081884   L 1498 2                                        CLK_CON_DIV_CLKCMU_HSI0_DPGTC                 save=- lokal=- lxregs=Y clk=dout_cmu_hsi0_dpgtc abl=
+0x1e081888   L 1499 1                                        CLK_CON_DIV_CLKCMU_HSI0_USB31DRD              save=- lokal=- lxregs=Y clk=dout_cmu_hsi0_usb31drd abl=
+0x1e08188c   L 1500 3                                        CLK_CON_DIV_CLKCMU_HSI0_USBDPDBG              save=- lokal=- lxregs=Y clk= abl=
+0x1e081894   L 1501 3                                        CLK_CON_DIV_CLKCMU_HSI1_PCIE                  save=- lokal=- lxregs=Y clk=dout_cmu_hsi1_pcie abl=
+0x1e08189c   L 1502 0x13                                     CLK_CON_DIV_CLKCMU_HSI2_MMC_CARD              save=- lokal=- lxregs=Y clk=dout_cmu_hsi2_mmc_card abl=
+0x1e0818a0   L 1503 3                                        CLK_CON_DIV_CLKCMU_HSI2_PCIE                  save=- lokal=- lxregs=Y clk=dout_cmu_hsi2_pcie abl=
+0x1e0818a4   L 1504 2                                        CLK_CON_DIV_CLKCMU_HSI2_UFS_EMBD              save=- lokal=Y lxregs=Y clk=dout_cmu_hsi2_ufs_embd abl=[(57691, '3')]
+0x1e0818d4   L 1505 5                                        CLK_CON_DIV_CLKCMU_PERIC0_BUS                 save=- lokal=- lxregs=Y clk=dout_cmu_peric0_bus abl=
+0x1e0818d8   L 1506 0                                        CLK_CON_DIV_CLKCMU_PERIC0_IP                  save=- lokal=- lxregs=Y clk=dout_cmu_peric0_ip abl=
+0x1e0818dc   L 1507 5                                        CLK_CON_DIV_CLKCMU_PERIC1_BUS                 save=- lokal=- lxregs=Y clk=dout_cmu_peric1_bus abl=
+0x1e0818e0   L 1508 0                                        CLK_CON_DIV_CLKCMU_PERIC1_IP                  save=- lokal=- lxregs=Y clk=dout_cmu_peric1_ip abl=
+0x1e0818f4   L 1509 3                                        CLK_CON_DIV_CLKCMU_TPU_UART                   save=- lokal=- lxregs=Y clk=dout_cmu_tpu_uart abl=
+0x1e08108c   L 1510 2                                        CLK_CON_MUX_MUX_CLKCMU_HSI0_DPGTC             save=- lokal=- lxregs=Y clk=mout_cmu_hsi0_dpgtc abl=
+0x1e081090   L 1511 1                                        CLK_CON_MUX_MUX_CLKCMU_HSI0_USB31DRD          save=- lokal=- lxregs=Y clk=mout_cmu_hsi0_usb31drd abl=
+0x1e081094   L 1512 1                                        CLK_CON_MUX_MUX_CLKCMU_HSI0_USBDPDBG          save=- lokal=- lxregs=Y clk=mout_cmu_hsi0_usbdpdbg abl=
+0x1e08109c   L 1513 1                                        CLK_CON_MUX_MUX_CLKCMU_HSI1_PCIE              save=- lokal=- lxregs=Y clk=mout_cmu_hsi1_pcie abl=
+0x1e0810a4   L 1514 0                                        CLK_CON_MUX_MUX_CLKCMU_HSI2_MMC_CARD          save=- lokal=- lxregs=Y clk=mout_cmu_hsi2_mmc_card abl=
+0x1e0810a8   L 1515 1                                        CLK_CON_MUX_MUX_CLKCMU_HSI2_PCIE              save=- lokal=- lxregs=Y clk=mout_cmu_hsi2_pcie abl=
+0x1e0810ac   L 1516 1                                        CLK_CON_MUX_MUX_CLKCMU_HSI2_UFS_EMBD          save=- lokal=- lxregs=Y clk=mout_cmu_hsi2_ufs_embd abl=[(57690, '1')]
+0x1e0810dc   L 1517 1                                        CLK_CON_MUX_MUX_CLKCMU_PERIC0_BUS             save=- lokal=- lxregs=Y clk=mout_cmu_peric0_bus abl=
+0x1e0810e0   L 1518 1                                        CLK_CON_MUX_MUX_CLKCMU_PERIC0_IP              save=- lokal=- lxregs=Y clk=mout_cmu_peric0_ip abl=
+0x1e0810e4   L 1519 1                                        CLK_CON_MUX_MUX_CLKCMU_PERIC1_BUS             save=- lokal=- lxregs=Y clk=mout_cmu_peric1_bus abl=
+0x1e0810e8   L 1520 1                                        CLK_CON_MUX_MUX_CLKCMU_PERIC1_IP              save=- lokal=- lxregs=Y clk=mout_cmu_peric1_ip abl=
+0x1e081104   L 1521 1                                        CLK_CON_MUX_MUX_CLKCMU_TPU_UART               save=- lokal=- lxregs=Y clk=mout_cmu_tpu_uart abl=
+0x1f001800   L 1534 1                                        CLK_CON_DIV_DIV_CLK_BUS1_BUSP                 save=Y lokal=- lxregs=- clk= abl=
+0x1f000600   L 1535 |=0x10                                   PLL_CON0_MUX_CLKCMU_BUS1_BUS_USER             save=Y lokal=- lxregs=- clk= abl=
+0x1f000800   L 1536 _DAT_1f000800 | 0xf1000000               BUS1_CMU_BUS1_CONTROLLER_OPTION               save=Y lokal=- lxregs=- clk= abl=
+0x20001800   L 1550 2                                        CLK_CON_DIV_DIV_CLK_BUS2_BUSP                 save=Y lokal=- lxregs=- clk= abl=
+0x20000600   L 1551 |=0x10                                   PLL_CON0_MUX_CLKCMU_BUS2_BUS_USER             save=Y lokal=- lxregs=- clk= abl=
+0x20000800   L 1552 _DAT_20000800 | 0xf1000000               BUS2_CMU_BUS2_CONTROLLER_OPTION               save=Y lokal=- lxregs=- clk= abl=
+0x11801800   L 1569 1                                        ?                                             save=- lokal=- lxregs=- clk= abl=
+0x11800600   L 1571 |=0x10                                   PLL_CON0_MUX_CLKCMU_HSI1_BUS_USER             save=Y lokal=- lxregs=- clk= abl=
+0x11800610   L 1572 |=0x10                                   PLL_CON0_MUX_CLKCMU_HSI1_PCIE_USER            save=Y lokal=- lxregs=- clk= abl=
+0x11800800   L 1573 _DAT_11800800 | 0xf1000000               HSI1_CMU_HSI1_CONTROLLER_OPTION               save=Y lokal=- lxregs=- clk= abl=
+0x11801800   L 1590 1                                        ?                                             save=- lokal=- lxregs=- clk= abl=
+0x14400600   L 1592 |=0x10                                   PLL_CON0_MUX_CLKCMU_HSI2_BUS_USER             save=Y lokal=- lxregs=Y clk=mout_hsi2_bus_user abl=
+0x14400610   L 1593 |=0x10                                   PLL_CON0_MUX_CLKCMU_HSI2_MMC_CARD_USER        save=Y lokal=- lxregs=Y clk=mout_hsi2_mmc_card_user abl=
+0x14400620   L 1594 |=0x10                                   PLL_CON0_MUX_CLKCMU_HSI2_PCIE_USER            save=Y lokal=- lxregs=Y clk=mout_hsi2_pcie_user abl=
+0x14400630   L 1595 |=0x10                                   PLL_CON0_MUX_CLKCMU_HSI2_UFS_EMBD_USER        save=Y lokal=- lxregs=Y clk=mout_hsi2_ufs_embd_user abl=
+0x14400800   L 1596 _DAT_14400800 | 0xf1000000               HSI2_CMU_HSI2_CONTROLLER_OPTION               save=Y lokal=- lxregs=Y clk= abl=
+0x10011800   L 1609 1                                        CLK_CON_DIV_DIV_CLK_MISC_BUSP                 save=- lokal=- lxregs=Y clk=dout_misc_busp abl=
+0x10011804   L 1610 1                                        CLK_CON_DIV_DIV_CLK_MISC_GIC                  save=- lokal=- lxregs=Y clk=dout_misc_gic abl=
+0x10011000   L 1611 0                                        CLK_CON_MUX_MUX_CLK_MISC_GIC                  save=- lokal=- lxregs=Y clk=mout_misc_gic abl=
+0x10010600   L 1612 |=0x10                                   PLL_CON0_MUX_CLKCMU_MISC_BUS_USER             save=- lokal=- lxregs=Y clk=mout_misc_bus_user abl=
+0x10010610   L 1613 |=0x10                                   PLL_CON0_MUX_CLKCMU_MISC_SSS_USER             save=- lokal=- lxregs=Y clk=mout_misc_sss_user abl=
+0x10010850   L 1614 _DAT_10010850 | 1                        ?                                             save=- lokal=- lxregs=- clk= abl=
+0x10010800   L 1615 _DAT_10010800 | 0xf1000000               MISC_CMU_MISC_CONTROLLER_OPTION               save=- lokal=- lxregs=Y clk= abl=
+0x10801800   L 1627 1                                        CLK_CON_DIV_DIV_CLK_PERIC0_I3C                save=- lokal=Y lxregs=Y clk=dout_peric0_i3c abl=
+0x10801804   L 1628 2                                        CLK_CON_DIV_DIV_CLK_PERIC0_USI0_UART          save=- lokal=Y lxregs=Y clk=dout_peric0_usi0_uart abl=
+0x1080180c   L 1629 0                                        CLK_CON_DIV_DIV_CLK_PERIC0_USI14_USI          save=- lokal=Y lxregs=Y clk=dout_peric0_usi14_usi abl=
+0x10801810   L 1630 0                                        CLK_CON_DIV_DIV_CLK_PERIC0_USI1_USI           save=- lokal=Y lxregs=Y clk=dout_peric0_usi1_usi abl=
+0x10801814   L 1631 0                                        CLK_CON_DIV_DIV_CLK_PERIC0_USI2_USI           save=- lokal=Y lxregs=Y clk=dout_peric0_usi2_usi abl=
+0x10801820   L 1632 0                                        CLK_CON_DIV_DIV_CLK_PERIC0_USI3_USI           save=- lokal=Y lxregs=Y clk=dout_peric0_usi3_usi abl=
+0x10801824   L 1633 0                                        CLK_CON_DIV_DIV_CLK_PERIC0_USI4_USI           save=- lokal=Y lxregs=Y clk=dout_peric0_usi4_usi abl=
+0x10801828   L 1634 0                                        CLK_CON_DIV_DIV_CLK_PERIC0_USI5_USI           save=- lokal=Y lxregs=Y clk=dout_peric0_usi5_usi abl=
+0x1080182c   L 1635 0                                        CLK_CON_DIV_DIV_CLK_PERIC0_USI6_USI           save=- lokal=Y lxregs=Y clk=dout_peric0_usi6_usi abl=
+0x10801830   L 1636 0                                        CLK_CON_DIV_DIV_CLK_PERIC0_USI7_USI           save=- lokal=Y lxregs=Y clk=dout_peric0_usi7_usi abl=
+0x10801834   L 1637 0                                        CLK_CON_DIV_DIV_CLK_PERIC0_USI8_USI           save=- lokal=Y lxregs=Y clk=dout_peric0_usi8_usi abl=
+0x10800600   L 1638 |=0x10                                   PLL_CON0_MUX_CLKCMU_PERIC0_BUS_USER           save=Y lokal=- lxregs=Y clk=mout_peric0_bus_user abl=
+0x10800610   L 1639 |=0x10                                   PLL_CON0_MUX_CLKCMU_PERIC0_I3C_USER           save=Y lokal=- lxregs=Y clk=mout_peric0_i3c_user abl=
+0x10800620   L 1640 |=0x10                                   PLL_CON0_MUX_CLKCMU_PERIC0_USI0_UART_USER     save=Y lokal=- lxregs=Y clk=mout_peric0_usi0_uart_user abl=
+0x10800640   L 1641 |=0x10                                   PLL_CON0_MUX_CLKCMU_PERIC0_USI14_USI_USER     save=Y lokal=- lxregs=Y clk= abl=
+0x10800650   L 1642 |=0x10                                   PLL_CON0_MUX_CLKCMU_PERIC0_USI1_USI_USER      save=Y lokal=- lxregs=Y clk= abl=
+0x10800660   L 1643 |=0x10                                   PLL_CON0_MUX_CLKCMU_PERIC0_USI2_USI_USER      save=Y lokal=- lxregs=Y clk= abl=
+0x10800670   L 1644 |=0x10                                   PLL_CON0_MUX_CLKCMU_PERIC0_USI3_USI_USER      save=Y lokal=- lxregs=Y clk= abl=
+0x10800680   L 1645 |=0x10                                   PLL_CON0_MUX_CLKCMU_PERIC0_USI4_USI_USER      save=Y lokal=- lxregs=Y clk= abl=
+0x10800690   L 1646 |=0x10                                   PLL_CON0_MUX_CLKCMU_PERIC0_USI5_USI_USER      save=Y lokal=- lxregs=Y clk= abl=
+0x108006a0   L 1647 |=0x10                                   PLL_CON0_MUX_CLKCMU_PERIC0_USI6_USI_USER      save=Y lokal=- lxregs=Y clk= abl=
+0x108006b0   L 1648 |=0x10                                   PLL_CON0_MUX_CLKCMU_PERIC0_USI7_USI_USER      save=Y lokal=- lxregs=Y clk= abl=
+0x108006c0   L 1649 |=0x10                                   PLL_CON0_MUX_CLKCMU_PERIC0_USI8_USI_USER      save=Y lokal=- lxregs=Y clk= abl=
+0x10800800   L 1650 _DAT_10800800 | 0xf1000000               PERIC0_CMU_PERIC0_CONTROLLER_OPTION           save=Y lokal=- lxregs=Y clk= abl=
+0x10c01800   L 1662 1                                        CLK_CON_DIV_DIV_CLK_PERIC1_I3C                save=- lokal=Y lxregs=Y clk=dout_peric1_i3c abl=
+0x10c01804   L 1663 0                                        CLK_CON_DIV_DIV_CLK_PERIC1_USI0_USI           save=- lokal=Y lxregs=Y clk=dout_peric1_usi0_usi abl=
+0x10c01808   L 1664 0                                        CLK_CON_DIV_DIV_CLK_PERIC1_USI10_USI          save=- lokal=Y lxregs=Y clk=dout_peric1_usi10_usi abl=
+0x10c0180c   L 1665 0                                        CLK_CON_DIV_DIV_CLK_PERIC1_USI11_USI          save=- lokal=Y lxregs=Y clk=dout_peric1_usi11_usi abl=
+0x10c01810   L 1666 0                                        CLK_CON_DIV_DIV_CLK_PERIC1_USI12_USI          save=- lokal=Y lxregs=Y clk=dout_peric1_usi12_usi abl=
+0x10c01814   L 1667 0                                        CLK_CON_DIV_DIV_CLK_PERIC1_USI13_USI          save=- lokal=Y lxregs=Y clk=dout_peric1_usi13_usi abl=
+0x10c01818   L 1668 0                                        CLK_CON_DIV_DIV_CLK_PERIC1_USI9_USI           save=- lokal=Y lxregs=Y clk=dout_peric1_usi9_usi abl=
+0x10c00600   L 1669 |=0x10                                   PLL_CON0_MUX_CLKCMU_PERIC1_BUS_USER           save=Y lokal=- lxregs=Y clk=mout_peric1_bus_user abl=
+0x10c00610   L 1670 |=0x10                                   PLL_CON0_MUX_CLKCMU_PERIC1_I3C_USER           save=Y lokal=- lxregs=Y clk=mout_peric1_i3c_user abl=
+0x10c00620   L 1671 |=0x10                                   PLL_CON0_MUX_CLKCMU_PERIC1_USI0_USI_USER      save=Y lokal=- lxregs=Y clk= abl=
+0x10c00630   L 1672 |=0x10                                   PLL_CON0_MUX_CLKCMU_PERIC1_USI10_USI_USER     save=Y lokal=- lxregs=Y clk= abl=
+0x10c00640   L 1673 |=0x10                                   PLL_CON0_MUX_CLKCMU_PERIC1_USI11_USI_USER     save=Y lokal=- lxregs=Y clk= abl=
+0x10c00650   L 1674 |=0x10                                   PLL_CON0_MUX_CLKCMU_PERIC1_USI12_USI_USER     save=Y lokal=- lxregs=Y clk= abl=
+0x10c00660   L 1675 |=0x10                                   PLL_CON0_MUX_CLKCMU_PERIC1_USI13_USI_USER     save=Y lokal=- lxregs=Y clk= abl=
+0x10c00670   L 1676 |=0x10                                   PLL_CON0_MUX_CLKCMU_PERIC1_USI9_USI_USER      save=Y lokal=- lxregs=Y clk= abl=
+0x10c00800   L 1677 _DAT_10c00800 | 0xf1000000               PERIC1_CMU_PERIC1_CONTROLLER_OPTION           save=Y lokal=- lxregs=Y clk= abl=
+0x1e083f0c   L 1909 0xff0000                                 GENERALIO_ACD_CHANNEL_3                       save=- lokal=- lxregs=Y clk= abl=
+0x1e083f0c   L 1912 DAT_0001b7f8                             GENERALIO_ACD_CHANNEL_3                       save=- lokal=- lxregs=Y clk= abl=
+0x1e083f00   L 1914 _DAT_1e083f0c                            GENERALIO_ACD_CHANNEL_0                       save=- lokal=- lxregs=Y clk= abl=
+0x1e083f04   L 1915 _DAT_1e083f0c                            GENERALIO_ACD_CHANNEL_1                       save=- lokal=- lxregs=Y clk= abl=
+0x1e083f08   L 1916 _DAT_1e083f0c                            GENERALIO_ACD_CHANNEL_2                       save=- lokal=- lxregs=Y clk= abl=
+0x20c00610   L 2775 &=~0x10                                  PLL_CON0_MUX_CLKCMU_CPUCL0_SWITCH_USER        save=- lokal=- lxregs=- clk= abl=
+0x1e000600   L 2776 &=~0x10                                  PLL_CON0_MUX_CLKCMU_CORE_BUS_USER             save=Y lokal=- lxregs=- clk= abl=
+0x1e800600   L 2777 &=~0x10                                  PLL_CON0_MUX_CLKCMU_BUS0_BUS_USER             save=Y lokal=- lxregs=- clk= abl=
+0x1f000600   L 2778 &=~0x10                                  PLL_CON0_MUX_CLKCMU_BUS1_BUS_USER             save=Y lokal=- lxregs=- clk= abl=
+0x20000600   L 2779 &=~0x10                                  PLL_CON0_MUX_CLKCMU_BUS2_BUS_USER             save=Y lokal=- lxregs=- clk= abl=
+0x1e070018   L 2780 0xc4400                                  ?                                             save=- lokal=- lxregs=- clk= abl=
+0x176c0080   L 2826 0                                        ?                                             save=- lokal=- lxregs=- clk= abl=
+0x176c0084   L 2827 0                                        ?                                             save=- lokal=- lxregs=- clk= abl=
+0x176c0044   L 2835 1                                        ?                                             save=- lokal=- lxregs=- clk= abl=
+0x176c0084   L 2836 iVar5                                    ?                                             save=- lokal=- lxregs=- clk= abl=
+0x176c0080   L 2842 -0x24632153                              ?                                             save=- lokal=- lxregs=- clk= abl=
+0x17610084   L 2874 0                                        ?                                             save=- lokal=- lxregs=- clk= abl=
+0x176c00c0   L 2912 0x408204                                 ?                                             save=- lokal=- lxregs=- clk= abl=
+0x176c0020   L 2913 1                                        ?                                             save=- lokal=- lxregs=- clk= abl=

@@ -1,6 +1,13 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
-## Stand 2026-11-25 06:50 (Baurechner) – zuerst lesen
+## Stand 2026-11-25 08:55 (Baurechner) – zuerst lesen
+
+- **Geflasht Kernel r264** (08:47, `stock/haupt-r264/`, Paket r264, Gerät **r33**) = r263 + UFS-Teiler über deep gesichert. Kaltstart 1/1. Rückweg `stock/haupt-r263/` + Paket r263. Nächste freie Paketnummer **r265**.
+- **deep-Bezugswert 15–17 mA** (Stundenlauf r263: 17 mA). Schienen-Zerlegung auf r263: Akku 18 mA, Bucks ~70 mW – **der Rest ist erklärt**; weiteres Sparen nur über die LLDO-/Speicher-/CPU-Schienen (Nachtrag 2026-11-25 in `2026-11-24-odpm-deep-zerlegung.md`).
+- **BL2-Warmstart nach deep** verstellt CMU-Werte, die ABL/Linux nach dem BL2 gesetzt hatten: PERIC-USI-Teiler (r262) und UFS-Teiler (r264) gesichert, sonst keine Treffer (`2026-11-25-bl2-warmstart-cmu.md`).
+- **Offen:** (1) Touch-Nachmeldung als Panel-Folger (r263) am Gerät noch nicht durchlaufen – bei späteren Starts auf „Panel nachträglich angemeldet“ achten; (2) mit dem Nutzer: echte Berührung nach Display aus/an und nach deep, Power-Taste aus deep, „rmmod bcmdhd4389 + deep“, BC1.2-Kabeltests; (3) deep zur Vorgabe machen (Gerätepaket: `MemorySleepMode=deep`, `exynos_pmu.gs101_deep=1`) – Voraussetzungen jetzt bis auf das Wecken per Power-Taste erfüllt; (4) Gerät r33: Abbruchfall (gescheitertes deep → kein s2idle-Ausweichen) noch ungeprüft; (5) Zweige BC1.2 und CPD (auf r263 gehoben) bauen und abnehmen.
+
+## Stand 2026-11-25 06:50 (Baurechner) – überholt durch 08:55
 
 - **Geflasht Kernel r263** (06:43, `stock/haupt-r263/`, Paket r263, Gerät r32) = r259 + Touch-Schlafablauf wie ftm5 und SPI-Autosuspend 0 ms (r260), SLG auf `system_dfl_wq` (r261), **PERIC-Takt-Teiler über deep gesichert** (r262), Panel-Folger nachträglich (r263). Kaltstart 1/1. Rückweg `stock/haupt-r259/` + Paket r259. Nächste freie Paketnummer **r264**.
 - **Touch-SPI-Störung geklärt:** nach SYS_SLEEP stehen die USI-Teiler von CMU_PERIC0/1 auf 0, der Linux-Cache auf den alten Werten (Logbuch 05:34 und 06:12; Nachtrag in `2026-11-24-touch-spi-quellenanalyse.md`). Damit ist auch der Weg zu „deep als Vorgabe“ wieder offen.

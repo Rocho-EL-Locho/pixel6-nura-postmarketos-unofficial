@@ -1,7 +1,7 @@
 From 819d7f5bbb2e5272d7907df4366830eaf0f3fac0 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 24 Nov 2026 00:00:00 +0000
-Subject: [PATCH 205/214] =?UTF-8?q?local:=20Ger=C3=A4t=20r33=20=E2=80=93?=
+Subject: [PATCH 205/215] =?UTF-8?q?local:=20Ger=C3=A4t=20r33=20=E2=80=93?=
  =?UTF-8?q?=20SuspendState=3Dmem=20(kein=20stilles=20Ausweichen=20auf=20s2?=
  =?UTF-8?q?idle)=20und=20wakeup=5Fcount=20zur=C3=BCckschreiben=20wie=20lib?=
  =?UTF-8?q?suspend?=

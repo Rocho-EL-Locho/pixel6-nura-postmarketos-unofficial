@@ -1,4 +1,5 @@
 #!/bin/sh
+P0=$(cat /sys/module/exynos_pmu/parameters/gs101_deep)	# am Ende wie vorgefunden (ab Gerät r34 ist deep Vorgabe, 0 ließe jeden Schlaf scheitern)
 # deep-ohne-aoc.sh: ein deep-Schlaf (RTC 25 s) und davor/danach die Spuren, die einen Firmware-Absturz
 # überleben könnten: PMU RST_STAT (0x3b44/48), HCU_R0–3/SP/PC des APM-Kerns (0x3b00–0x3b18), MIF/TOP_STATES,
 # ACPM-Zähler. Gedacht für den Lauf OHNE AoC (vorher: systemctl mask oriole-audio; reboot), bei dem die
@@ -25,7 +26,7 @@ mkdir -p /run/systemd/sleep.conf.d; printf "[Sleep]\nMemorySleepMode=deep\n" > /
 for w in $(seq 1 20); do systemd-inhibit --list --no-pager | grep -q "sshd.*block" || break; sleep 2; done
 echo "schlafe $(date +%T)" >> $L; sync
 rtcwake -m no -s 25 >/dev/null 2>&1; systemctl suspend; sleep 12
-rm -f /run/systemd/sleep.conf.d/99-deep-test.conf; echo 0 > /sys/module/exynos_pmu/parameters/gs101_deep
+rm -f /run/systemd/sleep.conf.d/99-deep-test.conf; echo $P0 > /sys/module/exynos_pmu/parameters/gs101_deep
 dmesg | grep -iE "gs101-sleep|PM: suspend (entry|exit)" | tail -3 | sed 's/^/  /' >> $L
 spur "nach deep (überlebt)"
 case " $1 " in *" usb "*) echo $UD > $U/bind; sleep 3; echo "udc wieder: $(ls /sys/class/udc | tr '\n' ' ')" >> $L;; esac

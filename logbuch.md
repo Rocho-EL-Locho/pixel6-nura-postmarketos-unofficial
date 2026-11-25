@@ -2203,3 +2203,18 @@ Format je Eintrag:
 - RAM-Start mit Rettungsmarke, „USB eingerichtet“ abgewartet. SLG51000: `Found chip selector`, sysfs `an_aus` nach dem Start „Zustand aus, an 1, aus 2, Schatten 2“ (ldo3/ldo6-Spannungen gemerkt). Hinweis im Log: `slg51000_aus_work … enqueued on deprecated workqueue` (system_wq → beim nächsten Bau `system_dfl_wq`). cpuhp: „dhd“ auf 207. 0 Fehlerzeilen, WLAN verbunden.
 - Kameras (`scripts/kamera-sensor.sh` mit Busadressen 10910000/10900000/10920000, Display aus): **alle drei 30 fps**; danach „Zustand aus, an 3, aus 4“ – der PMIC schaltet je Kamera ein und 1 s nach dem letzten Zugriff wieder ab. Einmal „gs101-csis: Link 0: Sensor nicht in LP-11 (PHY_STATUS 0x781)“ beim Stoppen des GN1-Streams (Warten nach `s_stream 0`, 200 ms) – Bild in Ordnung; ohne Vergleich mit r258, beobachten.
 - s2idle 3/3 (WLAN und Ping je Zyklus in Ordnung). **deep 300 s: 310 s, 2 mAh, 23 mA, gültig** – gleicher Aufbau wie r258 um 03:47 (5 mAh, 58 mA). Bei 1 mAh Auflösung kein Beweis, aber in der Größe des ungeklärten Rests (~80 mW bei 3,8 V ≈ 20 mA): SLG51000 samt externer Wandler (Freigaben bb/buck) lief bisher dauernd. **04:07 Stunden-Lauf deep auf r259 gestartet** (Akku 95 %).
+- 04:07 Stunden-Lauf: nach 774 s von WLAN geweckt (WAKEUP_STAT 0x20, 4 mAh ≈ 18 mA), Wiederholung nach 105 s erneut geweckt – beide ungültig. Danach WLAN verbunden, aber kurz ohne Route („Network unreachable“), dann wieder in Ordnung.
+
+## 2026-11-25 04:24–05:28 (Baurechner) – r259: deep 2 × 30 min je 15 mA (Bezugswert 43 mA)
+
+- `hsi0-strom.sh 1800 "deep-aus deep-aus"` auf r259 aus dem RAM (Unit `halb259`), Lader aus, WLAN verbunden, Akku 95 → 94 %.
+- **1810 s, 8 mAh, 15 mA, gültig** und **1810 s, 8 mAh, 15 mA, gültig** (geschlafen als deep, MIF-Aus +1). Dazwischen ein Lauf nach 15 s von WLAN geweckt (ungültig, wiederholt). WAKEUP_STAT der letzten Schlafvorgänge: 0x10 (RTC) bzw. 0x20 (WLAN-Host-Wake).
+- Danach: Boot-ID unverändert `f20cc615…`, SLG51000 „Zustand aus“, WLAN verbunden, Ping in Ordnung (28–36 ms).
+- **Bewertung:** gegenüber dem Stunden-Bezugswert 43 mA (r257/r258, gleicher Aufbau) spart r259 rund **28 mA ≈ 105 mW** im deep. Das ist fast der ganze bisher ungeklärte Rest (~110 mW zur Akku-Bilanz): der Kamera-PMIC SLG51000 samt seiner externen Wandler (Freigaben `bb`/`buck`) war bisher dauernd an, Android schaltet ihn 1 s nach dem letzten Zugriff ab. Damit ist der Rest zu ~90 % erklärt; deep 15 mA ≈ 57 mW bei 3,8 V.
+
+## 2026-11-25 05:28–05:36 (Baurechner) – Kernel r259 geflasht, Kaltstart, cpuhp-Fix am Gerät belegt
+
+- **Geflasht 05:29** vom Handy per `dd` mit `cmp` (`stock/haupt-r259/`: `boot` `d7779451…`, `vendor_boot` `38cdc5de…`; Rettung mit r258 samt Paket scharf, leere Marke). **Kaltstart 1 von 1:** „USB eingerichtet“ 05:32:07, Paket r259, WLAN verbunden, Touch-Probe 1, 0 Fehlerzeilen, SLG51000 „Zustand aus“, cpuhp „207: dhd“; Rettungsdateien gelöscht.
+- Weiter der Hinweis `slg51000_aus_work … enqueued on deprecated workqueue` (r261 behebt das: `system_dfl_wq`).
+- **cpuhp-Fix (bcmdhd `26a7150`) belegt:** vor `rmmod` 190 cacheinfo, 191 mm/writeback, 205 trusty, 206 cpufreq, 207 dhd; nach `rmmod bcmdhd4389` ist **nur 207 „dhd“ weg**, 191 mm/writeback bleibt; nach `modprobe` wieder „207: dhd“, WLAN verbunden, Ping in Ordnung. Ohne den Fix wäre 191 entfernt worden und 207 mit Zeigern ins entladene Modul stehen geblieben. „rmmod, dann deep“ (Chip stromlos) bleibt ein Test mit dem Nutzer am Handy; vor dem nächsten deep startet ohnehin der r261-RAM-Test neu.
+- Kernel **r261** gebaut (= r260 + SLG51000-Abschaltung auf `system_dfl_wq`, Patch 0147, pmaports `f101004b1d`); er ersetzt r260 im Abnahmeplan.

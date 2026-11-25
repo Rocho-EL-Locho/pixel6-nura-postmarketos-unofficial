@@ -1,6 +1,19 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
-## Stand 2026-11-25 13:40 (Baurechner) – zuerst lesen
+## Stand 2026-11-25 17:30 (Baurechner) – zuerst lesen
+
+- **Vierstundenlauf ohne Kabel (nachgestellt) fertig:** 14 mA je ungestörter Stunde. Die erste Stunde lag wegen 40 WLAN-Ereignissen bei 18 mA, die letzte wegen des Notfall-Einschaltens von USB bei 24 mA. Neuer Bezugswert deep im Alltag: **14 mA**. Android liegt bei 10 mA.
+- **Gerät r35 installiert:** Der WLAN-Suspend-Modus folgt dem Display wie Android. Bei Display aus und wachem Gerät kommen 0 statt ~9 Pakete/s an, und es gibt keine WLAN-Weck-Interrupts mehr. Ein Schlafzyklus (deep, RTC) ist geprüft.
+- **RAM-Test r269 bestanden** (nicht geflasht, er bringt nur Zähler):
+  - idle-ip: 28 Einträge.
+  - SICD-Trockenlauf ohne USB: nur 155 Eintritte (3 %). Gesperrt wird er vom **WLAN-PCIe-Link, der zu ~96 % oben ist**.
+- **Nächste Schritte:**
+  1. **WLAN-Link:** Warum baut bcmdhd den PCIe-Link auch mit Suspend-Modus 1, ohne Pakete und ohne Weckung, alle ~6 s auf? Ursache per REA (Runtime-PM-Zeitgeber, `MAX_IDLE_COUNT=5`, Watchdog) und Vergleich mit Android. Erst danach kann SICD im Wachzustand greifen.
+  2. **DSIM-Rettung:** Nach einer DSIM-Störung bleibt der DECON in „aus-ohne-reset“ und startet nicht mehr (r269, ULPS-Probe). Die Rettung muss den DECON zurücksetzen. Das betrifft auch den Normalbetrieb.
+  3. **ULPS-Austritt:** 1 von 100 scheitert, weil die Datenlanes auf die erneute ULPS-Anforderung nicht reagieren. Ablauf und Zeitgrenzen sind wie in der CAL. Erst nach 1 und 2 klären; bis dahin wird `vorarbeit-hiber` nicht übernommen.
+  4. Mit dem Nutzer: Power-Tastendruck aus deep, Touch per Hand, „rmmod + deep“ (zurückgestellt), BC1.2 E0.
+
+## Stand 2026-11-25 13:40 (Baurechner) – überholt durch 17:30
 
 - **Auftrag des Nutzers 13:00: […].** Der Vierstundenlauf lässt sich nicht vorzeitig beenden (USB getrennt, Handy über WLAN von hier nicht erreichbar); er endet ~16:28, der Notfall-Zeitgeber verbindet spätestens ~16:38. Keine weiteren Langläufe; „rmmod + deep“ zurückgestellt.
 - **Programmiert und gebaut:** Kernel **r269** (= r267 SICD-Trockenlauf/idle-ip + r268 DSIM-ULPS-Folgen und `ulps-probe` + Korrekturen einer unabhängigen Durchsicht: Rettung nach gescheitertem ULPS-Austritt, ACPM-Zeiger erst nach erfolgreichem Probe, DSIM-idle-ip vor der Bootprüfung, PCIe-Fehlerpfad). Sobald das Handy zurück ist: RAM-Test r269 mit Rettungsmarke, `scripts/sicd-trocken.sh 120 "usb ab"` (zählt nur) und bei Display an `scripts/ulps-probe.sh 100 0` (CMD_LOCK, Befehle nach ULPS); danach passendes Paket zurück. SICD wirklich betreten liegt auf `vorarbeit-sicd` (Schritte 4/7/9), Hibernation-Plan `docs/phase5/2026-11-25-decon-hibernation-plan.md` (Schritte 3–8 offen).

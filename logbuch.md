@@ -2310,4 +2310,65 @@ Format je Eintrag:
 - `alltag-kabel.sh` um Argument `ab` erweitert: Kabel ab nachgestellt wie `hsi0-strom.sh` (Gadget gelöst, Rolle none → HSI0 und USB-Schienen aus) für die ganze Laufzeit, am Ende USB wieder verbinden (sonst Notschalter, notfalls Neustart); ein Notfall-Zeitgeber mit WakeSystem (Laufzeit + 10 min) verbindet USB, falls das Ende ausbleibt.
 - **12:28 Vierstundenlauf im Alltag ohne Kabel (nachgestellt) gestartet:** `alltag-kabel.sh "deep deep deep deep" 3600 ab` (Lader aus, WLAN verbunden, Akku 99 %). USB getrennt bestätigt (kein Ping). Ende ~16:28, Notfall-Zeitgeber ~16:38.
 - **16:38:36–16:39:03 USB kurz zurück** (Host-Journal: Gadget `18d1:d001` gemeldet, 27 s später getrennt): Das war der Notfall-Zeitgeber des Vierstundenlaufs. Danach ging das Handy wieder schlafen, der Lauf hatte also noch Phasen übrig (die Phasen liegen nacheinander, das Ende verschiebt sich um die Wachzeiten). Der Wächter hat das Fenster verpasst und wartet weiter auf die Zeile „ende“.
+- **17:05 Vierstundenlauf ohne Kabel (nachgestellt) beendet**, Kernel r266, Gerät r34, kein Neustart (uptime 5:59), WLAN verbunden, Schalter `gs101_deep` und `SCHLAF_AM_KABEL` wiederhergestellt, Lader wieder an, keine Teiler-Abweichungen, keine Fehlerzeilen. Die vier Stundenphasen liefen von ~13:05 bis 17:05, nicht ab 12:28; das Ende verschob sich entsprechend.
+
+  | Phase bis | Schlaf | Strom | Wecken | Bemerkung |
+  |---|---|---|---|---|
+  | 14:05 | 3484 von 3602 s, 1 Phase | 18 mA | WLAN +40, RTC +1 | erste Stunde mit vielen WLAN-Ereignissen |
+  | 15:05 | 3573 von 3601 s, 1 Phase | **14 mA** | WLAN +5, RTC +2 | ungestört |
+  | 16:05 | 3573 von 3601 s, 1 Phase | **14 mA** | WLAN +5, RTC +2 | ungestört |
+  | 17:05 | 3546 von 3602 s, 2 Phasen | 24 mA | WLAN +15, RTC +4 | Notfall-Zeitgeber 16:38 hat USB eingeschaltet (HSI0 an) |
+
+  - Akku von 98 auf 97 %.
+  - **Neuer Bezugswert deep ohne Kabel im Alltag: 14 mA** (vorher 15–17 mA, Stundenlauf r263). Androids `cpu.suspend` liegt bei 10 mA.
+  - „WLAN +n“ zählt Ereignisse, keine Weckungen; jede Phase hatte 1 Schlafphase.
+
+## 2026-11-25 17:05–17:19 (Baurechner) – Lesungen auf r266, RAM-Test r269
+
+- **Lesungen auf r266:**
+  - PMU CLKOUT0 (0x3e80) = 0x00000000, also aus.
+  - Haptik `cs40l2x` 4-0043 und Bluetooth `serial0-0` stehen auf `runtime_status` = suspended.
+  - `host_wake` (BT) 26 Interrupts, `dhdpcie_host_wake` 192.
+- **RAM-Test r269** mit Rettungsmarke, Boot 17:06:46, „USB eingerichtet“ 17:09:10.
+  - idle-ip-Liste vollständig: 28 Einträge, davon `dbg_core` extern. DSIM ist bei Display aus ruhend, USB, UFS und PCIe sind beschäftigt.
+  - **SICD-Trockenlauf** (`sicd-trocken.sh 120 "usb ab"`, Display aus, WLAN verbunden):
+
+    | Phase | CPD Cluster 1/2 | SICD | Sperre durch idle-ip |
+    |---|---|---|---|
+    | USB | 85 %/83 % | 0 | 4318 (dwc3 4318/4318, PCIe 4153/4318) |
+    | Kabel ab (nachgestellt) | 91 %/92 % | **155 Eintritte, 3 % der Zeit** | 4095 (**PCIe 4090/4250**, dwc3 232) |
+
+    Kein `acpm_ungeleert`, `gesperrt` 0.
+  - **Befund PCIe:** Der WLAN-Link (debugfs `pcie-gs101/wlan`) wurde seit dem Start 162-mal auf- und abgebaut, also etwa alle 3 s, und ist trotzdem ~96 % der Zeit oben. `wlan0` empfing in 7 min 4320 Pakete (~10/s, Broadcast/Multicast). Das PCI-Gerät steht auf `power/control=on`; die Runtime-PM des Busses läuft über bcmdhd, nicht über das PCI-Gerät.
+  - **Ursache (Quellen):** Android schaltet den WLAN-Treiber bei Display aus in den Suspend-Modus (`SETSUSPENDMODE 1`: Paketfilter, DTIM-Sparen, ARP-Offload). Der Port tut das nur im Schlaf-Hook und schaltet nach jedem Aufwachen wieder auf 0, auch wenn das Display aus bleibt. → Gerätepaket r35.
+  - **ULPS-Probe** (`ulps-probe.sh 100 0`, Display per virtueller Power-Taste an):
+    - 99 von 100 Zyklen ok.
+    - CMD_LOCK nach dem Austritt 0 (LINK_STATUS1 0x00000000), DCS-NOP und `get_power_mode` gehen (0x9f).
+    - Eintritt 20–90 µs, Austritt 620–730 µs.
+    - **1 Fehlschlag (530 s):** Im Austritt kamen die Datenlanes auf die erneute ULPS-Anforderung (Samsung-DDI-Folge, Schritt 117) nicht in ULPS. DPHY_STATUS stand danach auf 0x20f (Takt-Lane im ULPS, Daten im Stop-Zustand), LINK_STATUS1 auf 0x06000000 (CMD_LOCK gesetzt), Ergebnis -110 nach 2,4 ms. Ablauf und Zeitgrenze (2 ms) sind dieselben wie in Androids CAL; Androids `dsim_reg_init` wartet ebenfalls nicht auf den Stop-Zustand. Android bricht an dieser Stelle auch ab und verlässt sich auf die Rettung.
+    - **Die Rettung hat nicht gerettet:**
+      1. Display-off scheiterte (-5).
+      2. Der DSIM-Stopp lief in Schritt 2 (STOPSTATE_CLK) in die Zeitgrenze.
+      3. Der DECON meldete „Bild läuft nach 100 ms noch“ und blieb in „aus-ohne-reset“.
+      4. Nach dem Einschalten verweigerte er den Start: 63× „kein Start (DECON aus-ohne-reset)“, kein Bild.
+      5. Erst das nächste Display-aus (Phosh) stoppte sofort und setzte zurück.
+
+      Diese Schwäche betrifft jede DSIM-Störung, nicht nur ULPS.
+- **Zurück auf r266:** Paket r266 eingespielt (Abbilder gleich `stock/haupt-r266-g34/`), Marke entfernt, Neustart 17:18 in den geflashten Kernel, deep aktiv. r269 wird nicht geflasht, er bringt für den Alltag nur Zähler.
+
+## 2026-11-25 17:19–17:30 (Baurechner) – Gerät r35: WLAN-Suspend-Modus folgt dem Display
+
+- **Vorher:** Der Suspend-Modus wurde nur im Schlaf-Hook gesetzt und nach jedem Aufwachen auf 0 zurückgenommen, auch wenn das Display aus blieb. Android setzt ihn nach dem Bildschirmzustand (`ClientModeImpl.handleScreenStateChanged` → `setSuspendModeEnabled`).
+- **Gerät r35** (Dienst `oriole-einschlafen` setzt 1/0 nach dem Display, ohne IPv4-Adresse 0; Hook schaltet nach dem Aufwachen nur ohne den Dienst auf 0) gebaut, installiert, Dienst neu gestartet.
+  - Umschalten geprüft: Start bei Display aus → 1, an → 0, aus → 1 (bcmdhd: „SETSUSPENDMODE …“, Paketfilter, `bcn_li_dtim=3`).
+  - **A/B je 60 s, Display aus, wach am Kabel:**
+
+    | Modus | Pakete | WLAN-Weck-Interrupts | Linkwechsel |
+    |---|---|---|---|
+    | 1 | 0 | 0 | 11 |
+    | 0 | 539 | 16 | 17 |
+    | 1 | 6 | 0 | 10 |
+
+  - **Rest:** In 30 s mit Modus 1 gab es 0 Sendepakete und keine Weckung, aber 5 Linkwechsel. bcmdhd baut den PCIe-Link also selbst etwa alle 6 s auf. Nächster Punkt (REA).
+  - Schlafzyklus: `systemctl suspend` mit RTC 40 s, deep, aufgewacht. Vor dem Schlaf 1, danach bei Display aus keine 0.
 

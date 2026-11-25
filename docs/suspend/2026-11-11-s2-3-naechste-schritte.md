@@ -1,6 +1,16 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
-## Stand 2026-11-25 17:57 (Baurechner) – zuerst lesen
+## Stand 2026-11-25 18:27 (Baurechner) – zuerst lesen
+
+- **Geflasht r271 + Gerät r36 (18:24): SICD und CPD im Betrieb sind Vorgabe** wie Androids exynos-cpupm. Wach mit Display aus −21 mW an den Bucks. Kaltstart geprüft, Rückweg `stock/haupt-r270/` + Paket r270 (liegt auch in `/var/lib/kaltstart/`).
+- Nächste freie Paketnummern: Kernel r272, Gerät r37.
+- **Nächste Schritte:**
+  1. Den Abbruch-Merker (nscode, 0xBFFFF000) im Kernel-Init statt per Parameter abbilden, damit `exit_sicd` und `earlywkup_sicd` wie bei Android unterschieden werden.
+  2. **S7S_MLDO trägt wach 135 mW** (ODPM, Display aus). Herausfinden, welche LDOs daran hängen und was davon Android im Leerlauf abschaltet; Zuordnung in `docs/suspend/2026-11-24-odpm-deep-zerlegung.md`.
+  3. DSIM-Rettung nach einer Störung (DECON „aus-ohne-reset“ ohne Neustart) beheben, danach den ULPS-Austritt (1 von 100) klären, bevor `vorarbeit-hiber` übernommen wird.
+  4. Alltagsbeobachtung mit SICD: Bluetooth-Audio, Kopplung, Touch.
+
+## Stand 2026-11-25 17:57 (Baurechner) – überholt durch 18:27
 
 - **Geflasht Kernel r270** (17:54, Kaltstart geprüft, Rückweg `stock/haupt-r266-g34/`), Gerät r35. Nächste freie Paketnummer Kernel r271, Gerät r36.
 

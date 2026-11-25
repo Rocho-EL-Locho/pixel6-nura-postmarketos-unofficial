@@ -2385,3 +2385,16 @@ Format je Eintrag:
   - **Kaltstart r270:** „USB eingerichtet“ 17:56:27 (keine Rettung), `gs101_drm` geladen, deep Vorgabe, WLAN verbunden, Display an/aus mit laufendem Bildzähler, Suspend-Modus folgt dem Display.
   - Abbilder `stock/haupt-r270/`, Rückweg `stock/haupt-r266-g34/` + Paket r266 (liegt auch in `/var/lib/kaltstart/`).
 
+## 2026-11-25 17:57–18:27 (Baurechner) – SICD im Betrieb: r271 abgenommen, mit Gerät r36 als Vorgabe geflasht
+
+- **Kernel r271** = r270 + Vorarbeitszweig `vorarbeit-sicd` (Patch 0156: SICD im Betrieb, Notifier, UART-RTS, Abbruch-Merker-Probe). Gebaut 17:59.
+- **RAM-Abnahme r271** (Boot 18:00):
+  - `sicd-echt.sh notify`: 100 × Notifier ein/aus, 0 Schreibfehler, keine Bluetooth-/UART-Fehler.
+  - `nscode`: Abbruch-Merker lesbar, alle 8 Kerne 0x0.
+  - `echt 60` (CPD beide Cluster + SICD, Display aus, Kabel ab nachgestellt): **937 SICD-Eintritte, 58 % der Zeit, 3 Abbrüche**, Timer-Probe 0 von 120 über 50 ms verspätet, kein Fehler im Kernelprotokoll; RTS-Steuerung angemeldet, WLAN verbunden, BT an.
+  - **Strom (ODPM Satz 0 = Bucks, je 120 s, 2 Runden, Display aus, ohne USB):** an 306,9/306,8 mW, aus 327,9/328,4 mW → **−21 mW**. Davon CPUCL0 −7, CPUCL2 −2,5, CPUCL2_M −1,9, CPUCL1 −1,3, INT −3,3, LLDO4 −4,5 mW. SICD war 85 % der Zeit aktiv. (Auffällig für später: S7S_MLDO trägt wach 135 mW.)
+  - deep-Zyklus (RTC 30 s) mit eingeschalteten Schaltern ok, Display an/aus ok. Danach kein SICD, weil USB verbunden war (dwc3 beschäftigt, richtig).
+  - `WARNING pci-driver.c:889` in `pci_pm_suspend` gibt es einmal je Start beim ersten Schlaf auch auf r266/r270 ohne SICD. Sie ist alt (bcmdhd) und hängt nicht mit SICD zusammen.
+- **Gerät r36:** Kernel-Zeile `exynos_pmu.gs101_cpd_betrieb=6 exynos_pmu.gs101_sicd_betrieb=1`. RAM-Start mit den neuen Abbildern: Schalter ab Start aktiv. 60 s ohne USB: 1125 SICD-Eintritte, kein Fehler. Ohne Abbruch-Merker (der Parameter ist auf der Kernel-Zeile nicht sicher, `ioremap` liefe zu früh) läuft jeder Austritt bewusst über `earlywkup_sicd` (Obermenge von `exit_sicd`, wie im s2idle).
+- **Geflasht 18:24** r271 + Gerät r36 (`stock/haupt-r271/`), Kaltstart-Rettung mit r270 hinterlegt. Kaltstart ok: keine Rettung, `gs101_drm` geladen, deep, CPD 6, SICD an, WLAN verbunden, Display an/aus ok.
+

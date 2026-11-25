@@ -207,3 +207,5 @@ von `/usr/share/libcamera/ipa/simple/imx355.yaml` ohne den `Ltm`-Abschnitt (Wire
 - [ ] **PCIe-Link nach deep (ab r248 wie Android):** beobachten, ob `gs101-pcie … kein Link nach 10 Versuchen` noch auftritt (`dmesg`); bei totem WLAN `rmmod`/`modprobe bcmdhd4389`.
 - [ ] **Rest von 80–90 mW im deep** (BB_HLDO und alles außerhalb der PMIC-Bucks, `docs/suspend/2026-11-24-odpm-deep-zerlegung.md`; der BB-Messer selbst ist nicht belastbar): über Differenzmessungen am Ladungszähler eingrenzen.
 - [ ] Kernel r247 im RAM starten, `tools/odpm/odpm.py` prüfen, Schlafstrom nach Schienen zerlegen
+- [ ] **SICD im Betrieb (ab r271/Gerät r36, Vorgabe):** Bluetooth-Kopfhörer koppeln und Musik hören (UART-RTS im SICD), Touch und Tastatur bei Display an, ein Tag Alltag. Bei Auffälligkeiten: `echo 0 > /sys/module/exynos_pmu/parameters/gs101_sicd_betrieb`, dann dasselbe für `gs101_cpd_betrieb`.
+

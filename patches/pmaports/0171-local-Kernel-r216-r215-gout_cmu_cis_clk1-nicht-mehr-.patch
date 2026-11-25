@@ -1,7 +1,7 @@
 From 4464ffc9524d16d697358da22fc51ba8de9a2fbc Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Fri, 13 Nov 2026 00:00:00 +0000
-Subject: [PATCH 171/219] =?UTF-8?q?local:=20Kernel=20r216=20(=3D=20r215=20?=
+Subject: [PATCH 171/221] =?UTF-8?q?local:=20Kernel=20r216=20(=3D=20r215=20?=
  =?UTF-8?q?+=20gout=5Fcmu=5Fcis=5Fclk1=20nicht=20mehr=20kritisch)=20?=
  =?UTF-8?q?=E2=80=93=20erst=20RAM-Test?=
 MIME-Version: 1.0

@@ -1,6 +1,12 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
-## Stand 2026-11-25 11:00 (Baurechner) – zuerst lesen
+## Stand 2026-11-25 11:15 (Baurechner) – zuerst lesen
+
+- **deep ist Vorgabe** (Gerät r34, geflasht 11:05, Kernel r266). Kaltstart 1/1, Standardweg schläft deep. Notschalter: `/etc/systemd/sleep.conf.d/99-s2idle.conf` mit `MemorySleepMode=s2idle`.
+- **Offen mit dem Nutzer:** echter Power-Tastendruck aus deep (Taste als Weckquelle belegt scharfgeschaltet), Touch per Hand, „rmmod + deep“, BC1.2 E0 (Checkliste `docs/offene-tests.md`).
+- **Nächste Schritte ohne Nutzer:** Alltagsweg mit deep (läuft 11:10, 15 min), danach Nachtlauf im Alltag; ältere `deep-*.sh` auf Wiederherstellen des Schalters umstellen, wenn sie wieder gebraucht werden.
+
+## Stand 2026-11-25 11:00 (Baurechner) – überholt durch 11:15
 
 - **Geflasht Kernel r266** (10:54, `stock/haupt-r266/`, Gerät r33) = r265 + panfrost wendet nach einem Systemschlaf die G3D-Stufe neu an (BUSD stand sonst nach deep auf 0/0 ≈ 1066 MHz). Kaltstart 1/1. Rückweg `stock/haupt-r265/` + Paket r265. Nächste freie Paketnummer **r267**.
 - DVFS nach deep sonst geprüft: CPU-Cluster und MIF in Ordnung (Logbuch 09:50, 10:18). Offen bleibt nur, ob TPU nach deep dasselbe Muster hat (TPU unbenutzt, das TPU-Plugin der Firmware stellt beim Einschalten selbst her).

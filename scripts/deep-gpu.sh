@@ -7,11 +7,12 @@ kam() { c=$(su user -c "cam -l 2>/dev/null" | grep -i 109000c0 | cut -d: -f1); a
 dv() { insmod $K/dvfsrate.ko $1 2>/dev/null; dmesg | grep dvfsrate | tail -${2:-1} | sed 's/^/  /' >> $L; sync; }
 echo "== $(date +%T) $(uname -v | cut -d' ' -f1)" >> $L
 dmesg -c > /dev/null; kam vor-deep; dv "" 14
+P0=$(cat /sys/module/exynos_pmu/parameters/gs101_deep)	# am Ende wie vorgefunden (ab Gerät r34 Vorgabe 1)
 echo 1 > /sys/module/exynos_pmu/parameters/gs101_deep
 mkdir -p /run/systemd/sleep.conf.d; printf "[Sleep]\nMemorySleepMode=deep\n" > /run/systemd/sleep.conf.d/99-deep-test.conf
 for w in $(seq 1 20); do systemd-inhibit --list --no-pager | grep -q "sshd.*block" || break; sleep 2; done
 rtcwake -m no -s 25 >/dev/null 2>&1; systemctl suspend; sleep 12
-rm -f /run/systemd/sleep.conf.d/99-deep-test.conf; echo 0 > /sys/module/exynos_pmu/parameters/gs101_deep
+rm -f /run/systemd/sleep.conf.d/99-deep-test.conf; echo $P0 > /sys/module/exynos_pmu/parameters/gs101_deep
 dmesg | grep -iE "gs101-sleep" | tail -1 | sed 's/^/  /' >> $L
 kam nach-deep-1; kam nach-deep-2; dv "" 14
 # r194: Stufenwunsch bei ruhender GPU über devfreq (min_freq) – darf die Firmware erst beim Einschalten erreichen.

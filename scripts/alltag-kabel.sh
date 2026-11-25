@@ -9,7 +9,7 @@ ws() { awk -v n="$1" '$1==n{print $2}' /sys/kernel/debug/wakeup_sources; }
 stand() { echo "$(date +%s) $(cat $B/charge_counter) $(cat /sys/power/suspend_stats/success) $(cat /sys/power/suspend_stats/fail) $(ws wlan_oob_irq_wake) $(ws s2mpg10-rtc)"; }
 beginn() {	# $1 = Modus, $2 = Rest der Modi, $3 = Sekunden
 	if [ "$1" = deep ]; then echo 1 > $P; mkdir -p /run/systemd/sleep.conf.d; printf "[Sleep]\nMemorySleepMode=deep\n" > $D
-	else echo 0 > $P; rm -f $D; fi
+	else mkdir -p /run/systemd/sleep.conf.d; printf "[Sleep]\nMemorySleepMode=s2idle\n" > $D; fi
 	echo "$1|$2|$3|$(stand)" > $Z; date +%s > $Z.zeit
 	systemd-run --quiet --on-active=$3 --timer-property=WakeSystem=yes --timer-property=AccuracySec=1s --unit=alltag-ende-$(date +%s) sh /home/user/kt/alltag-kabel.sh ende
 }
@@ -21,9 +21,9 @@ if [ "$1" = ende ]; then
 	  journalctl -k --since @$t0 --no-pager 2>/dev/null | grep -oE "WAKEUP_STAT 0x[0-9a-f]+" | sort | uniq -c | tr '\n' ' '; echo
 	  journalctl -u oriole-einschlafen --since @$t0 --no-pager -o cat 2>/dev/null | sort | uniq -c | sort -rn | head -5; } >> $L
 	if [ -n "$rest" ]; then beginn ${rest%% *} "$(echo $rest | cut -s -d' ' -f2-)" $s; exit 0; fi
-	cp /run/alltag-konf $K; rm -f $D $Z; echo 0 > $P; python3 /var/tmp/lader.py an >> $L; echo "ende $(date +%T)" >> $L; sync; exit 0
+	cp /run/alltag-konf $K; rm -f $D $Z; cat /run/alltag-p > $P; python3 /var/tmp/lader.py an >> $L; echo "ende $(date +%T)" >> $L; sync; exit 0
 fi
-S=${2:-900}; cp $K /run/alltag-konf; sed -i 's/^SCHLAF_AM_KABEL=.*/SCHLAF_AM_KABEL=ja/' $K
+S=${2:-900}; cp $K /run/alltag-konf; cat $P > /run/alltag-p; sed -i 's/^SCHLAF_AM_KABEL=.*/SCHLAF_AM_KABEL=ja/' $K
 echo "== $(date '+%F %T') $(uname -v | cut -d' ' -f1) Alltag am Kabel: $1, je $S s" >> $L
 python3 /var/tmp/lader.py aus >> $L
 grep -q Off /sys/class/drm/card*-DSI-1/dpms || python3 /home/user/kt/power-taste.py >> $L 2>&1

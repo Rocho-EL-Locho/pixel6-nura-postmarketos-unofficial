@@ -4,7 +4,8 @@
 # als stilles Ausweichen, systemctl suspend meldet einen Fehler. Als root per systemd-run (ohne
 # SSH-Sitzung, sonst blockiert der sshd-Inhibitor). Protokoll /var/tmp/r33-abbruch.log
 L=/var/tmp/r33-abbruch.log; D=/run/systemd/sleep.conf.d; T=/sys/module/exynos_pmu/parameters/gs101_deep
-aufraeumen() { rm -f $D/99-deep-test.conf; echo "=== fertig $(date +%T)" >> $L; }
+P0=$(cat $T)	# am Ende wie vorgefunden (ab Gerät r34 ist deep Vorgabe)
+aufraeumen() { rm -f $D/99-deep-test.conf; echo $P0 > $T; echo "=== fertig $(date +%T)" >> $L; }
 trap aufraeumen EXIT
 echo "=== $(date '+%F %T') $(uname -v | cut -d' ' -f1), gs101_deep $(cat $T)" >> $L
 mkdir -p $D; printf '[Sleep]\nMemorySleepMode=deep\n' > $D/99-deep-test.conf

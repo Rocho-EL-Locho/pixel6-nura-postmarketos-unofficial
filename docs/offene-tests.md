@@ -3,14 +3,14 @@
 Stand 2026-10-16. Erledigte Punkte abhaken (`[x]`) und das Ergebnis mit Datum dahinterschreiben; Geräteversuche zusätzlich ins `logbuch.md`.
 Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; `sudo` fragt die Geräte-PIN.
 
-## Schlafstrom S.2.3 / Touch (Kernel r265, Gerät r33) – Stand 2026-11-25
+## Schlafstrom S.2.3 / Touch (Kernel r266, Gerät r34 – deep ist Vorgabe) – Stand 2026-11-25 11:15
 
 - [ ] **Touch nach Display aus/an** – Power-Taste aus, ~20 s warten, Power-Taste an, entsperren, tippen und wischen.
   - Erwartet: Touch reagiert sofort; `journalctl -k | grep -E "Sense (ON|OFF)"` zeigt je Display-Wechsel eine Zeile, keine Zeile „SPI transfer failed“.
 - [ ] **Touch nach deep** – `sudo /var/tmp/hsi0-strom.sh 300 deep-aus` (Kabel bleibt dran, Lader wird kurz ausgeschaltet), danach Display an, tippen.
   - Erwartet: Touch reagiert; `sudo python3 /var/tmp/peric-teiler.py | grep ABWEICHUNG` gibt nichts aus.
-- [ ] **Wecken per Power-Taste aus deep** (Voraussetzung für deep als Vorgabe) – deep-Lauf wie oben mit `sudo /var/tmp/hsi0-strom.sh 1800 deep-aus` starten, nach ~2 min die Power-Taste kurz drücken.
-  - Erwartet: Display geht an, `journalctl -k | grep "gs101-sleep: aufgewacht"` zeigt einen WAKEUP_STAT ≠ 0x10 (nicht RTC). Kommt das Handy nicht zurück: Power ~30 s halten.
+- [ ] **Wecken per Power-Taste aus deep** (deep ist seit Gerät r34 Vorgabe; Taste ist als Weckquelle belegt scharfgeschaltet, Druck noch ungeprüft) – Kabel ab, Display aus, ~2 min warten (der Einschlafdienst schläft nach 60 s ein), dann die Power-Taste kurz drücken.
+  - Erwartet: Display geht an, `journalctl -k | grep "gs101-sleep: aufgewacht"` zeigt einen WAKEUP_STAT ≠ 0x10 (nicht RTC). Kommt das Handy nicht: Kabel anstecken (USB-Wecken steht in der Weckmaske, ungeprüft) bzw. Power ~30 s halten; dann deep abschalten mit `printf '[Sleep]\nMemorySleepMode=s2idle\n' | sudo tee /etc/systemd/sleep.conf.d/99-s2idle.conf` und Bescheid geben.
 - [ ] **rmmod bcmdhd4389 + deep** (Fix seit r259) – `sudo rmmod bcmdhd4389; sudo /var/tmp/hsi0-strom.sh 300 deep-aus`, danach `sudo modprobe bcmdhd4389`.
   - Erwartet: Handy kommt nach 300 s von selbst zurück (früher hing es, Power ~30 s nötig). Kommt es nicht: Power ~30 s halten, danach Bescheid geben.
 - [ ] **BC1.2 E0 (nur lesen)** – Handy mit **A→C-Kabel** an Rechner und an ein **altes USB-A-Netzteil**, jeweils: `sudo python3 /var/tmp/bc12-lesen.py; cat /sys/class/power_supply/tcpm-source-psy-5-0025/current_max; cat /sys/class/power_supply/max77759-charger/{online,status,input_current_limit}`.

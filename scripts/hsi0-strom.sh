@@ -12,7 +12,9 @@ G=/sys/kernel/debug/pm_genpd/pm_genpd_summary; T=/sys/module/exynos_pmu/paramete
 hsi0() { grep -E '^hsi0 ' $G | tr -s ' ' | cut -d' ' -f2; }
 mif() { python3 /home/user/kt/acpm-flexpmu.py kurz 2>/dev/null | grep -o 'sleep_mif=[0-9]*' | cut -d= -f2; }
 usb_an() { [ "$(cat /sys/class/udc/*/state)" = configured ] || { echo device > $R; sleep 1; echo "$N" > $U; sleep 8; }; }
-ende() { python3 /var/tmp/lader.py an >> $L 2>&1; echo 0 > $T/gs101_deep; rm -f $D/99-deep-test.conf; usb_an
+# Schalter am Ende wie vorgefunden (ab Gerät r34 ist deep Vorgabe, 0 ließe jeden Schlaf scheitern)
+P0=$(cat $T/gs101_deep)
+ende() { python3 /var/tmp/lader.py an >> $L 2>&1; echo $P0 > $T/gs101_deep; rm -f $D/99-deep-test.conf; usb_an
   echo "=== fertig $(date +%T), Akku $(cat $B/capacity) %" >> $L; sync; }
 trap ende EXIT
 echo "=== $(date '+%F %T') $(uname -v | cut -d' ' -f1) je $S s: $LAEUFE, Akku $(cat $B/capacity) %" >> $L
@@ -21,7 +23,7 @@ sleep 20
 for lauf in $LAEUFE; do
   art=${lauf%-*}; v=${lauf#*-}
   if [ $art = deep ]; then mkdir -p $D; printf '[Sleep]\nMemorySleepMode=deep\n' > $D/99-deep-test.conf; echo 1 > $T/gs101_deep
-  else rm -f $D/99-deep-test.conf; echo 0 > $T/gs101_deep; fi
+  else mkdir -p $D; printf '[Sleep]\nMemorySleepMode=s2idle\n' > $D/99-deep-test.conf; fi
   for versuch in 1 2; do
     usb_an
     if [ $v = aus ]; then echo "" > $U; echo none > $R; sleep 15; fi

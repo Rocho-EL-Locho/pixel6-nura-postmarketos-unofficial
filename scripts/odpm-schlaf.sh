@@ -10,7 +10,8 @@ G=/sys/kernel/debug/pm_genpd/pm_genpd_summary; T=/sys/module/exynos_pmu/paramete
 B=/sys/class/power_supply/max170xx_battery
 mif() { python3 /home/user/kt/acpm-flexpmu.py kurz 2>/dev/null | grep -o 'sleep_mif=[0-9]*' | cut -d= -f2; }
 usb_an() { [ "$(cat /sys/class/udc/*/state)" = configured ] || { echo device > $R; sleep 1; echo "$N" > $U; sleep 8; }; }
-ende() { python3 /var/tmp/lader.py an >> $L 2>&1; echo 0 > $T/gs101_deep; rm -f $D/99-deep-test.conf; usb_an
+P0=$(cat $T/gs101_deep)	# am Ende wie vorgefunden (ab Gerät r34 ist deep Vorgabe)
+ende() { python3 /var/tmp/lader.py an >> $L 2>&1; echo $P0 > $T/gs101_deep; rm -f $D/99-deep-test.conf; usb_an
   echo "=== fertig $(date +%T), Akku $(cat $B/capacity) %" >> $L; sync; }
 trap ende EXIT
 echo "=== $(date '+%F %T') $(uname -v | cut -d' ' -f1) Sätze $SAETZE, Dauern $DAUERN, Akku $(cat $B/capacity) %" >> $L

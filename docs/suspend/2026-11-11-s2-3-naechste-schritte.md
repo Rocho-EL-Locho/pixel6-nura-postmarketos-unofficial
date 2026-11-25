@@ -5,7 +5,7 @@
 - **Geflasht Kernel r265** (09:41, `stock/haupt-r265/`, Gerät r33) = r264 + CPD im Betrieb hinter Schaltern (Vorgabe aus). Kaltstart 1/1. Rückweg `stock/haupt-r264/` + Paket r264. Nächste freie Paketnummer **r266**.
 - Erledigt seit 08:55: Touch-Nachmeldung am Gerät belegt; Gerät r33 abgenommen (auch Abbruchfall); CPD im Betrieb gemessen – stabil, aber wach kein messbarer Gewinn (Schalter bleiben aus); BC1.2 A0 gelesen (CDP am Rechnerkabel).
 - **Offen, nur mit dem Nutzer** (Checkliste `docs/offene-tests.md`, Abschnitt „Schlafstrom S.2.3 / Touch“): Touch nach Display aus/an und nach deep, **Power-Taste aus deep** (letzte Voraussetzung für deep als Vorgabe), „rmmod bcmdhd4389 + deep“, BC1.2 E0 am A→C-Kabel/USB-A-Netzteil.
-- **Danach:** deep zur Vorgabe machen (Gerätepaket r34: `MemorySleepMode=deep`, Kernel-Zeile `exynos_pmu.gs101_deep=1`), Nachtlauf im Alltag; BC1.2-Zweig nur, wenn E0 den Rp-Default-Befund bestätigt.
+- **Danach:** deep zur Vorgabe machen – **Gerät r34 ist gebaut** (pmaports `959ebc96ab`, Patch 0213: `MemorySleepMode=deep`, Kernel-Zeile `mem_sleep_default=deep` und `exynos_pmu.gs101_deep=1`), **erst nach bestandenem Power-Taste-Test installieren**. Weil sich die Kernel-Zeile ändert: `apk add` r34, dann die neu erzeugten `/boot`-Abbilder wie einen Kernel per `dd` flashen (Kaltstart-Rettung mit den r265-Abbildern scharf), Kaltstart prüfen. Danach ist ein bloßes `systemctl suspend` (auch `aufwach-loop.sh`) deep; s2idle-Tests brauchen dann einen Drop-in `MemorySleepMode=s2idle`. Anschließend Nachtlauf im Alltag; BC1.2-Zweig nur, wenn E0 den Rp-Default-Befund bestätigt.
 
 ## Stand 2026-11-25 08:55 (Baurechner) – überholt durch 09:50
 

@@ -44,6 +44,13 @@ Pfade: `A/` = `quellen/display/samsung/`, `CAL/` = `A/cal_9845/`, `P/` = `A/pane
     - Regressionslauf mit Schalter 0: 20 × Display aus/an, glmark2, `recover`, 20 × s2idle, 5 × deep, Kaltstart, Gate-Zähler `clk_enable_count` = 0 nach Display aus und über deep.
     - Danach die Abnahme von Schritt 4 mit `hibernation=1` und `pd_keep=1`.
   - Befehle in der Hibernation wecken wie bei Android nur den DSIM. Die Stelle ist im Transfer mit „HIBERNATION-BEFEHLSWEG“ markiert, falls CMD_LOCK einen Austritt mit Bild verlangt.
+- **Unabhängige Durchsicht (16:40)** von `e15bef6fa..ac2ddac31`: kein Hänger, keine Verklemmung, Referenz- und IRQ-Bilanz stimmen. Eingearbeitet in `26219905a`:
+  - Im Systemschlaf schalten DECON und DPP die Gates nur noch ab, wenn sie gestoppt und zurückgesetzt sind. Nach einem gescheiterten Stopp oder bei „übernommen“ mit simpledrm bleiben sie an wie bis r269.
+  - Ein Self-Refresh-Austritt mit DSIM im Zustand „fehler“ führt jetzt zur vollen Init.
+  - Ein Kommentar hält die Gerätereihenfolge fest.
+- Offen für die Geräteabnahme:
+  - Nimmt der DSIM nach dem ULPS-Austritt ohne Bild Befehle an (CMD_LOCK)? Das betrifft auch „Display aus aus der Hibernation“: Display-off und Sleep-in laufen dort mit stehendem DECON.
+  - dpm-Reihenfolge per `/sys/class/devlink/` bestätigen.
 
 ## 0. Kurzfassung
 

@@ -1,7 +1,7 @@
 From 1cab0269ed56e4dc31be1a178bbdfac41777df4f Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sat, 21 Nov 2026 00:00:00 +0000
-Subject: [PATCH 178/216] local: Kernel r224 (= r222 + PMIC-Schlafsteuerung wie
+Subject: [PATCH 178/217] local: Kernel r224 (= r222 + PMIC-Schlafsteuerung wie
  Android, lpm_init beim Start)
 
 ---

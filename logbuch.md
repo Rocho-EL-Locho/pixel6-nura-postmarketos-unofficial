@@ -2279,3 +2279,12 @@ Format je Eintrag:
 - **Gerät r33, Abbruchfall** (`scripts/r33-abbruch.sh`: Drop-in `MemorySleepMode=deep`, aber `gs101_deep=0`): Kernel lehnt ab („deep nicht freigegeben“, syscore-Suspend scheitert), `systemd-sleep: Failed to put system to sleep … Operation not permitted`, **kein Ausweichen auf s2idle** (genau ein `PM: suspend entry (deep)`). Drop-in und Schalter danach zurück. r33 damit abgenommen.
 - Offene Handgriffe des Nutzers in `docs/offene-tests.md` (Abschnitt „Schlafstrom S.2.3 / Touch“) eingetragen.
 - Gerät **r34** gebaut, nicht installiert (deep als Vorgabe: `MemorySleepMode=deep`, `mem_sleep_default=deep`, `exynos_pmu.gs101_deep=1`; pmaports `959ebc96ab`, Patch 0213) – wartet auf den Power-Taste-Test des Nutzers.
+
+## 2026-11-25 09:50–10:20 (Baurechner) – DVFS-Stufen nach deep geprüft (nur gelesen): kein Fehler
+
+- Anlass: ACPM-DVFS-Takte haben im Linux-Taktbaum ebenfalls einen Cache (Recherche-Agent: `clk-acpm` ohne NOCACHE, cpufreq-dt `.get` = Cache, gs101-mif `mif_ist`; Android setzt vor dem Schlaf Resume-Stufen und nach dem Aufwachen nichts neu).
+- **Stolperfalle:** `cpuinfo_cur_freq` zu lesen ist nicht passiv (`cpufreq_out_of_sync` setzt `policy->cur` auf den Cache-Wert). Meine ersten Lesungen (09:50) waren damit verfälscht – in CLAUDE.md eingetragen; für Messungen nur `scaling_cur_freq`.
+- `scripts/dvfs-stand.sh` (Firmware-Buchführung im APM-SRAM oberhalb 0x5250, CPU-PLLs je Cluster aus CMU_CPUCL0–2 – Adressen aus Androids `cmucal-sfr.c` geprüft –, nur lesend) frisch nach Neustart und nach deep 315 s (gültig, 22 mA). Die PLL-Lesungen laufen gebunden auf dem Cluster und erzeugen selbst Last (Cluster 1 2253 MHz, Cluster 2 2187 MHz unter Last) – für den Ruhezustand nicht aussagekräftig; der Verdacht „Cluster 1 kommt nie über 1999 MHz“ ist damit widerlegt.
+- **MIF nach deep:** im Ruhezustand führt die Firmware 421 MHz (richtige Leerlaufstufe), unter Last 3172 MHz / INT 465 MHz; Speicherbandbreite `dd if=/dev/zero of=/dev/null bs=64M` **17 GB/s** (bei 421 MHz wären es ein Bruchteil). Kein Hängenbleiben nach deep.
+- Ergebnis: kein deep-spezifischer DVFS-Fehler gefunden. Offen ohne Befund: G3D_BUSD 0/0 nach deep (Recherche-Hinweis: falls die GPU-Stufe danach gleich bleibt, setzt niemand neu – Prüfung mit `cmutop-roh.py` nach GPU-Last, wenn die GPU ohnehin getestet wird).
+- Sicherheitsprüfung: `dvfs-stand.sh` schrieb anfangs Python-Code nach `/tmp/cpupll.py` und führte ihn als root aus – auf Heredoc ohne Datei umgestellt, die Datei auf dem Handy gelöscht.

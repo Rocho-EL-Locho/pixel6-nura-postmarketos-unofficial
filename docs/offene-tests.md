@@ -3,6 +3,19 @@
 Stand 2026-10-16. Erledigte Punkte abhaken (`[x]`) und das Ergebnis mit Datum dahinterschreiben; Geräteversuche zusätzlich ins `logbuch.md`.
 Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; `sudo` fragt die Geräte-PIN.
 
+## Schlafstrom S.2.3 / Touch (Kernel r265, Gerät r33) – Stand 2026-11-25
+
+- [ ] **Touch nach Display aus/an** – Power-Taste aus, ~20 s warten, Power-Taste an, entsperren, tippen und wischen.
+  - Erwartet: Touch reagiert sofort; `journalctl -k | grep -E "Sense (ON|OFF)"` zeigt je Display-Wechsel eine Zeile, keine Zeile „SPI transfer failed“.
+- [ ] **Touch nach deep** – `sudo /var/tmp/hsi0-strom.sh 300 deep-aus` (Kabel bleibt dran, Lader wird kurz ausgeschaltet), danach Display an, tippen.
+  - Erwartet: Touch reagiert; `sudo python3 /var/tmp/peric-teiler.py | grep ABWEICHUNG` gibt nichts aus.
+- [ ] **Wecken per Power-Taste aus deep** (Voraussetzung für deep als Vorgabe) – deep-Lauf wie oben mit `sudo /var/tmp/hsi0-strom.sh 1800 deep-aus` starten, nach ~2 min die Power-Taste kurz drücken.
+  - Erwartet: Display geht an, `journalctl -k | grep "gs101-sleep: aufgewacht"` zeigt einen WAKEUP_STAT ≠ 0x10 (nicht RTC). Kommt das Handy nicht zurück: Power ~30 s halten.
+- [ ] **rmmod bcmdhd4389 + deep** (Fix seit r259) – `sudo rmmod bcmdhd4389; sudo /var/tmp/hsi0-strom.sh 300 deep-aus`, danach `sudo modprobe bcmdhd4389`.
+  - Erwartet: Handy kommt nach 300 s von selbst zurück (früher hing es, Power ~30 s nötig). Kommt es nicht: Power ~30 s halten, danach Bescheid geben.
+- [ ] **BC1.2 E0 (nur lesen)** – Handy mit **A→C-Kabel** an Rechner und an ein **altes USB-A-Netzteil**, jeweils: `sudo python3 /var/tmp/bc12-lesen.py; cat /sys/class/power_supply/tcpm-source-psy-5-0025/current_max; cat /sys/class/power_supply/max77759-charger/{online,status,input_current_limit}`.
+  - Erwartet laut Code: tcpm `current_max` 0 und Lader aus (lädt nicht); `CHGTYP` 1/2 am Rechner, 3 am Netzteil. Ergebnis notieren – entscheidet, ob der BC1.2-Zweig gebraucht wird.
+
 ## GPS (G.3 / G.3b)
 
 - [ ] **Draußen-Test** – freier Himmel, WLAN aus, Kabel ab.

@@ -1,6 +1,12 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
-## Stand 2026-11-25 09:50 (Baurechner) – zuerst lesen
+## Stand 2026-11-25 11:00 (Baurechner) – zuerst lesen
+
+- **Geflasht Kernel r266** (10:54, `stock/haupt-r266/`, Gerät r33) = r265 + panfrost wendet nach einem Systemschlaf die G3D-Stufe neu an (BUSD stand sonst nach deep auf 0/0 ≈ 1066 MHz). Kaltstart 1/1. Rückweg `stock/haupt-r265/` + Paket r265. Nächste freie Paketnummer **r267**.
+- DVFS nach deep sonst geprüft: CPU-Cluster und MIF in Ordnung (Logbuch 09:50, 10:18). Offen bleibt nur, ob TPU nach deep dasselbe Muster hat (TPU unbenutzt, das TPU-Plugin der Firmware stellt beim Einschalten selbst her).
+- Die offenen Punkte mit dem Nutzer (Checkliste `docs/offene-tests.md`) und Gerät r34 (deep als Vorgabe) gelten unverändert (Stand 09:50).
+
+## Stand 2026-11-25 09:50 (Baurechner) – überholt durch 11:00
 
 - **Geflasht Kernel r265** (09:41, `stock/haupt-r265/`, Gerät r33) = r264 + CPD im Betrieb hinter Schaltern (Vorgabe aus). Kaltstart 1/1. Rückweg `stock/haupt-r264/` + Paket r264. Nächste freie Paketnummer **r266**.
 - Erledigt seit 08:55: Touch-Nachmeldung am Gerät belegt; Gerät r33 abgenommen (auch Abbruchfall); CPD im Betrieb gemessen – stabil, aber wach kein messbarer Gewinn (Schalter bleiben aus); BC1.2 A0 gelesen (CDP am Rechnerkabel).

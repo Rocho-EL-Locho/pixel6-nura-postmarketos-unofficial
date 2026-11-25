@@ -2176,3 +2176,12 @@ Format je Eintrag:
   - Kein Fund, der einen Hänger oder Reset erwarten lässt. Eingearbeitet (Kernel-Commit „Befunde der Durchsicht“, Patch 0144, Paket **r258**): (A) PCIe `.prepare`/`.complete` wie Android (`pcie-exynos-rc.c:5508-5548`, `use-phy-isol-en` an Kanal 1) – ohne `.complete` blieb die PHY seit r254 nach jedem Aufwachen ohne Link-Aufbau im Bypass; (G) SPI-Zeitgrenze genau wie Android (`t*10+30`, mindestens 100 ms); (I) nach einem SPI-Fehler abbrechen statt mit dem nächsten Teilstück fortzufahren (Fehler wurde überschrieben, upstream schon so).
   - Bewusst gelassen bzw. offen: (B) OSCCLK-Auto-Gating bleibt nach `resumed_phydown` aus, bis ein Link aufgebaut wird – Android-gleich; ob das ohne WLAN Strom kostet, ungemessen. (C) keine Sperre gegen bcmdhds Runtime-PM-Thread in den noirq-Rückrufen – Android-gleich, Wettlauf nicht belegt. (E) kein Zwischenschritt „SW_CONF auf I2C“ bei der USI-Neueinrichtung. (F) `exynos_usi_configure()` verliert bei USI_VER1 (exynos8895) je Aufruf eine Takt-Referenz – gs101 nicht betroffen, aber vor einem Rebase beachten. (H) lange Warteschleife im SPI-Fehlerfall wie Android. (J) `exynos_pcie_l1_exit` hält bis ~3 ms einen Spinlock mit gesperrten IRQs wie Android.
   - r258 wird erst nach dem Ende der Nacht-Dauerprobe im RAM getestet.
+
+## 2026-11-25 03:35 (Baurechner) – Nacht-Dauerprobe r257: fünf Stunden deep mit 42–48 mA, stabil
+
+- `hsi0-strom.sh 3600 "deep-aus ×5 s2idle-aus"` auf geflashtem r257 + Gerät r32, gestartet 2026-11-24 21:35, WLAN verbunden, Lader aus, Akku 99 % → 89 %.
+- deep: 3615 s 49 mAh **48 mA** (erste Stunde, Akku fast voll), 3610 s 44 mAh **43 mA**, 3610 s 44 mAh **43 mA**, 3610 s 43 mAh **42 mA**, 3346 s 40 mAh **43 mA** – alle gültig (geschlafen als deep, MIF-Aus +1). Bezugswert 43–44 mA bestätigt über fünf Stunden.
+- s2idle: zweimal vorzeitig geweckt (1739 s 130 mA, 1802 s 137 mA, ungültig; vermutlich Akku-Messchip je 1 %).
+- Danach: Boot-ID unverändert `855f7f1f…` (kein Neustart, kein Reset), WLAN verbunden, Ping 5/5, 0 Fehlerzeilen, PCIe „Link-Aufbauten 278“, „PHY-Aus nach Schlaf 7“, „gescheitert insgesamt 0“; SICD 21, s2idle 2.
+- Damit laufen L1ss, bcmdhd-Runtime-PM, `resumed_phydown`, USI-Neueinrichtung und CPD/SICD-nur-in-s2idle über eine Nacht ohne Auffälligkeit.
+- Nachts am Rechner vorbereitet (nicht am Gerät): Kernel r258, r259, r260 und Gerät r33 gebaut, Berichte in `docs/vorarbeit/`, Abnahmeplan in `docs/suspend/2026-11-11-s2-3-naechste-schritte.md`.

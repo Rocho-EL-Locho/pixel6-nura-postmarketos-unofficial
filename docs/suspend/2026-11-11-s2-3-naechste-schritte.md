@@ -5,7 +5,7 @@
 Gebaut (pmbootstrap-Paketordner): Kernel **r258** (PCIe prepare/complete, SPI-Abbruch), **r259** (= r258 + SLG51000 nur bei Zugriff, TCXO-Prüfung, bcmdhd cpuhp- und MAC-Fix), **r260** (= r259 + Touch-Schlafablauf wie ftm5, SPI-Autosuspend 0 ms), Gerät **r33** (SuspendState=mem, wakeup_count). Kernelbaum: r259 = `c9fe5205f`, r260 = `27069e25b` (Einzelcommits gesichert in den Zweigen `sicher-vor-r259-r260`, `sicher-r260-einzeln`). Nächste freie Paketnummer **r261**.
 
 Jeweils einzeln, mit Rettungsmarke und „USB eingerichtet“ abwarten; nach Bestehen flashen, Kaltstart prüfen:
-1. **Dauerprobe auswerten** (Wächter, `/var/tmp/hsi0-strom.log`), eintragen.
+1. ~~Dauerprobe auswerten~~ **erledigt 03:35:** deep 5 × 1 h: 48/43/43/42/43 mA, alle gültig, kein Neustart, WLAN und Link in Ordnung, 0 Fehlerzeilen; s2idle zweimal vorzeitig geweckt (130/137 mA, ungültig). Logbuch 2026-11-25 03:35.
 2. **r258** RAM: s2idle 3/3, deep 300 s gültig, 0 Fehlerzeilen, PMU 0x3EC4 nach Aufwachen ohne Link = 0 (isoliert). Flashen.
 3. **Vor r259 einmal lesend (auf r258):** `cat /sys/devices/system/cpu/hotplug/states | grep -n dhd`, dann `rmmod bcmdhd4389`, erneut lesen → steht „dhd“ noch da, ist der cpuhp-Befund belegt. **Danach sofort neu starten** (kein deep, kein Hotplug).
 4. **r259** RAM: wie 2.; zusätzlich alle drei Kameras (`scripts/kamera-sensor.sh`), danach nach >1 s `cat /sys/bus/i2c/devices/*-0075/an_aus` → „Zustand aus“; `dmesg | grep -i slg`. Mit dem Fix: hotplug/states nach `rmmod` ohne „dhd“, dann `modprobe` – Neustart vor deep erst entfallen lassen, wenn r259 geflasht ist. Kamera tot → Kaltstart (Latch, K.1) und `slg51000_regulator.immer_an=1`.

@@ -1,7 +1,7 @@
 From 79a5b398b6b3a059bc6dcb8f6a35ee77258025ef Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sat, 17 Oct 2026 00:00:00 +0000
-Subject: [PATCH 078/224] local: linux-postmarketos-gs101: EINT-Digitalfilter
+Subject: [PATCH 078/226] local: linux-postmarketos-gs101: EINT-Digitalfilter
  im s2idle (S.1, Tasten wecken), pkgrel 67
 
 ---

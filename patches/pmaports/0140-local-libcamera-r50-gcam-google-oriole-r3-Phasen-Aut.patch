@@ -1,7 +1,7 @@
 From beea97f5eda20b28a14efed300ec280673d9107d Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 25 Oct 2026 00:00:00 +0000
-Subject: [PATCH 140/224] local: libcamera r50 + gcam-google-oriole r3
+Subject: [PATCH 140/226] local: libcamera r50 + gcam-google-oriole r3
  (Phasen-Autofokus der GN1 mit libgoog_pdaf2_core.so) (K.6e)
 
 ---

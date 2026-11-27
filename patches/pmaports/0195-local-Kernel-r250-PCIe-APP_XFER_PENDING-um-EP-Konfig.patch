@@ -1,7 +1,7 @@
 From 65224b5b38418165201931284de9b18dc37f1d34 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 24 Nov 2026 00:00:00 +0000
-Subject: [PATCH 195/224] =?UTF-8?q?local:=20Kernel=20r250=20(PCIe:=20APP?=
+Subject: [PATCH 195/226] =?UTF-8?q?local:=20Kernel=20r250=20(PCIe:=20APP?=
  =?UTF-8?q?=5FXFER=5FPENDING=20um=20EP-Konfig-Lesezugriffe=20wie=20Android?=
  =?UTF-8?q?)=20=E2=80=93=20erst=20RAM-Test?=
 MIME-Version: 1.0

@@ -1,7 +1,7 @@
 From a6072e5065912eabe92a69c5c6f959b8dbf9c754 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 049/224] local: linux-postmarketos-gs101: Root-Port ohne
+Subject: [PATCH 049/226] local: linux-postmarketos-gs101: Root-Port ohne
  Runtime-PM (C.2), pkgrel 46
 
 ---

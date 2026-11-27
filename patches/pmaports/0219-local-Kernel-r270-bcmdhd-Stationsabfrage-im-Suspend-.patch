@@ -1,7 +1,7 @@
 From 9f821e6195cecee74b38cb36f5c64cc91125b171 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 25 Nov 2026 00:00:00 +0000
-Subject: [PATCH 219/224] =?UTF-8?q?local:=20Kernel=20r270=20(bcmdhd:=20Sta?=
+Subject: [PATCH 219/226] =?UTF-8?q?local:=20Kernel=20r270=20(bcmdhd:=20Sta?=
  =?UTF-8?q?tionsabfrage=20im=20Suspend-Modus=20ohne=20Busweckung)=20?=
  =?UTF-8?q?=E2=80=93=20erst=20RAM-Test?=
 MIME-Version: 1.0

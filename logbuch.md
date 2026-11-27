@@ -2417,3 +2417,20 @@ Format je Eintrag:
 - ODPM-Sätze 1–5, je 60 s, Display aus, CPD und SICD an. Ergebnis in `docs/suspend/2026-11-25-odpm-wach-zerlegung.md`.
 - **L3M 120–123 mW und L4M 65 mW** („IO“-Schienen laut Android-DT), S9M_LLDO3 220 mW, S7S_MLDO 135 mW (USB ab) bzw. 217 mW (USB an), L2M_ALIVE 37,5 mW. L3M und L4M hängen nicht an USB (HSI0 aus: 120,5/65,3 mW, `scripts/odpm-ab.sh 1`). In deep liegen sie unter 1 mW.
 
+
+## 2026-11-27 08:20–08:40 (Baurechner) – UFS wie Android, MIF im Leerlauf, Hibernation-Zweig gehoben, Gerät r37
+
+- **UFS-Auto-Hibern8:** Android nutzt es auf dem Pixel 6 nicht. `samsung,support-ah8` fehlt im Stock-Gerätebaum (`vendor_boot.img`) und in allen 18 dtbo-Overlays; `init.storage.rc` schaltet nur `clkgate_enable` 0/1. Die Hibern8-PHY-Tabellen in Mainline (`phy-gs101-ufs.c`) gleichen Androids CAL. Die UFS-Energieverwaltung des Ports entspricht Android; die Aussage vom 25.11. war falsch und ist in `docs/suspend/2026-11-25-odpm-wach-zerlegung.md` korrigiert.
+- **UFS im Leerlauf (r272, Display aus, Tracepoints, nur lesend):** 5–6 Weckungen aus dem Clock-Gating je Minute (Journal, timesyncd, Writeback, jbd2), UFS < 2 % der Zeit wach. Erklärt höchstens 1–2 mW von L3M.
+- **MIF im Leerlauf (`scripts/mif-l3m.sh 60 2`, USB ab, Display aus):** ohne SSH-Last 59–60 von 60 s auf 421 MHz, mit und ohne CPU-Kopplung. L3M 117–120 mW, L4M 65 mW, S9M_LLDO3 139–143 mW, S7S_MLDO 135 mW, MIF 16 mW, INT 16 mW, Speicherschienen zusammen ~19 mW. **L3M hängt nicht am Speichertakt.** Die 3172 MHz beim Ablesen per SSH kamen von der SSH-Sitzung selbst. S9M_LLDO3 speist offenbar L3M (139 mA bei ~1,0 V).
+- **37 h ohne Schlaf am Kabel:** gewollt, der Einschlafdienst schläft am Kabel nie ein. Last 1,0 kommt vom bcmdhd-Thread `dhd_rpm_state_t` im D-Zustand (ohne Rechenzeit).
+- **Gerät r37** (pmaports `47809c6f51`, Patch 0223): Der Einschlafdienst schickt bei abgeschaltetem WLAN keinen `SETSUSPENDMODE` mehr (bcmdhd lehnte mit EINVAL ab, Traceback im Journal am 25.11. 18:52). Gebaut, noch nicht installiert.
+- **`vorarbeit-hiber` auf `92299738e` (r272) gehoben** (Sicherung `vorarbeit-hiber-vor-rebase-27`). Konflikt in `gs101_decon.c`: Die Hibernation-Prüfung (WARN bei Austritt ohne Self-Refresh) sitzt jetzt in `gs101_decon_atomic_enable` vor `power_on`. Baut fehlerfrei, KUnit 45/45 (`kunit.py run --arch=arm64 --make_options LLVM=1`; ohne `--arch=arm64` baut kunit.py UML mit GCC und stürzt beim Start ab).
+
+## 2026-11-27 08:36–09:01 (Baurechner) – IO-Schienen im s2idle und mit SICD aus, PCTRLSEL, Kernel r273 geflasht
+
+- **s2idle gegen wach** (`scripts/odpm-s2idle.sh`, neu; Lader aus, USB ab, Display aus): L3M 118 → 113,8 mW, L4M 64,9 → 62,8 mW, S9M_LLDO3 139 → 134,5 mW, S7S_MLDO 135,5 → 132,4 mW (s2idle 247 s, Akku 8 mAh ≈ 117 mA). Mit allen Treibern suspendiert fallen die IO-Schienen nur um 4–5 mW: Die Last hängt am SoC, nicht an Treiber-Geräten.
+- **SICD an gegen aus, Satz 1** (`sicd-strom.sh 60 2 1`): L3M 119,2/118,0 gegen 120,2/120,2 mW, L4M gleich (SICD 87 %). Firmware-Zähler vorher `sicd_soc=6571`, `sicd_mif=0`, `mif_req_zahl=2`.
+- **Kernel r273** = r272 + `dfeebe603` (Patch 0158): Der Reglertreiber protokolliert vor dem Schreiben die vorgefundene PCTRLSEL-Signalwahl. RAM-Test (Boot 08:54, Warmstart): **alle 28 ext-control-Schienen vorgefunden = Gerätebaum**, auch L3M/L4M/L6M = 0x3 (PWREN_MIF), buck4m/ldo12m = 0x1 (PWREN). Weder im Bootloader-Abbild noch in der ACPM-Firmware steht eine PCTRLSEL-Tabelle; die Werte sind sehr wahrscheinlich die OTP-Einschaltwerte des PMIC, die Android nie überschreibt. Vorbehalt: Warmstart; der nächste echte Kaltstart (aus) zeigt die Einschaltwerte im Protokoll.
+- **Geflasht 08:57** r273 (`stock/haupt-r273/`, Gerät r37) mit Kaltstart-Rettung (gut = r272: `stock/haupt-r272/` + Paket r272). Kaltstart ok: „kaltstart-rettung: USB eingerichtet“ 09:00:49, `gs101_drm` geladen, SICD an, WLAN verbunden, deep Vorgabe.
+- **Gerät r37 installiert** (08:50, ohne Neustart wirksam): WLAN bei Display aus ab- und angeschaltet → „WLAN aus: Suspend-Modus wird beim nächsten Verbinden neu gesetzt“, kein Traceback, WLAN verbindet wieder.

@@ -36,10 +36,40 @@ Nur mit USB: L8M_USB 57, L9M_USB 62, L7M_VDD_HSI 17, L10M_USB 7 mW. Bei Kabel ab
 - **UFS im Leerlauf:**
   - Der Port nutzt Clock-Gating mit Hibern8 (150 ms, `UFSHCD_CAP_HIBERN8_WITH_CLK_GATING`). Auto-Hibern8 meldet er als „Not supported“.
   - Die SCSI-LUs stehen auf `power/control=on`, eine UFS-Runtime-PM gibt es also nicht.
-  - Android (`quellen/soc/gs/drivers/ufs/ufs-exynos.c`) nutzt Auto-Hibern8 (`ah8_ahit`, `hba->ahit`). Einstellungen zur Runtime-PM fehlen dort; der Suspend-Rückruf zieht wie im Port die Reset-Leitung und schaltet die PHY ab.
+  - ~~Android nutzt Auto-Hibern8~~ **falsch, korrigiert 2026-11-27:** Androids Treiber kann Auto-Hibern8 (`ah8_ahit`), schaltet es aber nur mit der DT-Eigenschaft `samsung,support-ah8` ein. Die fehlt im Stock-Gerätebaum (`vendor_boot.img` aus CP3A.261005.002.A1) und in allen 18 Overlays der `dtbo.img`. Auf dem Pixel 6 gilt deshalb wie im Port: `UFSHCD_CAP_CLK_GATING | UFSHCD_CAP_HIBERN8_WITH_CLK_GATING`, 150 ms. Einstellungen zur Runtime-PM fehlen dort; der Suspend-Rückruf zieht wie im Port die Reset-Leitung und schaltet die PHY ab.
   - Der Ruhewert von L3M dürfte bei Android deshalb ähnlich liegen. Belegt ist das nicht.
 - **Offen:**
   - Was den Ruhewert von L3M (124 mW) ausmacht, wenn UFS ruht.
-  - Ob Auto-Hibern8 wie bei Android (statt 150 ms Software-Gating) messbar spart.
+  - ~~Ob Auto-Hibern8 wie bei Android messbar spart~~ entfällt (Android nutzt es auf gs101 nicht, siehe Nachtrag 2026-11-27).
   - Androids Werte je Schiene zum Vergleich (Stock-ODPM).
 
+
+## Nachtrag 2026-11-27 – UFS ist wie bei Android, L3M hängt nicht am UFS-Leerlauf
+
+- **Androids UFS-Einstellungen auf dem Pixel 6 (aus dem Factory-Image CP3A.261005.002.A1):**
+  - Kein Auto-Hibern8: `samsung,support-ah8` fehlt im Gerätebaum und in allen Overlays, also `ah8_ahit = 0` und `UFSHCD_CAP_HIBERN8_WITH_CLK_GATING`.
+  - `init.storage.rc`: `clkgate_enable 0` beim Start, `1` ab `default_storage_mode` (nach `sys.boot_completed`), `wb_on 0`. Keine Runtime-PM der LUs (`UFSHCD_CAP_RPM_AUTOSUSPEND` fehlt, die SCSI-Geräte bleiben `forbid`).
+  - Beim Hibern8-Eintritt schreibt die CAL die Tabelle `post_h8_enter` in die PHY und stoppt die HCI-Takte (`HCI_CLKSTOP_CTRL`). Mainline macht dasselbe: `phy-gs101-ufs.c` enthält `tensor_gs101_post_h8_enter`/`pre_h8_exit` mit denselben Registern und Werten (Wortadressen ×4 = Androids Byte-Offsets), `exynos_ufs_post_hibern8` stoppt die Takte.
+  - Der Regler L3M ist bei Android gleich eingestellt (`regulator-always-on`, `regulator-initial-mode = 1`, `subsys-name = "IO"`).
+  - **Ergebnis: Die UFS-Energieverwaltung des Ports entspricht Android.**
+- **UFS im Leerlauf (r272, Display aus, Tracepoints `ufshcd_clk_gating`/`ufshcd_command`):**
+  - In 30 s 152 Befehle (WRITE_10 und SYNC über Kernel-Worker).
+  - In 60 s nur 5–6 Weckungen aus dem Gating: Journal, Zeitsync, Writeback, 2 jbd2-Commits. Danach jeweils nach ~150 ms wieder Hibern8.
+  - UFS ist damit unter 2 % der Zeit wach. Selbst mit den +68 mW beim Dauerlesen erklärt das nur 1–2 mW, **nicht den Ruhewert von L3M (124 mW)**.
+- **Speichertakt (`scripts/mif-l3m.sh 60 2`, USB ab):** Ohne SSH-Last steht MIF 59–60 von 60 s auf 421 MHz, mit und ohne CPU-Kopplung (`gs101_mif.cpu`). L3M 117–120 mW in allen vier Fenstern. **L3M hängt nicht am Speichertakt.** MIF 16 mW, INT 16 mW, VDD2H/VDDQ/VDD2L zusammen ~19 mW, SLC 15 mW. Die 3172 MHz beim Ablesen per SSH löst die SSH-Sitzung selbst aus.
+- **s2idle gegen wach (`scripts/odpm-s2idle.sh`, Lader aus, USB ab):** Im s2idle sind alle Treiber suspendiert (UFS-Link und -PHY aus, WLAN-Link aus), MIF bleibt an, SICD läuft in der Schlafschleife.
+
+| Schiene | wach 60 s | s2idle 72 s | s2idle 247 s |
+|---|---|---|---|
+| L3M | 118,1 | 112,8 | 113,8 |
+| L4M | 64,9 | 61,1 | 62,8 |
+| S9M_LLDO3 | 139,1 | 133,6 | 134,5 |
+| S7S_MLDO | 135,5 | 130,7 | 132,4 |
+| S6S_LLDO4 | 37,4 | 33,9 | 32,8 |
+| S8M_LLDO2 | 20,4 | 19,9 | 19,8 |
+| S3S_LLDO1 | 18,5 | 18,2 | 18,1 |
+
+  Akku im s2idle: 8 mAh in 247 s ≈ 117 mA. **Die IO-Schienen fallen im s2idle nur um 4–5 mW.** Ihre Last hängt also an keinem Treiber-Gerät, sondern am SoC selbst, und verschwindet erst in SLEEP (deep).
+- **SICD an gegen aus (`scripts/sicd-strom.sh 60 2 1`):** L3M 119,2/118,0 mW gegen 120,2/120,2 mW, L4M unverändert (SICD 87 % der Zeit). Der SoC-Teil von SICD (`sicd_soc` zählt) erreicht die IO-Schienen nicht.
+- **Verbraucher laut Mainline-Gerätebaum** (`gs101-pixel-common.dtsi`): L3M = Analogversorgung MIPI CSI/DSI und PLLs von CPUCL, SHARED, TPU, UFS; L4M = Analogteile von MIPI CSI/DSI, UFS, OTP, Temperatursensoren (TS_SUB, TS_TOP), XOTP. S9M_LLDO3 (~1,0 V) speist L3M (139 mA).
+- **Signalwahl als möglicher Unterschied zu Android:** Mainline legt L3M, L4M und L6M per `samsung,ext-control` auf `PWREN_MIF` (fällt nur mit MIF ab, also nur in SLEEP). Android schreibt PCTRLSEL nie; es gilt der Bootloader-Wert. Folgt L3M dort einem Signal, das schon im SICD abfällt, wäre das der Unterschied. Kernel r273 protokolliert die vorgefundenen PCTRLSEL-Werte aller ext-control-Schienen (RAM-Test).

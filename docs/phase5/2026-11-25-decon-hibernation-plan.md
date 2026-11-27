@@ -539,3 +539,10 @@ bei stehendem Bild den Systemleerlauf nicht mehr. So ist es bei Android, und ers
 
 Umfang [V]: rund 600 Zeilen. Davon etwa 200 Steuerung, 150 DSIM-ULPS/Runtime-PM, 100 DECON-Zweige und Zustände,
 120 `atomic_commit`/Tail, dazu KUnit und Abläufe.
+
+## Stand 2026-11-27 10:14 – ULPS-Austritt geklärt
+
+- **Ursache der 2–5 % gescheiterten Austritte:** Ein TE-Ereignis während der Neueinrichtung des DSIM (Init + ULPS-Teil, ~0,7 ms) versetzt ihn in `CMD_MODE` + `CMD_LOCK` (LINK_STATUS1 0x06000000, Bits laut Androids `regs-dsim.h`). Dann geht nur die Taktlane in ULPS, die Datenlanes nehmen keine Escape-Anforderung an (DPHY_STATUS 0x20f), und erst ein Bild löst die Sperre. Eine Wiederholung 2 ms später scheitert ebenso; Warten auf den Stop-Zustand hilft nicht.
+- **Abhilfe (bewusste Abweichung von Android):** TE-Pin vor dem ULPS-Eintritt per pinctrl aus, nach Austritt und Start wieder an. ULPS-Probe: 0 TE-Fehler in 349 Proben mit TE aus (r276/r278) gegen 22 in 600 mit TE an. Befehle nach dem Wiedereinschalten von TE laufen (NOP, get_power_mode). Android trifft den Fall kaum, weil seine Austritte aus Commits am Vsync kommen.
+- Umgesetzt in der ULPS-Probe (Kernel r278, geflasht) und im Runtime-PM des DSIM auf `vorarbeit-hiber` (`261a4ee2c`, auf `2e5c1de31` gehoben, KUnit 45/45).
+- **Nächster Schritt:** RAM-Test des Hibernation-Zweigs mit `gs101_drm.hibernation=1` bei Display an (Bild, Touch, Helligkeit, Zähler `rpm_ulps_in/out/err` im debugfs `dsim`), am besten mit dem Nutzer am Handy.

@@ -2449,3 +2449,20 @@ Format je Eintrag:
 - **Hypothese „Anforderung vor dem Stop-Zustand“:** Kernel r275 (`749c88d97`, Patch 0160) wartete vor der ULPS-Anforderung auf den Stop-Zustand aller Lanes. RAM-Test (09:40): weiter **6 von 150** Fehlern, jetzt an Schritt 118 mit demselben Wert 0x20f – der Stop-Zustand war vorher erreicht. Hypothese widerlegt, Commit zurückgenommen (`05ac1eb34`, pmaports `d93d57383a`).
 - **Nächste Vermutung:** Der Austritt dauert ~0,7 ms, TE kommt alle 16,7 ms; 0,7/16,7 ≈ 4 % passt zur Fehlerrate. Der DECON-Trigger ist in der Probe maskiert (`gs101_decon_quiesce`), Android schaltet den TE-Pin nur beim vollständigen Ein-/Ausschalten um. Prüfen: Austritt zeitlich an TE koppeln (direkt nach einem TE bzw. kurz davor) und die Fehlerrate vergleichen.
 - **Geflasht 09:44** r274 (= r273 + Warteschritte melden den zuletzt gelesenen Wert; `stock/haupt-r274/`), Kaltstart-Rettung mit r273. Kaltstart ok („kaltstart-rettung: USB eingerichtet“), Gerät r38, SICD an, WLAN verbunden.
+
+## 2026-11-27 09:49–09:56 (Baurechner) – ULPS-Austritt: TE-Takt ist beteiligt (Kernel r276, nur RAM)
+
+- **Kernel r276** = r274 + `b32fa0e44` (Patch 0160): Modulparameter `gs101_drm.ulps_probe_te_aus` – die ULPS-Probe schaltet den TE-Pin vor dem Eintritt per pinctrl ab und erst nach den Testbefehlen wieder an. Normalbetrieb unberührt.
+- **RAM-Start 1** (09:51): TE aus 100 Proben → **0 Fehler**; danach TE an 100 Proben → 0 Fehler.
+- **RAM-Start 2** (09:53): TE an zuerst 100 Proben → **5 Fehler** (alle Schritt 117, DPHY_STATUS 0x20f); danach TE aus 100 Proben → **0 Fehler**.
+- Zusammen mit den früheren Läufen (TE an, frischer Start: 4/200, 7/150, 6/150, 5/100 = 22/600 = 3,7 %) gegen TE aus 0/200: **Der TE-Takt löst die gescheiterten Austritte aus.** Die Rate passt zu Austrittsdauer/TE-Periode (~0,7 ms / 16,7 ms ≈ 4 %). Offen: warum die TE-an-Reihe nach vorherigem Umschalten (Start 1) fehlerfrei blieb.
+- Einordnung: Android schaltet den TE-Pin nur beim vollständigen Ein-/Ausschalten um (`dsim_set_te_pinctrl`); seine Hibernation-Austritte kommen aus Commits, die am Vsync liegen, und treffen deshalb kaum ein TE-Ereignis. Die Probe (und eine Hibernation mit Austritten zu beliebigen Zeiten) trifft es in ~4 %.
+- Handy danach wieder im RAM-gestarteten r276; geflasht bleibt r274.
+
+## 2026-11-27 09:57–10:14 (Baurechner) – ULPS-Austritt: Ursache CMD_LOCK nach TE, Abhilfe TE fernhalten; Kernel r278 geflasht
+
+- **r276 geflasht** (09:55, Messhilfe `ulps_probe_te_aus`, Vorgabe aus), Kaltstart ok.
+- **Kernel r277** (RAM, `29413b19a`): bei gescheitertem Austritt den ULPS-Teil einmal wiederholen. Ergebnis 5 von 150 gescheitert – **die Wiederholung scheitert 2 ms später an derselben Stelle**. In jedem Fehlerfall steht **LINK_STATUS1 auf 0x06000000** = `CMD_MODE_STATUS` (Bit 26) + `CMD_LOCK_STATUS` (Bit 25) laut Androids `regs-dsim.h`; bei Erfolg 0. Ein TE-Ereignis während der Neueinrichtung versetzt den DSIM in den Befehlsmodus mit Sperre (Schutzfenster `DSIM_CMD_TE_CTRL1.TIME_TE_PROTECT_ON`), die erst ein Bild löst. Wiederholung zurückgenommen (`8f2527297`).
+- **Kernel r278** (`2e5c1de31`, Patch 0161): Die ULPS-Probe schaltet den TE-Pin vor dem Eintritt ab und nach Austritt + Start wieder an; NOP und Lesebefehl laufen danach mit TE an. RAM-Test (10:07): **149 von 150 ok, kein TE-Fehler beim Austritt** (vorher 22/600). Der eine Fehler war ein Eintritt mitten in einer Bildübertragung (DPHY_STATUS vorher 0x7fc00, phoc-Start bei 35 s) – Artefakt der Probe, im Hibernation-Weg läuft der Eintritt erst nach dem Bild.
+- **Geflasht 10:09** r278 (`stock/haupt-r278/`, Rettung mit r276), Kaltstart ok.
+- **`vorarbeit-hiber`** auf `2e5c1de31` gehoben und um `261a4ee2c` ergänzt: TE-Pin aus vor dem ULPS-Eintritt im Runtime-Suspend, an nach Austritt und Start im Runtime-Resume. KUnit 45/45.

@@ -1,7 +1,7 @@
 From c64cfe80ca46c7c8eb495c6ac6c83720588e0722 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Fri, 27 Nov 2026 00:00:00 +0000
-Subject: [PATCH 227/228] =?UTF-8?q?local:=20Kernel=20r275=20(ULPS-Austritt?=
+Subject: [PATCH 227/231] =?UTF-8?q?local:=20Kernel=20r275=20(ULPS-Austritt?=
  =?UTF-8?q?=20wartet=20auf=20Stop-Zustand=20aller=20Lanes)=20=E2=80=93=20e?=
  =?UTF-8?q?rst=20RAM-Test?=
 MIME-Version: 1.0

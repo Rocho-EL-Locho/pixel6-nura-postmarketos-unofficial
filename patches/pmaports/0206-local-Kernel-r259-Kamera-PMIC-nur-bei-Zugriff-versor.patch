@@ -1,7 +1,7 @@
 From 005f029b28bfdeec7646321590dcc7b7da1d3be8 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 24 Nov 2026 00:00:00 +0000
-Subject: [PATCH 206/228] =?UTF-8?q?local:=20Kernel=20r259=20(Kamera-PMIC?=
+Subject: [PATCH 206/231] =?UTF-8?q?local:=20Kernel=20r259=20(Kamera-PMIC?=
  =?UTF-8?q?=20nur=20bei=20Zugriff=20versorgt,=20TCXO-Pr=C3=BCfung,=20bcmdh?=
  =?UTF-8?q?d=20cpuhp-=20und=20MAC-Fix)=20=E2=80=93=20erst=20RAM-Test?=
 MIME-Version: 1.0

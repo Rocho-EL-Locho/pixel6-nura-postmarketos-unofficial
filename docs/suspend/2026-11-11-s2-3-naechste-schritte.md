@@ -8,7 +8,8 @@
 - **Nächste Schritte:**
   1. Nach dem nächsten Tag ohne Kabel `scripts/schlafbilanz.sh` laufen lassen: deep-Strom je Phase gegen Androids ~11–12 mA (Wochenende ohne Nutzung ≈ 13,6 ± 2 mA, damals noch mit abgelaufenen DHCP-Leases).
   2. Liegt der deep-Strom weiter über ~12 mA: Lasten an S6S/S7S/S8M/S3S (LLDO-Schienen) gegen Androids Verbraucher im Schlaf prüfen (nur Quellen; Freigaben selbst stimmen mit Android überein).
-  3. Unverändert: Hibernation-Sichtprüfung mit dem Nutzer, `dmesg | grep PCTRLSEL` beim nächsten echten Kaltstart, Alltagsbeobachtung (Benachrichtigungen, Bluetooth, Touch).
+  3. **Wachstrom (größerer Hebel):** Display an, ruhend ≈ 240 mA gegen Androids ~137 mA (14:00, Nachtrag in `2026-11-25-odpm-wach-zerlegung.md`); unbenutzte PHYs sind isoliert. Hauptverdacht PCTRLSEL der IO-Schienen L3M/L4M (Mainline `PWREN_MIF`, Android OTP-Wert). Nächster Schritt: **echter Kaltstart durch den Nutzer** (offene Tests), dann `dmesg | grep PCTRLSEL`; wählt die OTP ein Signal, das im SICD abfällt, die Signalwahl wie Android übernehmen (DT `samsung,ext-control`).
+  4. Unverändert: Hibernation-Sichtprüfung mit dem Nutzer, Alltagsbeobachtung (Benachrichtigungen, Bluetooth, Touch).
 
 ## Stand 2026-11-30 09:05 (Baurechner) – überholt durch 13:40
 

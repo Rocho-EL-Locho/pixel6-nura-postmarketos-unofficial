@@ -95,3 +95,41 @@ Nur mit USB: L8M_USB 57, L9M_USB 62, L7M_VDD_HSI 17, L10M_USB 7 mW. Bei Kabel ab
   (SICD 87 % der Zeit ⇒ ~40 mA). Belegbar nur mit einem echten Kaltstart (Aus/An): r273+ protokolliert die
   vorgefundenen Werte vor dem Schreiben (`dmesg | grep PCTRLSEL`); bisher gab es nur Warmstarts (PMIC behält die vom
   Port geschriebenen Werte).
+
+## Nachtrag 2026-11-30 14:20 – fällt im SICD ein PMIC-Signal? PLLs, DVFS bei Display an
+
+- **SICD an gegen aus mit eigener Kanalwahl** (`sicd-strom.sh 40 2 "m:B4,L12,L15,L3,L4,B9,L2,L6 s:B3,B7,B6,B4,B10,L2,L8,BB"`,
+  USB ab, Display aus, SICD 80 %; das Skript stellt die Schalter jetzt auf den Ausgangsstand zurück statt auf 0):
+
+  | Schiene | Steuersignal (Port) | SICD an | SICD aus |
+  |---|---|---|---|
+  | S4M_VDD_CPUCL0 | Freigabe PWREN | 12,3 / 11,4 | 18,1 / 18,5 |
+  | L12M_VDD_CPUCL0_M | Freigabe PWREN | 5,9 / 5,7 | 7,2 / 7,1 |
+  | L15M_VDD_SLC_M | Spannungswahl AP_ACTIVE_N (DCTRLSEL7 = 0x50) | 15,1 / 14,7 | 14,8 / 14,7 |
+  | S3S_LLDO1 | Spannungswahl AP_ACTIVE_N (DCTRLSEL2 = 0x05) | 14,9 / 14,4 | 14,5 / 14,6 |
+  | L3M / L4M | Freigabe PWREN_MIF | 118,9 / 65,1 | 119,6 / 65,2 |
+  | S9M_LLDO3 / S7S_MLDO | – | 146 / 117 | 149 / 118 |
+
+  PMIC-Register (regmap-debugfs, nur lesend): BUCK3S `OUT1` 0x6c (≈ 0,98 V) ≠ `OUT2` 0x56 (≈ 0,84 V), LDO15M
+  `CTRL1` 0x24 ≠ `CTRL2` 0x1b – die Spannungswahl hätte also sichtbar gewirkt. **Weder PWREN noch AP_ACTIVE_N fällt in
+  unserem SICD ab** (PWREN-Schienen sinken nur um die Last der abgeschalteten Kerne, nicht auf ~20 %). Ein Signal, an dem
+  L3M/L4M im Leerlauf abfallen könnten, ist damit nicht in Sicht; die PCTRLSEL-Erklärung des Abstands wird
+  unwahrscheinlich (der Kaltstart-Test bleibt als Gegenprobe sinnvoll, ist aber kein starker Hebel mehr).
+  Offen bleibt, ob Androids SICD AP_ACTIVE_N senkt (Android schaltet die SLC-Spannungswahl im Betrieb auf
+  AP_ACTIVE_N – das spräche dafür; dann fehlte unserem SICD ein Teil, der nicht in den CAL-Tabellen steht, sondern in
+  der APM-Firmware `SOC_SICD_DOWN`).
+- **PLLs in CMU_TOP** (`scripts/pll-top.py`, nur lesend; Steuerregister ist bei gs101 PLL_CON3, CON0 nur MUX_SEL):
+  SHARED0–3 an und eingerastet (2132/1860/799/664 MHz), **SPARE an, nicht eingerastet** (2396 MHz). Mainline kennt
+  PLL_SPARE nicht (Bootloader-Zustand); bei Android gehört sie zu `cmucal_vclk_blk_top` und bleibt ebenso stehen –
+  kein Unterschied.
+- **DVFS bei Display an** (`dvfs-stand.sh`, Firmware-Buchführung): MIF 421 MHz (tiefste Stufe), INT 200 MHz, DISP 400 MHz.
+  DISP stellt im Port niemand ein (Bootloader-Stufe); Android rechnet sie per BTS aus der Pixelrate. Wirkt nur auf
+  VDD_INT (~16 mW) – kleiner Posten, als „wie Android“-Punkt vorgemerkt.
+- **Leerlauf-Aktivität** (Display aus, Kabel, SSH offen): ~220 IRQ/s, davon `mct_tick0` 73/s, IPIs 43/s (überwiegend
+  entfernte Weckungen `ttwu_queue_wakelist`, 12/s `generic_exec_single`), I²C 10d50000 5/s. SICD dennoch 80–87 %;
+  mehr Ruhe brächte nur wenige mW (SICD spart insgesamt ~21 mW).
+- **Stand der Einordnung:** Die Anzeige selbst kostet etwa so viel wie bei Android (Display an minus aus ≈ 90–100 mA,
+  Android `screen.on` 98 mA). Der Abstand liegt im wachen Grundverbrauch (Port ~150 mA, Androids Modell
+  `cpu.suspend + cpu.idle` = 38,6 mA); größter Posten bleiben die IO-Schienen (L3M/L4M ≈ 185 mW, an den Bucks
+  ≈ 265 mW), deren Last am SoC hängt. Ohne Stock-Messung lässt sich nicht klären, ob Android dort weniger zieht oder ob
+  `cpu.idle` den Zustand anders erfasst.

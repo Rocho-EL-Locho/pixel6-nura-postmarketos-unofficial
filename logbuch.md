@@ -2506,3 +2506,11 @@ Format je Eintrag:
 - **`display-strom.sh "10 400 2047" 40`** (13:43–13:48, r281 + Gerät r41, USB nachgestellt ab, Lader aus): ungültig für hibernation 0 – der Sperrbildschirm schaltete das Display mitten im Abschnitt ab (dpms Off). Skript umgebaut (vor jedem Abschnitt aus/an, 35 s, zwei Runden).
 - **`display-strom.sh "10 400 2047" 35`** (13:49–13:59): alle Abschnitte dpms On; ohne Hibernation 227–265 mA (Mittel 248), mit 196–266 mA (Mittel 236, 5–8 Hibernation-Eintritte je Abschnitt). USB danach zurück.
 - **PMU-PHY-Register** (14:00, Display aus, Kabel): 0x3e80 = 0, 0x3eb0 = 3, 0x3eb4 = 1, 0x3eb8 = 0, 0x3ebc = 0, 0x3ec0 = 0, 0x3ec4 = 0, 0x3ec8 = 1 – keine unbenutzte PHY offen.
+
+## 2026-11-30 14:10–14:35 (Baurechner) – SICD und PMIC-Signale, PLLs, DVFS bei Display an (ohne Nutzer, nur lesend/Schalter)
+
+- **IRQ/IPI im Leerlauf** (Display aus, Kabel): 224 IRQ/s, 173 ctxt/s; ftrace `ipi_send_*` 10 s: 433 IPIs (236 `ttwu_queue_wakelist`, 120 `generic_exec_single`, 41 `irq_work_queue`, 32 `wake_up_if_idle`).
+- **`sicd-strom.sh 40 2 "m:… s:…"`** (14:19–14:22, USB ab, Lader an, Display aus): Werte im Nachtrag `2026-11-25-odpm-wach-zerlegung.md`. Skript erweitert (eigene Kanalwahl) und korrigiert: stellte bisher SICD/CPD am Ende auf 0 statt auf den Ausgangsstand (ab Gerät r36 Vorgabe an) – jetzt „zurück auf Y/6“.
+- **PMIC-Register** (regmap-debugfs, lesend): S2MPG11 0x18 = 0x78, 0x19 = 0x6c, 0x1a = 0x56, 0x94 = 0x05; S2MPG10 0x42 = 0x4a, 0x43 = 0x6c, 0x45 = 0x66, 0x51 = 0x24, 0x52 = 0x1b, PCTRLSEL 0xb3–0xbf = a3 18 a3 b3 33 3d 00 00 18 db 03 00 10, DCTRLSEL 0xc0–0xc6 = 55 55 55 35 03 55 50.
+- **CMU_TOP-PLLs** (`scripts/pll-top.py`, /dev/mem lesend): SHARED0–3 CON3 a15b0400/a0e30300/a0820400/a06c0400 (an, eingerastet), SPARE 81860400 (an, nicht eingerastet).
+- **DVFS** (`dvfs-stand.sh`): Display an MIF 421, INT 200, DISP 400 MHz. Virtuelle Power-Taste braucht root (als Nutzer schaltete sie nicht).

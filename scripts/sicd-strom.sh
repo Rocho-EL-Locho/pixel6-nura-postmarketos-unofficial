@@ -1,7 +1,7 @@
 #!/bin/sh
 # sicd-strom.sh [Sekunden] [Runden] [Satz]: Leistung im Wachzustand mit Display aus, SICD+CPD im Betrieb an gegen aus
 # (Kernel mit exynos_pmu.gs101_sicd_betrieb, ab r271), gemessen mit den PMIC-Leistungsmessern (tools/odpm/odpm.py,
-# Vorgabe Satz 0 = Bucks: CPU-Cluster, INT, MIF …). Je Runde erst „an“, dann „aus“, je [Sekunden] (Vorgabe 120).
+# Vorgabe Satz 0 = Bucks: CPU-Cluster, INT, MIF …; oder eigene Belegung "m:… s:…"). Je Runde erst „an“, dann „aus“, je [Sekunden] (Vorgabe 120).
 # USB wird nachgestellt abgezogen (HSI0 aus, wie Kabel ab), am Ende wieder an, Schalter aus. Als root per systemd-run.
 # Protokoll /var/tmp/sicd-strom.log
 L=/var/tmp/sicd-strom.log; O=/home/user/kt/odpm.py; S=${1:-120}; RUNDEN=${2:-2}; SATZ=${3:-0}
@@ -19,10 +19,14 @@ schalter() {	# an: CPD zuerst (SICD verlangt cpd_betrieb=6), aus: SICD zuerst
 	if [ "$1" = an ]; then echo 6 > $P/gs101_cpd_betrieb && echo 1 > $P/gs101_sicd_betrieb
 	else echo 0 > $P/gs101_sicd_betrieb; echo 0 > $P/gs101_cpd_betrieb; fi
 }
-ende() { schalter aus; usb_an; echo "=== fertig $(date +%T)" >> $L; sync; }
+# Ausgangsstand merken (ab Gerät r36 sind SICD/CPD im Betrieb Vorgabe) und am Ende wiederherstellen
+SICD0=$(cat $P/gs101_sicd_betrieb); CPD0=$(cat $P/gs101_cpd_betrieb)
+ende() { schalter aus; echo $CPD0 > $P/gs101_cpd_betrieb; echo $SICD0 > $P/gs101_sicd_betrieb; usb_an
+	echo "=== fertig $(date +%T), SICD/CPD zurück auf $(cat $P/gs101_sicd_betrieb)/$(cat $P/gs101_cpd_betrieb)" >> $L; sync; }
 trap ende EXIT
 echo "=== $(date '+%F %T') $(uname -v | cut -d' ' -f1) je $S s, $RUNDEN Runden, Satz $SATZ, Display $(cat /sys/class/drm/card*-DSI-1/dpms)" >> $L
-python3 $O satz $SATZ >> $L 2>&1
+# Satz: Nummer aus odpm.py saetze oder eigene Belegung "m:B4,L12,… s:B3,…" (Leerzeichen trennt die PMICs)
+case "$SATZ" in *:*) python3 $O setze $SATZ >> $L 2>&1 ;; *) python3 $O satz $SATZ >> $L 2>&1 ;; esac
 echo "" > $U; echo none > $R; sleep 10
 for r in $(seq 1 $RUNDEN); do
 	for m in an aus; do

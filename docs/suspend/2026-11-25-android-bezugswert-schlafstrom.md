@@ -66,3 +66,33 @@ Dazu `res/xml/irq_device_map.xml`: Android ordnet die Weckquellen `rtc-alarm0` (
   von logind) – bei einem Wecken pro Minute 29 mA, im Alltag (29 Schlafphasen in 47 h) unter 0,1 mA im Mittel.
 - Verbleibender Abstand zu Androids ~11–12 mA also im Tiefschlaf selbst: WLAN im Schlaf (Anteil ungemessen, „deep mit
   getrenntem WLAN“ nur mit dem Nutzer) und die LLDO-Lasten (S6S/S7S/S8M/S3S).
+
+## Nachtrag 2026-11-30 13:40: WLAN im Schlaf gegen Android geprüft (Quellen + Treiberprotokoll)
+
+- **DTIM im Suspend wie Android.** Android: IpClient (`packages/modules/NetworkStack`, `main`,
+  `deriveDtimMultiplier`) gibt dem Treiber über die Vendor-HAL (`WIFI_SUBCMD_SET_DTIM_CONFIG`) einen
+  Höchstfaktor vor – Multicast-Lock 1, vor der IPv6-Einrichtung 1, nur IPv6 2, IPv4 und IPv6 2,
+  **nur IPv4 9**. bcmdhd (`wl_get_suspend_bcn_li_dtim`) nimmt diesen Faktor, deckelt aber auf
+  `MAX_DTIM_ALLOWED_INTERVAL` = 925 (Kbuild) und `LISTEN_INTERVAL` 10. Ohne Framework (Port) gilt
+  `max_dtim_enable` (`ENABLE_MAX_DTIM_IN_SUSPEND`): 925 / (DTIM × Beacon-Abstand).
+- **Am Gerät (Treiberprotokoll vom 28.11.):** `beacon=300 bcn_li_dtim=3 DTIM=1` – der Access Point
+  sendet alle 300 TU, der Chip horcht im Schlaf alle 900 TU. Android käme im Netz des Nutzers (nur IPv4,
+  keine globale IPv6-Adresse) mit Faktor 9 → gedeckelt auf 925 / 300 = **3**, also auf denselben Wert.
+- **Abweichung nur in Netzen mit IPv6:** dort hört Android jedes zweite DTIM (um Router-Advertisements
+  nicht zu verpassen), der Port bleibt bei ~925 ms. Bewusst so gelassen: Der Port filtert im Suspend
+  mit den klassischen Paketfiltern (`PKT_FILTER_SUPPORT`, nur Unicast und ARP), Multicast samt RA
+  kommt ohnehin nicht durch; Androids Grund (APF lässt RAs durch) fehlt. Der Port verbraucht dort
+  also eher weniger, nicht mehr.
+- Übrige Suspend-Einstellungen sind dieselben Treiberpfade wie bei Android (`dhd_set_suspend`,
+  gleiche Kbuild-Schalter wie Google): PM2 (`SUPPORT_PM2_ONLY`), ARP-Offload, `ipmcast_l2filter`,
+  Keep-Alive alle 30 s (`CUSTOM_KEEP_ALIVE_SETTING`), Roaming-Schwelle im Suspend 6 s.
+  APF/ND-Offload richtet bei Android das Framework ein; beides betrifft nur, welche Pakete wecken
+  (im Port weckt WLAN im Schlaf praktisch nie), nicht den Ruhestrom.
+- **Folgerung:** WLAN im Schlaf scheidet als Ursache des Restabstands aus (im Netz des Nutzers).
+- **Wochenende ohne Nutzung** (upower-Verlauf, Sa 08:47 → So 08:36, 99 → 92 %): ≈ 13,6 mA ± 2 mA
+  (1 %-Auflösung). Dabei lief bei jedem Aufwachen die DHCP-Lease ab (vor Gerät r40). Die Weckungen
+  etwa alle 7 h waren EINT (`WAKEUP_STAT 0x10`, vermutlich Gauge bei Prozentwechseln) – unerheblich.
+- **Gerät r41 (Schlafbilanz):** Für genaue Alltagswerte ohne eigenen Versuch schreibt der
+  Einschlafdienst ab r41 je Schlafphase Dauer, mAh und mittleren Strom ins Journal
+  (Coulomb-Zähler des Gauge, 1 mAh, vom Schlaf-Hook bei pre/post gelesen); `scripts/schlafbilanz.sh
+  [seit] [bis]` fasst Zeiträume zusammen (Schlaf, wach dazwischen, gesamt).

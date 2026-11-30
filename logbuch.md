@@ -2494,3 +2494,9 @@ Format je Eintrag:
 - **ODPM bei stehendem Bild** (USB am Kabel, je 20 s): Hibernation 0 → 1: Bucks 641,6 → 628,6 mW, Satz 1 787,5 → 771,9 mW.
 - **SICD bei Display an** (`hiber-sicd.sh`, USB ab, Lader aus, je 40 s): mit Hibernation 50 Eintritte, ohne 0 (`1c2c0000.dsi` beschäftigt); Bucks 391,1 gegen 404,4 mW; WLAN-Link `14520000.pcie` sperrt weiter häufig.
 - **Geflasht 09:32** r281 (`stock/haupt-r281/`), Kaltstart-Rettung mit r280 – „USB eingerichtet“, Marke verbraucht. `haupt-r193` per Fast-Forward auf den Hibernation-Zweig.
+
+## 2026-11-30 13:20–13:40 (Baurechner) – WLAN im Schlaf gegen Android (nur Lesen), Gerät r41 (Schlafbilanz)
+
+- **Nur lesend am Handy:** `iw dev wlan0 link`/`get power_save` (WLAN-B, 5180 MHz, −62 dBm, Power save on), nur IPv4 (keine globale IPv6-Adresse). Treiberprotokoll vom 28.11.: `wl_get_suspend_bcn_li_dtim : beacon=300 bcn_li_dtim=3 DTIM=1` – gleich dem Wert, den Android mit IpClients IPv4-Faktor 9 nach der Deckelung (925 ms) bekäme (Doku: Nachtrag in `docs/suspend/2026-11-25-android-bezugswert-schlafstrom.md`).
+- **Wochenende nachgelesen:** Ab Sa 12:39 bei jedem Aufwachen „WLAN ohne Verbindung: Suspend-Modus aus“ – NetworkManager: „dhcp4 … no lease“, 3 s später neue Lease, danach `SETSUSPENDMODE 1` wieder gesetzt. Ursache: Lease im deep abgelaufen (Gerät r38, vor dem DHCP-Wecker r40). Weckungen Sa 12:39, 19:33, So 02:35, 08:36: `WAKEUP_STAT 0x10` (EINT), fallen mit Prozentwechseln im upower-Verlauf zusammen. upower ohne Nutzung Sa 08:47 → So 08:36: 99 → 92 % ≈ 13,6 mA (± 2 mA).
+- **Gerät r41** installiert 13:37 (Schlaf-Hook schreibt Zeit/Coulomb-Zähler/Kabel bei pre und post nach `/run/oriole-schlafbilanz`, Einschlafdienst meldet beim Aufwachen Dauer, mAh, Ø mA). Probe: `systemd-run --on-active=10 sh -c "rtcwake -m no -s 45; systemctl suspend"` → deep 13:37:45–13:38:30 (RTC, `WAKEUP_STAT 0x10`), Journal: „aufgewacht (Schlaf +1, gescheitert +0, 45 s, 0 mAh, am Kabel [Bilanz 14687 602 1 14732 602 1])“.

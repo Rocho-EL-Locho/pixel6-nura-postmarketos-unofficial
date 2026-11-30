@@ -1,6 +1,16 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
-## Stand 2026-11-30 09:05 (Baurechner) – zuerst lesen
+## Stand 2026-11-30 13:40 (Baurechner) – zuerst lesen
+
+- **Geflasht r281 + Gerät r41 + Phosh r100 + GNSS r5.** Nächste freie Paketnummern: Kernel r282, Gerät r42.
+- **WLAN im Schlaf wie Android** (Quellen + Treiberprotokoll): im Netz des Nutzers `bcn_li_dtim = 3` (Beacon 300 TU, DTIM 1) – derselbe Wert wie bei Android (IpClient-Faktor 9 für reines IPv4, vom Treiber auf 925 ms gedeckelt); Paketfilter, ARP-Offload, Keep-Alive, PM2 über dieselben Treiberpfade. Scheidet als Ursache des Restabstands aus (Nachtrag in `2026-11-25-android-bezugswert-schlafstrom.md`).
+- **Gerät r41: Schlafbilanz** – jede Zeile „aufgewacht“ nennt Dauer, mAh und Ø mA der Schlafphase (Coulomb-Zähler, 1 mAh); `scripts/schlafbilanz.sh [seit] [bis]` fasst Zeiträume zusammen (Schlaf / wach dazwischen / gesamt). Damit liefert jeder Alltagstag ohne Kabel den echten deep-Strom, ohne eigenen Versuch.
+- **Nächste Schritte:**
+  1. Nach dem nächsten Tag ohne Kabel `scripts/schlafbilanz.sh` laufen lassen: deep-Strom je Phase gegen Androids ~11–12 mA (Wochenende ohne Nutzung ≈ 13,6 ± 2 mA, damals noch mit abgelaufenen DHCP-Leases).
+  2. Liegt der deep-Strom weiter über ~12 mA: Lasten an S6S/S7S/S8M/S3S (LLDO-Schienen) gegen Androids Verbraucher im Schlaf prüfen (nur Quellen; Freigaben selbst stimmen mit Android überein).
+  3. Unverändert: Hibernation-Sichtprüfung mit dem Nutzer, `dmesg | grep PCTRLSEL` beim nächsten echten Kaltstart, Alltagsbeobachtung (Benachrichtigungen, Bluetooth, Touch).
+
+## Stand 2026-11-30 09:05 (Baurechner) – überholt durch 13:40
 
 - **Geflasht r281 + Gerät r40 + Phosh r100 + GNSS r5** (09:32, Kaltstart ok, Rückweg `stock/haupt-r280/` + Paket r280). Nächste freie Paketnummern: Kernel r282, Gerät r41.
 - **Wachzeit mit Phosh r100 gemessen: 29 mA** bei Wecken jede Minute (r38: 35 mA, feste Fristen: 64 mA).

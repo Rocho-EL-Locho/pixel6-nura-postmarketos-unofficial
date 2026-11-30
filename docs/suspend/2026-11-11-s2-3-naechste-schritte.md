@@ -1,6 +1,20 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
-## Stand 2026-11-30 13:40 (Baurechner) – zuerst lesen
+## Stand 2026-11-30 22:15 (Baurechner) – zuerst lesen
+
+- **Geflasht r281 + Gerät r41 + Phosh r100 + GNSS r5**, unverändert (heute Abend nur Messungen, vier normale Neustarts). Nächste freie Paketnummern: Kernel r282, Gerät r42.
+- **Neu seit 13:40** (Nachträge in `2026-11-25-odpm-wach-zerlegung.md`, Logbuch 20:53–22:07):
+  - Android-Messwert bei Display an (Notebookcheck): Ø ≈ 137 mA ohne WLAN bei minimaler Helligkeit. Unser Display-Anteil (OLED-VSYS 188 mW, VDDI 60, VCI 13, SoC-Mehrlast) ≈ 100 mA = Androids `screen.on` → **der ganze Abstand liegt im Grundverbrauch bei Display aus** (≈ 111 mA bei 4,35 V).
+  - `tools/odpm/odpm.py`: Androids externe Kanäle (`s:VC4` Display, `s:VC5` WLAN-BT, `m:VC2` Modem) und Strommodus (`~I`, U = P/I).
+  - L3M (0,85 V, ~145 mA) bleibt unerklärt: nicht MIF-/CPU-Takt, nicht CSI/DSI/UFS/USB/WLAN, ab Start da. L3M+L4M ≈ 65 mA am Akku.
+  - deep: WLAN-BT ≈ 1,1 mW – kein Kandidat für den Schlafstrom-Rest.
+  - AoC-Schienen nach einem Neustart bis zum ersten Schlaf ~18 mW niedriger (Startzustand, kein Fehler) – **Vergleichsmessungen erst nach einem Schlafzyklus**.
+- **Nächste Schritte:**
+  1. Unverändert: nach einem Tag ohne Kabel `scripts/schlafbilanz.sh` (deep-Strom gegen ~11–12 mA).
+  2. L3M-Verbraucher: nur noch über Quellen/REA (Schaltplan-Hinweise in Androids Treibern zu LDO3M-Nutzern, ABL/BL31-Zugriffe auf Analogblöcke); keine weiteren Ja/Nein-Messungen ohne neue Hypothese.
+  3. Mit dem Nutzer: Hibernation-Sichtprüfung, Kaltstart (`dmesg | grep PCTRLSEL`, schwacher Verdacht), Touch per Hand.
+
+## Stand 2026-11-30 13:40 (Baurechner) – überholt durch 22:15
 
 - **Geflasht r281 + Gerät r41 + Phosh r100 + GNSS r5.** Nächste freie Paketnummern: Kernel r282, Gerät r42.
 - **WLAN im Schlaf wie Android** (Quellen + Treiberprotokoll): im Netz des Nutzers `bcn_li_dtim = 3` (Beacon 300 TU, DTIM 1) – derselbe Wert wie bei Android (IpClient-Faktor 9 für reines IPv4, vom Treiber auf 925 ms gedeckelt); Paketfilter, ARP-Offload, Keep-Alive, PM2 über dieselben Treiberpfade. Scheidet als Ursache des Restabstands aus (Nachtrag in `2026-11-25-android-bezugswert-schlafstrom.md`).

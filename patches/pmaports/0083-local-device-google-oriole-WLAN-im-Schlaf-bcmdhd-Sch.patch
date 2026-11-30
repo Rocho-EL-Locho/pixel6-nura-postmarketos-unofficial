@@ -1,7 +1,7 @@
 From bb805ab5de803564c3cf3b14b25f5fd08107c226 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sat, 17 Oct 2026 00:00:00 +0000
-Subject: [PATCH 083/231] =?UTF-8?q?local:=20device-google-oriole:=20WLAN?=
+Subject: [PATCH 083/237] =?UTF-8?q?local:=20device-google-oriole:=20WLAN?=
  =?UTF-8?q?=20im=20Schlaf=20=E2=80=93=20bcmdhd-Schlafmodus=20(Paketfilter)?=
  =?UTF-8?q?=20und=20WoWLAN-Kniff=20gegen=20NM-Neuverbinden=20im=20Hook,=20?=
  =?UTF-8?q?iw/python3=20(S.1b),=20pkgrel=2016?=

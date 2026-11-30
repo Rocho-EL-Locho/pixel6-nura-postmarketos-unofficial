@@ -546,3 +546,24 @@ Umfang [V]: rund 600 Zeilen. Davon etwa 200 Steuerung, 150 DSIM-ULPS/Runtime-PM,
 - **Abhilfe (bewusste Abweichung von Android):** TE-Pin vor dem ULPS-Eintritt per pinctrl aus, nach Austritt und Start wieder an. ULPS-Probe: 0 TE-Fehler in 349 Proben mit TE aus (r276/r278) gegen 22 in 600 mit TE an. Befehle nach dem Wiedereinschalten von TE laufen (NOP, get_power_mode). Android trifft den Fall kaum, weil seine Austritte aus Commits am Vsync kommen.
 - Umgesetzt in der ULPS-Probe (Kernel r278, geflasht) und im Runtime-PM des DSIM auf `vorarbeit-hiber` (`261a4ee2c`, auf `2e5c1de31` gehoben, KUnit 45/45).
 - **Nächster Schritt:** RAM-Test des Hibernation-Zweigs mit `gs101_drm.hibernation=1` bei Display an (Bild, Touch, Helligkeit, Zähler `rpm_ulps_in/out/err` im debugfs `dsim`), am besten mit dem Nutzer am Handy.
+
+## Stand 2026-11-30 09:05 – Schritt 4 am Gerät abgenommen (r279/r280, RAM), Schritt 5 vorbereitet
+
+- **Kernel r279** = r278 + `vorarbeit-hiber` (Patch 0162, Schalter `gs101_drm.hibernation`, Vorgabe 0). **r280** = r279 +
+  `7b4bd5e07` (Legacy-DPMS bleibt in der Hibernation an, s. u.). Abnahmeskript `scripts/hiber-abnahme.sh` (Teile
+  `regress`, `deep`, `hiber`), Protokoll `/var/tmp/hiber-abnahme.log`.
+- **Regression mit Schalter 0** (r279): 10× Display aus/an per virtueller Power-Taste – nach „aus“ alle fünf DPU-Gates
+  (`clk_enable_count`) 0 und `dpu`/`disp` `off-0`, nach „an“ Zustand „an“, Bildzähler läuft, Panel-ID jedes Mal gleich.
+  3× deep (RTC 20 s): Gates über deep 0, Display danach normal. r280: `recover` 3× bei Display an (3 Rettungen, Zustand
+  „an“), danach aus/an normal; s2idle siehe Logbuch.
+- **Hibernation mit `pd_keep=1`** (Prüfstufe Schritt 4; 20 Commits per Lautstärke-OSD, zweimal Display aus aus der
+  Hibernation): r279 89 Eintritte/88 Austritte, r280 95/92 (+2× ganz aus), **0 Fehler**, DSIM-ULPS 97/97, Austritt
+  0,7–1,7 ms, Eintritt 0,1–0,4 ms. „Display aus aus der Hibernation“ (Sleep-in mit stehendem DECON, offener Punkt
+  oben) läuft. Bild und Touch nicht per Auge geprüft (kein Nutzer am Handy).
+- **Befund DPMS:** `drm_atomic_helper_update_legacy_modeset_state()` setzt `connector->dpms` aus `crtc_state->active`;
+  in der Hibernation (active 0, self_refresh_active 1) meldete sysfs `dpms` „Off“ bei stehendem Bild. Der
+  Einschlafdienst liest genau diesen Wert und hätte ohne Kabel bei eingeschaltetem Display schlafen gelegt. Ab r280
+  setzt der gs101-Commit-Tail ihn bei Self-Refresh auf „On“ (bewusste Abweichung vom Legacy-Verhalten des Kerns;
+  Android liest den Wert nicht). Am Gerät: 20/20 Proben in der Hibernation „On“.
+- **Nächster Schritt: Schritt 5** (`pd_keep=0`). Vorab die Prüfung aller Registerzugriffe gegen „Referenz gehalten?“
+  (Risiko 1) – läuft als unabhängige Durchsicht. Bild/Touch/Helligkeit in der Hibernation mit dem Nutzer ansehen.

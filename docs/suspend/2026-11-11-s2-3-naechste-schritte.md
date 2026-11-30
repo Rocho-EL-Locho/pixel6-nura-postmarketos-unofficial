@@ -1,6 +1,18 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
-## Stand 2026-11-27 09:05 (Baurechner) – zuerst lesen
+## Stand 2026-11-30 09:05 (Baurechner) – zuerst lesen
+
+- **Geflasht r280 + Gerät r40 + Phosh r100 + GNSS r5** (09:02, Kaltstart ok, Rückweg `stock/haupt-r278/` + Paket r278). Nächste freie Paketnummern: Kernel r281, Gerät r41.
+- **Alltag am Wochenende** (r278 + Gerät r38, ohne Kabel): 47,4 von 47,5 h deep, ≈ 14 mA im Mittel samt Nutzung; Power-Taste weckt aus deep.
+- **Wachzeit je Wecken war ~5 s länger als gemessen:** Phosh/phrog hielten die logind-Verzögerung (Phosh r100 behebt das; Nachtrag in `2026-11-27-wachzeit-wie-android.md`). Gerät r39: eine Schlafanforderung je Versuch. Gerät r40: DHCP-Wecker wie Androids DhcpClient. GNSS r5: LTO-Download wie Androids PSDS.
+- **Hibernation Schritt 4 abgenommen** (r279/r280 im RAM, `pd_keep=1`, 0 Fehler); r280 hält Legacy-DPMS in der Hibernation „On“. Schalter bleibt aus (Vorgabe 0).
+- **Nächste Schritte:**
+  1. Strom der neuen Wachzeit belegen: `scripts/weck-takt.sh "neu" 600 60` mit Phosh r100 (Erwartung: deutlich unter 35 mA bei Wecken jede Minute, weil die 5 s logind-Wartezeit wegfällt). Danach Alltag (Benachrichtigungen).
+  2. Hibernation Schritt 5 (`pd_keep=0`, Domänen aus bei stehendem Bild): erst die Durchsicht aller Registerzugriffe gegen „Referenz gehalten?“ (läuft), dann RAM-Test; Bild/Touch/Helligkeit mit dem Nutzer ansehen.
+  3. Beim nächsten echten Kaltstart (Aus/An) `dmesg | grep PCTRLSEL` lesen.
+  4. Alltagsbeobachtung mit SICD: Bluetooth-Audio, Kopplung, Touch.
+
+## Stand 2026-11-27 09:05 (Baurechner) – überholt durch 2026-11-30 09:05
 
 - **Geflasht r273 + Gerät r37** (08:57, Kaltstart geprüft, Rückweg `stock/haupt-r272/` + Paket r272, liegt auch in `/var/lib/kaltstart/`). r273 = r272 + Protokoll der PCTRLSEL-Signalwahl (nur Diagnose). Gerät r37: kein `SETSUSPENDMODE` bei abgeschaltetem WLAN.
 - Nächste freie Paketnummern: Kernel r279, Gerät r39. Geflasht ist r278 (10:09), Gerät r38 installiert 09:12.

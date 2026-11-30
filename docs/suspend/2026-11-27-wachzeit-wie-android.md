@@ -61,3 +61,29 @@ USB ab, Lader aus, RTC-Wecken jede Minute über einen Zeitgeber mit `WakeSystem`
   Dienstes (2 s) bestimmen die Wachzeit; die Aktivitätsprüfung verlängerte nur einzelne Weckungen.
 - Offen: Verhalten bei echten WLAN-Weckungen mit Nutzdaten (Benachrichtigungen) im Alltag beobachten; Eintrag in
   `docs/offene-tests.md`.
+
+## Nachtrag 2026-11-30: Phosh hielt jede Wachphase 5 s länger (Phosh r100, Gerät r39/r40)
+
+- **Befund im Alltag (Wochenende, r278 + Gerät r38):** Vor 26 von 29 Schlafphasen meldete logind „Delay lock is
+  active (… phosh bzw. phrog) but inhibitor timeout is reached“ und wartete jedes Mal `InhibitDelayMaxSec` = 5 s.
+  Die Abnahme vom 27.11. maß nur bis zum Schlafbefehl („Wachzeit je Wecken 4,9 s“); tatsächlich kamen je Wecken
+  ~5 s Wartezeit dazu.
+- **Ursache** (Phosh 0.57.0 `src/screen-saver-manager.c`, in 0.59/`main` unverändert): Phosh nimmt beim Start und
+  bei jedem Aufwachen (`PrepareForSleep(false)`) eine logind-Verzögerungssperre und gibt sie erst frei, wenn der
+  Bildschirmschoner aktiv wird (`notify_active_changed`). Upstream geht davon aus, dass jedes Aufwachen das Display
+  einschaltet. Bleibt es dunkel (Hintergrund-Wecken, gsd-Fork r102), wird der Bildschirmschoner nie erneut aktiv:
+  Die Sperre bleibt, und die nächste überschreibt sie ohne `close` (am Gerät 5 gleichzeitig). phrog (Anmeldung)
+  nutzt denselben Code über `libphosh`.
+- **Phosh r100** (lokal, `oriole-suspend-sperre.patch`): Die Sperre gilt, solange das Display an ist – sie entsteht,
+  wenn der Bildschirmschoner inaktiv wird, und endet, wenn er aktiv wird; höchstens eine (laufender Aufruf wird
+  gemerkt). Nach dem Aufwachen nur, falls das Display an ist. Das entspricht Android: Nach einem Hintergrund-Wecken
+  hält niemand den Schlaf auf. Geprüft (RAM-Start r279, phrog): Display aus → keine Sperre, Display an → genau eine.
+- **Gerät r39:** Mit der kurzen Mindestfrist rief der Dienst während der logind-Wartezeit alle 2 s erneut
+  `systemctl suspend` (abgelehnt: „already in progress“). Jetzt eine Anforderung, bis der Schlaf-Hook läuft,
+  aufgewacht wurde oder 30 s vergangen sind.
+- **Gerät r40:** DHCP-Wecker wie Androids `DhcpClient.scheduleLeaseTimers` (AOSP `main`: Erneuern bei 1/2, Rebind
+  bei 7/8, Ablauf, jeweils `WakeupMessage` = Wecker mit Aufwecken). NetworkManager rechnet mit `CLOCK_BOOTTIME`,
+  weckt aber nicht: Am Wochenende lief die 3-h-Lease in jeder längeren deep-Phase ab, nach dem Aufwachen begann DHCP
+  neu („no lease“), einmal wechselte die Adresse (.165 → .166). Vor jedem Schlaf stellt der Dienst einen
+  `CLOCK_BOOTTIME_ALARM`-Wecker (timerfd) auf den nächsten Zeitpunkt; nach dem Wecken erneuert NM, die WLAN-Pakete
+  halten das Handy dafür wach. Kosten bei 3-h-Lease: ein Wecken je 90 min.

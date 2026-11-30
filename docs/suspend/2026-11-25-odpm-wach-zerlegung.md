@@ -204,3 +204,25 @@ Nur mit USB: L8M_USB 57, L9M_USB 62, L7M_VDD_HSI 17, L10M_USB 7 mW. Bei Kabel ab
   sein Dauerzustand entspricht also „nach dem ersten Schlaf“ – **kein Fehler, kein Hebel**.
 - **Für Messungen:** Werte direkt nach einem Neustart liegen beim AoC ~18 mW zu niedrig. Vergleichsmessungen erst nach
   mindestens einem Schlafzyklus (z. B. `rtcwake -m no -s 30; systemctl suspend`).
+
+## Nachtrag 2026-11-30 22:40 – Rechnung zum Abstand, offene Hypothesen zu L3M
+
+- **Rechnung** (Akkuleistung; Port bei 4,35 V, Android bei ~3,85 V Mittelspannung):
+  - Android Display an, minimale Helligkeit (Notebookcheck): 137 mA ≈ 527 mW. Port: ≈ 1040 mW, davon Panel ≈ 260 mW
+    (VSYS 188 + VDDI 60 + VCI 13). Selbst mit gleich viel Panel bleiben für Android ≈ 270 mW „Rest“ gegen ≈ 780 mW im Port.
+  - Port Display aus: Bucks ≈ 444 mW, davon S9M (→ L3M) 145 und S7S (→ L4M, L2M) 118. Ohne diese beiden bleiben
+    ≈ 181 mW an den Bucks (≈ 205 mW am Akku) – das ist schon mehr als Androids ganzes Modell für wach/Display aus
+    (`cpu.suspend` + `cpu.idle` = 38,6 mA ≈ 150 mW). Der Abstand liegt also **nicht nur** an L3M/L4M; MIF/INT/SLC/DRAM
+    (~75 mW auf der tiefsten Stufe), CPU (~30 mW), AoC (~24 mW nach dem ersten Schlaf), L2M (22 mW) wären bei Android
+    zusammen schon so groß wie sein ganzes Modell. Entweder unterschätzt Androids Modell den Wachzustand, oder Android
+    verbringt den wachen Leerlauf in einem Zustand, den der Port nicht erreicht (MIF bleibt bei uns im SICD an; laut
+    ACPM-REA gibt der AP seine MIF-Anforderung im SICD in dieser Firmware nie ab).
+- **Geprüft und ausgeschlossen als Ursache der L3M-Last:** MIF-Takt (421/3172 MHz), CPU-Takt/-Last, CSI-PHYs, DSI
+  (isoliert), UFS (s2idle −5 mW), USB, WLAN, TPU/G3D/Multimedia-Domänen (aus, Androids `tpu_off` ist nur der
+  Schaltbefehl), PLL_SPARE (bei Android ebenso an, nicht im Takt-Framework), Temperatur (+3 % bei Last ⇒ keine
+  Leckstrom-dominierte Last). Last ab dem ersten Messpunkt nach dem Start.
+- **Offene Hypothesen (nur noch per Quellen/REA):** (a) statische Analogteile der Speicher-PHY (DLL, Empfänger, Vref) –
+  passt zu „konstant, fällt nur mit PWREN_MIF“, wäre aber bei Android gleich, solange BL2/ACPM die DMC-Stromsparmodi
+  gleich setzen; (b) Androids devfreq schickt der ACPM-Firmware beim Start eine FVP-Tabelle (`DATA_INIT`/`SET_CONST`,
+  Firmware-Plugin `fvp`) – Wirkung auf statische Lasten unwahrscheinlich, ungeprüft; (c) ein vom Bootloader
+  eingeschalteter Analogblock, den Androids Kernel abschaltet und Mainline nicht kennt.

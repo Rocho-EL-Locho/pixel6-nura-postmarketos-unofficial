@@ -141,3 +141,53 @@ Nur mit USB: L8M_USB 57, L9M_USB 62, L7M_VDD_HSI 17, L10M_USB 7 mW. Bei Kabel ab
   (`dfs_lv` 664…134 MHz, für 1080×2400@60 mit einem Fenster ≈ 90 MHz → 134 MHz) bleibt deshalb **bewusst nicht
   nachgebaut**: kein Stromgewinn, nur Unterlaufrisiko bei Mehrfensterlast. Nebenbei: Display an hebt L3M
   119 → 131 mW und L4M 65 → 72 mW (DSI-PHY).
+
+## Nachtrag 2026-11-30 21:15 – Android-Messwert, woran L3M nicht hängt, vollständige Bilanz wach
+
+- **Gemessener Android-Bezugswert** (Notebookcheck-Test des Pixel 6, Android 12, Akkulaufzeit „Idle ohne WLAN,
+  minimale Helligkeit“): 33 h 40 min mit 4614 mAh ⇒ **Ø ≈ 137 mA bei eingeschaltetem Display**. Energieaufnahme am
+  Netzteil Idle 0,68 / 1,0 / 1,02 W (min/mittel/max), Standby 0,06 W. Das deckt sich mit Androids Modell
+  (`cpu.suspend` 10 + `cpu.idle` 28,6 + `screen.on` 98 = 136,6 mA). Der Abstand bei Display an (Port ~240 mA) ist damit
+  gemessen, nicht nur aus dem Modell geschätzt. Androids Wert bei Display aus und wachem Gerät (Modell 38,6 mA) ist nicht
+  gemessen und wirkt zu niedrig: Allein MIF/INT/SLC/DRAM auf der tiefsten Stufe (421/200 MHz) kosten bei uns ~75 mW an den
+  Bucks, und diese Stufen sind bei Android dieselben.
+- **Spannungen** (sysfs): L3M 0,85 V (120 mW ⇒ ~141 mA), L4M 1,80 V (65 mW ⇒ 36 mA), L6M 1,20 V.
+- **L3M hängt nicht am Speichertakt und nicht am CPU-Takt** (`scripts/l3m-last.sh`, USB ab, Display aus, je 30 s, zwei
+  Runden): 119–124 mW in allen Abschnitten – ohne Last bei MIF 421 MHz, mit einem Kern unter Dauerlast und MIF 421 MHz
+  (S4M_VDD_CPUCL0 15 → 303 mW) und mit derselben Last und MIF 3172 MHz (S1M 17 → 75 mW, VDD2H 8 → 36 mW, VDDQ 6 → 28 mW,
+  L6M_PLL 0,6 → 3,4 mW). L4M bleibt bei 65 mW. Die SoC-seitige DDR-PHY und die CPU-PLLs scheiden als Ursache aus.
+- **Die CSI-PHYs hängen nicht dauerhaft an** (`scripts/l3m-kamera.sh`, USB am Kabel): Ruhewert L3M 126,2 → 126,1 → 126,3 mW
+  vor und nach je drei Bildern der Front- (IMX355) und Hauptkamera (GN1), L4M 65,3 → 65,5 mW. Während des Streams steigt L3M
+  (+34 mW gemittelt über das Fenster). Damit sind alle schaltbaren Verbraucher auf L3M/L4M laut Gerätebaum geprüft (DSI,
+  CSI, UFS, Speicher, CPU-PLLs); keiner erklärt den Ruhewert. Übrig bleiben die PLLs in CMU_TOP und die TMU/OTP-Analogteile
+  (L4M) – deren Zustand gleicht Android (PLL-Prüfung 14:20).
+- **Vollständige Bilanz wach, Display aus** (`scripts/odpm-wach-alle.sh`, USB ab, Lader aus, je 40 s; Akku 109–119 mA
+  bei 99 % ≈ 4,35 V ≈ 480 mW): Buck-Ausgänge zusammen ≈ **444 mW** (BB_HLDO ausgenommen, Messer mit ~180 mW Offset) – mit
+  Wandlerverlusten deckt das den Akkustrom fast vollständig, außerhalb der PMICs bleibt wenig.
+
+  | Buck | mW | wesentliche Lasten |
+  |---|---|---|
+  | S9M_LLDO3 | 145 | L3M 120 (Mainline-DT nennt `vinl3m` = buck8m; nach den Messwerten speist S9M L3M) |
+  | S7S_MLDO | 118 | L4M 65, L2M_ALIVE 22,5, L8S_UFS_VCCQ 7–13 |
+  | S6S_LLDO4 | 35 | L15M_SLC 15,6, L2S_AOC_RET 8,7, L12M_CPUCL0_M 4,5, L1S_G3D_M 1,8 |
+  | S8M_LLDO2 | 21–25 | L1M_ALIVE 5, PCIe-LDOs ~2, Rest offen |
+  | S3S_LLDO1 | 14–18 | |
+  | S1M_VDD_MIF / S5M_VDD_INT / S7M_VDD_INT_M | 15–17 / 14–15 / 7–9 | |
+  | S9S_VDD_AOC | 15 | AoC (+ L2S_AOC_RET 8,7) |
+  | S4M/S3M/S2M/S6M (CPU) | 10 / 7,3 / 4 / 4,8 | |
+  | S4S_VDD2H / S5S_VDDQ / S10S_VDD2L | 7 / 4,5 / 6,7 | |
+  | übrige (S10M, S1S, S2S, SA, SD) | ~9 | |
+
+  L3M und L4M kosten samt Speiser und Wandlerverlusten am Akku ≈ 250 mW ≈ 65 mA (bei 3,85 V) – der größte Einzelposten,
+  aber ihre Last hängt an nichts, was wir schalten können.
+- **Display an, nach Schienen** (`scripts/odpm-display-an.sh`, Helligkeit 10, Hibernation aus, USB ab, Lader aus, vor jedem
+  Satz Display aus/an): Akku 214–275 mA. Zuwachs gegen Display aus an den Bucks nur ≈ +190 mW: SA (Panel-VDDI) +58,
+  S1M_VDD_MIF +20 und S4S_VDD2H +17 (MIF 5–8 von 40 s über 421 MHz), S4M_CPUCL0 +19, S9M +20 (L3M +11 = DSI), S7S +17
+  (L4M +7), S6S +14, L22M_DISP_VCI +13, S2S_G3D +7, S5M_INT +6, S1S_CAM +5, PCIe1-LDOs +6 mW.
+- **Externe Messkanäle wie Android** (`tools/odpm/odpm.py`, Kanäle `m:VC1–VC3`, `s:VC4–VC6`; Androids `external_rail` mit
+  Shunt, Auflösung nach `odpm-whi.c` 83,718/Shunt[µΩ] mW/LSB, Abtastung 30,5 Hz): **VSYS_PWR_DISPLAY** (Display-PMIC,
+  OLED-Versorgung) 0,03 mW bei Display aus, **188 mW** bei Display an; **VSEN_C5** – in Androids Gerätebaum „NC“, aber
+  kommentiert „WLAN-BT on O6“ – 3,1 mW (Display aus, WLAN im Suspend-Modus) bzw. 14,5 mW (Display an);
+  VSYS_PWR_MODEM/RFFE/MMWAVE 0 (Modem stromlos). Das Display kostet also samt Panel-VDDI und VCI ≈ 260 mW ≈ 68 mA, mit
+  der SoC-Mehrlast ≈ 100 mA – so viel wie Androids `screen.on` (98 mA). **Der Abstand zu Android liegt vollständig im
+  wachen Grundverbrauch bei Display aus** (Port ≈ 111 mA bei 4,35 V); dessen größter Posten bleiben L3M/L4M.

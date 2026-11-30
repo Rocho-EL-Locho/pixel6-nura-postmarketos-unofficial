@@ -13,7 +13,8 @@ Der Zähler hat 20 Bit: bei 125 Hz Überlauf nach ~2,3 h – Messfenster kürzer
   odpm.py setze m:B1,B2,L7,... s:B4,... Kanäle belegen (max. 8 je PMIC), Messer ein
   odpm.py start                         Akkumulatoren leeren (Beginn des Messfensters)
   odpm.py lies                          auslesen (und leeren): mW je Kanal seit start/letztem lies
-  odpm.py satz <n>                      vordefinierten Satz n belegen (siehe "saetze")
+  odpm.py satz <n>                      vordefinierten Satz n belegen (siehe "saetze", ab 0)
+Externe Kanäle (Shunt an VSYS): m:VC1–VC3 (C2 Modem, C3 RFFE), s:VC4–VC6 (C4 Display, C5 auf O6 WLAN-BT, C6 mmWave).
   odpm.py saetze                        die vordefinierten Sätze zeigen
 Abweichung von Android: der Offset-Abgleich (DSM_TRIM, "w/a powermeter offset rising") wird
 nicht geschrieben – Absolutwerte kleiner Lasten können dadurch etwas abweichen.
@@ -68,6 +69,16 @@ for n, k, nm in [(1, "DVS_N800", "L1S_VDD_G3D_M"), (2, "DVS_N150", "L2S_VDD_AOC_
                  (13, "P150", "L13S_DPAUX"), (14, "P300", "L14S_UWB"), (15, "P150", "L15S_UNUSED")]:
     S["L%d" % n] = (ldo(n), R[k], nm, None)
 
+# Externe Kanäle (VSEN über Shunt, Androids gs101-pmic.dtsi `external_rail`): Auflösung nach odpm-whi.c
+# (ODPM_RAIL_TYPE_SHUNT): VRAIL 1,3186813 × VSHUNT 0,7935698 × TRIM 8 × 10 / Shunt[µΩ] = 83,718/Shunt mW/LSB.
+# Abtastung extern 30,5125 Hz (EXT_30P_5125HZ = 2), Freigabe aller drei Kanäle wie Android (b/181251561).
+def ext(shunt): return 1.3186813 * 0.7935698 * 8 * 10 / shunt
+EXT = {"VC1": (0x5C, ext(10000), "VSEN_C1_NC", "m"), "VC2": (0x5D, ext(5000), "VSYS_PWR_MODEM", "m"),
+       "VC3": (0x5E, ext(5000), "VSYS_PWR_RFFE", "m"), "VC4": (0x5C, ext(10000), "VSYS_PWR_DISPLAY", "s"),
+       "VC5": (0x5D, ext(10000), "VSEN_C5 (O6: WLAN-BT)", "s"), "VC6": (0x5E, ext(10000), "VSYS_PWR_MMWAVE", "s")}
+for n, (mux, res, nm, p) in EXT.items():
+    (M if p == "m" else S)[n] = (mux, res, nm, None)
+
 PMIC = {"m": dict(schienen=M, ctrl1=0x0, ctrl2=0x1, accmode=0x2, bucken=0x4, mux=0x6, acc=0x40, cnt=0x70),
         "s": dict(schienen=S, ctrl1=0x0, ctrl2=0x1, accmode=0x3, bucken=0x5, mux=0x7, acc=0x40, cnt=0x70)}
 
@@ -79,6 +90,7 @@ SAETZE = [
     ("LDOs M 15–22, S 12–15", "m:L15,L16,L17,L18,L19,L20,L21,L22", "s:L12,L13,L14,L15,B4,B5,B9,B10"),
     ("LDOs M 23–31", "m:L23,L24,L25,L26,L27,L28,L29,L30", "s:B3,B6,B7,BA,BB,L2,L8,L15"),
     ("Rest M 31", "m:L31,B1,B5,B7,B8,B9,L1,L2", "s:B4,B5,B9,B10,BA,BB,L2,L15"),
+    ("Extern (VSYS) + Schlafposten", "m:VC2,VC3,B1,B4,B8,B9,L2,L3", "s:VC4,VC5,VC6,B3,B6,B7,B9,BA"),
 ]
 
 def knoten(p):
@@ -126,7 +138,11 @@ def setze(args):
             schreiben(p, c["mux"] + ch, 0)
         schreiben(p, c["bucken"], en[0]); schreiben(p, c["bucken"] + 1, en[1])
         schreiben(p, c["accmode"], 0x00)                              # Akkumulator: Leistung
-        schreiben(p, c["ctrl1"], (ctrl1 & ~0x1f) | (4 << 2) | 0x01)   # Messer ein, extern aus
+        extern = any(n in EXT for n in namen)
+        if extern:                                                    # wie odpm-whi.c: Rate, Kanäle 0x7
+            ctrl2 = lesen(p, c["ctrl2"])[0] & 0x40
+            schreiben(p, c["ctrl2"], ctrl2 | (0x7 << 3) | 2)
+        schreiben(p, c["ctrl1"], (ctrl1 & ~0x1f) | (4 << 2) | 0x01 | (0x02 if extern else 0))  # Messer ein
         bel[p] = namen
     alt = {}
     if os.path.exists(ZUSTAND): alt = json.load(open(ZUSTAND))

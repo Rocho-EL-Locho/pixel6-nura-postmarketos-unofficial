@@ -133,3 +133,11 @@ Nur mit USB: L8M_USB 57, L9M_USB 62, L7M_VDD_HSI 17, L10M_USB 7 mW. Bei Kabel ab
   `cpu.suspend + cpu.idle` = 38,6 mA); größter Posten bleiben die IO-Schienen (L3M/L4M ≈ 185 mW, an den Bucks
   ≈ 265 mW), deren Last am SoC hängt. Ohne Stock-Messung lässt sich nicht klären, ob Android dort weniger zieht oder ob
   `cpu.idle` den Zustand anders erfasst.
+- **DISP-DVFS gemessen (14:30, `scripts/disp-dvfs-strom.sh`, Display an, Hibernation aus, USB ab, Lader aus, je 35 s,
+  zwei Runden):** DISP 400 → 200 MHz (über `tools/dvfsrate`, Weg über die ACPM-Firmware, DECON-Timeouts 0):
+  S5M_VDD_INT 18,1/17,9 gegen 18,0/18,1 mW, S7M_VDD_INT_M 10,5 mW unverändert, MIF 34–38 mW ohne Zusammenhang;
+  Akku 304/278 mA (400) gegen 281/250 mA (200) – fällt mit der Zeit, nicht mit der Stufe. **Keine messbare Wirkung**
+  (bei stehendem Bild ruht der DPU-Takt ohnehin, die Spannung von VDD_INT ändert sich nicht). Androids BTS
+  (`dfs_lv` 664…134 MHz, für 1080×2400@60 mit einem Fenster ≈ 90 MHz → 134 MHz) bleibt deshalb **bewusst nicht
+  nachgebaut**: kein Stromgewinn, nur Unterlaufrisiko bei Mehrfensterlast. Nebenbei: Display an hebt L3M
+  119 → 131 mW und L4M 65 → 72 mW (DSI-PHY).

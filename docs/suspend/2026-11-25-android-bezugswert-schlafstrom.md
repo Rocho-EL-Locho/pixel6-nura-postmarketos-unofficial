@@ -37,7 +37,7 @@ Dazu `res/xml/irq_device_map.xml`: Android ordnet die Weckquellen `rtc-alarm0` (
   getrenntem WLAN“ nur mit dem Nutzer am Handy), Verbraucher an BB_HLDO außerhalb der PMIC-Messer, Ein- und
   Aufwachphasen im Mittel (der Einschlafdienst wartet 20–28 s wach statt Androids Wakelock-Takt).
 - Der Haptik-Treiber (Googles cs40l2x, `cirrus,hiber-enable` wie Stock) legt den Chip nach 3 s über Runtime-PM in
-  Hibernation – wie Android; am Gerät noch über `runtime_status` zu bestätigen.
+  Hibernation – wie Android; am Gerät bestätigt 2026-11-30 (r281: `4-0043 cs40l25a` `runtime_status` suspended, 3,3 s aktiv gegen 234 s ruhend).
 
 ## Geprüfte Kandidaten für den Rest (Quellen, 2026-11-25 13:00–13:30)
 
@@ -58,3 +58,11 @@ Dazu `res/xml/irq_device_map.xml`: Android ordnet die Weckquellen `rtc-alarm0` (
 - **BB_HLDO:** im Android-DT (`gs101-pmic.dtsi`) ohne eigene Verbraucher, versorgt die Hochvolt-LDOs des S2MPG11
   (`subsys-name = "LDO"`) – kein weiterer Kandidat.
 
+
+## Nachtrag 2026-11-30: Alltag und Wachphasen
+
+- Wochenende im Alltag (r278 + Gerät r38, ohne Kabel, 47,5 h, davon 47,4 h deep, Nutzung eingeschlossen): **≈ 14 mA**.
+- Die Wachphasen sind kein nennenswerter Posten mehr: Gerät r38 (Wakelock-Ersatz) und Phosh r100 (keine 5-s-Wartezeit
+  von logind) – bei einem Wecken pro Minute 29 mA, im Alltag (29 Schlafphasen in 47 h) unter 0,1 mA im Mittel.
+- Verbleibender Abstand zu Androids ~11–12 mA also im Tiefschlaf selbst: WLAN im Schlaf (Anteil ungemessen, „deep mit
+  getrenntem WLAN“ nur mit dem Nutzer) und die LLDO-Lasten (S6S/S7S/S8M/S3S).

@@ -191,3 +191,16 @@ Nur mit USB: L8M_USB 57, L9M_USB 62, L7M_VDD_HSI 17, L10M_USB 7 mW. Bei Kabel ab
   VSYS_PWR_MODEM/RFFE/MMWAVE 0 (Modem stromlos). Das Display kostet also samt Panel-VDDI und VCI ≈ 260 mW ≈ 68 mA, mit
   der SoC-Mehrlast ≈ 100 mA – so viel wie Androids `screen.on` (98 mA). **Der Abstand zu Android liegt vollständig im
   wachen Grundverbrauch bei Display aus** (Port ≈ 111 mA bei 4,35 V); dessen größter Posten bleiben L3M/L4M.
+
+## Nachtrag 2026-11-30 22:10 – AoC-Schienen: Startzustand bis zum ersten Schlaf (Messhinweis)
+
+- Nach einem frischen Start ziehen die AoC-Schienen bis zum ersten Systemschlaf deutlich weniger: S9S_VDD_AOC ~4,5 mW
+  (3–5 mA), L2S_VDD_AOC_RET 4,9 mW bei **0,6375 V** (LDO2S CTRL2 0x1b). Ab dem ersten deep und dann dauerhaft: S9S
+  ~18,4 mW (22–24 mA), L2S 9,5 mW bei **0,75 V** (CTRL1 0x24) – zusammen ≈ +18 mW (≈ 5 mA am Akku).
+- Die Registerbänke beider PMICs sind vor und nach dem Schlaf identisch (`scripts/pmic-schlaf-diff.sh`); es wechselt das
+  externe Wahlsignal zwischen den beiden Spannungsregistern. AP_ACTIVE_N ist es nicht (S3S/L15M schon vor dem ersten
+  Schlaf auf der „aktiv“-Spannung). Die AoC-Firmware sieht sich vorher wie nachher auf V_UD (wach) bzw. V_UUD (Schlaf);
+  erst nach dem ersten Schlafzyklus liefert der PMIC die zu V_UD passende Spannung. Android schläft kurz nach dem Start,
+  sein Dauerzustand entspricht also „nach dem ersten Schlaf“ – **kein Fehler, kein Hebel**.
+- **Für Messungen:** Werte direkt nach einem Neustart liegen beim AoC ~18 mW zu niedrig. Vergleichsmessungen erst nach
+  mindestens einem Schlafzyklus (z. B. `rtcwake -m no -s 30; systemctl suspend`).

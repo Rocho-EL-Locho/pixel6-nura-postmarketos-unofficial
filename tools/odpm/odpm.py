@@ -14,6 +14,7 @@ Der Zähler hat 20 Bit: bei 125 Hz Überlauf nach ~2,3 h – Messfenster kürzer
   odpm.py start                         Akkumulatoren leeren (Beginn des Messfensters)
   odpm.py lies                          auslesen (und leeren): mW je Kanal seit start/letztem lies
   odpm.py satz <n>                      vordefinierten Satz n belegen (siehe "saetze", ab 0)
+Strommodus: Kanalname mit "~I" (z. B. s:B9,B9~I – Leistung und Strom derselben Schiene ⇒ U = P/I).
 Externe Kanäle (Shunt an VSYS): m:VC1–VC3 (C2 Modem, C3 RFFE), s:VC4–VC6 (C4 Display, C5 auf O6 WLAN-BT, C6 mmWave).
   odpm.py saetze                        die vordefinierten Sätze zeigen
 Abweichung von Android: der Offset-Abgleich (DSM_TRIM, "w/a powermeter offset rising") wird
@@ -33,13 +34,20 @@ R = {"DVS_N150": 0.000228938, "N150": 0.000457875, "P150": 0.000915751, "N300": 
 
 def ldo(n): return 0x20 + n
 
+# Stromauflösung in mA/LSB (s2mpg1x-register.h, *_CURRENT) für den Strommodus (Kanalname mit "~I")
+IK = {"DVS_N150": 0.036630037, "N150": 0.036630037, "P150": 0.036630037, "N300": 0.073260073,
+      "P300": 0.073260073, "DVS_N450": 0.10989011, "N450": 0.10989011, "DVS_N800": 0.195360195,
+      "N800": 0.195360195, "P800": 0.195360195, "N1000": 0.244200244}
+IB = {CMS: 0.976800977, CMD: 1.953601954, CMT: 2.93040293}
+IRES = {}
+
 # name -> (muxsel, Auflösung, Bezeichnung laut Schaltplan, Buck-Freigabe (Byte, Bit) oder None)
 M = {}
 for n, res, nm in [(1, CMS, "S1M_VDD_MIF"), (2, CMT, "S2M_VDD_CPUCL2"), (3, CMD, "S3M_VDD_CPUCL1"),
                    (4, CMS, "S4M_VDD_CPUCL0"), (5, CMT, "S5M_VDD_INT"), (6, CMS, "S6M_VDD_CPUCL2_M"),
                    (7, CMS, "S7M_VDD_INT_M"), (8, CMS, "S8M_LLDO2"), (9, CMS, "S9M_LLDO3"),
                    (10, CMT, "S10M_VDD_TPU")]:
-    M["B%d" % n] = (n, res, nm, ((n - 1) // 8, 1 << ((n - 1) % 8)))
+    M["B%d" % n] = (n, res, nm, ((n - 1) // 8, 1 << ((n - 1) % 8))); IRES[("m", "B%d" % n)] = IB[res]
 for n, k, nm in [(1, "DVS_N150", "L1M_ALIVE"), (2, "P800", "L2M_ALIVE"), (3, "N800", "L3M"), (4, "P150", "L4M"),
                  (5, "N150", "L5M_TCXO"), (6, "N150", "L6M_PLL"), (7, "DVS_N450", "L7M_VDD_HSI"),
                  (8, "N300", "L8M_USB"), (9, "P150", "L9M_USB"), (10, "P150", "L10M_USB"),
@@ -51,7 +59,7 @@ for n, k, nm in [(1, "DVS_N150", "L1M_ALIVE"), (2, "P800", "L2M_ALIVE"), (3, "N8
                  (24, "N150", "L24M_UNUSED"), (25, "P150", "L25M_TSP_DVDD"), (26, "P150", "L26M_TS_AVDD"),
                  (27, "P150", "L27M_UDFPS_AVDD"), (28, "N300", "L28M_DISP_VDDD"), (29, "P150", "L29M_UNUSED"),
                  (30, "P150", "L30M_UNUSED"), (31, "P300", "L31M_NFC")]:
-    M["L%d" % n] = (ldo(n), R[k], nm, None)
+    M["L%d" % n] = (ldo(n), R[k], nm, None); IRES[("m", "L%d" % n)] = IK[k]
 
 S = {}
 for n, res, nm in [(1, CMD, "S1S_VDD_CAM"), (2, CMT, "S2S_VDD_G3D"), (3, CMS, "S3S_LLDO1"),
@@ -59,15 +67,17 @@ for n, res, nm in [(1, CMD, "S1S_VDD_CAM"), (2, CMT, "S2S_VDD_G3D"), (3, CMS, "S
                    (7, VM, "S7S_MLDO"), (8, CMS, "S8S_VDD_G3D_L2"), (9, CMS, "S9S_VDD_AOC"),
                    (10, CMS, "S10S_VDD2L")]:
     S["B%d" % n] = (n, res, nm, ((n - 1) // 8, 1 << ((n - 1) % 8)))
+    IRES[("s", "B%d" % n)] = 0.976800977 if res == VM else IB[res]   # VM-Buck S7S: VM_CURRENT
 S["BD"] = (0xB, VM, "SD (UFS)", (1, 0x4))
 S["BA"] = (0xC, VM, "SA (IO)", (1, 0x8))
 S["BB"] = (0xD, BB, "BB_HLDO", (1, 0x10))
+IRES[("s", "BD")] = IRES[("s", "BA")] = 0.976800977; IRES[("s", "BB")] = 0.879120879
 for n, k, nm in [(1, "DVS_N800", "L1S_VDD_G3D_M"), (2, "DVS_N150", "L2S_VDD_AOC_RET"), (3, "P150", "L3S_UNUSED"),
                  (4, "P150", "L4S_UWB"), (5, "N450", "L5S_UNUSED"), (6, "P300", "L6S_PROX"),
                  (7, "P150", "L7S_SENSORS"), (8, "N1000", "L8S_UFS_VCCQ"), (9, "N150", "L9S_GNSS_CORE"),
                  (10, "P300", "L10S_GNSS_RF"), (11, "P150", "L11S_GNSS_AUX"), (12, "P300", "L12S_UNUSED"),
                  (13, "P150", "L13S_DPAUX"), (14, "P300", "L14S_UWB"), (15, "P150", "L15S_UNUSED")]:
-    S["L%d" % n] = (ldo(n), R[k], nm, None)
+    S["L%d" % n] = (ldo(n), R[k], nm, None); IRES[("s", "L%d" % n)] = IK[k]
 
 # Externe Kanäle (VSEN über Shunt, Androids gs101-pmic.dtsi `external_rail`): Auflösung nach odpm-whi.c
 # (ODPM_RAIL_TYPE_SHUNT): VRAIL 1,3186813 × VSHUNT 0,7935698 × TRIM 8 × 10 / Shunt[µΩ] = 83,718/Shunt mW/LSB.
@@ -126,19 +136,22 @@ def setze(args):
         c = PMIC[p]
         if len(namen) > 8: sys.exit("höchstens 8 Kanäle je PMIC")
         for n in namen:
-            if n not in c["schienen"]: sys.exit("unbekannte Schiene %s:%s" % (p, n))
+            if n.split("~")[0] not in c["schienen"]: sys.exit("unbekannte Schiene %s:%s" % (p, n))
+            if n.endswith("~I") and (p, n[:-2]) not in IRES: sys.exit("kein Strommodus für %s:%s" % (p, n))
         ctrl1 = lesen(p, c["ctrl1"])[0]
         schreiben(p, c["ctrl1"], (ctrl1 & ~0x1f) | (4 << 2))          # Messer aus, 125 Hz
         en = [0, 0]
+        imodus = 0
         for ch, n in enumerate(namen):
-            mux, _, _, b = c["schienen"][n]
+            if n.endswith("~I"): imodus |= 1 << ch
+            mux, _, _, b = c["schienen"][n.split("~")[0]]
             schreiben(p, c["mux"] + ch, mux)
             if b: en[b[0]] |= b[1]
         for ch in range(len(namen), 8):
             schreiben(p, c["mux"] + ch, 0)
         schreiben(p, c["bucken"], en[0]); schreiben(p, c["bucken"] + 1, en[1])
-        schreiben(p, c["accmode"], 0x00)                              # Akkumulator: Leistung
-        extern = any(n in EXT for n in namen)
+        schreiben(p, c["accmode"], imodus)                            # Akkumulator: Leistung, Bit = Strom
+        extern = any(n.split("~")[0] in EXT for n in namen)
         if extern:                                                    # wie odpm-whi.c: Rate, Kanäle 0x7
             ctrl2 = lesen(p, c["ctrl2"])[0] & 0x40
             schreiben(p, c["ctrl2"], ctrl2 | (0x7 << 3) | 2)
@@ -170,7 +183,11 @@ def lies():
         for ch, n in enumerate(z[p]):
             b = roh[6 * ch:6 * ch + 6]
             acc = b[0] | b[1] << 8 | b[2] << 16 | b[3] << 24 | b[4] << 32 | (b[5] & 1) << 40
-            _, res, nm, _ = c["schienen"][n]
+            _, res, nm, _ = c["schienen"][n.split("~")[0]]
+            if n.endswith("~I"):
+                ma = acc * IRES[(p, n[:-2])] / anz if anz else 0.0
+                print("%s:%-5s %-20s %9.3f mA  (Summe 0x%x)" % (p, n, nm, ma, acc))
+                continue
             mw = acc * res / anz if anz else 0.0
             summe += mw
             print("%s:%-3s %-20s %9.3f mW  (Summe 0x%x)" % (p, n, nm, mw, acc))

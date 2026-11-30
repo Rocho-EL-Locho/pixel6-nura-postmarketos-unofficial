@@ -73,3 +73,25 @@ Nur mit USB: L8M_USB 57, L9M_USB 62, L7M_VDD_HSI 17, L10M_USB 7 mW. Bei Kabel ab
 - **SICD an gegen aus (`scripts/sicd-strom.sh 60 2 1`):** L3M 119,2/118,0 mW gegen 120,2/120,2 mW, L4M unverändert (SICD 87 % der Zeit). Der SoC-Teil von SICD (`sicd_soc` zählt) erreicht die IO-Schienen nicht.
 - **Verbraucher laut Mainline-Gerätebaum** (`gs101-pixel-common.dtsi`): L3M = Analogversorgung MIPI CSI/DSI und PLLs von CPUCL, SHARED, TPU, UFS; L4M = Analogteile von MIPI CSI/DSI, UFS, OTP, Temperatursensoren (TS_SUB, TS_TOP), XOTP. S9M_LLDO3 (~1,0 V) speist L3M (139 mA).
 - **Signalwahl als möglicher Unterschied zu Android:** Mainline legt L3M, L4M und L6M per `samsung,ext-control` auf `PWREN_MIF` (fällt nur mit MIF ab, also nur in SLEEP). Android schreibt PCTRLSEL nie; es gilt der Bootloader-Wert. Folgt L3M dort einem Signal, das schon im SICD abfällt, wäre das der Unterschied. Kernel r273 protokolliert die vorgefundenen PCTRLSEL-Werte aller ext-control-Schienen (RAM-Test).
+
+## Nachtrag 2026-11-30 – Strom bei eingeschaltetem Display, PHY-Isolation, PCTRLSEL offen
+
+- **Display an, ruhend** (`scripts/display-strom.sh`, r281 + Gerät r41, USB nachgestellt ab, Lader aus, dunkler
+  Sperrbildschirm, je 30 Proben `current_now` 1×/s, zwei Runden): Helligkeit 10/400/2047 ohne Hibernation
+  239–261 / 227–250 / 248–265 mA, mit Hibernation (`pd_keep=0`) 196–213 / 239–266 / 246–252 mA. Mittel ohne
+  248 mA, mit 236 mA – der Unterschied liegt im Rauschen (Streuung je Abschnitt ±35–150 mA). Die Helligkeit
+  wirkt bei dunklem Bild kaum (OLED).
+- **Androids Modell** (`power_profile`): `cpu.suspend` 10 + `cpu.idle` 28,6 + `screen.on` 98 mA ≈ **137 mA** bei
+  kleinster Helligkeit (IdlePowerCalculator rechnet `cpu.idle` zusätzlich zu `cpu.suspend`). Abstand ≈ 100 mA –
+  derselbe Abstand wie im wachen Leerlauf bei Display aus; er liegt also am SoC-Grundverbrauch, nicht an der Anzeige.
+- **PHY-Isolation in der PMU** (nur lesend, `scripts/pmu-reg-lesen.sh`, Display aus, Kabel steckt): Offsets aus
+  Androids Gerätebaum – 0x3eb0 USB = 3, 0x3eb4 USB-DP = 1 (Kabel steckt), 0x3eb8 DSI = 0, 0x3ebc CSI = 0, 0x3ec0
+  PCIe0 (Modem) = 0, 0x3ec4 PCIe1 (WLAN, Link gerade aus) = 0, 0x3ec8 UFS = 1, 0x3e80 Taktausgang NFC = 0. **Keine
+  unbenutzte PHY ist offen** – als Ursache des L3M/L4M-Grundwerts ausgeschlossen.
+- **PCTRLSEL bleibt der Hauptverdacht:** Mainline legt L3M/L4M/L6M auf `PWREN_MIF` (Commit 862529843fb0 ohne
+  Begründung). Androids ABL schreibt PCTRLSEL nicht (Dekompilat: Lesezugriffe auf PMIC-Register 0x10e/0x10f/0x203…,
+  keiner auf 0x1b3–0x1c6), Android selbst auch nicht – es gelten die OTP-Werte des PMIC. Wählt die OTP für L3M/L4M
+  ein Signal, das schon im SICD abfällt (`AP_ACTIVE_N` oder `PWREN`), spart Android dort die ~180 mW der IO-Schienen
+  (SICD 87 % der Zeit ⇒ ~40 mA). Belegbar nur mit einem echten Kaltstart (Aus/An): r273+ protokolliert die
+  vorgefundenen Werte vor dem Schreiben (`dmesg | grep PCTRLSEL`); bisher gab es nur Warmstarts (PMIC behält die vom
+  Port geschriebenen Werte).

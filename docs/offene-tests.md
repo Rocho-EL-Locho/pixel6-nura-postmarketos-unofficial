@@ -54,6 +54,7 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 
 ## Suspend (S.1, s2idle) – Stand 2026-10-17
 
+- [ ] **Echter Kaltstart für die PMIC-Signalwahl (PCTRLSEL, Wachstrom)** – Kabel abziehen, Handy ausschalten (Power lang → Ausschalten), ein paar Sekunden warten, wieder einschalten. Danach liest Claude `dmesg | grep PCTRLSEL` (Kernel ab r273): die Werte des PMIC vor dem ersten Schreiben. Davon hängt ab, ob die IO-Schienen L3M/L4M (~180 mW) bei Android schon im Leerlauf (SICD) abfallen – möglicher Hebel für ~40 mA im Wachzustand und bei Display an.
 - [ ] **Ausschalten am Kabel** – nach `systemctl poweroff` mit eingestecktem USB-Kabel ging das Handy aus und startete ~30 s später **von selbst** wieder (vermutlich Lademodus des Bootloaders, den postmarketOS nicht kennt). Prüfen: ohne Kabel ausschalten → bleibt aus? Mit Kabel ohne vorherigen Schlaf → auch Selbststart?
 - [ ] **Unklarer Weckgrund** – Test S5 (2026-10-17 08:26) wachte ohne RTC/Taste auf; Kandidat Bluetooth `host_wake`. Bei Gelegenheit mit `s1-test.sh` (IRQ-Differenz im Log) beobachten.
 - [x] **UFS beim Aufwachen** (✅ 2026-11-10: Ursache `spm_lvl` 3 statt 5 wie Android, behoben in Kernel r167, 6 Suspends ohne Fehler) – bei jedem Aufwachen `hibern8 exit failed` + Host-Reset.

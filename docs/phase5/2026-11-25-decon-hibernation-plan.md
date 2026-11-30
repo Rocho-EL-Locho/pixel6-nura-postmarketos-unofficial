@@ -567,3 +567,28 @@ Umfang [V]: rund 600 Zeilen. Davon etwa 200 Steuerung, 150 DSIM-ULPS/Runtime-PM,
   Android liest den Wert nicht). Am Gerät: 20/20 Proben in der Hibernation „On“.
 - **Nächster Schritt: Schritt 5** (`pd_keep=0`). Vorab die Prüfung aller Registerzugriffe gegen „Referenz gehalten?“
   (Risiko 1) – läuft als unabhängige Durchsicht. Bild/Touch/Helligkeit in der Hibernation mit dem Nutzer ansehen.
+
+## Stand 2026-11-30 09:30 – Schritt 5 am Gerät (r281, RAM)
+
+- **Durchsicht vorab** (unabhängiger Agent, nur Lesen, Zweig `7b4bd5e07`): Im Treiber greift kein Pfad bei
+  Hibernation + `pd_keep=0` ohne gehaltene Referenz und laufende Takte auf Register zu (sysfs `frame_count`, debugfs
+  `decon`/`dpp`/`dsim` über `pm_runtime_get_if_active`; Flip-Wächter und DECON-IRQ durch die Reihenfolge
+  `cancel_delayed_work_sync`/`disable_irq` vor `gs101_pd_off`; DSI-Transfer weckt über den Gerätelink erst DISP, dann
+  DPU samt CMU_DISP-Rückschreiben und Gates, dann den ULPS-Austritt; Systemschlaf verlässt den Self-Refresh vor
+  `suspend_late`). Risiken außerhalb: `/dev/mem`-Skripte und regmap-debugfs (Stolperfalle in CLAUDE.md eingetragen).
+  Einziger Wettlauf: Messhilfe `ulps-probe` gegen den sperrenlosen Eintritts-Tail → **r281** (`vorarbeit-hiber`
+  `ulps-probe bei eingeschalteter Hibernation sperren`) lehnt sie bei gesetztem Schalter mit `-EBUSY` ab.
+- **Abnahme** (`hiber-abnahme.sh hiber0 20`, 09:23): In der Hibernation `dpu`/`disp` `off-0`, alle fünf DPU-Gates 0.
+  100 Eintritte, 98 Austritte (+1× ganz aus), **0 Fehler**, Domänen 101× an/102× aus, **kein `-110`**, DSIM-ULPS
+  106/106, Austritt bis 2,0 ms. Helligkeit ±1 in der Hibernation 4× (weckt DSIM und Domänen, keine Rettung). Display
+  aus aus der Hibernation und wieder an 2/2. DPMS in allen Proben „On“. Bild/Touch nicht per Auge geprüft.
+- **Strom bei stehendem Bild** (ODPM je 20 s, USB am Kabel, `hibernation` 0 → 1): Bucks 641,6 → 628,6 mW, Satz 1
+  787,5 → 771,9 mW (L3M −5, L4M −6,5, LLDO3 −7 mW). Direkte Ersparnis also ~15 mW, im Rauschen der CPU-Schienen.
+  Der Hebel ist Schritt 6 (SICD bei Display an); am Kabel sperren ihn USB und der WLAN-Link ohnehin.
+- **Schritt 6 erstmals gemessen** (r281, USB nachgestellt ab, Lader aus, Display an, je 40 s, `pd_keep=0`): mit
+  Hibernation **50 SICD-Eintritte** (`gs101-cpupm/time_in_state`), ohne 0 – dann sperrt `1c2c0000.dsi`. ODPM-Bucks
+  404,4 → 391,1 mW. Häufigste verbleibende Sperre: `14520000.pcie` (WLAN-Link, ~70 % beschäftigt; bei Display an
+  fragt NetworkManager alle 6 s die Station ab – Android fragt die Signalstärke bei Display an alle 3 s ab).
+- **r281 geflasht** (09:32), Schalter weiter Vorgabe 0. `haupt-r193` per Fast-Forward auf `386443343`.
+- **Offen:** Sichtprüfung mit dem Nutzer (Bild bleibt stehen, Touch, Helligkeit, Scrollen/Video), danach Schritt 8
+  (Alltagstest ≥ 1 Tag mit Schalter an, dann Vorgabe).

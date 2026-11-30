@@ -87,3 +87,8 @@ USB ab, Lader aus, RTC-Wecken jede Minute über einen Zeitgeber mit `WakeSystem`
   neu („no lease“), einmal wechselte die Adresse (.165 → .166). Vor jedem Schlaf stellt der Dienst einen
   `CLOCK_BOOTTIME_ALARM`-Wecker (timerfd) auf den nächsten Zeitpunkt; nach dem Wecken erneuert NM, die WLAN-Pakete
   halten das Handy dafür wach. Kosten bei 3-h-Lease: ein Wecken je 90 min.
+- **Messung mit Phosh r100** (`weck-takt.sh neu 600 60`, 2026-11-30 09:07–09:17, Kernel r280, Gerät r40, Anmeldebildschirm
+  phrog, sonst Aufbau wie oben): **29 mA** (5 mAh in 606 s, 12 Schlafphasen, 0 gescheitert) gegen 35 mA mit Gerät r38
+  vor dem Phosh-Patch und 64 mA mit festen 20/60 s. Wachzeit bis zum Schlafbefehl unverändert 5,2 s im Mittel; von der
+  Anforderung bis zum Schlaf vergehen jetzt ~0,35 s statt 5 s (0 × „inhibitor timeout“, 0 abgelehnte Anforderungen).
+  Zählerauflösung 1 mAh = ±6 mA je Lauf.

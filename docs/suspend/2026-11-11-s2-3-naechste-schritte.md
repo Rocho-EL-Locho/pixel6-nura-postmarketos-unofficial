@@ -2,13 +2,15 @@
 
 ## Stand 2026-11-30 09:05 (Baurechner) – zuerst lesen
 
-- **Geflasht r280 + Gerät r40 + Phosh r100 + GNSS r5** (09:02, Kaltstart ok, Rückweg `stock/haupt-r278/` + Paket r278). Nächste freie Paketnummern: Kernel r281, Gerät r41.
+- **Geflasht r281 + Gerät r40 + Phosh r100 + GNSS r5** (09:32, Kaltstart ok, Rückweg `stock/haupt-r280/` + Paket r280). Nächste freie Paketnummern: Kernel r282, Gerät r41.
+- **Wachzeit mit Phosh r100 gemessen: 29 mA** bei Wecken jede Minute (r38: 35 mA, feste Fristen: 64 mA).
+- **Hibernation Schritt 5/6 im RAM belegt** (r281): Domänen aus bei stehendem Bild, 0 Fehler; SICD bei Display an erstmals erreicht. Schalter bleibt aus, bis der Nutzer Bild/Touch/Helligkeit gesehen hat.
 - **Alltag am Wochenende** (r278 + Gerät r38, ohne Kabel): 47,4 von 47,5 h deep, ≈ 14 mA im Mittel samt Nutzung; Power-Taste weckt aus deep.
 - **Wachzeit je Wecken war ~5 s länger als gemessen:** Phosh/phrog hielten die logind-Verzögerung (Phosh r100 behebt das; Nachtrag in `2026-11-27-wachzeit-wie-android.md`). Gerät r39: eine Schlafanforderung je Versuch. Gerät r40: DHCP-Wecker wie Androids DhcpClient. GNSS r5: LTO-Download wie Androids PSDS.
 - **Hibernation Schritt 4 abgenommen** (r279/r280 im RAM, `pd_keep=1`, 0 Fehler); r280 hält Legacy-DPMS in der Hibernation „On“. Schalter bleibt aus (Vorgabe 0).
 - **Nächste Schritte:**
-  1. Strom der neuen Wachzeit belegen: `scripts/weck-takt.sh "neu" 600 60` mit Phosh r100 (Erwartung: deutlich unter 35 mA bei Wecken jede Minute, weil die 5 s logind-Wartezeit wegfällt). Danach Alltag (Benachrichtigungen).
-  2. Hibernation Schritt 5 (`pd_keep=0`, Domänen aus bei stehendem Bild): erst die Durchsicht aller Registerzugriffe gegen „Referenz gehalten?“ (läuft), dann RAM-Test; Bild/Touch/Helligkeit mit dem Nutzer ansehen.
+  1. ~~Strom der neuen Wachzeit~~ erledigt: 29 mA. Offen: Alltag (Benachrichtigungen).
+  2. Hibernation: Sichtprüfung mit dem Nutzer (`echo 1 | sudo tee /sys/module/gs101_drm/parameters/hibernation`, Bild, Touch, Helligkeit, Videos/Scrollen), danach Alltagstest ≥ 1 Tag mit Schalter an (Plan Schritt 8); WLAN-Link bei Display an als nächste SICD-Sperre ansehen (Android fragt die Signalstärke bei Display an alle 3 s ab).
   3. Beim nächsten echten Kaltstart (Aus/An) `dmesg | grep PCTRLSEL` lesen.
   4. Alltagsbeobachtung mit SICD: Bluetooth-Audio, Kopplung, Touch.
 

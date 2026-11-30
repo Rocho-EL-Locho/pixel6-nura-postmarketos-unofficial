@@ -1,7 +1,7 @@
 From 7eaaeb07f0cd4adc8fefc370b3863eb8ea62cf7c Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 25 Oct 2026 00:00:00 +0000
-Subject: [PATCH 121/237] local: temp/libcamera r21, Entrauschen vor dem
+Subject: [PATCH 121/238] local: temp/libcamera r21, Entrauschen vor dem
  Debayer (K.5d)
 
 ---

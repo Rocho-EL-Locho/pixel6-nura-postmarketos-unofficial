@@ -2485,3 +2485,12 @@ Format je Eintrag:
 - **Kernel r280** = r279 + `7b4bd5e07` (gs101-Commit-Tail setzt `connector->dpms` bei Self-Refresh auf ON; KUnit 45/45, W=1 sauber). RAM-Start 08:55: `hiber 20` → DPMS in allen Proben „On“, 95 Eintritte, 0 Fehler, ULPS 97/97, Display aus aus der Hibernation 2/2. `recover` 3× bei Display an in Ordnung, s2idle 3/3 (Drop-in).
 - **Gerät r40** (DHCP-Wecker) im RAM-Start installiert: Probeaufruf als root stellt einen timerfd mit `clockid 9` (CLOCK_BOOTTIME_ALARM) auf T1 = Ablauf − Lease/2 (5104 s).
 - **Geflasht 09:02** r280 (`stock/haupt-r280/`), Kaltstart-Rettung mit r278 (Abbilder + Paket) – „kaltstart-rettung: USB eingerichtet“, Marke verbraucht. PCTRLSEL nach dem Neustart wie Gerätebaum (Warmstart, kein echter Kaltstart).
+
+## 2026-11-30 09:07–09:35 (Baurechner) – Wachzeit mit Phosh r100, Hibernation Schritt 5/6 (r281), r281 geflasht
+
+- **`weck-takt.sh neu 600 60`** (09:07–09:17, r280, Gerät r40, Phosh r100/phrog, deep, RTC-Wecken jede Minute, USB nachgestellt ab, Lader aus): **29 mA** (5 mAh/606 s, 12 Schlafphasen, 0 gescheitert). Vorher 35 mA (r38) bzw. 64 mA (feste Fristen). 0 × „inhibitor timeout“, Anforderung → Schlaf ~0,35 s. Einschlafdienst meldet „DHCP-Wecker in 76 min“.
+- **Durchsicht Registerzugriffe** (Agent, nur Lesen): Treiber sicher bei `pd_keep=0`; Messhilfe `ulps-probe` hat einen Wettlauf mit dem sperrenlosen Eintritts-Tail → **Kernel r281** (`386443343`): `-EBUSY` bei gesetztem Schalter. KUnit 45/45, W=1 sauber.
+- **RAM-Start r281** (09:21): `hiber-abnahme.sh hiber0 20` – in der Hibernation `dpu`/`disp` `off-0`, Gates 0; 100 Eintritte/98 Austritte, 0 Fehler, Domänen 101/102, kein `-110`; Helligkeit ±1 in der Hibernation 4×; Display aus/an aus der Hibernation 2/2.
+- **ODPM bei stehendem Bild** (USB am Kabel, je 20 s): Hibernation 0 → 1: Bucks 641,6 → 628,6 mW, Satz 1 787,5 → 771,9 mW.
+- **SICD bei Display an** (`hiber-sicd.sh`, USB ab, Lader aus, je 40 s): mit Hibernation 50 Eintritte, ohne 0 (`1c2c0000.dsi` beschäftigt); Bucks 391,1 gegen 404,4 mW; WLAN-Link `14520000.pcie` sperrt weiter häufig.
+- **Geflasht 09:32** r281 (`stock/haupt-r281/`), Kaltstart-Rettung mit r280 – „USB eingerichtet“, Marke verbraucht. `haupt-r193` per Fast-Forward auf den Hibernation-Zweig.

@@ -4,6 +4,8 @@
 #   regress [n]  Schalter 0 (wie bis r278): n× Display aus/an per virtueller Power-Taste (Vorgabe 10); nach „aus“
 #                Gate-Zähler der DPU-Takte und Domänen, nach „an“ Zustände und Bildzähler.
 #   deep [n]     Schalter 0: n× deep (RTC 20 s, Display aus, Vorgabe 3), danach Gate-Zähler und Display aus/an.
+#   hiber0 [n]   Schritt 5: wie hiber, aber pd_keep=0 (Domänen aus in der Hibernation), dazu Helligkeit ±1 in der
+#                Hibernation und Zählung „failed: -110“ (exynos-pd). Keine /dev/mem-Skripte daneben!
 #   hiber [n]    hibernation=1 und pd_keep=1 (Plan: erste Abnahme mit gehaltenen Domänen): Display an, n× ein Commit
 #                per Lautstärke-Taste (Phosh zeigt das OSD, auf und wieder ab), danach Zähler; zweimal Display
 #                aus/an aus der Hibernation; am Ende beide Schalter zurück.
@@ -73,6 +75,31 @@ hiber)
 	sed 's/^/    /' $DD/hibernation >> $L
 	echo 0 > $PM/hibernation; echo 0 > $PM/pd_keep; sleep 1
 	log "- Schalter zurück"; zustand ;;
+hiber0)
+	# Schritt 5: Domänen aus in der Hibernation (pd_keep bleibt 0, Schalter nie in der Hibernation umlegen)
+	[ "$(cat $PM/pd_keep)" = N ] || { log "pd_keep ist gesetzt – Abbruch"; exit 1; }
+	B=/sys/class/backlight/s6e3fc3/brightness
+	an; echo 1 > $PM/hibernation; sleep 5; log "- an, 5 s Stillstand"; zustand
+	log "  $(grep -E '^(Domäne|CMU_DISP)' $DD/decon | tr -s ' ' | tr '\n' ' ')"
+	for i in $(seq 1 ${N:-20}); do
+		lautstaerke; sleep 2
+		grep -q "in Hibernation" $DD/hibernation && ! grep -q On $D && log "  FEHLER: DPMS $(cat $D) in der Hibernation"
+		if [ $((i % 5)) -eq 0 ]; then
+			log "- OSD $i"; zustand; grep -E '^(Zustand|Eintritte|Austritte|Fehler)' $DD/hibernation | tr -s ' ' | sed 's/^/    /' >> $L
+			# Helligkeit in der Hibernation: DSI-Befehl weckt DSIM, Domänen und DECON-Takte über den Gerätelink
+			b=$(cat $B); echo $((b > 10 ? b - 1 : b + 1)) > $B; sleep 0.3; echo $b > $B; sleep 1
+			log "  Helligkeit $b → ±1 → $(cat $B), $(domaenen)$(grep -E '^Rettungen' $DD/dsim | tr -s ' ')"
+		fi
+	done
+	for i in 1 2; do
+		aus; sleep 3; log "- aus aus der Hibernation ($i)"; zustand
+		an; sleep 5; log "- wieder an ($i)"; zustand
+	done
+	sed 's/^/    /' $DD/hibernation >> $L
+	log "  $(grep -E '^(Domäne|CMU_DISP)' $DD/decon | tr -s ' ' | tr '\n' ' ')"
+	echo 0 > $PM/hibernation; sleep 1
+	log "- Schalter zurück"; zustand
+	log "  exynos-pd -110: $(journalctl -k --since "$J0" --no-pager | grep -c 'failed: -110')" ;;
 *) log "unbekannter Teil $T"; exit 1 ;;
 esac
 log "--- Kernel-Meldungen der Anzeige seit $J0"

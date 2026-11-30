@@ -2540,3 +2540,4 @@ Format je Eintrag:
 ## 2026-11-30 22:12 (Baurechner) – Vierstundenlauf deep im Alltag (ohne Nutzer)
 
 - **`alltag-kabel.sh "deep deep deep deep" 3600 ab`** gestartet 22:12 (r281 + Gerät r41, frisch neu gestartet 22:04, Akku 100 %, Lader aus, Kabel nachgestellt ab, WLAN verbunden, Einschlafdienst mit `SCHLAF_AM_KABEL=ja`). Ende ~02:13, Notfall-Zeitgeber +10 min. Zweck: genauer Schlafstrom auf dem aktuellen Stand mit allen Alltagsweckungen, Probe der Schlafbilanz (r41).
+- **REA (Agent, ohne Gerät, 22:45–23:00):** AoC-Zustandsmaschine `apm_mailbox.cc` (Ereignisse aus den Bits der APM-Mailbox: 0x10 Sleep, 0x20 Wakeup, 0x80 SICD) und die Sendestellen der ACPM-Firmware: Die SICD-Meldung (Kanal 0x16) kommt nur über SLC-IPC-Befehl 0x30, den kein gs101-Treiber schickt; flexpmu setzt im SICD nur das SICD-Bit und meldet nichts. MIF im SICD unerreichbar (AP-Anforderung nur ab Modus 4). Bericht `docs/suspend/2026-11-30-sicd-aoc-mif-rea.md`.

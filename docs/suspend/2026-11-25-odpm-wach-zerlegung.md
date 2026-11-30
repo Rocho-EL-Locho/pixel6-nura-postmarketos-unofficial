@@ -226,3 +226,9 @@ Nur mit USB: L8M_USB 57, L9M_USB 62, L7M_VDD_HSI 17, L10M_USB 7 mW. Bei Kabel ab
   gleich setzen; (b) Androids devfreq schickt der ACPM-Firmware beim Start eine FVP-Tabelle (`DATA_INIT`/`SET_CONST`,
   Firmware-Plugin `fvp`) – Wirkung auf statische Lasten unwahrscheinlich, ungeprüft; (c) ein vom Bootloader
   eingeschalteter Analogblock, den Androids Kernel abschaltet und Mainline nicht kennt.
+- **Nachtrag 23:00 – Hypothese „Android schläft im wachen Leerlauf tiefer“ widerlegt** (REA der AoC- und ACPM-Firmware,
+  `2026-11-30-sicd-aoc-mif-rea.md`): Die ACPM-Firmware meldet dem AoC einen SICD-Eintritt absichtlich nicht (SLC-Plugin
+  `slcslp(1)` setzt nur das SICD-Bit und überspringt die Meldung), und MIF kann im SICD nicht abschalten, weil die
+  AP-Anforderung nur ab Modus 4 (SLEEP) abgegeben wird. Das hängt am Modus, nicht am Kernel – Android läuft auf
+  derselben Firmware. `sicd_mif = 0` und AoC „SICD Counter 0“ sind also auch der Android-Zustand. Der Abstand zu
+  Androids Wachstrom bleibt damit unerklärt (Rechnung oben); ein Vergleich je Schiene ginge nur mit einem Stock-Gerät.

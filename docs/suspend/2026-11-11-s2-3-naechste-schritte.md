@@ -11,7 +11,7 @@
   - AoC-Schienen nach einem Neustart bis zum ersten Schlaf ~18 mW niedriger (Startzustand, kein Fehler) – **Vergleichsmessungen erst nach einem Schlafzyklus**.
 - **Nächste Schritte:**
   1. Unverändert: nach einem Tag ohne Kabel `scripts/schlafbilanz.sh` (deep-Strom gegen ~11–12 mA).
-  2. L3M-Verbraucher: nur noch über Quellen/REA (Schaltplan-Hinweise in Androids Treibern zu LDO3M-Nutzern, ABL/BL31-Zugriffe auf Analogblöcke); keine weiteren Ja/Nein-Messungen ohne neue Hypothese.
+  2. ~~Tieferer SICD bei Android?~~ widerlegt 23:00 (`2026-11-30-sicd-aoc-mif-rea.md`: keine MIF-Abschaltung und keine AoC-Meldung im SICD in dieser Firmware, gilt für Android ebenso). L3M-Verbraucher: nur noch über Quellen/REA (Schaltplan-Hinweise in Androids Treibern zu LDO3M-Nutzern, ABL/BL31-Zugriffe auf Analogblöcke); keine weiteren Ja/Nein-Messungen ohne neue Hypothese.
   3. Mit dem Nutzer: Hibernation-Sichtprüfung, Kaltstart (`dmesg | grep PCTRLSEL`, schwacher Verdacht), Touch per Hand.
 
 ## Stand 2026-11-30 13:40 (Baurechner) – überholt durch 22:15

@@ -232,3 +232,32 @@ Nur mit USB: L8M_USB 57, L9M_USB 62, L7M_VDD_HSI 17, L10M_USB 7 mW. Bei Kabel ab
   AP-Anforderung nur ab Modus 4 (SLEEP) abgegeben wird. Das hängt am Modus, nicht am Kernel – Android läuft auf
   derselben Firmware. `sicd_mif = 0` und AoC „SICD Counter 0“ sind also auch der Android-Zustand. Der Abstand zu
   Androids Wachstrom bleibt damit unerklärt (Rechnung oben); ein Vergleich je Schiene ginge nur mit einem Stock-Gerät.
+
+## Nachtrag 2026-12-02 – L3M/L4M-Last gefunden: UFS-PHY in Hibern8 (Kernel r284)
+
+- **Eingrenzung ohne Nutzer:**
+  - Fastboot-Fenster (`scripts/odpm-fastboot.sh`): Die PMIC-Messer laufen über den Warmstart weiter. Im Bootloader zieht L3M ≈ 30 mW und L4M ≈ 12 mW, mit Display.
+  - Ausschlüsse:
+    - alle ladbaren Module (`scripts/l3m-sperre.sh`, drei Runden)
+    - CPU-Hotplug
+    - `clk_ignore_unused` und `gs101_lpm_init=0` (RAM-Start mit geänderter Befehlszeile, `scripts/bootimg-cmdline.py`)
+    - 13 ungenutzte Energiedomänen im Bootloader-Zustand (`scripts/vendorboot-dtb.py`)
+    - TRNG
+    - CSIS-Domäne
+  - Kernel ohne Module und Userspace (`rdinit=/l3m-init panic=10`, `scripts/vendorboot-zusatz.py`, `scripts/l3m-rdinit-test.sh`): volle Last. Dasselbe mit `initcall_blacklist=exynos_ufs_pltform_init,samsung_ufs_phy_driver_init`: Bootloader-Wert.
+- **Ursache:** Mainline `exynos_ufs_post_hibern8()` stoppte beim Eintritt in Hibern8 zuerst die Takte (REFCLK_STOP nimmt der PHY den Referenztakt) und schrieb danach die PHY-Hibern8-Werte (`phy_notify_state`). Die Werte schalten PLL und Treiber ab (PMA_COMN 0x00/0x04/0x20, TRSV 0x888/0x918). Bei gestopptem Takt wirkten sie nicht, und die PHY lief in Hibern8 mit 70 % ihrer Aktivleistung weiter. Die PMU-Isolation (0x3ec8) schaltet den Analogteil nicht ab, deshalb blieb die Last auch im s2idle. Android schreibt erst die PHY-Werte (`ufs_cal_post_h8_enter`) und stoppt danach die Takte.
+- **Kernel r284** (Patch 0163) nimmt Androids Reihenfolge. Die Tabellen selbst waren schon gleich.
+
+  | | r281 | r284 |
+  |---|---|---|
+  | L3M / L4M in Hibern8 | 125 / 65 mW | 22 / 4 mW |
+  | L3M / L4M im s2idle | 122 / 64 mW | 16 / 1,5 mW |
+  | S9M / S7S (USB ab) | 145 / 118 mW | 28 / 58 mW |
+  | Akku wach, Display aus (USB ab, Lader aus) | 109–119 mA | 67 mA (+ ≈ 4 mA AoC nach dem ersten Schlaf) |
+
+- **Nebenwirkung:** Nach einem Schlaf ohne Stromlosigkeit (s2idle, vorzeitig abgebrochenes deep) meldet Mainline beim Neuaufbau `samsung-ufs-phy: failed to get phy cal done -110`, die Verbindung kommt aber normal auf (G4, 2 Lanes, keine Fehler unter Last). Androids Kalibrier-Warteschritt (`ufs30_cal_done_wait`) übergeht denselben Zustand still. Harmlos.
+- **Rest zum Android-Modell** (`cpu.suspend` + `cpu.idle` = 38,6 mA): etwa 30 mA. Nächste Posten laut Bilanz: S7S_MLDO 58 mW (L2M_ALIVE, UFS-VCCQ, Rest von L4M), S6S_LLDO4 37 mW, S3S 19 mW, MIF/INT/CPU je 13–17 mW, S8M 15 mW.
+- **Weitere bekannte Abweichungen im UFS-Treiber** (nicht umgesetzt, kein Stromhebel erkennbar):
+  - HCI_MISC: Android setzt zusätzlich `REFCLKOUT_STOP_EN` (Referenztakt zum UFS-Chip in Hibern8 aus), `MPHY_APBCLK_STOP_EN` und `UFSP_DRCG_EN`.
+  - Android-Suspend setzt HCI_GPIO_OUT = 0.
+  - Das UFS-WLUN geht nie in den Runtime-Suspend.

@@ -1,6 +1,18 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
-## Stand 2026-12-02 11:50 (Baurechner) – zuerst lesen
+## Stand 2026-12-02 13:50 (Baurechner) – zuerst lesen
+
+- **Geflasht: Kernel r284** (13:42, `stock/haupt-r284/`, Rückweg `stock/haupt-r281/` + Paket r281) + Gerät r41 + Phosh r100 + GNSS r5. Nächste freie Paketnummern: Kernel r285, Gerät r42.
+- **Wachstrom: größter Posten gefunden und behoben.** Die L3M/L4M-Last war die UFS-PHY. Mainline stoppte in Hibern8 die Takte, bevor es der PHY die Abschaltung schrieb; r284 nimmt Androids Reihenfolge (Patch 0163). Akku wach bei Display aus 67 mA statt 109–119 mA (L3M 22 statt 125 mW, L4M 4 statt 65 mW). Nachtrag in `2026-11-25-odpm-wach-zerlegung.md`, Logbuch 2026-12-02.
+- Schlafstrom bleibt auf Android-Niveau (deep 11,9 mA im Alltag; L3M/L4M sind im deep ohnehin aus).
+- **Nächste Schritte:**
+  1. Display an neu messen (vorher ≈ 240 mA gegen Androids ≈ 137 mA). Es sollte jetzt ≈ 45 mA weniger sein.
+  2. Restabstand wach (≈ 71 mA gegen 38,6 mA): Bilanz mit `scripts/odpm-wach-alle.sh` neu aufnehmen (nach einem Schlafzyklus wegen AoC). Kandidaten S7S (L2M_ALIVE, UFS-VCCQ), S6S, S3S, MIF/INT; die weiteren UFS-Abweichungen (REFCLKOUT_STOP_EN, WLUN-Runtime-Suspend) per Quellen bewerten.
+  3. Nach einem Alltagstag `scripts/schlafbilanz.sh` (Wachanteil sollte sinken).
+  4. Nebenpunkt WLAN-Weckungen (`scripts/weckpakete.py` läuft bis zum Neustart; seit dem Flashen neu starten).
+  5. Mit dem Nutzer: Hibernation-Sichtprüfung, Kaltstart (`dmesg | grep PCTRLSEL`), Touch per Hand.
+
+## Stand 2026-12-02 11:50 (Baurechner) – überholt durch 13:50
 
 - **Geflasht r281 + Gerät r41 + Phosh r100 + GNSS r5**, unverändert. Nächste freie Paketnummern: Kernel r282, Gerät r42.
 - **Schlafstrom auf Android-Niveau:** Erster Alltagstag mit Schlafbilanz (ohne Kabel, 28,4 h, Nutzung eingeschlossen): **deep 11,9 mA**, gesamt 13,1 mA. Androids Modell `cpu.suspend` 10 mA + WLAN ≈ 1–2 mA = 11–12 mA (Nachtrag in `2026-11-25-android-bezugswert-schlafstrom.md`, Logbuch 2026-12-02).

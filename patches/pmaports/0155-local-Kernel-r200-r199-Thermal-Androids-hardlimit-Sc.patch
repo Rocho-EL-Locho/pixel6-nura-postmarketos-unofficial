@@ -1,7 +1,7 @@
 From 3c58c1f43029508609a3f92155327331ba05ed57 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Thu, 12 Nov 2026 00:00:00 +0000
-Subject: [PATCH 155/239] =?UTF-8?q?local:=20Kernel=20r200=20(=3D=20r199=20?=
+Subject: [PATCH 155/242] =?UTF-8?q?local:=20Kernel=20r200=20(=3D=20r199=20?=
  =?UTF-8?q?+=20Thermal:=20Androids=20hardlimit-Schwellen,=20Abfrage=20100?=
  =?UTF-8?q?=20ms=20im=20Drosselbetrieb)=20=E2=80=93=20erst=20RAM-Test?=
 MIME-Version: 1.0

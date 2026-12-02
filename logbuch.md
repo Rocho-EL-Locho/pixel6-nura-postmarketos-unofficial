@@ -2574,3 +2574,34 @@ Format je Eintrag:
   - CSIS-Domäne an ohne Stream (`scripts/l3m-csis-an.sh`, Runtime-PM `on`): L3M 125,7 → 127,1, S1S_VDD_CAM 3,3 → 10,6 mW.
   - **Stolperfalle:** Danach `power/control` wieder `auto` → Runtime-Suspend von `1a440000.csis` hängt in „suspending“ und hält die genpd-Sperre (`pm_genpd_summary` blockiert). Abhilfe: Neustart per SysRq (`s`, dann `b`, 12:17), danach normal.
 - Weiter offen: fest eingebaute Treiber (Energiedomänen, Pinsteuerung, Regler, UFS/USB-Grundeinrichtung).
+
+## 2026-12-02 12:19–13:00 (Baurechner) – L3M/L4M-Last kommt vom UFS-Treiber (ohne Nutzer)
+
+- **RAM-Start D** (12:20, Rettungsmarke): vendor_boot mit Gerätebaum, in dem die 13 ungenutzten Energiedomänen (eh, g2d, mfc, pdp, ipp, itp, dns, g3aa, mcsc, gdc, tnr, bo, tpu) `status = "disabled"` haben (`scripts/vendorboot-dtb.py`, Gegenprobe mit unverändertem DTB bytegleich). Die Domänen bleiben im Bootloader-Zustand an (S5M_VDD_INT 70 statt 22 mW, wie im Fastboot-Fenster). L3M 128,2, L4M 65,5 mW → **Energiedomänen ausgeschlossen.**
+- **TRNG** zur Laufzeit gelöst: L3M 126,8 → 125,4 mW → ausgeschlossen.
+- **Test E** (12:28–12:34, `scripts/l3m-rdinit-test.sh`): RAM-Start mit `rdinit=/l3m-init panic=10`. `/l3m-init` (`busybox sleep 300`) liegt in einem an die Vendor-Ramdisk gehängten cpio (`scripts/vendorboot-zusatz.py`). Danach Panik und Selbstneustart in den geflashten Stand. Nur fest eingebaute Treiber, kein Modul, kein Userspace. Fenster 374 s: L3M 128,1, L4M 69,7 mW; rdinit-Phase ≈ 132/73 mW mit simpledrm-Bild → **schon der Kernel mit eingebauten Treibern erzeugt die volle Last.**
+- **Test F** (12:38–12:44): wie E, zusätzlich `initcall_blacklist=exynos_ufs_pltform_init,samsung_ufs_phy_driver_init`. Fenster 369 s: **L3M 41,5, L4M 18,6 mW**; rdinit-Phase ≈ 33/14 mW mit Bild (≈ 22/7 ohne DSI) = Bootloader-Wert → **die Last entsteht durch Linux' UFS-Einrichtung** (≈ 100 mW auf L3M, ≈ 55 mW auf L4M, am Akku grob 55 mA).
+- **UFS-Zustände unter Linux** (r281, Display aus, je 20 s): Clock-Gating an (Hibern8) L3M 125,1, L4M 65,2 mW; Gating aus (Verbindung aktiv, HS-G4 2 Lanes) L3M 178,3, L4M 74,2 mW. Das UFS-WLUN ist nie im Runtime-Suspend (183 s aktiv, 0 ms ruhend).
+- **s2idle-Gegenprobe** (12:53, `scripts/l3m-s2idle-ufs.sh`): s2idle 60 s, beim Aufwachen „Power mode changed … G_4 L_2“ (die Verbindung war aus, PHY isoliert, VCC aus bei spm_lvl 5). Schlaffenster L3M 122,2, L4M 64,3 mW (wach 126,5/65,5). Weder die laufende Verbindung noch der versorgte UFS-Chip ist die Last. Die PMU-Isolation (0x3ec8) schaltet den PHY-Analogteil nicht ab, er arbeitet nach dem Zustand seiner PMA-Register.
+- **Quellenvergleich Android ↔ Mainline:**
+  - PMA-Tabellen gleich: `init_cfg_evt1` = `tensor_gs101_pre_init_cfg`, HS-Rate-B-Kalibrierung, `post_h8_enter`/`pre_h8_exit`; Lane-Abstand 0x800 Byte, Lane-Zahl 2 gesetzt.
+  - Unterschiede:
+    1. **Reihenfolge beim Hibern8-Eintritt:** Android schreibt erst die PHY-Werte und stoppt dann die Takte; Mainline stoppt erst die Takte (REFCLK_STOP) und schreibt dann per `phy_notify_state`.
+    2. HCI_MISC/FORCE_HCS: Android setzt `CLK_STOP_CTRL_EN_ALL` (zusätzlich `REFCLKOUT_STOP_EN`, `MPHY_APBCLK_STOP_EN`, `UFSP_DRCG_EN`), Mainline nur `REFCLK|UNIPRO_PCLK|UNIPRO_MCLK_CTRL_EN`.
+    3. Android-Suspend setzt HCI_GPIO_OUT = 0.
+  - Die ABL hat einen eigenen UFS-Treiber mit Suspend-Thread (Gerät schlafen, `DME_HIBERNATE_ENTER`, Auto-Hibernate `oem ufs ahit`, liest `bRefClkGatingWait`).
+- **Kernel r282** gebaut: Unterschied 1 behoben (Kernel `7c2f70489`, Patch 0163, pmaports `bf90241649`). Es folgt der RAM-Test.
+
+## 2026-12-02 13:00–13:47 (Baurechner) – Kernel r282–r284: UFS-Hibern8 wie Android, r284 geflasht (ohne Nutzer)
+
+- **r282 RAM** (13:00, `stock/haupt-r282/`, Rettungsmarke; Paket per `apk add` installiert, Abbilder aus `/boot`):
+  - L3M/L4M in Hibern8 **22,4/4,3 mW** (r281: 125/65), mit aktiver Verbindung 169,7/68,3 mW, danach wieder 21,8/4,0 mW. S9M 99 statt 226, S7S 142 statt 225 mW (USB am Kabel).
+  - `scripts/ufs-h8-abnahme.sh 300`: 300 Hibern8-Wechsel unter Direktlesezugriffen, 64-MiB-Datei mit fsync, Prüfsumme gleich, alle Fehlerzähler 0.
+  - `scripts/deep-zyklen.sh 3 30`: Runde 1 und 2 sauber. Runde 3 wachte vorzeitig auf („SoC war nicht aus“), danach `samsung-ufs-phy: failed to get phy cal done -110`, „phy poweron failed“, die Verbindung kam trotzdem auf (G4 L2).
+  - s2idle (`l3m-s2idle-ufs.sh`): derselbe Kalibrierfehler bei jedem Aufwachen; L3M/L4M im s2idle **16,1/1,5 mW** (r281: 122/64).
+  - Ursache: Vor dem Abschalten der Verbindung geht ufshcd in Hibern8. Die PLL-Abschaltung wirkt jetzt, und ohne Stromlosigkeit kalibriert Mainline in `phy_power_on` schon vor dem Host-Reset. Unter r281 kam die Meldung in rund 90 deep-Zyklen nie vor; die alten Hibern8-Werte wirkten nicht.
+- **r283 RAM** (13:15): zusätzlich Takt-Stopps vor `phy_power_on` aufheben (Patch 0164). Der Fehler blieb (s2idle 1/1). Androids Kalibrier-Warteschritt (`ufs30_cal_done_wait`) liefert nach Ablauf ebenfalls `UFS_CAL_NO_ERROR`, Android übergeht denselben Zustand also still. UFS-Abnahme direkt danach: Prüfsumme gleich, keine neuen Fehler (ein planmäßiger Host-Reset beim Aufwachen mit abgeschalteter Verbindung) → 0164 zurückgenommen.
+- **r284** (= r282, Kernel `3c887c5ea`, pmaports `a505153e24`, `stock/haupt-r284/`):
+  - RAM-Abnahme (13:32): Akku wach bei Display aus, USB nachgestellt ab, Lader aus (`scripts/akku-wach.sh`) **Ø 67 mA** (r281: 109–119 mA), S9M 28 statt 145, S7S 58 statt 118 mW. Die AoC-Schienen standen noch im Startzustand, nach dem ersten Schlaf kommen etwa 4 mA dazu. UFS-Abnahme 200 Runden ohne Fehler, deep 3/3 mit RTC-Weckung, ohne UFS-Fehler.
+  - Zwischenfall (13:28): Der erste RAM-Start von r284 fiel per `oriole-testboot` in den geflashten r281 zurück. Mein Messskript hatte USB nachgestellt abgezogen, bevor die Rettung nach 150 s „USB eingerichtet“ gemeldet hatte (bekannte Stolperfalle). Neuer RAM-Start, Meldung abgewartet, dann gemessen.
+  - **Geflasht 13:42** (`boot_a`, `vendor_boot_a`, Slot a), Kaltstart-Rettung mit r281 (Abbilder + Paket). Start ok: „kaltstart-rettung: USB eingerichtet“, `gs101_drm` geladen, SICD an, WLAN verbunden, 0 UFS-Fehler. Kontrolle: L3M 22,2, L4M 4,2 mW.

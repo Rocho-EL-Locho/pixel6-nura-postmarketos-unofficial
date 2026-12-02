@@ -1,6 +1,14 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
-## Stand 2026-12-02 17:00 (Baurechner) – zuerst lesen
+## Stand 2026-12-03 01:15 (Baurechner) – zuerst lesen
+
+- **Handy hängt seit dem Alltagslauf auf r285** (6 × 1 h deep, Kabel ab nachgestellt, Start 16:56): keine USB-Anmeldung mehr, weder zum Laufende noch über Notfall-Zeitgeber oder sysrq-Neustart. Neustart durch den Nutzer nötig (Power ~30 s). Ein Warter auf dem Baurechner sammelt danach automatisch die Spuren (`scripts/nach-haenger.sh`, Ausgabe im Scratchpad `nach-haenger.txt`) und räumt den Lauf auf (Lader an, `SCHLAF_AM_KABEL=nein`).
+- **Verdacht aus den Quellen (noch nicht am Gerät belegt):** Seit r282/r284 schaltet die UFS-PHY in Hibern8 die PLL ab. Nach jedem vorzeitig abgebrochenen Schlafversuch (und nach s2idle) kommt deshalb „cal done“ nicht, und Mainlines gs101-PHY gibt -ETIMEDOUT zurück – Android (`ufs30_cal_done_wait`) meldet nach 100 × 40 µs immer „kein Fehler“. Folge in Mainline: `phy_power_on` scheitert, `power_count` bleibt 0, `exynos_ufs_phy_init` überspringt `phy_exit`, `init_count` wächst; ab da läuft `samsung_ufs_phy_init` nicht mehr und vor dem Verbindungsaufbau nach dem nächsten echten deep fehlt die PRE_INIT-Kalibrierung nach dem Isolations-Wechsel. Die Folge „abgebrochen, dann echtes deep im selben Start“ kam auf r282–r285 in keiner Abnahme vor (nur im Alltag).
+- **Kernel r286 gebaut** (= r285 + Patch 0165: Kalibrier-Warteschritt ohne Fehler wie Android, Kernel `cd7800405`, pmaports `7b0ae11afa`), noch nicht im RAM getestet. Abnahme-Plan: RAM-Start mit Rettungsmarke, „USB eingerichtet“ abwarten, `ufs-h8-abnahme.sh 300`, **`scripts/ufs-s2idle-deep.sh 3 30`** (s2idle, dann deep, dann Datei-Prüfsumme; erwartet: „PHY-Kalibrierung offen“ nach s2idle, aber kein „poweron-Fehler“, Datei gleich, Fehlerzähler 0), `deep-zyklen.sh 3 30`. Erst die Spuren des Hängers lesen – zeigen sie etwas anderes als UFS, zuerst dem nachgehen.
+- Nächste freie Paketnummern: Kernel r287, Gerät r42.
+- Die übrigen Schritte aus dem Stand 17:00 gelten weiter.
+
+## Stand 2026-12-02 17:00 (Baurechner) – überholt durch 2026-12-03 01:15
 
 - **Geflasht: Kernel r285** (16:52, = r284 + UFS-Takt-Stopp-Freigaben `REFCLKOUT_STOP_EN`/`UFSP_DRCG_EN` wie Android, Patch 0164; Rückweg `stock/haupt-r284/` + Paket r284) + Gerät r41 + Phosh r100 + GNSS r5. Nächste freie Paketnummern: Kernel r286, Gerät r42. Die bekannten UFS-Abweichungen sind damit bis auf `MPHY_APBCLK_STOP_EN` (bewusst, begründet im Logbuch) abgearbeitet; kein messbarer Stromgewinn.
 - **Wachstrom im Dauerzustand (nach dem ersten Schlaf): Display aus Ø 58 mA**, Display an mit Hibernation 142–151 mA (Android ≈ 137 mA). Der L2M-Zuschlag (≈ 14 mW) war ein Kaltstart-Zustand, den der BL2-Warmstart nach deep zurücksetzt – kein Fehler. **Messregel:** Wachmessungen erst nach mindestens einem deep-Zyklus seit dem Start (L2M sonst zu hoch, AoC zu niedrig). Nachtrag 16:15 in `2026-11-25-odpm-wach-zerlegung.md`.

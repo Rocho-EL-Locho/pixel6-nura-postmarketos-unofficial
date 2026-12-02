@@ -1,7 +1,7 @@
 From a505153e244775f96a8cdc29702e7f3a7817132f Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 2 Dec 2026 00:00:00 +0000
-Subject: [PATCH 242/243] =?UTF-8?q?local:=20Kernel=20r284=20(=3D=20r282:?=
+Subject: [PATCH 242/244] =?UTF-8?q?local:=20Kernel=20r284=20(=3D=20r282:?=
  =?UTF-8?q?=200164=20zur=C3=BCckgenommen=20=E2=80=93=20die=20=C3=BCbergang?=
  =?UTF-8?q?ene=20PHY-Kalibrierung=20nach=20s2idle/vorzeitigem=20Aufwachen?=
  =?UTF-8?q?=20ignoriert=20Android=20ebenso)=20=E2=80=93=20erst=20RAM-Test?=

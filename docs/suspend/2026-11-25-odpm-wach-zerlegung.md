@@ -277,3 +277,4 @@ Nur mit USB: L8M_USB 57, L9M_USB 62, L7M_VDD_HSI 17, L10M_USB 7 mW. Bei Kabel ab
   | S4S_VDD2H / S5S_VDDQ / S10S_VDD2L | 7–9 / 4–5 / 5–7 | |
 
   Nächster Kandidat ist der DRAM im wachen Leerlauf: L2M + VDD2H/VDDQ/VDD2L ≈ 56 mW. Im deep zieht L2M 7,2 mW (Selbstauffrischung). Zu prüfen: ob BL2/ACPM im Wachzustand die dynamische Selbstauffrischung bzw. Power-Down des DMC nutzen wie bei Android; Bootloader-Wert per Fastboot-Fenster (`odpm-fastboot.sh` mit L2M/S4S/S5S/S10S).
+- **DRAM/L2M** (14:08–14:25): Im Fastboot-Fenster sind VDD2H/VDDQ/VDD2L/MIF höher als unter Linux (CPU pollt), L2M_ALIVE aber niedriger (Bootloader ≈ 25, Linux heute 40, am 30.11. 22,5 mW). L2M hängt weder an der UFS-Verbindung noch an BT/WLAN und ist über Minuten stabil. Androids Kernel steuert keine DRAM-Stromsparmodi (das machen BL2/ACPM). Offener Rest ≈ 15 mW (≈ 4 mA); bei Bedarf mit dem rdinit-Verfahren eingrenzen. Nebenbefund: UFS-VCCQ (Chipseite) aktiv 298 mW, in Hibern8 10–14 mW.

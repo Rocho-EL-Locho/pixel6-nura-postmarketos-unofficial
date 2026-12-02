@@ -18,6 +18,7 @@ Die Einträge bis 2026-10-25 sind unverändert aus der früheren `CLAUDE.md` üb
     - Kernel ohne Module/Userspace (rdinit + Panik-Neustart) zeigt die volle Last; ohne UFS-Treiber den Bootloader-Wert.
   - Ursache: Mainline `exynos_ufs_post_hibern8()` stoppte die Takte (REFCLK) vor den PHY-Hibern8-Werten, die PLL und Treiber abschalten; die PHY lief in Hibern8 mit 70 % ihrer Aktivleistung weiter, auch isoliert im s2idle. Android schreibt erst die PHY-Werte. Patch 0163 (Kernel `7c2f70489`).
   - Ergebnis: L3M/L4M in Hibern8 22/4 statt 125/65 mW, im s2idle 16/1,5 statt 122/64 mW; Akku wach bei Display aus 67 statt 109–119 mA.
+  - Display an (Helligkeit 10): mit Hibernation 143–151 mA (r281: 196–213), ohne 162–214 mA (r281: 239–261); Android ≈ 137 mA. Hibernation als Vorgabe nach der Sichtprüfung durch den Nutzer.
   - Nach s2idle/vorzeitig abgebrochenem deep meldet Mainline `failed to get phy cal done -110`. Harmlos, Android übergeht denselben Zustand still; r283 (Takt-Stopps vor der Kalibrierung aufheben) änderte daran nichts und wurde mit r284 zurückgenommen.
   - Abnahme: UFS-Last mit 300/200 Hibern8-Wechseln, Prüfsummen gleich, 0 Fehler; deep 3/3; Kaltstart-Rettung (r281) „USB eingerichtet“.
   - Werkzeuge `scripts/odpm-fastboot.sh`, `l3m-sperre.sh`, `l3m-rdinit-test.sh`, `bootimg-cmdline.py`, `vendorboot-dtb.py`, `vendorboot-zusatz.py`, `ufs-h8-abnahme.sh`, `deep-zyklen.sh`, `akku-wach.sh`.

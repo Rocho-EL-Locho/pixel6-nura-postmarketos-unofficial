@@ -261,3 +261,4 @@ Nur mit USB: L8M_USB 57, L9M_USB 62, L7M_VDD_HSI 17, L10M_USB 7 mW. Bei Kabel ab
   - HCI_MISC: Android setzt zusätzlich `REFCLKOUT_STOP_EN` (Referenztakt zum UFS-Chip in Hibern8 aus), `MPHY_APBCLK_STOP_EN` und `UFSP_DRCG_EN`.
   - Android-Suspend setzt HCI_GPIO_OUT = 0.
   - Das UFS-WLUN geht nie in den Runtime-Suspend.
+- **Display an unter r284** (Helligkeit 10, dunkler Sperrbildschirm, USB ab, Lader aus, `scripts/display-strom.sh`): mit Hibernation 143–151 mA (r281: 196–213), ohne 162–214 mA (r281: 239–261). Androids Messwert (Notebookcheck, ohne WLAN) ≈ 137 mA – mit Hibernation fast erreicht. Die Hibernation ist noch Vorgabe aus (`gs101_drm.hibernation`), bis der Nutzer Bild und Touch geprüft hat; danach als Vorgabe wie Android.

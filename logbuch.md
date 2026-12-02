@@ -2605,3 +2605,8 @@ Format je Eintrag:
   - RAM-Abnahme (13:32): Akku wach bei Display aus, USB nachgestellt ab, Lader aus (`scripts/akku-wach.sh`) **Ø 67 mA** (r281: 109–119 mA), S9M 28 statt 145, S7S 58 statt 118 mW. Die AoC-Schienen standen noch im Startzustand, nach dem ersten Schlaf kommen etwa 4 mA dazu. UFS-Abnahme 200 Runden ohne Fehler, deep 3/3 mit RTC-Weckung, ohne UFS-Fehler.
   - Zwischenfall (13:28): Der erste RAM-Start von r284 fiel per `oriole-testboot` in den geflashten r281 zurück. Mein Messskript hatte USB nachgestellt abgezogen, bevor die Rettung nach 150 s „USB eingerichtet“ gemeldet hatte (bekannte Stolperfalle). Neuer RAM-Start, Meldung abgewartet, dann gemessen.
   - **Geflasht 13:42** (`boot_a`, `vendor_boot_a`, Slot a), Kaltstart-Rettung mit r281 (Abbilder + Paket). Start ok: „kaltstart-rettung: USB eingerichtet“, `gs101_drm` geladen, SICD an, WLAN verbunden, 0 UFS-Fehler. Kontrolle: L3M 22,2, L4M 4,2 mW.
+- **Display an unter r284** (13:51–13:58, `scripts/display-strom.sh "10 400" 35`, USB nachgestellt ab, Lader aus, dunkler Sperrbildschirm; Skript nach `~/kt` kopiert, alter Lauf als `/var/tmp/display-strom-r281.log` gesichert):
+  - Helligkeit 10: ohne Hibernation 213,9 (±112) / 161,9 mA, **mit Hibernation 151,3 / 143,1 mA** (r281: 196–213 mit, 239–261 ohne).
+  - Helligkeit 400: 171,9 / 205,1 bzw. 216,0 / 161,2 mA (Streuung ±26–129).
+  - Androids gemessener Wert bei kleinster Helligkeit ohne WLAN: ≈ 137 mA. Der Port liegt mit Hibernation ≈ 10 mA darüber (WLAN verbunden).
+- Paket-Mitschnitt `weckpakete` nach den Neustarts neu gestartet (25 h).

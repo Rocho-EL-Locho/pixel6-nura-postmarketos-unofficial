@@ -2556,3 +2556,21 @@ Format je Eintrag:
 - **Einordnung:** Androids Modell für denselben Zustand ist `cpu.suspend` 10 mA + WLAN-Anteil ≈ 1–2 mA ⇒ **11–12 mA. Der deep-Strom liegt damit auf Android-Niveau.** Am Kabel mit nachgestellter Trennung waren es 13–14 mA (30.11. und 25.11.). VBUS am Lader-/TCPC-Eingang kostet vermutlich 1–2 mA, das ist aber nicht belegt. Maßgeblich ist die Alltagsbilanz ohne Kabel.
 - **WLAN-Weckungen nach Absender** (11:50, Journal, nur lesend): Alle 66 Weckungen meldet bcmdhd als „caused by packets“ (`DHD_WAKEPKT_DUMP`), **alle Unicast** an die eigene MAC. 46 kamen von 192.0.2.1 (lokal verwaltete MAC …4b:9b, ein Gerät im Heimnetz), 20 vom Router (…57:07), und zwar immer in denselben Gruppen wie .174. Die Hex-Ausgabe des Pakets steht auf einer abgeschalteten Protokollstufe (`DHD_RPM_VAL`). Keine offene TCP-Verbindung außer USB-SSH.
 - **`scripts/weckpakete.py` gestartet** (11:32, root-Dienst `weckpakete`, 30 h): schreibt die Kopfzeilen eingehender Unicast-Rahmen auf wlan0 nach `/var/tmp/weckpakete.log` (ARP/IPv4/IPv6, Protokoll, Ports, TCP-Flags, keine Nutzdaten; gleiche Flüsse innerhalb von 2 s zusammengefasst). Probe: Echo-Antwort des Routers erkannt. Das Handy hängt am Kabel und bleibt wach (`SCHLAF_AM_KABEL=nein`); die Pakete von .174 kommen trotzdem an. Ziel: Pakettyp bestimmen und prüfen, ob Androids APF ihn im Suspend verwerfen würde.
+
+## 2026-12-02 11:36–12:18 (Baurechner) – L3M/L4M: Last kommt nicht aus dem Bootloader, sondern entsteht unter Linux (ohne Nutzer)
+
+- **`scripts/odpm-fastboot.sh`** (neu): Kanäle belegen, 60 s Vergleich unter Linux, Zähler leeren, Belegung nach `/var/tmp` sichern. Dann Neustart in den Fastboot-Modus, dort 10 min (11:38:16–11:48:16), `fastboot reboot`, ablesen. Die PMIC-Messer liefen durch (82386 Abtastungen ≈ 659 s gegen 665 s Uhr).
+  - Linux (Display aus, USB am Kabel): L3M **123** mW, L4M **65** mW, S9M 222, S7S 196 mW.
+  - Fenster (davon ≈ 620 s Bootloader, ≈ 35–45 s Linux beim Herunterfahren und Start): L3M **37,3**, L4M **15,0**, S9M 90,5, S7S 158,6, S5M_INT 70, SA 66 mW (Display im Fastboot an), AoC-Schienen unverändert (S9S 16,8, L2S 10,4).
+  - Abzüglich des Linux-Anteils: **im Bootloader L3M ≈ 30 mW, L4M ≈ 12 mW, mit eingeschaltetem Display** (DSI ≈ +11/+7). Die Last von ≈ 90 mW (L3M) und ≈ 50 mW (L4M) entsteht unter Linux. Sie ist ab dem ersten Messpunkt (18,5 s, `l3m-start.log` vom 30.11.) da.
+- **Ausgeschlossen** (je 20 s, Display aus, USB am Kabel):
+  - CPU-Cluster: `scripts/l3m-hotplug.sh`, alle Kerne / ohne 4–7 / nur CPU 0: L3M 125,4 / 126,4 / 125,5 / 124,3 mW.
+  - PCIe0-Schienen: Abschaltung von `vdd085_pcie0`/`vdd18_pcie0` bei 31,7 s ohne Sprung (L3M 147 mW davor und danach). Android hält L16M/L18M `always-on` mit `SEC_OPMODE_SUSPEND`; das bleibt als Abweichung notiert.
+  - **Alle ladbaren Module** (`scripts/l3m-sperre.sh`, Sperre in `/etc/modprobe.d`, entfernt sich 120 s nach dem Start selbst; Neustarts 11:59, 12:03, 12:06, je SSH nach ≈ 35 s):
+    - Runde 1, Kamera samt Sensoren, AoC, Audio-Verstärker, WLAN/BT/GNSS, Trusty, Haptik, DSU-PMU: 44 statt 78 Module, L3M 127,5, L4M 65,6.
+    - Runde 2, `gs101_drm` + Panel (simpledrm, Display an): L3M 136, L4M 73.
+    - Runde 3, `clk_acpm` (kein cpufreq, MIF auf Bootloader-Stufe, S1M 62 mW), `gs101_acpm_tmu`, `gpio_s2mpg11`, `at24`: L3M 127,4, L4M 65,4.
+  - Takt-Gating und Androids Start-PMU-Werte: RAM-Start r281 mit `clk_ignore_unused exynos_pmu.gs101_lpm_init=0` (`scripts/bootimg-cmdline.py` schreibt das Kommandozeilenfeld einer boot.img-Kopie; Rettungsmarke gesetzt, 12:10): L3M 125,8, L4M 65,2.
+  - CSIS-Domäne an ohne Stream (`scripts/l3m-csis-an.sh`, Runtime-PM `on`): L3M 125,7 → 127,1, S1S_VDD_CAM 3,3 → 10,6 mW.
+  - **Stolperfalle:** Danach `power/control` wieder `auto` → Runtime-Suspend von `1a440000.csis` hängt in „suspending“ und hält die genpd-Sperre (`pm_genpd_summary` blockiert). Abhilfe: Neustart per SysRq (`s`, dann `b`, 12:17), danach normal.
+- Weiter offen: fest eingebaute Treiber (Energiedomänen, Pinsteuerung, Regler, UFS/USB-Grundeinrichtung).

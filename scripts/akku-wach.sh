@@ -12,7 +12,8 @@ ende() { python3 /var/tmp/lader.py an >/dev/null 2>&1; usb_an; echo "=== fertig 
 trap ende EXIT
 echo "=== $(date '+%F %T') $(uname -v | cut -d' ' -f1), $S s, Display $(cat /sys/class/drm/card*-DSI-1/dpms), Akku $(cat $B/capacity) %" > $L
 python3 /var/tmp/lader.py aus >/dev/null 2>&1
-python3 $O setze m:L3,L4,B9,L6,B1,B5,B4,B8 s:B7,B6,B3,B9,L2,BA,BD,B10 >/dev/null
+# Kanäle über die Umgebung KANAELE wählbar (Vorgabe wie bisher)
+python3 $O setze ${KANAELE:-m:L3,L4,B9,L6,B1,B5,B4,B8 s:B7,B6,B3,B9,L2,BA,BD,B10} >/dev/null
 for w in $(seq 1 30); do systemd-inhibit --list --no-pager | grep -q "sshd.*block" || break; sleep 2; done
 echo "" > $U; echo none > $R; sleep 10
 python3 $O start >/dev/null; summe=0

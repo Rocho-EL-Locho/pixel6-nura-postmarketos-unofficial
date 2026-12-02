@@ -1,6 +1,18 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
-## Stand 2026-12-02 13:50 (Baurechner) – zuerst lesen
+## Stand 2026-12-02 16:15 (Baurechner) – zuerst lesen
+
+- **Geflasht unverändert: Kernel r284** + Gerät r41 + Phosh r100 + GNSS r5. Nächste freie Paketnummern: Kernel r285, Gerät r42.
+- **Wachstrom im Dauerzustand (nach dem ersten Schlaf): Display aus Ø 58 mA**, Display an mit Hibernation 142–151 mA (Android ≈ 137 mA). Der L2M-Zuschlag (≈ 14 mW) war ein Kaltstart-Zustand, den der BL2-Warmstart nach deep zurücksetzt – kein Fehler. **Messregel:** Wachmessungen erst nach mindestens einem deep-Zyklus seit dem Start (L2M sonst zu hoch, AoC zu niedrig). Nachtrag 16:15 in `2026-11-25-odpm-wach-zerlegung.md`.
+- Schlafstrom bleibt auf Android-Niveau (deep 11,9 mA im Alltag).
+- **Nächste Schritte:**
+  1. **Hibernation als Vorgabe**, sobald der Nutzer Bild und Touch per Auge geprüft hat (Gerätepaket r42: `gs101_drm.hibernation=1` auf der Kernel-Zeile). Größter verbleibender Hebel bei Display an (ohne Hibernation 144–214 mA).
+  2. Restabstand Display aus (58 mA gegen Androids Modell 38,6 mA, das den Wachzustand vermutlich unterschätzt – MIF/INT/SLC/DRAM allein ≈ 75 mW): Posten S7S 37 (L2M 25, UFS-VCCQ 9–13), S6S 34 (SLC 14, AoC-RET 8), S3S 27, S9M 23, S8M 17, MIF/INT 15/16, AoC 16,5. Ohne Vergleich je Schiene auf einem Stock-Gerät nur noch über Quellen; die UFS-Abweichung `REFCLKOUT_STOP_EN` (Referenztakt zum UFS-Chip in Hibern8) per Quellen bewerten.
+  3. Nach einem Alltagstag `scripts/schlafbilanz.sh` (Wachanteil sollte sinken).
+  4. Nebenpunkt WLAN-Weckungen: Mitschnitt läuft bis ~15:30 am 03.12. (`/var/tmp/weckpakete.log`); am Kabel bisher kein Paket von 192.0.2.1 – aussagekräftig erst im Akkubetrieb mit Schlaf. timesyncd (32–64 s) und NM-Verbindungsprüfung (5 min) weichen von Android ab, Stromwirkung gering.
+  5. Mit dem Nutzer: Hibernation-Sichtprüfung, Kaltstart (`dmesg | grep PCTRLSEL`), Touch per Hand.
+
+## Stand 2026-12-02 13:50 (Baurechner) – überholt durch 16:15
 
 - **Geflasht: Kernel r284** (13:42, `stock/haupt-r284/`, Rückweg `stock/haupt-r281/` + Paket r281) + Gerät r41 + Phosh r100 + GNSS r5. Nächste freie Paketnummern: Kernel r285, Gerät r42.
 - **Wachstrom: größter Posten gefunden und behoben.** Die L3M/L4M-Last war die UFS-PHY. Mainline stoppte in Hibern8 die Takte, bevor es der PHY die Abschaltung schrieb; r284 nimmt Androids Reihenfolge (Patch 0163). Akku wach bei Display aus 67 mA statt 109–119 mA (L3M 22 statt 125 mW, L4M 4 statt 65 mW). Nachtrag in `2026-11-25-odpm-wach-zerlegung.md`, Logbuch 2026-12-02.

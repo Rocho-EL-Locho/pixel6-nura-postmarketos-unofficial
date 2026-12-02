@@ -6,6 +6,11 @@
 # "ab" = Kabel abgezogen nachgestellt wie kabel-sim.sh/hsi0-strom.sh (Gadget gelöst, Rolle none -> HSI0 und die
 # USB-Schienen aus) für die ganze Laufzeit; SSH über USB ist dann weg, erst am Ende wird USB wieder verbunden.
 # Ein Notfall-Zeitgeber (Laufzeit + 10 min) verbindet USB wieder, falls das Ende ausbleibt.
+# Jeder Aufruf (Einrichtung, Ende je Modus, Notfall) läuft unter einer logind-Schlafsperre: der Einschlafdienst
+# schläft sonst schon während der sleep-Schritte ein, und sleep steht im Schlaf (CLOCK_MONOTONIC) – am 30.11.
+# rutschte der Messbeginn so um fast 3 h, und der Notfall-Zeitgeber verband USB mitten in der Messung wieder.
+[ -z "$ALLTAG_SPERRE" ] && ALLTAG_SPERRE=1 exec systemd-inhibit --what=sleep --mode=block --who=alltag-kabel \
+	--why="Einrichtung/Auswertung" sh "$0" "$@"
 L=/var/tmp/alltag-kabel.log; K=/etc/oriole-s2idle.conf; B=/sys/class/power_supply/max170xx_battery
 Z=/run/alltag-kabel; D=/run/systemd/sleep.conf.d/99-deep-test.conf; P=/sys/module/exynos_pmu/parameters/gs101_deep
 U=/sys/kernel/config/usb_gadget/g1/UDC; R=$(ls -d /sys/class/usb_role/*/ | head -1)role

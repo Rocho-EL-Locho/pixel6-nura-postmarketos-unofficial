@@ -96,3 +96,19 @@ Dazu `res/xml/irq_device_map.xml`: Android ordnet die Weckquellen `rtc-alarm0` (
   Einschlafdienst ab r41 je Schlafphase Dauer, mAh und mittleren Strom ins Journal
   (Coulomb-Zähler des Gauge, 1 mAh, vom Schlaf-Hook bei pre/post gelesen); `scripts/schlafbilanz.sh
   [seit] [bis]` fasst Zeiträume zusammen (Schlaf, wach dazwischen, gesamt).
+
+## Nachtrag 2026-12-02: Schlafstrom im Alltag auf Android-Niveau
+
+- **Erster Alltagstag mit Schlafbilanz** (r281 + Gerät r41 + Phosh r100, ohne Kabel, 01.12. 07:05 bis 02.12. 11:21, Nutzung eingeschlossen; `scripts/schlafbilanz.sh "2026-12-01 05:06"`):
+
+  | | Dauer | Ladung | Ø Strom |
+  |---|---|---|---|
+  | Schlaf (deep, 86 Spannen) | 28,21 h | 335 mAh | **11,9 mA** |
+  | wach (88 Spannen, mit Nutzung) | 0,20 h | 36 mAh | 178 mA |
+  | gesamt | 28,42 h | 371 mAh | **13,1 mA** |
+
+  Die vierzehn 1,5-h-Phasen zwischen zwei DHCP-Weckern liegen bei 11,3–12,0 mA (Zähler 1 mAh ⇒ ±0,7 mA je Phase; über 28 h etwa ±0,2 mA).
+- **Androids Modell** für denselben Zustand: `cpu.suspend` 10 mA + WLAN-Anteil ≈ 1–2 mA = **11–12 mA**. Der Port liegt im Tiefschlaf innerhalb dieses Bereichs. Ein Rest zum reinen `cpu.suspend` lässt sich mit der Auflösung des Zählers und ohne Stock-Gerät im selben Netz nicht mehr belastbar zuordnen.
+- Gegen den Wochenendwert (≈ 14 mA, r278 + Gerät r38) ist neu: eine Schlafanforderung je Versuch (r39), DHCP-Wecker wie Androids DhcpClient statt abgelaufener Leases (r40), Phosh ohne 5-s-Wartezeit (r100).
+- Messungen am Kabel mit nachgestellter Trennung (`alltag-kabel.sh … ab`) ergaben 13–14 mA, also 1–2 mA mehr. Vermutet wird VBUS am Lader-/TCPC-Eingang, belegt ist das nicht. Für den Vergleich mit Android zählt die Bilanz ohne Kabel.
+- Weckungen im Alltag: RTC 20 (DHCP), WLAN 65 (nur tagsüber, meist drei in 15–20 s), Wachanteil gesamt 1,3 mA im Mittel inklusive Nutzung.

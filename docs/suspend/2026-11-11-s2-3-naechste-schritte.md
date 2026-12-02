@@ -1,6 +1,16 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
-## Stand 2026-11-30 22:15 (Baurechner) – zuerst lesen
+## Stand 2026-12-02 11:50 (Baurechner) – zuerst lesen
+
+- **Geflasht r281 + Gerät r41 + Phosh r100 + GNSS r5**, unverändert. Nächste freie Paketnummern: Kernel r282, Gerät r42.
+- **Schlafstrom auf Android-Niveau:** Erster Alltagstag mit Schlafbilanz (ohne Kabel, 28,4 h, Nutzung eingeschlossen): **deep 11,9 mA**, gesamt 13,1 mA. Androids Modell `cpu.suspend` 10 mA + WLAN ≈ 1–2 mA = 11–12 mA (Nachtrag in `2026-11-25-android-bezugswert-schlafstrom.md`, Logbuch 2026-12-02).
+- Vierstundenlauf vom 30.11.: Der Anstieg auf 27–33 mA war ein Messfehler, der Notfall-Zeitgeber hatte USB wieder verbunden (HSI0 im Schlaf an, ≈ +19 mA). `alltag-kabel.sh` läuft jetzt unter einer Schlafsperre. Am Kabel mit nachgestellter Trennung misst er 1–2 mA mehr als die Alltagsbilanz.
+- **Nächste Schritte:**
+  1. **Wachstrom ist der verbleibende Hebel:** Display aus wach ≈ 111 mA gegen Androids `cpu.idle` 28,6 mA, Display an ≈ 240 mA gegen ≈ 137 mA. Größter bekannter Posten ist L3M (0,85 V, ~145 mA, Verbraucher unbekannt), dazu der Rest außerhalb L3M/L4M (`2026-11-25-odpm-wach-zerlegung.md`). Weiter nur über Quellen/REA, Hypothesen DDR-PHY-Analogteil, FVP-Tabelle und Bootloader-Analogblock.
+  2. Nebenpunkt WLAN-Weckungen (65 am Tag, meist drei in 15–20 s, Anteil ≤ 0,6 mA): Weckpaket per bcmdhd-Weckstatistik bestimmen (`DHD_WAKE_STATUS`), mit Androids Paketfilter (APF) vergleichen.
+  3. Mit dem Nutzer: Hibernation-Sichtprüfung, Kaltstart (`dmesg | grep PCTRLSEL`), Touch per Hand.
+
+## Stand 2026-11-30 22:15 (Baurechner) – überholt durch 2026-12-02 11:50
 
 - **Geflasht r281 + Gerät r41 + Phosh r100 + GNSS r5**, unverändert (heute Abend nur Messungen, vier normale Neustarts). Nächste freie Paketnummern: Kernel r282, Gerät r42.
 - **Neu seit 13:40** (Nachträge in `2026-11-25-odpm-wach-zerlegung.md`, Logbuch 20:53–22:07):

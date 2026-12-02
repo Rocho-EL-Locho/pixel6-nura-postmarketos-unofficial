@@ -2642,3 +2642,4 @@ Format je Eintrag:
   - `deep-zyklen.sh 3 30`: 3/3 deep, UFS-Fehler 0.
   - `akku-wach.sh 90` nach den Zyklen: Akku 54 mA, L8S 12,4, L3M 12,0, L4M 2,4, SA 3,9, SD 2,6 mW – im Rahmen der Streuung, kein messbarer Gewinn (erwartet < 1–2 mW).
 - **Geflasht** (ab 16:52, `ram-boot.sh 285 flash`), Kaltstart-Rettung mit r284 (Abbilder + Paket, Marke gesetzt).
+- **Alltagslauf r285** (`alltag-kabel.sh "deep deep deep deep deep deep" 3600 ab`, gestartet 16:56:40, Akku 100 %, Lader aus, Kabel nachgestellt ab, WLAN verbunden, Paket-Mitschnitt `weckpakete` läuft): Ende ~23:00, Notfall-Zeitgeber ~23:10.

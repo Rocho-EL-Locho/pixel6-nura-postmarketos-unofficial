@@ -7,7 +7,7 @@
 - Schlafstrom bleibt auf Android-Niveau (deep 11,9 mA im Alltag; L3M/L4M sind im deep ohnehin aus).
 - **Nächste Schritte:**
   1. ~~Display an neu messen~~ erledigt 13:58: mit Hibernation 143–151 mA, ohne 162–214 mA (Android ≈ 137 mA). **Hibernation als Vorgabe**, sobald der Nutzer Bild und Touch per Auge geprüft hat (Gerätepaket: `gs101_drm.hibernation=1` auf der Kernel-Zeile).
-  2. Restabstand wach (≈ 71 mA gegen 38,6 mA): Bilanz mit `scripts/odpm-wach-alle.sh` neu aufnehmen (nach einem Schlafzyklus wegen AoC). Kandidaten S7S (L2M_ALIVE, UFS-VCCQ), S6S, S3S, MIF/INT; die weiteren UFS-Abweichungen (REFCLKOUT_STOP_EN, WLUN-Runtime-Suspend) per Quellen bewerten.
+  2. Restabstand wach (Bilanz 14:04: Ø 68 mA gegen 38,6 mA; Posten DRAM/L2M, SLC, AoC, MIF/INT, CPU – L2M ≈ 15 mW über dem Bootloader, entsteht schon im Kernel ohne Module, schwankt zwischen 22 und 40 mW, zurückgestellt): Bilanz mit `scripts/odpm-wach-alle.sh` neu aufnehmen (nach einem Schlafzyklus wegen AoC). Kandidaten S7S (L2M_ALIVE, UFS-VCCQ), S6S, S3S, MIF/INT; die weiteren UFS-Abweichungen (REFCLKOUT_STOP_EN, WLUN-Runtime-Suspend) per Quellen bewerten.
   3. Nach einem Alltagstag `scripts/schlafbilanz.sh` (Wachanteil sollte sinken).
   4. Nebenpunkt WLAN-Weckungen (`scripts/weckpakete.py` läuft bis zum Neustart; seit dem Flashen neu starten).
   5. Mit dem Nutzer: Hibernation-Sichtprüfung, Kaltstart (`dmesg | grep PCTRLSEL`), Touch per Hand.

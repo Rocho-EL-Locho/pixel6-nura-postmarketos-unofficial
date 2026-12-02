@@ -2630,3 +2630,15 @@ Format je Eintrag:
   - **Ergebnis:** Der L2M-Zuschlag ist ein Zustand nach dem Kaltstart (BL2 + ABL + Kernel), den der BL2-Warmstart beim Aufwachen aus SYS_SLEEP zurücksetzt. Im Alltag schläft das Handy kurz nach dem Start (wie Android) – kein Verbrauchsfehler, sondern ein Messhinweis wie der AoC-Startzustand (dort umgekehrt: nach dem ersten Schlaf +18 mW). Am 30.11. 21:03 (22,5 mW) lief der Start schon seit Stunden mit deep-Zyklen.
 - **Akku wach im Dauerzustand** (16:08, `KANAELE="m:L2,L3,L4,B9,B1,B5,B4,B8 s:B7,B6,B3,B9,L2,BA,BD,B10" scripts/akku-wach.sh 90`, nach dem deep-Zyklus, Display aus, USB ab, Lader aus, Akku 99 %): **Ø 58 mA** (4263 mV). L2M 25,0, L3M 11,3, L4M 2,1, S9M 22,7, MIF 15,0, INT 16,3, CPUCL0 13,2, S8M 17,5, S7S 37,1, S6S 34,1, S3S 26,7, AoC 16,5/8,3, VDD2L 13,3 mW. `akku-wach.sh` nimmt jetzt die Kanäle aus `KANAELE`.
 - **Display an im selben Zustand** (16:10–16:13, `scripts/display-strom.sh 10 35`, alter Lauf als `/var/tmp/display-strom-r284-kalt.log`): Helligkeit 10 ohne Hibernation 160,6 (±45) / 144,3 (±34) mA, mit Hibernation 196,0 (±131) / 141,6 (±53) mA, je 6 Hibernation-Eintritte. Starke Streuung; ruhige Fenster mit Hibernation 142–151 mA gegen Androids ≈ 137 mA.
+
+## 2026-12-02 16:15–17:00 (Baurechner) – Kernel r285: UFS-Takt-Stopp-Freigaben wie Android (ohne Nutzer)
+
+- **Quellenvergleich HCI_MISC (= Androids HCI_FORCE_HCS, 0xB4):** Android setzt nach jedem Host-Reset `CLK_STOP_CTRL_EN_ALL` (Bits 11 REFCLKOUT_STOP_EN, 10 MPHY_APBCLK_STOP_EN, 8 UFSP_DRCG_EN, 7/6/5), Mainline nur 7/6/5 (und nur während des Takt-Stopps). Ohne Bit 11 bleibt `REFCLKOUT_STOP` in HCI_CLKSTOP_CTRL wirkungslos – der Referenztakt zum UFS-Chip lief in Hibern8 weiter. Bit 10 nimmt Android um jeden CAL-Zugriff auf die PHY zurück (`ufs_call_cal`); der Mainline-PHY-Treiber weiß davon nichts → bewusst nicht übernommen.
+- **Korrektur:** „Android-Suspend setzt HCI_GPIO_OUT = 0“ ist keine Abweichung – Mainline macht das für gs101 in `gs101_ufs_suspend` ebenso.
+- **Kernel r285** = r284 + Patch 0164 (Kernel `54ebb5c08`, pmaports `7c048a31b5`): Bit 11 zusammen mit den übrigen Freigaben während des Takt-Stopps, Bit 8 dauerhaft nach jedem Host-Reset (`gs101_ufs_post_hce_enable`). Bau zuerst ins falsche tmux-Fenster geschickt (Protokollfenster), dann im Fenster `bau`.
+- **Vergleich r284** (16:39, nach einem deep-Zyklus, `akku-wach.sh 90` mit UFS-Kanälen): Akku 64 mA, L8S_UFS_VCCQ 14,6, L3M 13,0, L4M 2,8, SA 3,5, SD 0,8 mW.
+- **RAM-Abnahme r285** (16:42, `stock/haupt-r285/`, Rettungsmarke, „USB eingerichtet“ 16:44:59 abgewartet):
+  - `ufs-h8-abnahme.sh 300`: Prüfsumme gleich, alle Fehlerzähler 0, keine UFS-Meldungen.
+  - `deep-zyklen.sh 3 30`: 3/3 deep, UFS-Fehler 0.
+  - `akku-wach.sh 90` nach den Zyklen: Akku 54 mA, L8S 12,4, L3M 12,0, L4M 2,4, SA 3,9, SD 2,6 mW – im Rahmen der Streuung, kein messbarer Gewinn (erwartet < 1–2 mW).
+- **Geflasht** (ab 16:52, `ram-boot.sh 285 flash`), Kaltstart-Rettung mit r284 (Abbilder + Paket, Marke gesetzt).

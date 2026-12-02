@@ -1,13 +1,13 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
-## Stand 2026-12-02 16:15 (Baurechner) – zuerst lesen
+## Stand 2026-12-02 17:00 (Baurechner) – zuerst lesen
 
-- **Geflasht unverändert: Kernel r284** + Gerät r41 + Phosh r100 + GNSS r5. Nächste freie Paketnummern: Kernel r285, Gerät r42.
+- **Geflasht: Kernel r285** (16:52, = r284 + UFS-Takt-Stopp-Freigaben `REFCLKOUT_STOP_EN`/`UFSP_DRCG_EN` wie Android, Patch 0164; Rückweg `stock/haupt-r284/` + Paket r284) + Gerät r41 + Phosh r100 + GNSS r5. Nächste freie Paketnummern: Kernel r286, Gerät r42. Die bekannten UFS-Abweichungen sind damit bis auf `MPHY_APBCLK_STOP_EN` (bewusst, begründet im Logbuch) abgearbeitet; kein messbarer Stromgewinn.
 - **Wachstrom im Dauerzustand (nach dem ersten Schlaf): Display aus Ø 58 mA**, Display an mit Hibernation 142–151 mA (Android ≈ 137 mA). Der L2M-Zuschlag (≈ 14 mW) war ein Kaltstart-Zustand, den der BL2-Warmstart nach deep zurücksetzt – kein Fehler. **Messregel:** Wachmessungen erst nach mindestens einem deep-Zyklus seit dem Start (L2M sonst zu hoch, AoC zu niedrig). Nachtrag 16:15 in `2026-11-25-odpm-wach-zerlegung.md`.
 - Schlafstrom bleibt auf Android-Niveau (deep 11,9 mA im Alltag).
 - **Nächste Schritte:**
   1. **Hibernation als Vorgabe**, sobald der Nutzer Bild und Touch per Auge geprüft hat (Gerätepaket r42: `gs101_drm.hibernation=1` auf der Kernel-Zeile). Größter verbleibender Hebel bei Display an (ohne Hibernation 144–214 mA).
-  2. Restabstand Display aus (58 mA gegen Androids Modell 38,6 mA, das den Wachzustand vermutlich unterschätzt – MIF/INT/SLC/DRAM allein ≈ 75 mW): Posten S7S 37 (L2M 25, UFS-VCCQ 9–13), S6S 34 (SLC 14, AoC-RET 8), S3S 27, S9M 23, S8M 17, MIF/INT 15/16, AoC 16,5. Ohne Vergleich je Schiene auf einem Stock-Gerät nur noch über Quellen; die UFS-Abweichung `REFCLKOUT_STOP_EN` (Referenztakt zum UFS-Chip in Hibern8) per Quellen bewerten.
+  2. Restabstand Display aus (58 mA gegen Androids Modell 38,6 mA, das den Wachzustand vermutlich unterschätzt – MIF/INT/SLC/DRAM allein ≈ 75 mW): Posten S7S 37 (L2M 25, UFS-VCCQ 9–13), S6S 34 (SLC 14, AoC-RET 8), S3S 27, S9M 23, S8M 17, MIF/INT 15/16, AoC 16,5. Ohne Vergleich je Schiene auf einem Stock-Gerät nur noch über Quellen (`REFCLKOUT_STOP_EN` erledigt in r285).
   3. Nach einem Alltagstag `scripts/schlafbilanz.sh` (Wachanteil sollte sinken).
   4. Nebenpunkt WLAN-Weckungen: Mitschnitt läuft bis ~15:30 am 03.12. (`/var/tmp/weckpakete.log`); am Kabel bisher kein Paket von 192.0.2.1 – aussagekräftig erst im Akkubetrieb mit Schlaf. timesyncd (32–64 s) und NM-Verbindungsprüfung (5 min) weichen von Android ab, Stromwirkung gering.
   5. Mit dem Nutzer: Hibernation-Sichtprüfung, Kaltstart (`dmesg | grep PCTRLSEL`), Touch per Hand.

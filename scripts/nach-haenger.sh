@@ -16,6 +16,8 @@ echo "== vorheriger Start: letzte 120 Kernelzeilen"; j -k -o short-precise | tai
 echo "== vorheriger Start: letzte 40 Zeilen (alle Einheiten)"; j -o short-precise | tail -40
 echo "== Einschlafdienst (vorheriger Start)"; j -u oriole-einschlafen -o short-precise | tail -15
 echo "== weckpakete.log"; ls -l /var/tmp/weckpakete.log 2>&1; tail -5 /var/tmp/weckpakete.log 2>/dev/null
+echo "== Absturzbericht des Bootloaders (bldr-log.py)"
+[ -f /home/user/kt/bldr-log.py ] && python3 /home/user/kt/bldr-log.py 2>&1 | head -80
 echo "== Aufräumen"
 grep -q '^SCHLAF_AM_KABEL=ja' /etc/oriole-s2idle.conf && sed -i 's/^SCHLAF_AM_KABEL=.*/SCHLAF_AM_KABEL=nein/' /etc/oriole-s2idle.conf && echo "SCHLAF_AM_KABEL zurück auf nein"
 grep '^SCHLAF_AM_KABEL' /etc/oriole-s2idle.conf

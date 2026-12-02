@@ -262,3 +262,18 @@ Nur mit USB: L8M_USB 57, L9M_USB 62, L7M_VDD_HSI 17, L10M_USB 7 mW. Bei Kabel ab
   - Android-Suspend setzt HCI_GPIO_OUT = 0.
   - Das UFS-WLUN geht nie in den Runtime-Suspend.
 - **Display an unter r284** (Helligkeit 10, dunkler Sperrbildschirm, USB ab, Lader aus, `scripts/display-strom.sh`): mit Hibernation 143–151 mA (r281: 196–213), ohne 162–214 mA (r281: 239–261). Androids Messwert (Notebookcheck, ohne WLAN) ≈ 137 mA – mit Hibernation fast erreicht. Die Hibernation ist noch Vorgabe aus (`gs101_drm.hibernation`), bis der Nutzer Bild und Touch geprüft hat; danach als Vorgabe wie Android.
+- **Bilanz unter r284** (14:00–14:04, `scripts/odpm-wach-alle.sh`, Display aus, USB ab, Lader aus, AoC im Dauerzustand): Akku 63–73 mA (Ø ≈ 68 mA ≈ 290 mW bei 4,25 V); Buck-Ausgänge ≈ 246 mW (ohne BB_HLDO, Messer mit ~180 mW Offset).
+
+  | Buck | mW | wesentliche Lasten |
+  |---|---|---|
+  | S7S_MLDO | 58–61 | **L2M_ALIVE 37,7** (DRAM-VDD1 1,8 V; r281-Bilanz 22,5), L8S_UFS_VCCQ 9–13, L4M 2,4 |
+  | S6S_LLDO4 | 32–36 | L15M_SLC 15,9, L2S_AOC_RET 8,2, L12M 5,2, L1S 1,7 |
+  | S9M_LLDO3 | 20–26 | L3M 11,7 |
+  | S8M_LLDO2 | 15–21 | L1M_ALIVE 5 |
+  | S3S_LLDO1 | 14–18 | |
+  | S1M_MIF / S5M_INT / S7M_INT_M | 15–17 / 14–15 / 7–9 | |
+  | S9S_VDD_AOC | 12 | |
+  | CPU (S4M/S3M/S2M/S6M) | 8 / 7,7 / 3,6 / 4,7 | |
+  | S4S_VDD2H / S5S_VDDQ / S10S_VDD2L | 7–9 / 4–5 / 5–7 | |
+
+  Nächster Kandidat ist der DRAM im wachen Leerlauf: L2M + VDD2H/VDDQ/VDD2L ≈ 56 mW. Im deep zieht L2M 7,2 mW (Selbstauffrischung). Zu prüfen: ob BL2/ACPM im Wachzustand die dynamische Selbstauffrischung bzw. Power-Down des DMC nutzen wie bei Android; Bootloader-Wert per Fastboot-Fenster (`odpm-fastboot.sh` mit L2M/S4S/S5S/S10S).

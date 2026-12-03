@@ -1,6 +1,21 @@
 # S.2.3 Schlafstrom „deep“ – wie es weitergeht
 
-## Stand 2026-12-03 01:15 (Baurechner) – zuerst lesen
+## Stand 2026-12-03 11:10 (Baurechner) – zuerst lesen
+
+- **Handy hängt weiter** (seit 02.12. 16:56, Warter bis ~22:40 aktiv, Nutzer benachrichtigt). Nach dem Neustart: Spuren lesen (`nach-haenger.txt` im Scratchpad, sammelt der Warter selbst).
+- **Neu: Kernel r287 gebaut** (= r286 + Patch 0166 + Config, pmaports `3ac8509480`) – ersetzt r286 als Testkandidat:
+  - Watchdog läuft beim Suspend-to-RAM bis in den SYS_SLEEP weiter und wird in `syscore_resume` neu gestellt (wie Android). Ein Hänger im Schlaf- oder Aufwachpfad wird damit zum Watchdog-Neustart statt zum Dauerhänger. Bei s2idle bleibt es beim Mainline-Ablauf.
+  - Panik → sofortiger Neustart (`PANIC_TIMEOUT=-1`), Softlockup-Erkennung mit Panik, Hung-Task-Warnung nach 120 s (wie der Stock-Kernel).
+- **Abnahme r287** (RAM-Start mit Rettungsmarke, „USB eingerichtet“ abwarten; s2idle/deep-Tests möglichst mit dem Nutzer in Reichweite):
+  1. `ufs-h8-abnahme.sh 300`
+  2. `ufs-s2idle-deep.sh 3 30` – erwartet: „PHY-Kalibrierung offen“ nach s2idle, kein „poweron-Fehler“, Datei gleich, Zähler 0.
+  3. `wdt-schlaf-abnahme.sh 180 90` – erwartet: kein Neustart; nach deep „syscore-Neustellung 1“, nach s2idle „Geräte-Neustellung 1“; `panic=-1`, `softlockup_panic=1`.
+  4. `deep-zyklen.sh 3 30`
+  5. Flashen (`ram-boot.sh 287 flash`) mit Kaltstart-Rettung (r285-Abbilder `stock/haupt-r285/` + Paket r285), dann neuer Alltagslauf.
+  Ein Watchdog-Neustart im RAM-Test startet r285 mit den r287-Modulen: SSH über USB geht, dann das r285-Paket aus `~/kt/` einspielen; im Absturzbericht (`bldr-log.py`) steht der Grund.
+- Nächste freie Paketnummern: Kernel r288, Gerät r42.
+
+## Stand 2026-12-03 01:15 (Baurechner) – überholt durch 11:10
 
 - **Handy hängt seit dem Alltagslauf auf r285** (6 × 1 h deep, Kabel ab nachgestellt, Start 16:56): keine USB-Anmeldung mehr, weder zum Laufende noch über Notfall-Zeitgeber oder sysrq-Neustart. Neustart durch den Nutzer nötig (Power ~30 s). Ein Warter auf dem Baurechner sammelt danach automatisch die Spuren (`scripts/nach-haenger.sh`, Ausgabe im Scratchpad `nach-haenger.txt`) und räumt den Lauf auf (Lader an, `SCHLAF_AM_KABEL=nein`).
 - **Verdacht aus den Quellen (noch nicht am Gerät belegt):** Seit r282/r284 schaltet die UFS-PHY in Hibern8 die PLL ab. Nach jedem vorzeitig abgebrochenen Schlafversuch (und nach s2idle) kommt deshalb „cal done“ nicht, und Mainlines gs101-PHY gibt -ETIMEDOUT zurück – Android (`ufs30_cal_done_wait`) meldet nach 100 × 40 µs immer „kein Fehler“. Folge in Mainline: `phy_power_on` scheitert, `power_count` bleibt 0, `exynos_ufs_phy_init` überspringt `phy_exit`, `init_count` wächst; ab da läuft `samsung_ufs_phy_init` nicht mehr und vor dem Verbindungsaufbau nach dem nächsten echten deep fehlt die PRE_INIT-Kalibrierung nach dem Isolations-Wechsel. Die Folge „abgebrochen, dann echtes deep im selben Start“ kam auf r282–r285 in keiner Abnahme vor (nur im Alltag).

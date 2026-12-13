@@ -294,3 +294,9 @@ Nur mit USB: L8M_USB 57, L9M_USB 62, L7M_VDD_HSI 17, L10M_USB 7 mW. Bei Kabel ab
 
 - Von den drei „weiteren Abweichungen im UFS-Treiber“ (Nachtrag 2026-12-02): **HCI_MISC-Freigaben** `REFCLKOUT_STOP_EN` und `UFSP_DRCG_EN` übernimmt r285 wie Android (Patch 0164); `MPHY_APBCLK_STOP_EN` bewusst nicht (Android nimmt es um jeden CAL-Zugriff auf die PHY zurück, der Mainline-PHY-Treiber greift ohne dieses Wissen zu). **HCI_GPIO_OUT = 0 im Suspend** macht Mainline für gs101 schon (`gs101_ufs_suspend`) – keine Abweichung. **WLUN ohne Runtime-Suspend** ist bei Android ebenso (keine Runtime-PM der LUs).
 - Strom (nach einem deep-Zyklus, Display aus, USB ab, Lader aus, je 90 s): r284 Akku 64 mA, L8S_UFS_VCCQ 14,6, L3M 13,0, L4M 2,8 mW; r285 54 mA, 12,4 / 12,0 / 2,4 mW – im Rahmen der Streuung (UFS-Zugriffe im Fenster), kein belegbarer Gewinn.
+
+## Nachtrag 2026-12-13 23:05 – Rang 10 (DVFS-Leerlaufstufen) ohne Gewinn
+
+- **INT 100 gegen 200 MHz** (`scripts/int-dvfs-strom.sh "200000 100000" 30 3`, Display aus, Hibernation an, gs101_mif-Kopplung für den Lauf aus, MIF fest 421 MHz, Protokoll `2026-12-13-int-dvfs-strom.log`): S5M_VDD_INT 20,4/21,0/21,0 mW bei 200 MHz gegen 20,8/20,9/20,6 mW bei 100 MHz, S7M_VDD_INT_M 10,5 mW gleich, MIF 17–18 mW gleich. **Keine messbare Wirkung** – beide Stufen liegen auf derselben Spannung. Androids Leerlaufstufe 100 MHz (`gs101-b0.dts`, `mif_int_map` ≤ 546 MHz) bleibt deshalb im Port bewusst bei 200 MHz (`INT_BASIS_KHZ`), was zugleich die Kamera-Untergrenze von LWIS abdeckt.
+- Zusammen mit DISP (Nachtrag 2026-11-30: 400 gegen 200 MHz ohne Wirkung) ist Rang 10 der Bestandsaufnahme damit abgearbeitet: Die übrigen Domänen (INTCAM, CAM, TNR 67 MHz, MFC 100 MHz, BO 95 MHz) stehen bereits auf Androids Mindeststufe (`freq_info`).
+- Nebenbei: CPUCL2 lag im Lauf bei 37–99 mW, weil vom Sichttest noch Firefox lief – Wachmessungen nur ohne offene Anwendungen.

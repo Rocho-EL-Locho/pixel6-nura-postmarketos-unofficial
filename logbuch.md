@@ -2693,3 +2693,8 @@ Format je Eintrag:
 - Laufzeit `gs101_drm.hibernation=1` (r288, Gerät r42), Nutzer bedient (Entsperren, Tippen, Scrollen, Helligkeit, Display aus/an, Firefox/Console): **„sieht gut aus“**. debugfs: 19 Eintritte, 18 Austritte, 0 Fehler, 1× gesperrt.
 - Nebenbefund `gs101-dpp: swiotlb buffer is full (sz 2/8 MiB)` (21×, nur 22:48:13–22:48:23 beim Anmelden und App-Start): nicht von der Hibernation – schon am 14.10. ohne Hibernation im Log (`docs/wlan/2026-10-14-c2-geraet/r49-laden-scan-wpa2.log`); phoc versucht Client-Puffer direkt auszugeben, die DPP-DMA-Maske passt nicht, phoc setzt dann selbst zusammen. Offen als eigener Punkt.
 - **Gerät r43** (Fable, pmaports `06a772cd50`, Export 0248): `gs101_drm.hibernation=1` in `kernel-cmdline.conf`. Installiert; neues vendor_boot `stock/haupt-r288-g43/` (boot.img = r288). RAM-Start: Parameter Y ab Start, `deep-zyklen.sh 2 30` 2/2, Hibernation 39 Eintritte, 0 Fehler. **vendor_boot_a geflasht** 22:53 (Kaltstart-Rettung nur vendor_boot r288), Kaltstart „USB eingerichtet“ 22:55, Hibernation Y.
+
+## 2026-12-13 22:58–23:05 (x1, ohne Nutzer) – Wachstrom: DVFS-Leerlaufstufen (Rang 10) ohne Gewinn
+
+- Stand der DVFS-Domänen (clk-acpm): bo 95, cam 67, intcam 67, tnr 67, mfc 100 MHz = Androids Mindeststufen (`freq_info` in `gs101.dtsi`); disp 400 MHz (Android min 134 – am 30.11. ohne Wirkung gemessen); int 200 MHz im Leerlauf (Android 100).
+- `scripts/int-dvfs-strom.sh` (neu): INT 200/100 MHz je 30 s, 3 Runden, Display aus → S5M_VDD_INT 20,4–21,0 gegen 20,6–20,9 mW, kein Unterschied. INT-Untergrenze 200 MHz bleibt. Nachtrag in `docs/suspend/2026-11-25-odpm-wach-zerlegung.md`.

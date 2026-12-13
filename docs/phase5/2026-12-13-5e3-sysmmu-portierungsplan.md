@@ -347,3 +347,12 @@ Größte Risiken insgesamt:
 | Ledger, CLAUDE.md, Testskript | ~150 |
 
 Zum Vergleich: Androids drei Dateien haben 2540 Zeilen; weg fallen PASID/VID, `dma-window`, Gruppenknoten, Secure-Zweig (~700), hinzu kommen debugfs und Tests.
+
+## Nachtrag 2026-12-13 23:30 – Ergebnis Schritt 0 (Gerät, r288 + Gerät r43, nur lesend)
+
+- **Fehlerbild:** `swiotlb buffer is full` nur bei App-Starts (13.12. 22:48: 21× beim Anmelden + Console/Firefox), in Starts ohne App-Start 0.
+- **Hibernation:** bei Display an und stehendem Bild `dpu off-0`, `disp off-0` – SysMMU-Zugriffe müssen die Domäne selbst halten (Runtime-PM), wie im Plan vorgesehen.
+- **Takte:** `clk_summary` – alle `gout_dpu_sysmmu_dpud{0,1,2}_clk_s{1,2}` (399,36 MHz) mit enable 0, prepare 0, Hardware „N“, `deviceless`. Linux schaltet die Gatter also ab (keine Nutzer). **Wahrscheinliche Ursache des Hängers vom 2026-10-13** (`/dev/mem`-Lesen an 0x1C100000 bei abgeschaltetem Gatter). → Schritt 1: Der Treiber muss `clocks = <&cmu_dpu CLK_GOUT_DPU_SYSMMU_DPUD{n}_CLK_S1>` (und ggf. S2) holen und vor jedem Registerzugriff einschalten (Android: `clocks`/`clock-names = "gate"` am sysmmu-Knoten prüfen).
+- **exynos-pd/dpu** (Hibernation kurz aus, Display an): 53× zurückgeschrieben; CMU_DPU-Q-Kanäle 0x1C003010–0x1C003068 alle 0x003F0002; Zuordnung zu den SysMMU-Q-Kanälen in Schritt 1 klären.
+- **CMA:** 128 MiB gesamt, 94,3 MiB frei.
+- glmark2-Bezugswert noch offen (braucht eine offene Sitzung mit Display an).

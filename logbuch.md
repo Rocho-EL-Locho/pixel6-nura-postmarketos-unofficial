@@ -2698,3 +2698,8 @@ Format je Eintrag:
 
 - Stand der DVFS-Domänen (clk-acpm): bo 95, cam 67, intcam 67, tnr 67, mfc 100 MHz = Androids Mindeststufen (`freq_info` in `gs101.dtsi`); disp 400 MHz (Android min 134 – am 30.11. ohne Wirkung gemessen); int 200 MHz im Leerlauf (Android 100).
 - `scripts/int-dvfs-strom.sh` (neu): INT 200/100 MHz je 30 s, 3 Runden, Display aus → S5M_VDD_INT 20,4–21,0 gegen 20,6–20,9 mW, kein Unterschied. INT-Untergrenze 200 MHz bleibt. Nachtrag in `docs/suspend/2026-11-25-odpm-wach-zerlegung.md`.
+
+## 2026-12-13 23:10–23:30 (x1) – 5e.3 SysMMU: Plan (Fable) und Schritt 0
+
+- „swiotlb buffer is full“ = Client-Puffer lassen sich ohne IOMMU nicht direkt ausgeben; Nutzer entscheidet: SysMMU wie Android portieren. Plan `docs/phase5/2026-12-13-5e3-sysmmu-portierungsplan.md` (Option B: Androids samsung-iommu v8, kein Secure-Teil nötig, 9 Schritte, ~2150 Zeilen).
+- Schritt 0 (nur lesend): SysMMU-Taktgatter der DPU unter Linux aus (enable 0) – vermutlich Ursache des `/dev/mem`-Hängers vom 13.10.; Details im Plan-Nachtrag. Hibernation für die Lesung kurz aus, danach wieder 1.

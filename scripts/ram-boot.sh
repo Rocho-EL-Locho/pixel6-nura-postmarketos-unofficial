@@ -5,7 +5,7 @@
 # Handy-sudo-PIN in $PIN (nicht im Repo). Außerhalb der Sandbox ausführen (fastboot).
 set -e
 R=$1; H=user@172.16.42.1; D=$(dirname "$0")/../stock/haupt-r$R
-A=$HOME/.local/var/pmbootstrap/packages/edge/aarch64/linux-postmarketos-gs101-7.3-r$R.apk
+A=${APK_DIR:-$HOME/.local/var/pmbootstrap/packages/edge/aarch64}/linux-postmarketos-gs101-7.3-r$R.apk
 su_() { timeout 240 ssh -o ServerAliveInterval=5 -o ServerAliveCountMax=3 $H "echo $PIN | sudo -S sh -c '$1' 2>&1" | grep -v "sudo: authenticate"; }
 if [ "$2" != flash ]; then
   scp -q -l 48000 "$A" $H:kt/

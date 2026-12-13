@@ -2686,3 +2686,4 @@ Format je Eintrag:
 - 22:17: Probelauf des korrigierten Skripts: `alltag-kabel.sh "deep deep" 300 ab`.
 - 22:28 Probelauf ok: zwei Phasen deep à 300 s (12 mA, 1 Schlafphase; zweite Phase mit einem gescheiterten Versuch), USB nach 2 s wieder da, Lader an. Im Journal genau einmal „Failed to inhibit“ – die Wiederholschleife hat gegriffen, das Skript lief weiter. `kernel.panic` −1, Messchip-IRQ 5 seit dem Start.
 - **Alltagslauf r288 / Gerät r42** gestartet 22:28:11: `alltag-kabel.sh "deep deep deep deep deep deep" 3600 ab` (Akku 81 %, Lader aus, Kabel nachgestellt ab, WLAN verbunden). Ende ~04:30, Notfall-Zeitgeber ~04:40.
+- 22:30 Alltagslauf r288 auf Wunsch des Nutzers abgebrochen: Handy im WLAN zu Hause nicht auffindbar, Nutzer startete es per Phosh neu (22:35). Danach `SCHLAF_AM_KABEL=nein`, Lader an, keine alltag-Zeitgeber mehr; r288, `kernel.panic` −1.

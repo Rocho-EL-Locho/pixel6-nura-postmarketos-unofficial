@@ -2687,3 +2687,9 @@ Format je Eintrag:
 - 22:28 Probelauf ok: zwei Phasen deep à 300 s (12 mA, 1 Schlafphase; zweite Phase mit einem gescheiterten Versuch), USB nach 2 s wieder da, Lader an. Im Journal genau einmal „Failed to inhibit“ – die Wiederholschleife hat gegriffen, das Skript lief weiter. `kernel.panic` −1, Messchip-IRQ 5 seit dem Start.
 - **Alltagslauf r288 / Gerät r42** gestartet 22:28:11: `alltag-kabel.sh "deep deep deep deep deep deep" 3600 ab` (Akku 81 %, Lader aus, Kabel nachgestellt ab, WLAN verbunden). Ende ~04:30, Notfall-Zeitgeber ~04:40.
 - 22:30 Alltagslauf r288 auf Wunsch des Nutzers abgebrochen: Handy im WLAN zu Hause nicht auffindbar, Nutzer startete es per Phosh neu (22:35). Danach `SCHLAF_AM_KABEL=nein`, Lader an, keine alltag-Zeitgeber mehr; r288, `kernel.panic` −1.
+
+## 2026-12-13 22:40–22:56 (x1, mit Nutzer) – Anzeige-Hibernation: Sichtprüfung bestanden, Vorgabe ab Gerät r43
+
+- Laufzeit `gs101_drm.hibernation=1` (r288, Gerät r42), Nutzer bedient (Entsperren, Tippen, Scrollen, Helligkeit, Display aus/an, Firefox/Console): **„sieht gut aus“**. debugfs: 19 Eintritte, 18 Austritte, 0 Fehler, 1× gesperrt.
+- Nebenbefund `gs101-dpp: swiotlb buffer is full (sz 2/8 MiB)` (21×, nur 22:48:13–22:48:23 beim Anmelden und App-Start): nicht von der Hibernation – schon am 14.10. ohne Hibernation im Log (`docs/wlan/2026-10-14-c2-geraet/r49-laden-scan-wpa2.log`); phoc versucht Client-Puffer direkt auszugeben, die DPP-DMA-Maske passt nicht, phoc setzt dann selbst zusammen. Offen als eigener Punkt.
+- **Gerät r43** (Fable, pmaports `06a772cd50`, Export 0248): `gs101_drm.hibernation=1` in `kernel-cmdline.conf`. Installiert; neues vendor_boot `stock/haupt-r288-g43/` (boot.img = r288). RAM-Start: Parameter Y ab Start, `deep-zyklen.sh 2 30` 2/2, Hibernation 39 Eintritte, 0 Fehler. **vendor_boot_a geflasht** 22:53 (Kaltstart-Rettung nur vendor_boot r288), Kaltstart „USB eingerichtet“ 22:55, Hibernation Y.

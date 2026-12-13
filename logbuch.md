@@ -2705,3 +2705,4 @@ Format je Eintrag:
 - Schritt 0 (nur lesend): SysMMU-Taktgatter der DPU unter Linux aus (enable 0) – vermutlich Ursache des `/dev/mem`-Hängers vom 13.10.; Details im Plan-Nachtrag. Hibernation für die Lesung kurz aus, danach wieder 1.
 - 23:30–23:35: **r289 im RAM** (Rettungsmarke, „USB eingerichtet“): SysMMU-Gerüst, alle drei DPU-SysMMUs gelesen ohne Hänger – VERSION 0x80200001, CAPA1 0xE0A1, CTRL 0x24, CFG 0; auch bei Display aus (Domäne per Runtime-PM). Paket r288 zurückgespielt. Details im Plan-Nachtrag.
 - 23:52–23:55: **r290 im RAM** (SysMMU-Treiber vollständig, ohne Kunden): Abnahme Schritt 2 bestanden (Ver 8.1.0, nichts geschrieben, Display aus/an, Hibernation, deep 2/2). Paket r288 zurückgespielt.
+- 00:20–00:31: **r291 (5e.3 Schritt 3) und r292 (Schritt 4, SysMMU am DECON im Durchlass) im RAM bestanden** – Details im Plan-Nachtrag; offen: 2× CTRL = 0 im Resume beim Start. Paket r288 zurückgespielt.

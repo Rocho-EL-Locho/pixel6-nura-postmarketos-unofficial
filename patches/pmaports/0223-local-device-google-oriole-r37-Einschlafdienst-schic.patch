@@ -1,7 +1,7 @@
 From 47809c6f51583b4b120543531b140b565a926d7d Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Fri, 27 Nov 2026 00:00:00 +0000
-Subject: [PATCH 223/250] =?UTF-8?q?local:=20device-google-oriole=20r37=20?=
+Subject: [PATCH 223/252] =?UTF-8?q?local:=20device-google-oriole=20r37=20?=
  =?UTF-8?q?=E2=80=93=20Einschlafdienst=20schickt=20bei=20abgeschaltetem=20?=
  =?UTF-8?q?WLAN=20keinen=20SETSUSPENDMODE=20mehr?=
 MIME-Version: 1.0

@@ -1,7 +1,7 @@
 From 416b4f01f641a99d75b40128f462f03245c48495 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Thu, 12 Nov 2026 00:00:00 +0000
-Subject: [PATCH 154/250] =?UTF-8?q?local:=20Kernel=20r199=20(=3D=20r198=20?=
+Subject: [PATCH 154/252] =?UTF-8?q?local:=20Kernel=20r199=20(=3D=20r198=20?=
  =?UTF-8?q?+=20Thermal-Zonen=20=C3=BCber=20ACPM:=20Treiber=20gs101-acpm-tm?=
  =?UTF-8?q?u,=20DT,=20CONFIG=5FGS101=5FACPM=5FTMU=3Dm)=20=E2=80=93=20erst?=
  =?UTF-8?q?=20RAM-Test?=

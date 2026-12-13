@@ -1,7 +1,7 @@
 From 620c7ce2cd3996f3d385568476ea1a0e1daae587 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Thu, 12 Nov 2026 00:00:00 +0000
-Subject: [PATCH 156/250] =?UTF-8?q?local:=20Kernel=20r201=20(=3D=20r200,?=
+Subject: [PATCH 156/252] =?UTF-8?q?local:=20Kernel=20r201=20(=3D=20r200,?=
  =?UTF-8?q?=20Thermal:=20Abfrage=20im=20Drosselbetrieb=2050=20ms,=20passiv?=
  =?UTF-8?q?e=20Schwellen=20mit=2015=20=C2=B0C=20Hysterese)=20=E2=80=93=20e?=
  =?UTF-8?q?rst=20RAM-Test?=

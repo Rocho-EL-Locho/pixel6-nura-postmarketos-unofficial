@@ -1,7 +1,7 @@
 From 8f890ab23215c9cbc75da79bf665a619d8994efa Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Thu, 12 Nov 2026 00:00:00 +0000
-Subject: [PATCH 153/246] =?UTF-8?q?local:=20Kernel=20r198=20(=3D=20r197=20?=
+Subject: [PATCH 153/247] =?UTF-8?q?local:=20Kernel=20r198=20(=3D=20r197=20?=
  =?UTF-8?q?+=20Taschenlampe:=20Treiber=20leds-lm3644,=20DT,=20CONFIG=5FLED?=
  =?UTF-8?q?S=5FLM3644=3Dm)=20=E2=80=93=20erst=20RAM-Test?=
 MIME-Version: 1.0

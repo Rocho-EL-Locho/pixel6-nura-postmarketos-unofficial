@@ -1,7 +1,7 @@
 From f0b0feec6452a27a114ae763216f16a02faf7110 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 13 Oct 2026 00:00:00 +0000
-Subject: [PATCH 034/248] local: linux-postmarketos-gs101: gs101-drm
+Subject: [PATCH 034/249] local: linux-postmarketos-gs101: gs101-drm
  DSIM-Stopp/-Init bei Aus/An (5b), pkgrel 20
 
 ---

@@ -356,3 +356,11 @@ Zum Vergleich: Androids drei Dateien haben 2540 Zeilen; weg fallen PASID/VID, `d
 - **exynos-pd/dpu** (Hibernation kurz aus, Display an): 53× zurückgeschrieben; CMU_DPU-Q-Kanäle 0x1C003010–0x1C003068 alle 0x003F0002; Zuordnung zu den SysMMU-Q-Kanälen in Schritt 1 klären.
 - **CMA:** 128 MiB gesamt, 94,3 MiB frei.
 - glmark2-Bezugswert noch offen (braucht eine offene Sitzung mit Display an).
+
+## Nachtrag 2026-12-13 23:35 – Schritt 1 bestanden (Kernel r289, nur RAM)
+
+- r289 = r288 + Patch 0168 (Kernel `d6c17f80b`, pmaports `061fc4d819`, Export 0249): Treiber-Gerüst `samsung-iommu` (fest eingebaut, `CONFIG_SAMSUNG_IOMMU`), Knoten `sysmmu_dpu0..2` ohne Kunden, Takt `gate` = `…DPUD{n}_CLK_S1`, debugfs `/sys/kernel/debug/samsung-iommu/1c1{0,1,2}0000.sysmmu/lesen`, Notschalter `samsung_iommu.lesen=0`.
+- **Korrektur zu Schritt 0:** CMU_DPU läuft mit Auto-Clock-Gating; „enable 0 / N“ im `clk_summary` heißt nur „gerade im Leerlauf“. Das Gatter war also nicht die Ursache des Hängers vom 13.10. (dort: `/dev/mem` bei vermutlich stromloser Domäne oder ohne CMU-Runtime-PM).
+- **Gelesen (Display an, je ein Register, alle drei SysMMUs gleich):** `VERSION` 0x80200001 (v8.2), `CAPA1` 0x0000E0A1 (VCR = 1, kein Blockmodus, 10 TLBs – genug für Androids TLB-Einträge), `CTRL` 0x24, `CFG` 0x0. Kein Hänger.
+- Bei Display aus (`dpu off-0`) liest `ctrl` korrekt (Runtime-PM schaltet die Domäne kurz ein, danach wieder `off-0`); nach Display aus/an weiter `CTRL` 0x24 (Reset-Zustand nach Domäne an).
+- Danach Paket r288 zurückgespielt (geflasht bleibt r288 + Gerät r43). Weiter mit Schritt 2 (vollständiger Treiber ohne Kunden).

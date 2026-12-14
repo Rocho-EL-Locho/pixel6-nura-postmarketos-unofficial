@@ -330,3 +330,13 @@ Aufwand: Schritte 0–3 an einem Arbeitstag mit Gerät machbar, Schritt 4 brauch
 - `debugfs -R "cat /build.prop" stock/vendor-extrakt/vendor.img | grep surface_flinger`
 - `debugfs -R "dump /overlay/framework-res__oriole__auto_generated_rro_vendor.apk /tmp/fw.apk" …`, `unzip fw.apk resources.arsc`; die Ganzzahlen stehen als kompakte Einträge (Flag 0x08) im Typ `integer`, die Felder im Typ `array`.
 - `debugfs -R "cat /etc/displayconfig/display_id_4619827677550801152.xml" …`
+
+## Nachtrag 2026-12-14 03:05 – Schritte 0–2 am Gerät (r294, nur RAM)
+
+- **Schritt 0:** phoc 0.57.0-r1, phosh 0.57 (Fork r100); `phoc.ini` nur Skalierung.
+- **r294** (Patch 0174, Kernel `b75acc00c`, pmaports `18aebbd74b`, Export 0256): Messmittel (Bildabstand/Bilddauer, Klassen) + Umschalten per debugfs `gs101-drm/hz`, Notschalter `gs101_drm.nur_60hz=1`; `gs101-drm` hängt jetzt am Modul `panel-samsung-s6e3fc3` (Initramfs löst das auf).
+- **Messung** (Display an, Hibernation zur Laufzeit aus, Sperrbildschirm – Bilder nur in Schüben, ~42 je 10 s):
+  - 60 Hz: Abstand Median 16 667 µs, 55/64 in 14–20 ms, keine 33-ms-Lücken; **Bilddauer 4,79 ms** (min 4,64, max 4,93).
+  - `echo 90`: Panel 90, DSIM 90, Register 0x0F6E / 0x1CDC216B, 0 Timeouts, 0 EXTRA-IRQs; **Abstände nur zu 21–23/64 bei 11 ms, 30–33/64 bei 22 ms (45/s)** – Plan-Risiko 2 tritt ein: phoc erhält den Flip erst am Bildende und verpasst bei 90 Hz jedes zweite TE. → **Schritt 6 (Flip beim Bildstart) ist Voraussetzung**, bevor 90 Hz nutzbar ist.
+  - 90 Hz bleibt über Display aus/an, 43 Hibernation-Eintritte (0 Fehler) und deep (1/1) erhalten; `echo 60` zurück ohne Fehler.
+- Danach Paket r293 zurückgespielt.

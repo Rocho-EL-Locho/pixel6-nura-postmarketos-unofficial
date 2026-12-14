@@ -1,7 +1,7 @@
 From 3ac8509480364de4f04ba72e9b8a8087ee6a9270 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Thu, 3 Dec 2026 00:00:00 +0000
-Subject: [PATCH 245/255] local: linux-postmarketos-gs101: r287 Watchdog im
+Subject: [PATCH 245/256] local: linux-postmarketos-gs101: r287 Watchdog im
  Schlaf und Panik-Neustart wie Android
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8

@@ -1,7 +1,7 @@
 From 5f13b222b4ea5ae53b235877ae200492b9e256a0 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Fri, 27 Nov 2026 00:00:00 +0000
-Subject: [PATCH 224/255] =?UTF-8?q?local:=20Kernel=20r273=20(PCTRLSEL-Boot?=
+Subject: [PATCH 224/256] =?UTF-8?q?local:=20Kernel=20r273=20(PCTRLSEL-Boot?=
  =?UTF-8?q?loader-Werte=20protokollieren,=20nur=20Diagnose)=20=E2=80=93=20?=
  =?UTF-8?q?erst=20RAM-Test?=
 MIME-Version: 1.0

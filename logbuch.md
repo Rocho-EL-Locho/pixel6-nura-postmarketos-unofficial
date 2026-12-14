@@ -2720,3 +2720,11 @@ Format je Eintrag:
 - 02:56–03:05: **r294 im RAM** (90 Hz von Hand): Umschalten und Erhalt über Display aus/an/Hibernation/deep in Ordnung, aber bei 90 Hz oft nur 45 Bilder/s (Flip-Meldung am Bildende) → Plan-Schritt 6 nötig. Paket r293 zurückgespielt. Details im Plan-Nachtrag.
 - 03:16–03:30: **r295 im RAM** (Flip beim Bildstart): Sperrbildschirm 90 Hz kaum besser (33 statt 28/64 bei 11 ms), aber **kmscube ohne phoc: 90,13 Bilder/s bei 90 Hz** – Anzeigekette trägt 90 Hz, Engpass ist der Inhalt unter phoc. Paket r293 zurück.
 - 03:40–03:55: **r296 im RAM** (60/90-Hz-Modi, Leerlauf-Absenkung): kmscube 90 Hz 89,99 Bilder/s, phoc übernimmt `mode = 1080x2400@90Hz`, Absenkung/Anhebung ohne Fehler; Strom bei Dauerbewegung 90 gegen 60 Hz +40…95 mW (Panel +31 mW). Paket r293 zurück. Details im 90-Hz-Plan.
+
+## 2026-12-14 08:36–08:56 (x1, mit Nutzer) – Sichtprüfung SysMMU-Übersetzung + 90 Hz bestanden, r296 + Gerät r46 geflasht
+
+- Morgens lief noch r296 im RAM (Durchlass, 60 Hz); Nutzer: […]. 10 swiotlb-Meldungen von App-Starts (erwartet ohne Übersetzung).
+- Testabbild `stock/haupt-r296-ue/` (r296 + Gerät r43 + `samsung_iommu.durchlass=0`), `phoc.ini` vorübergehend mit `mode = 1080x2400@90Hz`. Dabei 45-MB-Kopie ungedrosselt → USB-Netz hing, Nutzer steckte das Kabel neu (Stolperfalle bekannt: `scp -l 48000`).
+- **Nutzer: […] Zähler: Seitenfehler 0, Timeouts 0, Hibernation 63 Eintritte/0 Fehler, 71 SysMMU-Einschaltfolgen/0 Fehler, **swiotlb 0** trotz App-Starts, 41/64 Bildabstände bei 90 Hz, Leerlauf 6× abgesenkt/4× angehoben/5× gesperrt (Helligkeit), 0 Fehler.
+- **Gerät r46** (Fable, pmaports `77f5ee9adb`, Patch 0259): r45 (`samsung_iommu.durchlass=0`, `oriole-testboot` nach Boot-Zeit) + `phoc.ini` `mode = 1080x2400@90Hz`. Installiert, `/etc/phosh/phoc.ini` vorher auf das Original zurück.
+- **Geflasht 08:49: Kernel r296 + Gerät r46** (Abbilder `stock/haupt-r296-g46/`; Kaltstart-Rettung mit r293-Abbildern + Paket r293). Kaltstart: „USB eingerichtet“ nach 9 s, Übersetzung aktiv, 90 Hz (Panel 90, DSIM 90).

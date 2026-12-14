@@ -284,3 +284,11 @@ Notschalter (alle neu, Vorgabe bis zur Abnahme „aus“):
 | Doku (Ledger, Status, offene Tests) | Rest |
 
 Kernelpakete: r297 (Schritt 2), r298 (3), r299 (4), r300 (5), r301 (6); Gerätepaket r47 für die Kernel-Zeile (Schritt 7). Schritte 1–3 brauchen den Nutzer nicht; Schritt 7 (Kaltstart) und die Entladung bis zur Abschaltung in Schritt 8 schon.
+
+## Nachtrag 2026-12-14 09:35 – Schritt 1 am Gerät (nur lesend, r296)
+
+- `tools/fg/fg-lesen.py --abzug --nur-android` und `--eeprom` (Fable; je Register eine `I2C_RDWR`-Transaktion, Sperrbereiche 0x60–0x63/0x80–0xAF ausgelassen; EEPROM über at24, Abzug auf dem Handy `/var/tmp/pack-eeprom.bin`, enthält die Seriennummer – nicht im Repo).
+- **Zelle: BRID = 3 → Lishen (`maxim,lsn-a1-3k`).**
+- **EEPROM GMSR (Androids gesicherte Lernwerte) gültig, CRC 0xCA stimmt:** RComp0 0x0757, TempCo 0x1002, FullCapRep 4226 mAh, FullCapNom 4172 mAh, QRTable 0x2D00/0x1400/0x0780/0x0680, CV_MixCap 3128 mAh, CV_HalfTime 0x0600; Zyklen 478,4 (CNHS 478,7). Der Akku hat ~478 Zyklen und ~93 % Restkapazität.
+- **Chip jetzt (Akku voll am Kabel):** Status 0x0082 (POR, dSOCi), TAlrtTh 0x7F80 (Modellversion 127 = Einschaltwert, kein Android-Modell), Cycles 1,08, DesignCap 4524 (Patch 0005), TaskPeriod 0x1680 (175 ms), Config 0x2354 (Tex, Ten, TS …), Config2 0x0054, FilterCfg 0xCEA4, LearnCfg 0x2633, RComp0 0x0700, TempCo 0x263D (Standard statt gelernt), FullCapRep 4048, FullCapNom 4314 mAh; **RepSOC 99,98 % gegen VFSOC 95,5 %**, VCell 4253 mV.
+- Bestätigt: Im Chip läuft die Standardkennlinie mit zurückgesetzten Lernwerten; Androids Daten (Lishen-Modell aus dem DT + GMSR aus dem EEPROM) liegen vor. Weiter mit Schritt 2 (r297: DT-Daten, Zellerkennung, debugfs, ohne Schreiben).

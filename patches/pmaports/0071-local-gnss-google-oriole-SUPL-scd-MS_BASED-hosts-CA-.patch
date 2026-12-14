@@ -1,7 +1,7 @@
 From 74efec228aea61bef775483a76c8dfe672ee2a46 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Fri, 16 Oct 2026 00:00:00 +0000
-Subject: [PATCH 071/257] local: gnss-google-oriole: SUPL (scd, MS_BASED,
+Subject: [PATCH 071/258] local: gnss-google-oriole: SUPL (scd, MS_BASED,
  hosts, CA-Liste), pkgrel 4
 
 ---

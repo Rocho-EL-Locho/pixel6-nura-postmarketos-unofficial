@@ -389,3 +389,45 @@ Aufwand: Schritte 0–3 an einem Arbeitstag mit Gerät machbar, Schritt 4 brauch
 - **Ohne phoc** (`systemctl stop greetd`, `kmscube -D /dev/dri/card1 -c 900`, legacy Pageflip mit vsync): **60 Hz 60,06 Bilder/s, 90 Hz 90,13 Bilder/s dauerhaft**, 0 Timeouts. Die Anzeigekette (Panel, DSIM, DECON, Flip) trägt 90 Hz vollständig; die 45/s unter phoc kommen vom Inhalt (Renderzeit von phoc/Sperrbildschirm), nicht vom Treiber.
 - Nächste Schritte: Schritt 3 (DRM-Modi, nahtloser Wechsel) und Prüfung mit entsperrter Oberfläche und echter Bewegung (Scrollen) durch den Nutzer; Schritt 5 Leerlauf-Absenkung.
 - Danach Paket r293 zurückgespielt; `kmscube` auf dem Handy nachinstalliert (Paket aus Alpine).
+
+## Nachtrag 2026-12-14 03:45 – Schritte 3 und 5 umgesetzt (r296, nur gebaut, nicht am Gerät)
+
+r296: Kernel `a39a5f382`, Patch 0176, pmaports `9080bc9b61`, Export 0258. KUnit 54/54 (bisher 51), W=1 ohne Warnung, checkpatch 0/0.
+
+### Schritt 3 – Modi und nahtloser Wechsel
+- **Modi:** Panel meldet `1080x2400x60` (168498 kHz, bevorzugt) und `1080x2400x90` (252747 kHz), Namen wie Androids `s6e3fc3_modes`. wlroots rechnet daraus genau 60000 und 90000 mHz. `mode_valid` des CRTC lässt nur 60/90 Hz durch; `gs101_drm.nur_60hz=1` nimmt den 90-Hz-Modus aus der Liste (wirkt beim nächsten Abfragen der Modi, also vor dem Start von phoc setzen).
+- **Check:** wie `decon_check_modeset` – Modi nur im Takt verschieden, alter Zustand effektiv aktiv, neuer aktiv, Connector unverändert → `mode_changed = false`.
+- **Flush:** vor `decon_reg_start` `gs101_dsim_flush_begin()`: eingestellte Bildrate gegen Panel (zuletzt gesendet) und DSIM-Rate; bei Abweichung erst Panel-Befehl, dann DSIM-Register. Die Sperre `hz_lock` bleibt bis nach dem Auslösen des Bildes gehalten; debugfs `hz` und die Leerlauf-Absenkung nehmen dieselbe.
+- **Volle Init** (Display an, Schlaf, Rettung): Encoder-enable übernimmt die Bildrate des Modus, das Panel merkt sie nur und sendet sie in seiner Init → der erste Flush sendet nichts (Sperre TE-an bis erstes Bild).
+- **debugfs `hz`:** legt jetzt von Hand fest (60/90 statt der des Modus, `0` = wieder Modus); schaltet die Leerlauf-Absenkung ab.
+- **`gs101_drm.seamless=0`:** voller Modeset nur bei laufendem DECON. Aus der Hibernation bleibt der Wechsel nahtlos (der DRM-Kern hat dort keinen Abschaltzweig) – für einen erzwungenen vollen Modeset zusätzlich `hibernation=0`.
+
+### Schritt 5 – Leerlauf-Absenkung
+- Jeder Flush stellt eine verzögerte Arbeit auf `idle_delay_ms` (1500, mindestens 100). Läuft sie ab: `s6e3fc3_idle_lower()` → Panel 60 Hz, Modus und DSIM bleiben 90. Der nächste Flush sendet vor dem Bild wieder 90.
+- Gesperrt bei zuletzt gesendeter Helligkeit ≤ `idle_min_dbv` (146) oder unbekannt, bei von Hand festgelegter Bildrate, bei Display aus, im 60-Hz-Modus.
+- **Hibernation (Entscheidung):** Befehl 1500 ms nach dem letzten Bild über den DSI-Befehlsweg (wie die Helligkeit): weckt nur den DSIM samt Domänen, kein Commit, kein Bild, 20 ms später wieder ULPS – je Stillstand genau ein zusätzliches Wecken der Domänen. Nicht beim Eintritt gesendet (wäre 50 ms statt 1500 ms).
+- Schalter `gs101_drm.panel_idle` (Vorgabe 1, wirkt nur im 90-Hz-Modus), `idle_delay_ms`, `idle_min_dbv`. Messmittel in debugfs `gs101-drm/decon`: Zeilen „Bildrate“, „Moduswechsel“, „Leerlauf“.
+
+### Befund Userspace (Quelltext gelesen: phoc v0.57.0, wlroots 0.20, kmscube 2022-09-02)
+- [B] **`wlr-randr --mode 1080x2400@90` wirkt unter phoc 0.57 nicht:** `phoc_output_config_head_to_output_config` (`src/output.c`) übernimmt den Modus des Kopfes nur, wenn er der bevorzugte ist, sonst `custom_mode` – den wlroots beim Setzen eines Modus auf 0 stellt. Folge: phoc nimmt wieder den bevorzugten Modus (60 Hz). Stattdessen **`wlr-randr --output DSI-1 --custom-mode 1080x2400@90Hz`** (phoc sucht dann den Listenmodus mit genau 90000 mHz) oder `phoc.ini`.
+- [B] **`phoc.ini`:** `mode = 1080x2400@90Hz` – das „Hz“ ist Pflicht (`g_assert` in `settings.c`, ohne stürzt phoc ab). Abschnitt 4.6 und Schritt 7 entsprechend lesen.
+- [B] **wlroots hängt beim Moduswechsel einen leeren (schwarzen) Puffer an**, wenn der Compositor keinen mitgibt (`output_ensure_buffer` → `output_acquire_empty_buffer`); phoc gibt keinen mit. Der Kernel schaltet nahtlos, zu sehen ist aber vermutlich ein schwarzes Bild bis zum nächsten gezeichneten. Beim Start mit `phoc.ini` fällt das nicht auf.
+- [B] Der Wechsel-Commit von wlroots ist blockierend mit `ALLOW_MODESET | PAGE_FLIP_EVENT`, ein einziger Commit mit `ACTIVE = 1`, ohne Aus/An.
+- [B] phoc speichert den Stand in `$XDG_STATE_HOME/phoc/outputs.gvdb`; gibt es einen `[output:DSI-1]`-Abschnitt in `phoc.ini` (bei uns: Skalierung), gilt der.
+- [B] kmscube: Modus per `-v 1080x2400x90` (Vergleich mit dem Namen des DRM-Modus), ohne `-v` der bevorzugte.
+
+### Am Gerät zu prüfen (Abnahme r296)
+1. `cat /sys/class/drm/card1-DSI-1/modes` → `1080x2400x60`, `1080x2400x90`.
+2. kmscube ohne phoc: `-v 1080x2400x90` → ~90 Bilder/s, „Moduswechsel nahtlos“ +1; ohne `-v` 60.
+3. Unter phoc: `--custom-mode 1080x2400@90Hz` und zurück, Zähler „mit voller Init“ bleibt, kein Aus/An; Schwarzbild von wlroots beurteilen.
+4. Leerlauf: nach 1,5 s Stillstand „abgesenkt“ +1 und Panel 60; nächstes Bild „angehoben“ +1 und Panel 90; bei Helligkeit ≤ 146 „gesperrt“ +1.
+5. Display aus/an, Hibernation (50×), s2idle, deep im 90-Hz-Modus: Panel/DSIM danach 90, 0 Fehler, 0 Timeouts.
+6. Offen aus Abschnitt 8: Frage 3 (nimmt der DSIM den Bildraten-Befehl in der Hibernation ohne Bild an – jetzt bei jeder Absenkung und bei jedem Anheben nach dem Austritt) und Frage 7 (Schwelle).
+
+## Nachtrag 2026-12-14 03:55 – Schritte 3, 4, 5 am Gerät (r296, nur RAM)
+
+- r296 (Patch 0176, Kernel `a39a5f382`, pmaports `9080bc9b61`, Export 0258): Modi `1080x2400x60` (bevorzugt) und `x90`, nahtloser Wechsel, Leerlauf-Absenkung (`panel_idle`, `idle_delay_ms` 1500, `idle_min_dbv` 146). gs101-drm ist jetzt `card2`.
+- **kmscube** `-v 1080x2400x90`: 89,99 Bilder/s, Moduswechsel ohne Fehler (beim Beenden stellt kmscube 60 Hz zurück).
+- **phoc mit `mode = 1080x2400@90Hz`** (zweiter `[output:DSI-1]`-Abschnitt in `phoc.ini`, vorübergehend): Modus 90 übernommen, 4 nahtlose Wechsel, 1 mit voller Init; Leerlauf: 2× abgesenkt, 2× angehoben, 1× wegen Helligkeit gesperrt, 0 Fehler, 0 Timeouts. `phoc.ini` danach zurück (Vergleich ok).
+- **Schritt 4, Strom in Dauerbewegung** (kmscube, Helligkeit 600, USB am Kabel, ODPM, je 20 s, 2 Runden): Panel VSYS_PWR_DISPLAY **239 → 270 mW (+31 mW)**; Summe der Kanäle (MIF, INT, CPU, G3D, LLDO4, Display) 564/507 mW bei 60 Hz gegen 601/602 mW bei 90 Hz – **+40 bis +95 mW (≈ +10 bis +25 mA)** nur bei Bewegung; MIF schwankt stark (35–89 mW).
+- Offen mit Nutzer: Sichtprüfung (Flackern beim Wechsel/Absenken, bei hell und dunkel; Scrollen flüssig unter phoc?), Entscheidung über 90 Hz als Vorgabe (Schritt 7: `phoc.ini` im Gerätepaket, Kernel r296 flashen).

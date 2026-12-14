@@ -1,7 +1,7 @@
 From cc3754499d062fbf33c7154ce5ea9d7e2eb5b526 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sat, 17 Oct 2026 00:00:00 +0000
-Subject: [PATCH 082/257] local: linux-postmarketos-gs101: bcmdhd Paketfilter
+Subject: [PATCH 082/258] local: linux-postmarketos-gs101: bcmdhd Paketfilter
  im Schlafmodus (S.1b), pkgrel 70
 
 ---

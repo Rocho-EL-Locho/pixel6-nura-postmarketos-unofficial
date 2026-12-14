@@ -1,7 +1,7 @@
 From 09ac26daab205da9b02b587db9fb76f95870ec6e Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 24 Nov 2026 00:00:00 +0000
-Subject: [PATCH 203/257] =?UTF-8?q?local:=20Kernel=20r257=20(CPD/SICD=20nu?=
+Subject: [PATCH 203/258] =?UTF-8?q?local:=20Kernel=20r257=20(CPD/SICD=20nu?=
  =?UTF-8?q?r=20in=20der=20s2idle-Schleife)=20=E2=80=93=20erst=20RAM-Test?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8

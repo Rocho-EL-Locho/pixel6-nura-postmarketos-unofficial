@@ -2740,3 +2740,7 @@ Format je Eintrag:
 - `wach-ab.sh 90 2`: ohne Thermal-Polling/tuned/gvfs-afc −4 mW Schienensumme, −30 IRQ/s, Akku −1…−6 mA (Streuung). Alles danach zurückgestellt.
 - `odpm-wach-alle.sh`: keine neue Last; „UNUSED“-/UWB-LDOs aus (Messer-Offset).
 - Details: `docs/suspend/2026-11-25-odpm-wach-zerlegung.md`, Nachtrag 19:10.
+
+## 2026-12-14 19:20 – Plasma Mobile zusätzlich installiert (x1, auf Wunsch des Nutzers)
+- `apk add postmarketos-ui-plasma-mobile` auf dem laufenden System (362 neue Pakete, Plasma 6.8.4, kein eigener Anmeldemanager; Updates u. a. icu, ffmpeg 8 → 9, webkit2gtk). Eigene Pakete unverändert (per Prüfsumme in `world` festgenagelt): phosh r100, mesa r101, libcamera r50, gsd r102, gst-plugins-base r100.
+- Sitzungswahl im phrog-Anmeldebildschirm: „Plasma Mobile“ neben „Phosh“. Rückweg: Sitzung „Phosh“ wählen; ganz entfernen `apk del postmarketos-ui-plasma-mobile`, Stand vorher in `~/kt/vor-plasma/` (world, Paketliste).

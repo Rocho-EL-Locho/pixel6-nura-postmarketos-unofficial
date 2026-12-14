@@ -292,3 +292,56 @@ Kernelpakete: r297 (Schritt 2), r298 (3), r299 (4), r300 (5), r301 (6); Gerätep
 - **EEPROM GMSR (Androids gesicherte Lernwerte) gültig, CRC 0xCA stimmt:** RComp0 0x0757, TempCo 0x1002, FullCapRep 4226 mAh, FullCapNom 4172 mAh, QRTable 0x2D00/0x1400/0x0780/0x0680, CV_MixCap 3128 mAh, CV_HalfTime 0x0600; Zyklen 478,4 (CNHS 478,7). Der Akku hat ~478 Zyklen und ~93 % Restkapazität.
 - **Chip jetzt (Akku voll am Kabel):** Status 0x0082 (POR, dSOCi), TAlrtTh 0x7F80 (Modellversion 127 = Einschaltwert, kein Android-Modell), Cycles 1,08, DesignCap 4524 (Patch 0005), TaskPeriod 0x1680 (175 ms), Config 0x2354 (Tex, Ten, TS …), Config2 0x0054, FilterCfg 0xCEA4, LearnCfg 0x2633, RComp0 0x0700, TempCo 0x263D (Standard statt gelernt), FullCapRep 4048, FullCapNom 4314 mAh; **RepSOC 99,98 % gegen VFSOC 95,5 %**, VCell 4253 mV.
 - Bestätigt: Im Chip läuft die Standardkennlinie mit zurückgesetzten Lernwerten; Androids Daten (Lishen-Modell aus dem DT + GMSR aus dem EEPROM) liegen vor. Weiter mit Schritt 2 (r297: DT-Daten, Zellerkennung, debugfs, ohne Schreiben).
+
+## Nachtrag 2026-12-14 09:22 (Uhr des Baurechners) – Schritt 2 gebaut: Kernel r297 (nicht am Gerät geprüft)
+
+- **Stand:** Kernel `linux-k4` `haupt-r193`: `865d2d6ab` (DT, Patch 0177) und `485574d0b` (Treiber, Patch 0178); pmaports `local/e2-aoc` `14436bef49` (r297, `CONFIG_BATTERY_MAX77759_FG_MODEL=y`); Paket `~/kt-akku/linux-postmarketos-gs101-7.3-r297.apk` (Baurechner); pmaports-Patch 0260. KUnit 8/8 (`kunit.py run --arch=arm64 --make_options LLVM=1 --build_dir ../linux-kunit-akku --kunitconfig drivers/power/supply`, Gegenprobe mit falschem Polynom/Versionsschieber schlägt fehl), W=1 ohne Warnung, checkpatch 0 Fehler.
+- **Schreibt nichts:** `max77759_fg_model.c` enthält keinen Schreibzugriff auf Regmap oder nvmem; das EEPROM steht im DT zusätzlich auf `read-only` (bis Schritt 6). Der gesperrte Kennlinienbereich 0x80–0xAF wird nicht gelesen.
+- **DT:** `gs101-oriole-battery-data.dtsi` unverändert aus den Android-Quellen (drei Zellen, je 48 + 27 Wörter, Version, auch `maxim,fg-aafv`, das der Messchip nicht nutzt) unter `fuel-gauge@36 { maxim,fg-data { … } }`, dazu `maxim,batt-id-range-pct = <0>` und `maxim,filtercfg-*`. EEPROM: `nvmem-layout` (`fixed-layout`) mit `brid@17` (1), `gmsr@42` (23), `cnhs@5a` (2). **Schritt 0 (Abgleich mit der Stock-dtbo) steht noch aus** – die Daten stammen aus den Quellen.
+- **Treiber:** Zellen aus dem DT (Längenprüfung wie `max_m5_init_data`), Akku-ID aus `brid`, Zellwahl wie `max1720x_find_batt_node`, GMSR mit CRC8 und Prüfung wie `max_m5_check_state_data`, CNHS; Meldung, was Android beim Start täte. Das EEPROM wird aus einer Arbeit gelesen (`at24` bleibt Modul; bis 60 Versuche im Sekundenabstand).
+- **debugfs `/sys/kernel/debug/max77759-fg/`** (root): `modell` (Schalter, Akku-ID, Quelle, Zelle, Version Chip gegen DT, Status, TaskPeriod, Urteil, alle Zellen, Kennlinie und Parameter der gewählten), `gmsr` (EEPROM bei jedem Lesen neu: BRID, GMSR roh und dekodiert, CRC, Androids Prüfung, CNHS), `vergleich` (27 Parameter + CGain: Chip / Modell / GMSR, dazu CV_MixCap, CV_HalfTime, Cycles, Version, Kapazitäten in mAh je nach TaskPeriod, RepSOC/VFSOC), `laden` (Schreiben gibt `-EPERM`).
+- **Schalter:** `max17042_battery.gs101_modell` 0 = aus (wie r296, kein debugfs, kein EEPROM-Zugriff), **1 = nur lesen (Vorgabe r297)**, 2 = für das selbsttätige Laden vorgesehen (in r297 wie 1); `max17042_battery.gs101_batt_id=N` erzwingt die Akku-ID.
+
+### Erwartete Ausgabe am Gerät (Lishen, Werte aus dem Nachtrag 09:35)
+
+- `dmesg`: `Akkumodell: Zelle maxim,lsn-a1-3k (ID 3, EEPROM (BRID)), Version Chip 127 / Soll 7, Status 0x0082: Android würde das Modell laden (POR); GMSR gültig; nur lesend (Schritt 2)` (Status je nach dSOCi 0x0002 oder 0x0082).
+- `modell`: `Akku-ID: 3, Quelle: EEPROM (BRID)`, `Zelle: maxim,lsn-a1-3k`, `Modellversion: Chip 127 (TAlrtTh 0x7f80) / DT 7 -> weicht ab`, `TaskPeriod: Chip 0x1680 / Modell 0x2d00`, `Urteil: Android würde das Modell laden (POR)`, drei Zellen mit `*` vor Lishen, Kennlinie beginnt `a500 b750 b840 b9a0 …`.
+- `gmsr`: `BRID 0x17 = 3`; `GMSR 0x42, 23 Byte: 57 07 02 10 41 08 e2 ba 26 08 00 2d 00 14 80 07 80 06 1c 06 00 06 ca` (aus den Feldwerten und der CRC rekonstruiert; Cycles 0xbae2 = 478,42); RCOMP0 0x0757, TempCo 0x1002, FullCapRep 0x0841 = 4226 mAh, FullCapNom 0x0826 = 4172 mAh, CV_MixCap 0x061c = 3128 mAh, CV_HalfTime 0x0600; `CRC8 = 0xca, gerechnet 0xca -> stimmt`; `Androids Prüfung (DesignCap 0x08d6): gültig`; `Android setzte ein: …, dQacc = 0x0082`; `CNHS 0x5a = 0x5d7f -> 478,70 Zyklen` (± wenige Hundertstel).
+- `vergleich` (Chip / Modell / GMSR): Config 0x2354 / 0x4217, Config2 0x0054 / 0x0090, LearnCfg 0x2633 / 0x260e, FilterCfg 0xcea4 / 0xc623, TaskPeriod 0x1680 / 0x2d00, RCOMP0 0x0700 / 0x0760 / 0x0757, TempCo 0x263d / 0x0c02 / 0x1002 – alles „weicht ab“. DesignCap roh 0x11ac gegen 0x08d6 („weicht ab“), in mAh aber 4524 gegen 4524 (Taktperiode). FullCapRep Chip 4048, Modell 4674, GMSR 4226 mAh; FullCapNom 4314 / 4674 / 4172 mAh. `Zyklen: Chip 1,08 …, CNHS 478,70 … -> Android schriebe den CNHS-Stand ins Register`.
+
+### Abnahme (RAM, mit Rettungsmarke)
+
+1. Akkustand prüfen, Abzug vorher: `tools/fg/fg-lesen.py --abzug --nur-android > vor.txt`. Paket r297 aufs Handy und installieren, `sudo touch /var/lib/oriole-testboot; sync`, RAM-Start r297 wie üblich, „USB eingerichtet“ abwarten.
+2. `dmesg | grep -i akkumodell`; `cat /sys/module/max17042_battery/parameters/gs101_modell` → 1.
+3. `sudo cat /sys/kernel/debug/max77759-fg/modell`, `…/gmsr`, `…/vergleich` – gegen die Erwartung oben und gegen `fg-lesen.py --eeprom`.
+4. `echo 1 | sudo tee /sys/kernel/debug/max77759-fg/laden` → „Operation not permitted“.
+5. `ls -l /sys/bus/i2c/devices/4-0050/eeprom` → ohne Schreibrecht; `fg-lesen.py --eeprom` liest weiter.
+6. Abzug nachher (`--abzug --nur-android`), `diff` gegen vorher: nur laufende Werte; `gmsr` zweimal lesen, GMSR/CNHS unverändert.
+7. Haptik (gleicher Bus), Laden/Entladen, ein deep-Zyklus wie r296; `upower -i` wie vorher.
+8. Notschalter: RAM-Start mit `max17042_battery.gs101_modell=0` (`scripts/bootimg-cmdline.py`) → kein Verzeichnis `max77759-fg`, keine Meldung; mit `gs101_batt_id=2` → Zelle `maxim,cos-a1-2k`, Quelle „erzwungen“.
+9. Danach Paket r296 zurückspielen (r297 nicht flashen, solange Schritt 3 folgt).
+
+### Was Schritt 3 braucht
+
+- Ladeweg 2.2 in `max77759_fg_model.c`; `laden` freigeben. Die Datei bekommt dafür Schreibzugriffe: Kennlinie als eine Blockübertragung (48 Wörter ab 0x80) und 0x62/0x63 in einer Übertragung (`regmap_bulk_write`, Regmap ist „native endian“ – Bytefolge am Bus mit KUnit-Attrappe prüfen), 0x60 nur mit den Konstanten 0x0080/0x0000 (0x000F = Reset erst in Schritt 4).
+- **TaskPeriod:** `chip->task_period` (`max17042_battery.c`) wird nur im Probe gelesen. Nach dem Laden (0x1680 → 0x2D00) neu lesen, sonst sind `charge_full_design`, `charge_full`, `charge_now`, `charge_counter` um den Faktor 2 zu klein. Dafür braucht das Modell einen Rückweg in den Treiber (Rückruf oder gemeinsamer Zustand).
+- **Patch 0005 (`max17042_apply_battery_capacity`):** läuft im Probe vor jedem Laden und schreibt bei H1 nach jedem Start DesignCap/FullCap*/dQacc/dPacc/RepCap/MixCap. Für den MAX77759 stilllegen, sobald das Modell geladen wird (Schritt 3: nach dem Laden von Hand ist er wirkungslos, weil 4524 · 0x1680 / 0x2D00 = 2262 = DesignCap des Modells; ab Schritt 4 darf er vor dem Laden nicht mehr schreiben).
+- **Leser sperren:** gemeinsamer Mutex mit `max17042_get_property` (Androids `model_lock`), damit `RepCap = 0` nie nach außen kommt; `pm_stay_awake` während des Ladens.
+- **Alarme:** Nach dem Laden gilt Config 0x4217/Config2 0x0090 (dSOCi an). Mainline setzt weiter SALRT ±1 % und lässt POR stehen; für Schritt 3 prüfen, dass der IRQ-Handler mit dSOCi neben SALRT nicht doppelt weckt (endgültig in Schritt 4), und POR nach dem Laden löschen wie Android.
+- Lernwerte in Schritt 3 noch nicht aus der GMSR (DT-Startwerte), kein EEPROM-Schreiben; `read-only` am EEPROM bleibt bis Schritt 6.
+- Vorbedingungen am Gerät: 40–80 %, Lader aus, 10 min Ruhe, Abzug sichern.
+
+### Abweichungen von Android (r297)
+
+- **EEPROM fehlt:** Android nimmt nach 5 Aufschüben die Akku-ID 0 (generisches Modell, `Config2 = 0`); hier bleibt die Zelle unbekannt, kein Modell (Abschnitt 5, „falsche Zelle“). `Config2 = 0` bei ID 0/170 wird nicht geschrieben (nur lesend).
+- **EEPROM-Zugriff:** Zellen aus dem DT über das nvmem-Gerät (`nvmem`/`nvmem-names = "pack"`) statt `gbms_storage` mit festen Adressen. **Nicht `nvmem-cells`** wie in 4.3 vorgesehen: fw_devlink macht daraus eine Lieferantenbindung, ein gescheiterter `at24`-Probe hielte den Messchip (und damit die Akkuanzeige) für immer auf. Damit entfällt auch `EEPROM_AT24=y`; der Notschalter „`nvmem-cells` aus dem DT nehmen“ heißt jetzt „`nvmem` aus dem DT nehmen“.
+- **Schalter `gs101_modell` mit drei Stufen** (0/1/2) statt 0/1: Stufe 1 ist das reine Lesen. In Schritt 7 lautet die Kernel-Zeile dann `max17042_battery.gs101_modell=2`.
+- Zustandsprüfung bei passender Version (`max_m5_model_check_state`, `Config.TEN`) fehlt noch (Schritt 4); das Urteil in `modell` kennt nur POR und Version.
+- Kindknoten werden direkt unter `maxim,fg-data/maxim,config` gesucht (Android: `of_find_node_by_name` ab dem Chipknoten).
+
+## Nachtrag 2026-12-14 09:30 – Schritt 2 am Gerät bestanden (r297, nur RAM)
+
+- r297 (Patches 0177/0178, Kernel `865d2d6ab`/`485574d0b`, pmaports `14436bef49`, Export 0260): Start meldet „Zelle maxim,lsn-a1-3k (ID 3, EEPROM (BRID)), Version Chip 127 / Soll 7, Status 0x0082: Android würde das Modell laden (POR); GMSR gültig; nur lesend“. `modell`, `gmsr` (CRC 0xCA stimmt, Werte wie Schritt 1, CNHS 478,72 Zyklen) und `vergleich` wie erwartet; `laden` → `EPERM`.
+- Registerabzug vor/nach dem Start: nur laufende Messwerte verschieden – kein Schreiben.
+- Auffällige Abweichungen Chip ↔ Modell (Lishen): Config 0x2354/0x4217, Config2 0x0054/0x0090, FilterCfg, LearnCfg, RelaxCfg, MiscCfg, IChgTerm 0x03C0/0x05A0, FullSOCThr 0x5000/0x5F00, TGain/TOff, Curve, QRTable, RCOMP0/TempCo, TaskPeriod 0x1680/0x2D00; FullCapRep 4050 (Chip) gegen 4226 mAh (gelernt). RepSOC 100 % gegen VFSOC 95,6 %.
+- deep 1/1 ohne Fehler. Danach Paket r296 zurückgespielt.

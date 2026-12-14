@@ -1,7 +1,7 @@
 From 5d2df82bf0d6d15c998977b8132577c4f3c595b9 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 14 Dec 2026 00:00:00 +0000
-Subject: [PATCH 257/258] local: linux-postmarketos-gs101: r295 Anzeige: Flip
+Subject: [PATCH 257/260] local: linux-postmarketos-gs101: r295 Anzeige: Flip
  beim Bildstart wie Android (5e.1 Schritt 6)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8

@@ -340,3 +340,52 @@ Aufwand: Schritte 0–3 an einem Arbeitstag mit Gerät machbar, Schritt 4 brauch
   - `echo 90`: Panel 90, DSIM 90, Register 0x0F6E / 0x1CDC216B, 0 Timeouts, 0 EXTRA-IRQs; **Abstände nur zu 21–23/64 bei 11 ms, 30–33/64 bei 22 ms (45/s)** – Plan-Risiko 2 tritt ein: phoc erhält den Flip erst am Bildende und verpasst bei 90 Hz jedes zweite TE. → **Schritt 6 (Flip beim Bildstart) ist Voraussetzung**, bevor 90 Hz nutzbar ist.
   - 90 Hz bleibt über Display aus/an, 43 Hibernation-Eintritte (0 Fehler) und deep (1/1) erhalten; `echo 60` zurück ohne Fehler.
 - Danach Paket r293 zurückgespielt.
+
+## Nachtrag 2026-12-14 03:15 – Schritt 6: Flip-Ereignis beim Bildstart (Kurzplan und Umsetzung r295, nur gebaut)
+
+### Befund Android (`P/exynos_drm_decon.c`, sofern nicht anders genannt)
+
+- [B] **Stellen im Flush:** `decon_atomic_flush` nimmt unter `decon->slock` `decon_reg_start` (`:902`), zählt `frames_pending` hoch (`:903`) und stellt das Ereignis (`decon_arm_event_locked`, `:743–760`, Aufruf `:905`). `decon_reg_start` (`P/cal_9845/decon_reg.c:1905–1933`) fordert das Shadow-Update an, **löscht einen anstehenden Bildstart** („to ensure next frame start reflects new update“, `:1920–1921`) und entmaskiert den Trigger (`:1930–1931`).
+- [B] **Flip beim Bildstart:** `decon_fs_irq_handler` (`:1745–1756`) → `decon_check_fs_pending_locked` (`:1722–1741`) → `decon_send_vblank_event_locked` (`:1734`, Funktion `:717–732`: `drm_send_event_locked` + `drm_crtc_vblank_put`). Das Bildende (`decon_irq_handler`, `:1679–1687`) schickt nichts: nur `frames_pending` herunter und `wake_up_all(&decon->framedone_wait)`.
+- [B] **vblank getrennt vom Flip:** im Command-Mode aus dem TE-GPIO-IRQ (`decon_te_irq_handler`, `:2020–2052`, `drm_crtc_handle_vblank` `:2048`), im Video-Mode aus dem Bildstart (`:1735–1736`).
+- [B] **Commit-Ablauf:** `exynos_atomic_commit_tail` (`P/exynos_drm_fb.c:742–852`): `commit_planes` → `exynos_crtc_wait_for_flip_done` (`:825`) → `drm_atomic_helper_wait_for_flip_done` (`:829`) → `commit_hw_done` (`:847`) → `cleanup_planes` (`:849`). `decon_wait_for_flip_done` (`:1449–1506`) wartet `fps_timeout` (`:87`) auf `flip_done`; bleibt der Bildstart aus: „framestart timeout“, `decon_force_vblank_event`, Rettung (`:1478–1491`); danach **Trigger maskieren** (`:1499–1502`).
+- [B] **Puffer-Freigabe:** `cleanup_planes` läuft nach `flip_done`, also **nach dem Bildstart, nicht nach dem Bildende**. Es gibt keine eigene Release-Fence am Bildende; Out-Fences hängen am selben Ereignis. Das ist richtig so: Beim Bildstart übernimmt der DECON die Schattenregister, gelesen wird ab da der neue Puffer; der alte wurde im Bild davor gelesen, und das ist fertig, bevor ein neues starten kann. Der **neue** Puffer bleibt bis zum nächsten Flip am Ebenen-Zustand hängen.
+- [B] **Bildende zählt nur fürs Abschalten:** `_decon_wait_for_framedone` (`:1343–1366`) vor Hibernation-Eintritt (`:1387`) und Display aus (`:1435`); Zeitüberschreitung → WARN und Reset.
+- [B] `decon_wait_earliest_process_time` (`:763–803`) verzögert den Flush bis höchstens eine Periode minus 2 ms vor `expected_present_time` (von der HWC). Ohne HWC gibt es den Wert nicht.
+
+### Ist-Zustand Port (bis r294)
+
+- Flush (`G/gs101_decon.c`): Ereignis übernehmen, Startfolge (EN, Shadow-Update, RUN_STATUS), Trigger entmaskieren, Wächter 100 ms. IRQ Bildstart: Trigger maskieren, `frame_active`. IRQ Bildende: Wächter abräumen, **Flip-Ereignis**. Wächter: läuft das Bild, bis 10 × 100 ms warten, dann Ereignis erzwingen.
+- Commit-Tail (`G/gs101_drm_drv.c`): `hw_done` → `wait_for_flip_done` → `cleanup_planes`. Hibernation: +50 ms nach dem Tail; vor DSIM-Stopp/Self-Refresh wartet `gs101_decon_quiesce` bis 100 ms auf `frame_active = 0` (entspricht `_decon_wait_for_framedone`).
+- Kein vblank (`drm_vblank_init` fehlt); `drm_crtc_send_vblank_event` stempelt mit „jetzt“.
+
+### Umsetzung (Kernel `f9c790b7a`, Patch 0175, r295)
+
+- IRQ Bildstart: maskieren **und** Ereignis schicken; Bildende nur noch Zähler, `frame_active`, Wächter.
+- Eine Sperre wie `decon->slock`: `reg_lock` deckt INT_PEND lesen/löschen, Trigger und Ereignis in IRQ, Flush und Wächter (Reihenfolge `reg_lock` → `event_lock` → `stat_lock`). Der Flush löscht wie `decon_reg_start` den anstehenden Bildstart, stellt das Ereignis, entmaskiert. Ein Bildstart ohne gestellten Commit meldet nichts.
+- Wächter: Das Bildende räumt ihn nur ab, wenn kein Ereignis aussteht (sonst hat der nächste Commit schon ausgelöst – ohne das hinge ein Commit ohne Wächter). Kein Bildstart → Ereignis erzwingen („kein Bildstart nach … ms“, `timeouts`); nur kein Bildende → eigener Zähler.
+- Notschalter `gs101_drm.flip_bei_start=0` (Kernel-Zeile oder zur Laufzeit `/sys/module/gs101_drm/parameters/flip_bei_start`, gilt ab dem nächsten Commit).
+- Messmittel in debugfs `gs101-drm/decon`: Zeile „Flip-Ereignis“ (Zähler Bildstart/Bildende/Wächter/sonst), „Commits bei laufendem Bild“, Ring „Commit→Bildstart“.
+- KUnit 51/51, W=1 ohne Warnung, checkpatch 0 Fehler/0 Warnungen.
+
+### Bewusste Abweichungen
+
+- Kein vblank-Zähler aus dem TE-IRQ (phoc/wlroots brauchen nur das Flip-Ereignis; TE-GPIO-IRQ wäre ein eigener Schritt).
+- Maskiert wird im IRQ Bildstart statt nach `flip_done` im Commit-Ablauf – gleicher Zeitpunkt, ohne Umweg über den Arbeiter.
+- Kein `decon_wait_earliest_process_time`.
+
+### Risiken, am Gerät zu prüfen
+
+1. [V] **Zwei Bilder in einer TE-Periode bei 60 Hz:** TE ist bei 60 Hz 5,63 ms lang, das Bild 4,8 ms. Löst der nächste Commit aus, bevor TE fällt, und wertet der DECON den Pegel statt der Flanke, startet er sofort noch ein Bild (Tearing möglich). Bisher kam der Commit dafür fast immer zu spät (Flip erst nach 4,8 ms). Android bremst hier über `expected_present_time`. Zu sehen an der Klasse „<9 ms“ und kleinen Werten in „Commit→Bildstart“ bei 60 Hz. Abhilfe dann: Notschalter bzw. Flush bis zum TE-Ende verzögern.
+2. Panel-Befehle beim Display aus (Bridge-Kette vor dem Encoder) können jetzt in ein noch laufendes Bild fallen; `gs101_decon_quiesce` wartet erst danach. Helligkeitsbefehle kamen schon immer mitten im Bild, der DSIM reiht sie ein.
+3. Hibernation: Der Tail endet 4,8 ms früher, der Eintritt also frühestens 45 ms nach dem Bildende statt 50 ms; `quiesce` sichert das laufende Bild ab.
+4. Wächter-Umbau: Ein Fehler hier hieße hängender Compositor („flip_done timed out“ nach 10 s). Prüfen: `timeouts` und „vom Wächter“ bleiben 0.
+5. Der neue Puffer wird noch übertragen, wenn der Compositor das Ereignis bekommt – er darf ihn nicht beschreiben (tut wlroots nicht: Er hängt als aktueller Puffer am Ausgang).
+
+## Nachtrag 2026-12-14 03:30 – Schritt 6 am Gerät (r295, nur RAM)
+
+- r295 (Patch 0175, Kernel `f9c790b7a`, pmaports `5d2df82bf0`, Export 0257): Flip-Ereignis beim Bildstart, Notschalter `gs101_drm.flip_bei_start=0`.
+- **Sperrbildschirm unter phoc** (Hibernation zur Laufzeit aus): 60 Hz unverändert (56/64 bei 16,7 ms, keine Abstände < 9 ms – Risiko 1 „zwei Bilder je TE“ nicht beobachtet), 0 Timeouts, Flip nur beim Bildstart. 90 Hz: 33/64 bei 11 ms, 27/64 bei 22 ms; Gegenprobe `flip_bei_start=0`: 28/32 – **nur kleine Besserung**.
+- **Ohne phoc** (`systemctl stop greetd`, `kmscube -D /dev/dri/card1 -c 900`, legacy Pageflip mit vsync): **60 Hz 60,06 Bilder/s, 90 Hz 90,13 Bilder/s dauerhaft**, 0 Timeouts. Die Anzeigekette (Panel, DSIM, DECON, Flip) trägt 90 Hz vollständig; die 45/s unter phoc kommen vom Inhalt (Renderzeit von phoc/Sperrbildschirm), nicht vom Treiber.
+- Nächste Schritte: Schritt 3 (DRM-Modi, nahtloser Wechsel) und Prüfung mit entsperrter Oberfläche und echter Bewegung (Scrollen) durch den Nutzer; Schritt 5 Leerlauf-Absenkung.
+- Danach Paket r293 zurückgespielt; `kmscube` auf dem Handy nachinstalliert (Paket aus Alpine).

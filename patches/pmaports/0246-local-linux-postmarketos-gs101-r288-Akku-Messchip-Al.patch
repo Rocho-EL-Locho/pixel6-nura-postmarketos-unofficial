@@ -1,7 +1,7 @@
 From 4eafd9f97ab1b763e5e691b73277f4899a04ab00 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 13 Dec 2026 00:00:00 +0000
-Subject: [PATCH 246/256] local: linux-postmarketos-gs101: r288 Akku-Messchip:
+Subject: [PATCH 246/257] local: linux-postmarketos-gs101: r288 Akku-Messchip:
  Alarm-Wartezeit wie Android (Interrupt-Sturm)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8

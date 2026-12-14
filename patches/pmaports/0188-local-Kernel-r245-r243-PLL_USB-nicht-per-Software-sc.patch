@@ -1,7 +1,7 @@
 From 75ff0387b144f8575264c5ae3be045f0fd3c88f7 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 23 Nov 2026 00:00:00 +0000
-Subject: [PATCH 188/256] =?UTF-8?q?local:=20Kernel=20r245=20(=3D=20r243=20?=
+Subject: [PATCH 188/257] =?UTF-8?q?local:=20Kernel=20r245=20(=3D=20r243=20?=
  =?UTF-8?q?+=20PLL=5FUSB=20nicht=20per=20Software=20schalten=20(wie=20Andr?=
  =?UTF-8?q?oid))=20=E2=80=93=20erst=20RAM-Test?=
 MIME-Version: 1.0

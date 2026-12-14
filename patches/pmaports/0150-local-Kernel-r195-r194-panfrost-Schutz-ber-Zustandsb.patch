@@ -1,7 +1,7 @@
 From 6c0f082ce62c6d5734864855c209598bc2681eaf Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Thu, 12 Nov 2026 00:00:00 +0000
-Subject: [PATCH 150/254] =?UTF-8?q?local:=20Kernel=20r195=20(=3D=20r194,?=
+Subject: [PATCH 150/255] =?UTF-8?q?local:=20Kernel=20r195=20(=3D=20r194,?=
  =?UTF-8?q?=20panfrost-Schutz=20=C3=BCber=20Zustandsbit=20unter=20der=20de?=
  =?UTF-8?q?vfreq-Sperre)=20=E2=80=93=20nur=20RAM-Test,=20nicht=20flashen?=
 MIME-Version: 1.0

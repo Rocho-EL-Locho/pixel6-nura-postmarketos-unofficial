@@ -1,7 +1,7 @@
 From 8b3973228ac81c1c9d220509f8034e07901d445e Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Thu, 12 Nov 2026 00:00:00 +0000
-Subject: [PATCH 149/254] =?UTF-8?q?local:=20Kernel=20r194=20(=3D=20r193=20?=
+Subject: [PATCH 149/255] =?UTF-8?q?local:=20Kernel=20r194=20(=3D=20r193=20?=
  =?UTF-8?q?+=20panfrost:=20G3D-Stufe=20nur=20bei=20eingeschalteter=20GPU?=
  =?UTF-8?q?=20wechseln)=20=E2=80=93=20nur=20RAM-Test,=20nicht=20flashen?=
 MIME-Version: 1.0

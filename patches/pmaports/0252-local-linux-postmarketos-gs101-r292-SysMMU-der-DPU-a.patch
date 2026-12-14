@@ -1,7 +1,7 @@
 From 5e8c936565f7d8d08db160de4b833aa32f245ecd Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 14 Dec 2026 00:00:00 +0000
-Subject: [PATCH 252/254] local: linux-postmarketos-gs101: r292 SysMMU der DPU
+Subject: [PATCH 252/255] local: linux-postmarketos-gs101: r292 SysMMU der DPU
  am DECON im Durchlass (5e.3 Schritt 4)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8

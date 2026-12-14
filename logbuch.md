@@ -2734,3 +2734,9 @@ Format je Eintrag:
 - 09:27–: Entladen für Schritt 3 (`scripts/entladen-bis.sh 78 4`, Lader aus, 4× yes, ~1,1–1,3 A, BIG 89–91 °C gedrosselt). Schritt 0 (Fable): Lishen-Modell, Parameter, Version, FilterCfg, RSense **gleich der Stock-dtbo** (Wort für Wort); r298 (Patch 0179, Kernel `02fdea9a7`, pmaports `593eb00f23`, Export 0261) gebaut: Modell von Hand laden wie Android (debugfs `laden`, Rückweg `zuruecksetzen`).
 - 10:11–10:25: **r298 im RAM: Akkumodell (Lishen, Version 7) geladen wie Android** – Ladestand 78,6 → 68,1 % (Standardmodell zeigte ~10 % zu viel), Lernwerte + 478 Zyklen aus dem EEPROM, upower-Kapazität 91,4 %; Rückweg zuruecksetzen/neu laden ok, deep ok; **Modell übersteht den Neustart in r296**. Details im Plan-Nachtrag.
 - 13:45–14:10: **Akkumodell Schritte 4–6 (r299)** im RAM bestanden (Start ohne Schreiben, dSOCi 1 IRQ/%, at24-Schutz, Sichern von Hand nur in GMSR/CNHS, selbsttätiges Neuladen nach `zuruecksetzen`, deep), **r299 geflasht 13:55**, **Gerät r47** (`gs101_speichern=2`) RAM-geprüft und vendor_boot geflasht 14:07, Kaltstart ok. Ein Hintergrundskript blieb beim Warten auf Fastboot hängen; von Hand geflasht. Details im Plan-Nachtrag 14:10.
+
+## 2026-12-14 18:50–19:09 – Wachstrom r299: Aktivität und Weckquellen (x1, nur Messungen)
+- `akku-wach.sh 120` (mit neuen Aktivitäts-Abzügen): Ø 54 mA, 258 IRQ/s, SICD 71 %. ftrace: Thermal-Polling 7,8/s (DT 500 ms, Android 0), psi_avgs_work 10/s, mif_abtasten 6/s, tuned/tuned-ppd/upowerd/gvfs-afc je ~1/s.
+- `wach-ab.sh 90 2`: ohne Thermal-Polling/tuned/gvfs-afc −4 mW Schienensumme, −30 IRQ/s, Akku −1…−6 mA (Streuung). Alles danach zurückgestellt.
+- `odpm-wach-alle.sh`: keine neue Last; „UNUSED“-/UWB-LDOs aus (Messer-Offset).
+- Details: `docs/suspend/2026-11-25-odpm-wach-zerlegung.md`, Nachtrag 19:10.

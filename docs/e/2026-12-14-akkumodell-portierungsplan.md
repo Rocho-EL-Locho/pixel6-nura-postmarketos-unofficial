@@ -454,3 +454,14 @@ Vorbedingungen: geflasht bleibt r296. Das Handy steht bei 100 % am Kabel; nötig
 - Patch 0005 darf vor dem Laden nicht mehr schreiben (heute schreibt er im Probe bei POR weiter DesignCap 4524 und RepCap/MixCap).
 - dSOCi statt SALRT, STATUS-Bits wie Android löschen; `temp_alert_*` für den MAX77759 nicht schreibbar; FilterCfg nach Temperatur.
 - `at24` ist beim Probe noch nicht da: Laden aus der Erkennungs-Arbeit heraus, sobald das EEPROM gelesen ist.
+
+## Nachtrag 2026-12-14 10:25 – Schritt 3 am Gerät bestanden (r298, nur RAM): Modell geladen, übersteht Neustart
+
+- Vorbedingung: `scripts/entladen-bis.sh 78 4` (Lader aus, 4× yes, ~1,1–1,3 A, 09:27–10:09), RAM-Start r298, 7 min Ruhe; `laden` meldete „frei“ (RepSOC 78 %, VFSOC 76 %).
+- **Laden (10:18, 1529 ms, LdMdl 600 ms):** FStat.DNR gelöscht, Kennlinie Lishen geschrieben/zurückgelesen gleich (1. Versuch), gesperrt (liest 0xFFFF wie Android), Parameter + Version 7, POR gelöscht, Lernwerte aus der GMSR (FullCapRep/Nom 0x0841/0x0826, RCOMP0, TempCo, dQacc), Zyklen aus CNHS (Cycles 0xBB00 = 478,7). Danach Config 0x4217, Config2 0x0090, TaskPeriod 0x2D00, DesignCap 0x08D6, FilterCfg 0xC623, LearnCfg 0x260E, IChgTerm 0x05A0.
+- **Ladestand: RepSOC 78,6 → 68,1 %, VFSOC 76,4 → 69,1 %** bei VCell ≈ 4,0 V – das Standardmodell zeigte rund 10 Prozentpunkte zu viel. `charge_full` 4136 mAh, upower „capacity 91,4 %“, `cycle_count` 47872 (Hundertstel, Mainline-Anzeige).
+- Zweites `laden` → `EBUSY` „Modell steht schon im Chip“. **Rückweg** `zuruecksetzen`: POR, Version 127, TaskPeriod 0x1680, Kapazität 3000 → 4524, RepSOC 74,4 % (Standardkennlinie bei derselben Spannung); erneutes Laden in 1271 ms → 66,6 %.
+- deep 1/1 ohne Fehler, Modell danach unverändert im Chip.
+- **Neustart in den geflashten r296** (Paket r296 zurück, `systemctl reboot`): **Modell bleibt im Chip** (TAlrtTh 0x0780, Cycles 478,7, Config 0x4217, TaskPeriod 0x2D00, DesignCap 0x08D6), Ladestand weiter 67 % – der Bootloader setzt den Messchip bei einem Warmstart nicht zurück; das POR stammte von einem echten Chip-Reset früher (Akku leer/Zelle getrennt). r296 kommt mit dem geladenen Modell zurecht.
+- Statusbit Tmx gesetzt (TAlrtTh-Oberbyte = Version 7 = 7 °C, wie bei Android), aber kein Alarm: Config2 ohne TAlrtEn; Messchip-IRQ 1 in 60 s.
+- Offen (Schritte 4–6): selbsttätiges Laden bei POR/Versionswechsel (nach einem echten Chip-Reset), dSOCi statt SALRT, FilterCfg nach Temperatur, Lernwerte ins EEPROM sichern, Flashen.

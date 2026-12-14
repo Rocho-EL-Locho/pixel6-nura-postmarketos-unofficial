@@ -1,0 +1,2 @@
+# Zurück-Geste (oriole-zurueck): uinput für den angemeldeten Nutzer am Sitz
+KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"

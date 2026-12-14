@@ -1,0 +1,49 @@
+#!/usr/bin/python3
+# oriole-zurueck – Zurück-Geste wie Android (Nebenprojekt Bedienung, 2026-12-14)
+#
+# Das KWin-Skript „oriole-zurueck“ fängt das Wischen vom linken/rechten Bildschirmrand ab
+# (registerTouchScreenEdge, die App sieht den Wisch nicht) und ruft per D-Bus
+# org.oriole.Zurueck.Zurueck() auf. Dieser Dienst sendet dann über ein virtuelles
+# Eingabegerät (uinput) die Taste KEY_BACK (XF86Back) an die App im Vordergrund –
+# Firefox, Qt/Kirigami- und libadwaita-Apps gehen damit einen Schritt zurück – und
+# vibriert kurz über feedbackd wie Androids Gestenrückmeldung.
+# Zugriff auf /dev/uinput: udev-Regel 70-oriole-uinput.rules (uaccess).
+import evdev
+from evdev import ecodes
+from gi.repository import Gio, GLib
+
+NAME = 'org.oriole.Zurueck'
+XML = '''<node><interface name="org.oriole.Zurueck">
+  <method name="Zurueck"/>
+</interface></node>'''
+
+geraet = evdev.UInput({ecodes.EV_KEY: [ecodes.KEY_BACK]}, name='oriole-zurueck')
+
+
+def vibrieren(bus):
+	try:
+		bus.call('org.sigxcpu.Feedback', '/org/sigxcpu/Feedback', 'org.sigxcpu.Feedback',
+			 'TriggerFeedback', GLib.Variant('(ssa{sv}i)', ('oriole-zurueck', 'button-pressed', {}, -1)),
+			 None, Gio.DBusCallFlags.NONE, 500, None, None, None)
+	except GLib.Error:
+		pass
+
+
+def aufruf(bus, sender, pfad, schnittstelle, methode, parameter, antwort):
+	if methode == 'Zurueck':
+		geraet.write(ecodes.EV_KEY, ecodes.KEY_BACK, 1)
+		geraet.syn()
+		geraet.write(ecodes.EV_KEY, ecodes.KEY_BACK, 0)
+		geraet.syn()
+		vibrieren(bus)
+	antwort.return_value(None)
+
+
+def bus_da(bus, name):
+	info = Gio.DBusNodeInfo.new_for_xml(XML).interfaces[0]
+	bus.register_object('/', info, aufruf, None, None)
+
+
+Gio.bus_own_name(Gio.BusType.SESSION, NAME, Gio.BusNameOwnerFlags.NONE, bus_da, None,
+		 lambda *a: print('D-Bus-Name nicht erhalten', flush=True))
+GLib.MainLoop().run()

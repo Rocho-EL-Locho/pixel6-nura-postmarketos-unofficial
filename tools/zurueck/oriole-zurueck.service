@@ -1,0 +1,11 @@
+[Unit]
+Description=Zurück-Geste: KEY_BACK für das KWin-Randwischen
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/lib/oriole/oriole-zurueck
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target

@@ -2744,3 +2744,6 @@ Format je Eintrag:
 ## 2026-12-14 19:20 – Plasma Mobile zusätzlich installiert (x1, auf Wunsch des Nutzers)
 - `apk add postmarketos-ui-plasma-mobile` auf dem laufenden System (362 neue Pakete, Plasma 6.8.4, kein eigener Anmeldemanager; Updates u. a. icu, ffmpeg 8 → 9, webkit2gtk). Eigene Pakete unverändert (per Prüfsumme in `world` festgenagelt): phosh r100, mesa r101, libcamera r50, gsd r102, gst-plugins-base r100.
 - Sitzungswahl im phrog-Anmeldebildschirm: „Plasma Mobile“ neben „Phosh“. Rückweg: Sitzung „Phosh“ wählen; ganz entfernen `apk del postmarketos-ui-plasma-mobile`, Stand vorher in `~/kt/vor-plasma/` (world, Paketliste).
+
+## 2026-12-14 22:05 – Zurück-Geste unter Plasma Mobile (Entwurf 1, von Hand)
+- py3-evdev installiert, udev-Regel uinput (uaccess), Nutzerdienst `oriole-zurueck`, KWin-Skript mit Touch-Randgesten links/rechts. D-Bus-Aufruf erzeugt KEY_BACK (evtest). Wisch-Test durch den Nutzer offen. Details `docs/bedienung/2026-12-14-zurueck-geste.md`.

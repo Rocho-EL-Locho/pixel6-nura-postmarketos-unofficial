@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Id": "oriole-zurueck",
+        "Name": "Zurück-Geste",
+        "Description": "Wischen vom linken oder rechten Rand zur Mitte = Zurück (wie Android)",
+        "EnabledByDefault": true,
+        "License": "GPL",
+        "Version": "1"
+    },
+    "X-Plasma-API": "javascript"
+}

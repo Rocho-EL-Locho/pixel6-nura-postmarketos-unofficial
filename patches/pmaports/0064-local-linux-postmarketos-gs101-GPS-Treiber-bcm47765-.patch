@@ -1,7 +1,7 @@
 From a75506d88f790d95c82e64315d6fa1f3d2fed43b Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 064/260] local: linux-postmarketos-gs101: GPS-Treiber bcm47765
+Subject: [PATCH 064/261] local: linux-postmarketos-gs101: GPS-Treiber bcm47765
  + DT GNSS an SPI5 (G.1), pkgrel 56
 
 ---

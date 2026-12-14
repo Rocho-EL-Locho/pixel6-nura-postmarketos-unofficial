@@ -1,7 +1,7 @@
 From fa66a40473216938ec698ad7427e801cc0ceca47 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 25 Oct 2026 00:00:00 +0000
-Subject: [PATCH 131/260] local: Kernel r158 (GN1 am CSIS: CAM-Bustakt, PD aus
+Subject: [PATCH 131/261] local: Kernel r158 (GN1 am CSIS: CAM-Bustakt, PD aus
  dem Datenweg, GBRG) + libcamera r31 (Android-Abstimmung GN1) (K.6c)
 
 ---

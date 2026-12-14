@@ -1,7 +1,7 @@
 From 14436bef492d1ca3ea5394a055b3a17c49cf4270 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 14 Dec 2026 00:00:00 +0000
-Subject: [PATCH 260/260] local: linux-postmarketos-gs101: r297 Akkumodell:
+Subject: [PATCH 260/261] local: linux-postmarketos-gs101: r297 Akkumodell:
  DT-Daten, Zellerkennung, debugfs, nur lesend (Schritt 2)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8

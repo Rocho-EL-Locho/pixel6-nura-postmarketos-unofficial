@@ -1,7 +1,7 @@
 From fee8378762f3766e690077faea45827d0ca4eff1 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 045/252] local: linux-postmarketos-gs101: soc-ranges um das
+Subject: [PATCH 045/253] local: linux-postmarketos-gs101: soc-ranges um das
  PCIe-Fenster erweitern (C.1), pkgrel 31
 
 ---

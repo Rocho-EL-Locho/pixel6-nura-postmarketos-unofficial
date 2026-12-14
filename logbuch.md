@@ -2706,3 +2706,9 @@ Format je Eintrag:
 - 23:30–23:35: **r289 im RAM** (Rettungsmarke, „USB eingerichtet“): SysMMU-Gerüst, alle drei DPU-SysMMUs gelesen ohne Hänger – VERSION 0x80200001, CAPA1 0xE0A1, CTRL 0x24, CFG 0; auch bei Display aus (Domäne per Runtime-PM). Paket r288 zurückgespielt. Details im Plan-Nachtrag.
 - 23:52–23:55: **r290 im RAM** (SysMMU-Treiber vollständig, ohne Kunden): Abnahme Schritt 2 bestanden (Ver 8.1.0, nichts geschrieben, Display aus/an, Hibernation, deep 2/2). Paket r288 zurückgespielt.
 - 00:20–00:31: **r291 (5e.3 Schritt 3) und r292 (Schritt 4, SysMMU am DECON im Durchlass) im RAM bestanden** – Details im Plan-Nachtrag; offen: 2× CTRL = 0 im Resume beim Start. Paket r288 zurückgespielt.
+
+## 2026-12-14 01:00–01:45 (x1, ohne Nutzer, Nacht) – 5e.3 Schritte 5–7, r293 geflasht
+
+- CTRL = 0 beim Start erklärt (Bootloader-Zustand, Block erreichbar), r293 ergänzt die Reset-Bits. RAM-Abnahme r293 (Durchlass) und `durchlass=0` (Übersetzung): Bild, 0 Seitenfehler, 559 Hibernation-Eintritte, 5× deep, 20× Display aus/an.
+- `scripts/prime-import-test.py`: verstreute Puffer → Framebuffer mit Übersetzung 3/3, r288 0/3.
+- **r293 geflasht** 01:38 (Durchlass), Kaltstart „USB eingerichtet“. Details: Plan-Nachtrag 2026-12-14 01:45.

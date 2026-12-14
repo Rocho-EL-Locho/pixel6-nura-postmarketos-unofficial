@@ -2712,3 +2712,4 @@ Format je Eintrag:
 - CTRL = 0 beim Start erklärt (Bootloader-Zustand, Block erreichbar), r293 ergänzt die Reset-Bits. RAM-Abnahme r293 (Durchlass) und `durchlass=0` (Übersetzung): Bild, 0 Seitenfehler, 559 Hibernation-Eintritte, 5× deep, 20× Display aus/an.
 - `scripts/prime-import-test.py`: verstreute Puffer → Framebuffer mit Übersetzung 3/3, r288 0/3.
 - **r293 geflasht** 01:38 (Durchlass), Kaltstart „USB eingerichtet“. Details: Plan-Nachtrag 2026-12-14 01:45.
+- 01:50: Gerätepaket **r44** gebaut (Fable, pmaports `837c40ea09`, Export 0254): `samsung_iommu.durchlass=0` auf der Kernel-Zeile – erst nach der Sichtprüfung installieren.

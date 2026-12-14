@@ -1,7 +1,7 @@
 From 09bf2a2eaba00640fe2a1555e908a9d36a98379a Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sat, 17 Oct 2026 00:00:00 +0000
-Subject: [PATCH 086/253] =?UTF-8?q?local:=20device-google-oriole:=20oriole?=
+Subject: [PATCH 086/254] =?UTF-8?q?local:=20device-google-oriole:=20oriole?=
  =?UTF-8?q?-einschlafen=20erkennt=20das=20Aufwachen=20=C3=BCber=20Marken?=
  =?UTF-8?q?=20des=20Sleep-Hooks=20(MONOTONIC=20l=C3=A4uft=20im=20s2idle=20?=
  =?UTF-8?q?weiter,=20suspend=5Fstats=20erst=20nach=20dem=20Auftauen),=20Te?=

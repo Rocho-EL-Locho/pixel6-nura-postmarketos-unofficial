@@ -1,0 +1,286 @@
+# Akku-Messchip: Akkumodell wie Android – Portierungsplan
+
+Stand 2026-12-14, nur aus dem Quelltext, dem Bootloader-Dekompilat und den vorhandenen Protokollen erarbeitet (kein Gerätezugriff, nichts gebaut).
+Kernel-Bezug: `linux-k4`, Zweig `haupt-r193`, HEAD `59664c0b1` (r296 geflasht, nächste freie Kernelnummer r297).
+
+Kennzeichnung: **[B]** = aus Quelltext/Protokoll belegt (Datei:Zeile), **[V]** = Vermutung/Schluss, am Gerät zu prüfen.
+
+Pfade: `G/` = `quellen/gm-bms/`, `D/` = `quellen/devices-gs101/dts/`, `R/` = `quellen/gm-touch/raviole/dts/`, `K/` = `linux-k4/`, `ABL` = `quellen/abl-rea/abl-dekomp.c`.
+
+## 0. Kurzfassung
+
+- **Befund:** Der Messchip (MAX77759-FG, „M5“-Kern, I²C 0x36) läuft bei uns **ohne Androids Akkumodell** auf seinen Einschaltwerten. Belege: STATUS = 0x0002 (POR), `TALRT` = 0x7F80 – Android legt im oberen Byte dieses Registers die Modellversion ab (für oriole 7, also 0x07xx; `G/max_m5.c:37–39, 381–399`), 0x7F ist der Einschaltwert; `DesignCap` steht nach **jedem** Start wieder auf 3000 (`logbuch.md:203, 213`), die Taktperiode auf 175 ms statt Androids 351 ms (folgt aus „3000 -> 4524“ im Boot-Log, siehe 2.2); `cycle_count` zeigte beim ersten Start 9 = 0,09 Zyklen (`logbuch.md:128`).
+- **Was Android tut:** Bei POR (oder abweichender Modellversion) lädt `max1720x_model_work` das Modell der erkannten Zelle: 48 Wörter Kennlinie nach 0x80–0xAF (entsperrt über 0x62/0x63), 27 Parameter (Config, Config2, LearnCfg, RelaxCfg, FullSOCThr, Kapazitäten, QRTable, RCOMP0, TempCo, TaskPeriod, …), stößt mit `Config2.LdMdl` die Übernahme an, prüft, schreibt die Modellversion, löscht POR und stellt den Zyklenzähler wieder her. **Gelernte Werte** (RCOMP0, TempCo, FullCapRep/Nom, QRTable, Zyklen, CV-Werte) liegen im **EEPROM des Akkupacks** (`GMSR`, 23 Byte mit CRC8) und werden beim Laden statt der DT-Startwerte eingesetzt.
+- **Welche Zelle:** Das Pixel 6 hat zwei Zellhersteller: **COS (Coslight, ID 2)** und **LSN (Lishen, ID 3)**, je ein eigenes Modell (Version 7, „RC2“), dazu ein generisches Modell für ID 0. Android liest die ID aus **Byte 0x17 des Pack-EEPROMs** (24c08 @ 0x50 an `hsi2c_8`), nicht über einen ADC. Der EEPROM-Knoten steht schon im Port-DT (`K/arch/arm64/boot/dts/exynos/google/gs101-pixel-common.dtsi:721`), der Treiber `at24` ist als Modul gebaut – die ID lässt sich also rein lesend über den Kerneltreiber bestimmen. Welche Zelle im Handy steckt, ist offen (Schritt 1).
+- **Empfehlung: Option B** – Androids Ladeweg (`max_m5_load_gauge_model` samt Zustandsdaten) als MAX77759-Zweig in den vorhandenen Mainline-Treiber `max17042_battery.c` portieren, Daten im DT in Androids Format. Die Mainline-Mechanik (`config_data`) passt nicht: nur über Plattformdaten, anderer Ablauf (kein `LdMdl`), und ihre Sperrprüfung erwartet Nullen, wo der M5 0xFFFF liefert (Abschnitt 4).
+- **Erster Schritt nur lesend** (ohne neuen Kernel): Registerabzug des Messchips mit `I2C_RDWR` je Register, EEPROM-Abzug über `at24`; daraus Zelle, gespeicherte Lernwerte, Zyklenstand und die Antwort auf „wer setzt POR“.
+- **9 Schritte (0–8).** Bis einschließlich Schritt 2 schreibt nichts in den Messchip. Schritt 3 lädt das Modell einmal von Hand im RAM-Kernel, Schritt 4 automatisch, Schritt 5 liest Lernwerte aus dem EEPROM, erst Schritt 6 schreibt ins EEPROM.
+- **Größte Risiken:** Sprung der Prozentanzeige beim ersten Laden des Modells (bis hin zum Abschalten durch upower, wenn der neue Wert unter ~5 % liegt), falsche Zelle, Schreiben ins Pack-EEPROM (Schritt 6), Seriennummern-/Paarungsdaten dort.
+- **Umfang:** etwa 1300–1500 Zeilen (Treiber ~700, DT ~140, KUnit ~200, Werkzeuge ~200, Doku Rest).
+
+## 1. Hardware und Gerätebaum
+
+### 1.1 Chip und Busse
+
+- [B] Android: `max77759_fg` @ 0x36 an `hsi2c_12`, `compatible = "maxim,max77759"`, `maxim,gauge-type = <2>` (= `MAX_M5_GAUGE_TYPE`, `G/max1720x_battery.h:27`), `maxim,rsense-default = <500>` (5 mΩ), IRQ gpa9-3 Pegel-low (`D/gs101-raviole-battery.dtsi:182–206`).
+- [B] Port: `fuel-gauge@36`, `compatible = "maxim,max77759-fg"`, `shunt-resistor-micro-ohms = <5000>`, IRQ gpa9-3, `monitored-battery` → `simple-battery` 4524 mAh (`K/…/gs101-pixel-common.dtsi:864–873`, `gs101-oriole.dts:20–29`). Auf dem Handy Bus 5 (`/dev/i2c-5`).
+- [B] Pack-EEPROM: Android `pack_bee: m24c08@50` an `hsi2c_8` (`D/gs101-raviole-battery.dtsi:142–147`), als nvmem `5-00500` an `google_bms` gebunden (`R/gs101-oriole-battery.dtsi:59–63`). Port: `eeprom@50`, `atmel,24c08` an `hsi2c_8` (`K/…/gs101-pixel-common.dtsi:721–724`), `CONFIG_EEPROM_AT24=m`. Derselbe Bus trägt die Haptik (0x43).
+- [B] Registerbereiche, die Android beim M5 für gültig hält: 0x00–0x4F, 0xB0–0xBF, 0xD0, 0xDC–0xDF, 0xFB, 0xFF; dazu 0x60, 0x62, 0x63 (Sperren), 0x80–0xAF (Modell), 0xEB (`G/max_m5.c:1557–1578`). Mainline erlaubt 0x00–0x4F, 0x60, 0x62–0x63, 0x80–0xBE, 0xD0, 0xDC–0xDF, 0xFB, 0xFF; nur lesbar FSTAT, 0xFB, 0xFF (`K/drivers/power/supply/max17042_battery.c:1390–1405`). Alle für das Modell nötigen Register sind in Mainline schreibbar.
+
+### 1.2 Modelldaten für oriole
+
+[B] `R/gs101-oriole-battery-data.dtsi`, eingebunden unter `&max77759_fg { maxim,fg-data { … } }` (`R/gs101-oriole-battery.dtsi:13–17`); `maxim,batt-id-range-pct = <0>` = ID muss genau passen (`D/gs101-raviole-battery.dtsi:196`, `G/max1720x_battery.c:3262–3263`).
+
+| Knoten | `batt-id-kohm` | Version | Herkunft | FullCapRep/Nom | dQacc | RelaxCfg | QRTable00/10/20/30 | RCOMP0 | TempCo | IChgTerm |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `maxim,default-a1-0k` | 0 | 1 | generisch (`06_p1_gen.ini`) | 0x08D6 | 0x008D | 0x2038 | 0x1100/0x0800/0x0301/0x0302 | 0x0700 | 0x223E | 0x02D3 |
+| `maxim,cos-a1-2k` | 2 | 7 | Coslight, RC2 revB | 0x0940 | 0x0094 | 0x0839 | 0x2F80/0x1400/0x0680/0x0580 | 0x07A0 | 0x0C02 | 0x05A0 |
+| `maxim,lsn-a1-3k` | 3 | 7 | Lishen, RC2 revB | 0x0921 | 0x0092 | 0x0839 | 0x2D00/0x1400/0x0780/0x0680 | 0x0760 | 0x0C02 | 0x05A0 |
+
+Für alle drei gleich: IAvgEmpty 0xF060, LearnCfg 0x260E, **Config 0x4217**, **Config2 0x0090**, FullSOCThr 0x5F00, **DesignCap 0x08D6**, dPacc 0x0C80, V_empty 0xA561, TGain 0xED51, TOff 0x1EBA, Curve 0x0014, MiscCfg 0x3870, AtRate 0, ConvgCfg 0x2241, **FilterCfg 0xC623**, **TaskPeriod 0x2D00** (351 ms). Dazu je Knoten 48 Wörter `maxim,fg-model` (Zeilen 16–21, 67–72, 118–123) und die Tabelle `maxim,fg-aafv` (wird von `google_battery` benutzt, nicht vom Messchip).
+
+- Reihenfolge der 27 Werte in `maxim,fg-params` = Felder von `struct max_m5_custom_parameters` (`G/max_m5.h:65–95`); das 28. Feld `cgain` fehlt im DT und wird 0x0400 (`G/max_m5.c:1455–1472`).
+- Kapazitätseinheit: bei TaskPeriod 0x2D00 zählt ein Schritt doppelt (`G/max_m5.c:448–458`). 0x08D6 = 2262 → **4524 mAh** bei 5 mΩ; deckt sich mit Patch 0005 und `google,chg-battery-capacity = <4520>`. FullCapNom-Startwert COS 0x0940 = 4736 mAh, LSN 0x0921 = 4674 mAh.
+- Bedeutung von Config 0x4217: SS (SOC-Alarm bleibt stehen), TEN, ETHRM, AEN, BEI, BER (`G/max_m5_reg.h:395–412`). Config2 0x0090: **DSOCEN** (Meldung je 1 % über dSOCi) + OCVQEN (`:1482–1500`).
+- Dazu am Chipknoten: `maxim,filtercfg-temp = <100>`, `-hysteresis = <30>`, `-default = 0xC623`, `-adjust = 0xC615` (`D/gs101-raviole-battery.dtsi:199–202`): unter 10 °C schreibt der Treiber 0xC615, darüber (mit 3 K Hysterese) 0xC623 (`G/max1720x_battery.c:1467–1499`, nicht solange POR steht).
+- Nicht gesetzt für oriole: `maxim,rc-enable` (RC1/RC2-Umschaltung), `maxim,capacity-*` (Drift-Korrektur), `maxim,force-batt-id`.
+- Schritt 0 prüft, ob die Stock-dtbo (Board 0x20304) dieselben Daten trägt wie die Quellen.
+
+### 1.3 Zustand am Gerät (2026-12-13) gegen Androids Sollwerte
+
+| Register | gelesen | Android nach dem Laden | Deutung |
+|---|---|---|---|
+| STATUS 0x00 | 0x0002 | POR gelöscht | nie ein Modell geladen seit dem letzten Chip-Reset |
+| TALRT 0x02 | 0x7F80 | 0x07xx (Version 7 im oberen Byte) | Einschaltwert |
+| VALRT 0x01, IALRT 0xB4 | 0xFF00, 0x7F80 | unverändert (Android schreibt sie nicht) | Einschaltwerte |
+| SALRT 0x03 | ±1 % um RepSOC | Android schreibt SALRT nicht; es nutzt dSOCi | von Mainline gesetzt (`K/…max17042_battery.c:1099–1116`) |
+| CONFIG 0x1D | 0x2354 = TS, TEN, **TEX**, I2CSH, ETHRM, AEN | 0x4217 | Einschaltwert + AEN von Mainline (`:1601–1603`) |
+| CONFIG2 0xBB | 0x0054 = TALRTEN, OCVQEN, ISysNCurr 4 | 0x0090 | dSOCi aus |
+| DesignCap 0x18 | 3000 bei jedem Start, von Patch 0005 auf 4524 | 0x08D6 (bei 351 ms) | Einschaltwert 0x0BB8 [V] |
+| TaskPeriod 0x3C | 0x1680 [V, aus dem Log erschlossen] | 0x2D00 | Einschaltwert |
+
+- [V] `CONFIG.TEX = 1` heißt beim MAX1720x-Kern „Temperatur schreibt der Host“. Stimmt das für den M5, misst der Chip die Akkutemperatur zurzeit nicht selbst (erste Lesung 22,0 °C = Einschaltwert, `logbuch.md:128`). In Schritt 1 prüfen, ob `Temp` (0x08) sich bewegt.
+
+## 2. Was Android tut
+
+### 2.1 Start (`max1720x_init_work` → `max1720x_init_chip`)
+
+[B] `G/max1720x_battery.c`:
+
+1. `:5127–5130` STATUS lesen, `chip->por` merken. (Der NVRAM-Rückruf `:5131–5184` betrifft nur MAX1720x/1730x mit eigenem NVRAM, der M5 hat keinen.)
+2. `:5196–5209` **Akku-ID** über `gbms_storage_read(GBMS_TAG_BRID)` = ein Byte bei EEPROM-Adresse 0x17 (`G/google_eeprom.c:25, 198–211`). Solange der Speicher fehlt: bis zu 5 Wiederholungen, danach `DEFAULT_BATTERY_ID` 0 (`:115–116, 5197–5205`).
+3. `:5211–5215` Bei ID 0 oder 170 (Attrappe) wird `Config2 = 0` geschrieben.
+4. `:5231` → `max1720x_init_model` (`:3768–3823`): Kindknoten von `maxim,config` mit passender `maxim,batt-id-kohm` suchen (`:3226–3270`), `max_m5_init_data` liest Modell, Version, Parameter und die aktuelle TaskPeriod (`G/max_m5.c:1493–1555`). Ohne passenden Knoten: `model_reload = DISABLED`, es wird nie geladen.
+5. `:5279–5289` STATUS-Bits BR/BI löschen.
+6. `:5291` Zyklenzähler wiederherstellen (2.4).
+7. `:5296–5299` **Ohne POR**: `max1720x_init_max_m5` (`:5035–5115`):
+   - Modellversion im Chip ≠ DT (`max_m5_fg_model_check_version`, `G/max_m5.h:197–205`) → `max1720x_full_reset` = Befehl 0x000F nach Register 0x60, 150 ms warten (`:2945–2965`) → der Chip meldet POR → Modell wird geladen. Bei RC2 → RC1 vorher `GMSR` löschen (`G/max_m5.c:427–445`; für oriole nicht einschlägig).
+   - Sonst Zustand aus dem Chip lesen (`max_m5_model_read_state`, `G/max_m5.c:858–898`) und prüfen (`:833–852`); verdorben oder `Config.TEN = 0` → Reset wie oben. In Ordnung → `max1720x_set_next_update`, „FG Model OK“.
+8. **Mit POR**: nichts weiter; `init_work` ruft am Ende den IRQ-Handler von Hand (`:6018`), der bei POR `max1720x_model_reload` auslöst (`:3079–3098`). POR wird im Handler **nicht** gelöscht, erst nach erfolgreichem Laden.
+
+### 2.2 Modell laden (`max1720x_model_work` → `max1720x_model_load` → `max_m5_load_gauge_model`)
+
+[B] Unter `chip->model_lock`; dieselbe Sperre nimmt `get_property` (`G/max1720x_battery.c:2339–2344`), Leser sehen also keine Zwischenwerte.
+
+1. `G/max1720x_battery.c:4619–4633` Nur beim ersten Laden seit dem Start: `max_m5_load_state_data` (2.3). Scheitert es, gelten die DT-Startwerte („Load Model Using Default State“).
+2. `G/max_m5.c:589–595` Warten, bis `FStat.DNR` (0x3D Bit 0) gelöscht ist (20 × 50 ms).
+3. `:598–603` Läuft schon eine Übernahme (`Config2.LdMdl`, Bit 5) → Abbruch `-EINVAL`.
+4. `:175–258` **Kennlinie:** bis zu 3 Versuche: entsperren (0x62 = 0x0059, 0x63 = 0x00C4 in einer Übertragung, `:151–162`), 48 Wörter ab 0x80 in einer Übertragung schreiben, zurücklesen, vergleichen. Danach sperren (0x62 = 0x63 = 0) und lesend prüfen: gesperrt liefert der M5 0xFFFF (`:250–253`; Misserfolg der Sperrprüfung ist kein Fehler).
+5. `:611–625` Bis zu 3 Durchläufe: 500 ms warten, dann
+   - `max_m5_update_custom_parameters` (`:261–367`): `RepCap = 0`, `RelaxCfg`; **0x60 = 0x0080** (Zusatzkonfiguration frei); `VFSOC0 (0x48) = VFSOC (0xFF)`; `LearnCfg`, `Config`, `Config2`, `FullSOCThr`, `FullCapRep`, `DesignCap`, `dPacc`, `dQacc`, `FullCapNom`, `V_empty`, `QRTable00/10/20/30`, `RCOMP0`, `TempCo`, `TaskPeriod`, `IChgTerm`, `TGain`, `TOff`, `MiscCfg`; nochmals 0x60 = 0x0080; `AtRate`, `CV_MixCap (0xB6) = FullCapNom · 75 %`, `CV_HalfTime (0xB7) = 0x0600`, `ConvgCfg`; **0x60 = 0** (sperren, auch im Fehlerfall). Mit Rücklesen geschrieben: alle mit „WV“ markierten (`G/max_m5.h:65–95`). `IAvgEmpty` steht im DT, wird aber nicht geschrieben.
+   - `:475–503` `TCurve (0xB9)`, `FilterCfg`, `CGain`; Modellversion ins obere Byte von `TALRT` (`:381–399`).
+   - `:506–541` **`Config2 |= LdMdl`**, dann bis 20 × 50 ms warten, bis `LdMdl` gelöscht und `RepCap ≠ 0` ist; Version gegenprüfen.
+   - `:545–574` Plausibilität: |FullCapNom − FullCapRep| im Chip darf höchstens um `DesignCap/100` über dem geschriebenen Abstand liegen, sonst Wiederholung.
+6. `G/max1720x_battery.c:4670–4692` Erfolg: **POR löschen** (`:4556–4572`), Zyklenzähler wiederherstellen, `model_next_update = Cycles − 1`. Fehler: nach 60 s erneut (`:4705–4709`); bei einem Fehler ungleich `-EAGAIN` endgültig aus.
+7. Auslöser außer dem Start: IRQ mit POR (`:3079–3098`), Abfrage `PRESENT` mit POR (`:2456–2465`), debugfs.
+
+Folgen für den Port, aus dem Ablauf abgelesen:
+- Der Ladestand wird beim Laden **neu aus der Spannung** gebildet (`VFSOC0 = VFSOC`, `RepCap = 0`, `LdMdl`). Die Anzeige springt auf den Wert des richtigen Modells.
+- Nach dem Laden gilt TaskPeriod 0x2D00. Mainline liest die Periode einmal im Probe (`K/…max17042_battery.c:1563–1570`) und rechnet damit alle Kapazitäten – der Wert muss nach dem Laden neu gelesen werden, sonst sind `charge_*` um den Faktor 2 falsch.
+
+### 2.3 Lernwerte im Pack-EEPROM (`GMSR`)
+
+- [B] Ablage: EEPROM-Adresse 0x42, 23 Byte (`G/google_eeprom.c:35–36`, `G/gbms_storage.h:41`) = `struct model_state_save` (`G/max_m5.h:98–111`): RCOMP0, TempCo, FullCapRep, Cycles, FullCapNom, QRTable00/10/20/30, CV_MixCap, CV_HalfTime (je 16 Bit, Little Endian), CRC8 (Polynom 0x07, über die ersten 22 Byte, `G/max_m5.c:44, 690–712`).
+- [B] Laden (`G/max_m5.c:718–765`): ganz 0xFF = leer; unplausibel (RCOMP0 = 0xFF, TempCo = 0xFFFF, alle QRTable = 0xFFFF, FullCapRep/Nom > 110 % DesignCap) oder CRC falsch → verwerfen. Sonst ersetzen RCOMP0, TempCo, FullCapRep, FullCapNom, QRTable die DT-Werte; `dQacc = FullCapNom >> 4` (bei TaskPeriod 0x2D00 und dPacc 0x0C80).
+- [B] Sichern (`G/max1720x_battery.c:4575–4612`, `G/max_m5.c:768–830`): nicht bei ID 0, nicht im RC1-Stand; alle 64 Schritte des Zyklenregisters (= 0,64 Zyklen) Zustand aus dem Chip lesen, prüfen, mit CRC schreiben und zurücklesen. Angestoßen aus `model_work`, das beim An-/Abstecken des Laders läuft (`:2713–2716`).
+
+### 2.4 Zyklenzähler (`CNHS`)
+
+- [B] Chipregister `Cycles` (0x17), beim M5 1 Schritt = 1 % eines Zyklus (`G/max1720x_battery.c:538–547`). EEPROM-Adresse 0x5A, 2 Byte, enthält den **halben** Registerwert, Bit 15 = Überlauf (+655 Zyklen) (`:1501–1502, 1557–1589`).
+- [B] Wiederherstellen (`:1503–1555`): EEPROM 0xFFFF = leer → nichts. Ist `EEPROM · 2` größer als das Register, wird es ins Register geschrieben. Sichern bei jedem dSOCi (`:3169` → `:1648–1696`), nicht solange POR steht.
+- Mainline gibt `cycle_count` als rohen Registerwert aus (`K/…max17042_battery.c:295–300`), also in Hundertstel-Zyklen.
+
+### 2.5 Betrieb
+
+- [B] IRQ-Handler (`:2999–3189`): STATUS lesen; POR → Neuladen; dSOCi → Drift-Prüfung, Zyklen sichern; gelöscht werden alle gesetzten Bits außer POR, dSOCi und den laut Config stehenbleibenden Alarmen; am Ende 500 ms warten (schon in r288).
+- [B] Temperaturabhängiges FilterCfg (1.2). Die Drift-Korrektur (`max1720x_outliers.c`) und die RC-Umschaltung sind für oriole im DT nicht eingeschaltet [V: `algo_ver` bleibt `NONE`, in Schritt 0 nachlesen].
+- Oberhalb des Messchips rechnet `google_battery.c` den angezeigten Ladestand (Glättung, Skalierung, AACR/AAFV, Ladeprofil). Das ist nicht Teil dieses Plans (Abschnitt 5).
+
+## 3. Wer hat POR gesetzt, und was steht im Chip?
+
+### 3.1 Belege
+
+- [B] `DesignCap` = 3000 nach jedem Start, auch einen Tag nach dem letzten Android-Lauf (`logbuch.md:203–213`). 3000 = 0x0BB8 ist der Einschaltwert des MAX17055-Kerns [V für den M5]; Androids Modell hätte 0x08D6 hinterlassen.
+- [B] Das Boot-Log meldet „Kapazität 3000 -> 4524 (Register)“. Patch 0005 rechnet den Sollwert als `4524 · 0x1680 / TaskPeriod` (`K/…max17042_battery.c:1472–1476`); 4524 kommt nur bei TaskPeriod 0x1680 heraus, bei Androids 0x2D00 wären es 2262.
+- [B] `TALRT` = 0x7F80: keine Android-Modellversion im Chip.
+- [B] Erste Lesung unter pmOS: `cycle_count` 9 (roh = 0,09 Zyklen), `charge_full` 3,14 Ah (`logbuch.md:128`) – ein Jahre altes Handy hätte mit Androids wiederhergestelltem Zähler mehrere Hundert Zyklen.
+- [B] Der Bootloader kennt den Messchip: Geräteknoten `max77759fg` (ABL:285), Abfrage „battery fg por“ mit Meldung `boot to OS in POR status` (ABL:3775–3812), Fastboot-Befehl „reset fuel gauge“ mit Option `clear_por` (ABL:126295–126315), und ein Reset des Messchips in der Lader-Einrichtung, abhängig von einem Board-Merkmal (Bit 13, ABL:3381–3398; gesetzt in der Tabelle für die Kennung 0x102010002, ABL:2045–2047 – ob das oriole MP ist, ist nicht aufgelöst).
+
+### 3.2 Deutung
+
+- **H1 [V, am wahrscheinlichsten]:** Der Messchip wird bei **jedem Start** zurückgesetzt (durch den Bootloader oder durch den Neustart selbst), POR steht danach immer. Unter Android ist das folgenlos, weil der Treiber das Modell samt Lernwerten aus dem EEPROM neu lädt – genau dafür gibt es `GMSR`/`CNHS`. Unter pmOS lädt niemand: der Chip rechnet seit dem ersten pmOS-Start (2026-10-12) mit dem Einschaltmodell.
+- **H2 [V]:** Der Bootloader schreibt bei jedem Start nur einzelne Register (u. a. DesignCap), POR stammt von einem einzelnen früheren Reset.
+- **H3 [V]:** POR durch leeren Akku. Erklärt nicht, dass 3000 nach jedem Start wiederkommt; verworfen, solange Schritt 1 nichts anderes zeigt.
+- Unterscheidung in Schritt 1: Register `Timer` (0x3E) und `TimerH` (0xBE) zählen die Zeit seit dem letzten Reset; `Cycles` (0x17) direkt nach dem Start nahe 0 oder nicht.
+
+### 3.3 Was das für die Anzeige heißt
+
+- Der Chip rechnet mit einer **fremden Kennlinie** und fremden Ausgleichswerten (RCOMP0, TempCo, QRTable, IChgTerm, FullSOCThr, RelaxCfg, LearnCfg); nur die Kapazität wird von Patch 0005 bei jedem Start auf 4524 mAh gestellt, mit `RepCap`/`MixCap` neu aus `VFSOC` (`K/…max17042_battery.c:1486–1494`).
+- Die Strommessung (Coulomb-Zähler) hängt nicht am Modell und stimmt (`logbuch.md:203`); die mA-Werte der Schlafmessungen bleiben gültig.
+- [V] Der Spannungsanteil (`VFSOC`) liegt mit der Standardkennlinie neben der Wahrheit, besonders oben (die Zelle lädt bis 4,45 V, `google,chg-cv-limits`, `D/gs101-raviole-battery.dtsi:23`) und unten (Abschaltpunkt). Folgen: Ladestand nach jedem Neustart neu aus der falschen Kennlinie, „100 %“ und „leer“ zum falschen Zeitpunkt, gelernte Kapazität (`charge_full`) wandert und geht bei jedem Start verloren.
+- [V] Mit `TEX = 1` fehlt möglicherweise die Temperaturkompensation ganz (1.3).
+- Der Zyklenzähler zählt bei H1 nur seit dem letzten Start.
+
+## 4. Mainline gegen Android, Wahl des Wegs
+
+### 4.1 Was der Mainline-Treiber kann
+
+[B] `K/drivers/power/supply/max17042_battery.c`:
+
+| Thema | Mainline | Android (M5) |
+|---|---|---|
+| Daten | `struct max17042_config_data` nur über Plattformdaten; aus dem DT entsteht sie nur für MAX17055 und nur für DesignCap/IChgTerm/VChg (`:1287–1374`) | je Zelle 48 + 27 Wörter im DT |
+| Auslöser | POR beim Probe **und** `enable_por_init && config_data` (`:1200–1224, 1621–1629`); beim MAX77759 nie erfüllt, POR bleibt | POR beim Start, im IRQ, bei `PRESENT`; Versionswechsel |
+| Kennlinie schreiben | einzeln je Register, Vergleich, sperren (`:664–690`) | eine Blockübertragung, 3 Versuche |
+| Sperrprüfung | verlangt **Nullen** beim Lesen, sonst `-EIO` (`:692–711`) | gesperrt = 0xFFFF, kein Fehler |
+| Ablauf danach | 17042/17047-Schema: 350 ms warten, VFSOC0, `RemCap`/`RepCap` rechnen und schreiben, dQacc = FullCap/16, dPacc 200 % (`:1046–1097`) | `RepCap = 0`, Parameter, `LdMdl`, warten |
+| `LdMdl`, TaskPeriod, TCurve, ConvgCfg, CV_MixCap/HalfTime, Version | fehlen (ModelCfg-Refresh nur MAX17055, `:1026–1034`) | vorhanden |
+| 0x60 | nur für VFSOC0 (`:767–776`) | um alle Parameter, zweimal geöffnet |
+| Lernwerte, Zyklen | nichts | EEPROM `GMSR`, `CNHS` |
+| 1-%-Meldung | SALRT ±1 % um den Stand (`:1099–1144`); dSOCi nur MAX17055 | dSOCi (`Config2.DSOCEN`) |
+| POR im Betrieb | Handler lässt POR stehen (`:1189–1190`), kein Neuladen | Neuladen |
+| Kapazität | Patch 0005 (`:1452–1498`) | aus dem Modell |
+
+### 4.2 Option A – Mainline-Mechanik mit Androids Daten
+
+`config_data` aus dem DT füllen und `max17042_init_chip` laufen lassen. Dagegen:
+- Die Sperrprüfung scheitert am M5 [V, aus Androids Kommentar `G/max_m5.c:250`], der Ablauf endet mit `-EIO`.
+- Der Ablauf danach ist der des MAX17042/47 ohne `LdMdl`; ob der M5 das Modell so übernimmt, ist nirgends belegt – das wäre Ausprobieren am Akku-Messchip.
+- TaskPeriod, TCurve, ConvgCfg, CV-Werte, Version, Lernwerte, Zyklen, Neuladen bei POR fehlen und müssten ohnehin ergänzt werden.
+- Am Ende bliebe von der Mainline-Mechanik fast nichts, das Ergebnis wäre weder Mainline noch Android.
+
+### 4.3 Option B – Androids Ladeweg portieren (**Empfehlung**)
+
+- Androids Ablauf aus 2.1–2.4 wörtlich (Reihenfolge, Werte, Wartezeiten, Wiederholungen, Prüfungen) als eigener MAX77759-Zweig; Regmap, power_supply, IRQ und Systemschlaf bleiben vom Mainline-Treiber.
+- Neue Datei `K/drivers/power/supply/max77759_fg_model.c` + Kopf, vom Treiber nur bei `MAXIM_DEVICE_TYPE_MAX77759` aufgerufen. Keine Änderung am Verhalten der anderen Chiptypen.
+- DT in Androids Format unter `fuel-gauge@36`: `maxim,fg-data { maxim,config { maxim,cos-a1-2k { maxim,batt-id-kohm, maxim,model-version, maxim,fg-model, maxim,fg-params }; … } }`, Daten 1:1 aus `R/gs101-oriole-battery-data.dtsi`, dazu `maxim,filtercfg-*`. So lässt sich jeder Wert gegen die Quelle vergleichen.
+- EEPROM über nvmem: `nvmem-cells` am Messchip-Knoten mit drei Zellen im `eeprom@50` (`brid` 0x17/1, `gmsr` 0x42/23, `cnhs` 0x5A/2). Ersetzt Androids `gbms_storage`; der Treiber kann nur diese drei Bereiche erreichen. `at24` muss dafür vor dem Messchip da sein: `EEPROM_AT24=y` oder Probe-Aufschub wie Android (bis 5 Versuche, dann ID 0).
+
+### 4.4 Bewusste Abweichungen von Android (ins Ledger)
+
+- Kein `google_battery`/`google_bms`/`gbms_storage`: angezeigt wird weiter `RepSOC` des Chips. Androids Oberflächen-Ladestand (Glättung, AACR/AAFV, Ladeprofil nach Temperatur, Ladezeitschätzung) ist ein eigenes Vorhaben.
+- Keine Neukalibrierung (`max_m5_recalibration`), kein BHI, keine Lern-Protokolle (`maxfg_logging`), kein `cap_estimate`, keine History-Einträge im EEPROM (0x5E ff.), keine Ereigniszähler `SELC`/`CELC`.
+- `mdelay(50)` in der `LdMdl`-Warteschleife wird `msleep(50)`.
+- `cycle_count` in ganzen Zyklen wie Android (Register/100 + Überlauf) statt roh – ändert einen sichtbaren Wert, getrennt committen.
+
+## 5. Risiken und Notschalter
+
+| Risiko | Wirkung | Vorkehrung |
+|---|---|---|
+| Sprung der Anzeige beim ersten Laden | upower fährt unter ~5 % herunter; Nutzer sieht anderen Stand | erstes Laden nur bei 40–80 % am Kabel; vorher VFSOC und Spannung notieren; Leser sperren wie Android (`init_complete = false` bzw. gemeinsamer Mutex während des Ladens, damit `RepCap = 0` nie sichtbar wird) |
+| Falsche Zelle | falsche Kennlinie, falsches „leer“ | ID nur aus dem EEPROM, genaue Übereinstimmung wie Android; unbekannte ID → **nicht laden** in Schritt 3–4 (Android nähme ID 0/generisch + `Config2 = 0`; erst nach Entscheidung übernehmen) |
+| Schreiben neben dem Treiber | fremde Register, halbe Folgen | alle Schreibzugriffe nur im Treiber unter einem Mutex; Werkzeuge nur lesend, je Register eine `I2C_RDWR`-Transaktion; nie `i2cset`/`i2cdump` (liest in zwei Schritten) |
+| Tippfehler bei 0x60 | 0x000F = Chip-Reset, 0x0080 = Freigabe | Konstanten aus `G/max_m5.h:33–46`, KUnit prüft die Schreibfolge gegen eine Attrappe |
+| Abbruch mitten im Laden (Absturz, Schlaf) | halb geschriebene Parameter, POR steht noch | POR wird erst am Ende gelöscht → nächster Start lädt neu (wie Android); während des Ladens Schlaf sperren (`pm_stay_awake`) |
+| Lernwerte gehen verloren | Kapazität beginnt bei den Startwerten | vor Schritt 3 Chipzustand und EEPROM abziehen und im Repo ablegen; ab Schritt 5 kommen die Werte aus `GMSR` |
+| Zyklenzähler | Register springt auf den EEPROM-Stand | so gewollt (Android); vorher beide Werte protokollieren |
+| EEPROM beschreiben (Schritt 6) | Pack-Daten (Seriennummer, Paarung, History) beschädigt; Android könnte den Akku nach einer Rückkehr als fremd melden | Vollabzug (1024 Byte) vorher, Schreibzugriff nur auf die Zellen `gmsr`/`cnhs`, Rücklesen wie Android, eigener Schalter, zuletzt |
+| Bus `hsi2c_8` geteilt mit der Haptik | Zeitüberschreitungen | EEPROM-Zugriffe selten (Start, alle 0,64 Zyklen); Haptik-Probe in der Abnahme |
+| Rückkehr zu Android | Android findet Version 7 und gültigen Zustand | günstiger als heute; kein Sonderformat einführen |
+| Weckungen | dSOCi statt SALRT | gleiche Häufigkeit (1 %), 500 ms Wartezeit bleibt |
+| Laden mit Lader an | `LdMdl` unter Strom | wie Android zulässig; erste Probe trotzdem mit `lader.py aus` und ruhendem Gerät, damit VFSOC nahe der Ruhespannung liegt |
+
+Notschalter (alle neu, Vorgabe bis zur Abnahme „aus“):
+- Kernel-Zeile `max17042_battery.gs101_modell=0` → Verhalten wie r296 (kein Laden, Patch 0005 aktiv, SALRT-Alarme).
+- `max17042_battery.gs101_speichern=0` → nie ins EEPROM schreiben (Vorgabe bis Schritt 6).
+- `max17042_battery.gs101_batt_id=N` → ID erzwingen (Androids `maxim,force-batt-id`), nur für Tests.
+- Notfalls `nvmem-cells` aus dem DT nehmen (Neubau) → ID unbekannt → kein Laden.
+- Ein geladenes Modell bleibt im Chip, bis er zurückgesetzt wird; „zurück“ heißt bei H1: Schalter auf 0 und neu starten.
+
+## 6. Schritte
+
+### Schritt 0 – Vorarbeit ohne Gerät
+- Stock-dtbo (Overlay Board 0x20304) dekompilieren, `maxim,fg-data` gegen `R/gs101-oriole-battery-data.dtsi` vergleichen (Version, 48 + 27 Wörter je Zelle). Bei Abweichung gilt die dtbo.
+- REA Bootloader: Funktionstabelle des Messchips (`_DAT_ffff0000f8b07598`, Einträge +0x28 „POR lesen“, +0x30 „Reset“; ABL:125760–125900) auflösen: Welche Register schreibt der Reset, wird er für oriole bei jedem Start gerufen, schreibt der Bootloader DesignCap?
+- `G/max1720x_outliers.c` und `max17201_init_fix_capacity` (`G/max1720x_battery.c:4876–4992`) lesen: bleibt die Drift-Korrektur für oriole wirklich aus?
+- Datenblatt-Abgleich Einschaltwerte (DesignCap 0x0BB8, TaskPeriod 0x1680, Config, `TEX`).
+- **Abnahme:** Notiz im Ledger, DT-Daten bestätigt.
+
+### Schritt 1 – Abzug nur lesend (kein neuer Kernel)
+- `tools/fg/fg-lesen.py` um `--abzug` erweitern: alle Register aus 1.1, die Android liest (0x00–0x4F, 0xB0–0xBF, 0xD0, 0xDC–0xDF, 0xFB, 0xFF), je Register eine `I2C_RDWR`-Transaktion. **Nicht** 0x60–0x63 und 0x80–0xAF (gesperrt, liefern nur 0xFFFF; Entsperren wäre ein Schreibzugriff).
+- EEPROM: `modprobe at24`, dann `/sys/bus/i2c/devices/*-0050/eeprom` einmal ganz lesen (1024 Byte, Datei nach `docs/e/`, nicht ins öffentliche Repo – enthält die Pack-Seriennummer). Auswerten mit neuem `tools/fg/eeprom-lesen.py`: `BRID` (0x17), `GMSR` (0x42, mit CRC und Androids Plausibilitätsprüfung), `CNHS` (0x5A), Herstellerfelder.
+- Dreimal: direkt nach einem Kaltstart, nach einem Neustart, nach einigen Stunden Betrieb. Vergleich `Timer`/`TimerH`, `Cycles`, `DesignCap`, `TaskPeriod`, `Temp` (bewegt sie sich?), `FullCapRep/Nom`, `RCOMP0`, `TempCo`, `QRTable`.
+- **Abnahme:** Zelle bekannt (2 oder 3), H1/H2 entschieden, `GMSR` gültig oder nicht, Tabelle „Chip jetzt / Android-Startwert / `GMSR`“ im Ledger.
+- Fragen an diesen Schritt: Ist `at24` geladen und antwortet das EEPROM? Stimmen `GMSR`-Werte noch (letzter Android-Lauf Oktober)? Wie groß ist `CNHS · 2`?
+
+### Schritt 2 – Kernel r297 (RAM): Daten und Erkennung, ohne Schreiben
+- DT: `maxim,fg-data` (drei Zellen), `maxim,filtercfg-*`, `nvmem-cells`; `at24` fest eingebaut oder Aufschub.
+- Treiber: DT einlesen (Längen 48 und 27/28 prüfen wie `G/max_m5.c:1456–1555`), ID lesen, Knoten wählen, `GMSR`/`CNHS` lesen und prüfen. Meldung „Zelle …, Version Chip 0x7f / Soll 7, würde laden“. debugfs (root) `max77759-fg/`: `register` (Abzug im Treiber), `modell` (DT-Daten), `zustand` (Chip gegen `GMSR` gegen DT), `gmsr`.
+- KUnit: Parameter-Zuordnung, CRC8 gegen einen echten `GMSR`-Abzug aus Schritt 1, Plausibilitätsprüfungen, Zellwahl.
+- **Abnahme:** RAM-Start mit Rettungsmarke, „USB eingerichtet“, Meldungen stimmen mit Schritt 1, Registerabzug vor/nach dem Start unverändert bis auf laufende Werte, Laden/Entladen/Schlaf wie r296.
+
+### Schritt 3 – Modell einmal von Hand laden (RAM)
+- Ladeweg 2.2 vollständig, ausgelöst nur über debugfs `max77759-fg/laden` (Androids `sync_model`), Schalter `gs101_modell` bleibt 0. Lernwerte noch nicht aus `GMSR` (DT-Startwerte), kein EEPROM-Schreiben. Nach dem Laden TaskPeriod neu lesen, Patch 0005 für diesen Chip stilllegen.
+- Vorher: Akku 40–80 %, Lader aus, 10 min Ruhe, Abzug sichern.
+- **Abnahme:** Rücklesen der Kennlinie gleich; `TALRT` oberes Byte 7; POR gelöscht; `TaskPeriod` 0x2D00; `Config` 0x4217, `Config2` 0x0090 (ohne LdMdl); `charge_full_design` 4524 mAh; `RepSOC` höchstens wenige Prozent neben `VFSOC`; `Temp` plausibel und beweglich; kein I²C-Fehler; 30 min Entladen und Laden: Strom wie vorher, `charge_now` folgt dem Coulomb-Zähler, 1-%-Schritte.
+- Fragen: Liefert der gesperrte Modellbereich 0xFFFF? Wie lange dauert `LdMdl`? Wie weit springt die Anzeige?
+
+### Schritt 4 – Selbsttätig wie Android (RAM, dann Entscheidung)
+- Beim Probe: POR → laden; kein POR, Version falsch → Chip-Reset (0x60 = 0x000F, 150 ms) und laden; Version richtig → Zustand prüfen wie `max1720x_init_max_m5`.
+- IRQ: POR → neu laden, POR erst danach löschen; 1-%-Meldung über dSOCi statt SALRT; Löschen der STATUS-Bits wie `G/max1720x_battery.c:3077–3151`.
+- FilterCfg nach Temperatur (10 °C, 3 K).
+- Wiederholung nach 60 s bei Fehler.
+- **Abnahme:** drei Neustarts (bei H1 lädt jeder), Meldung „Modell geladen, Version 7“ je Start; `deep-zyklen.sh` und `alltag-kabel.sh` unverändert; Weckungen je 1 % wie r288 (eine Unterbrechung je Schritt); Notschalter `gs101_modell=0` geprüft.
+
+### Schritt 5 – Lernwerte und Zyklen aus dem EEPROM (nur lesen)
+- Beim ersten Laden seit dem Start `GMSR` einsetzen (2.3), `CV_MixCap`/`HalfTime` wie Android; Zyklen aus `CNHS` wiederherstellen (2.4); `cycle_count` in ganzen Zyklen.
+- **Abnahme:** nach dem Start `FullCapRep/Nom`, `RCOMP0`, `TempCo`, `QRTable` = `GMSR`; `Cycles` ≥ `CNHS · 2`; `charge_full` plausibel (unter 4524 mAh · 110 %); mit absichtlich verworfenem `GMSR` (KUnit) greifen die DT-Werte.
+
+### Schritt 6 – Lernwerte und Zyklen sichern (EEPROM schreiben)
+- `GMSR` alle 64 Registerschritte, `CNHS` bei dSOCi, mit Rücklesen (2.3/2.4); Schalter `gs101_speichern`, Vorgabe erst nach der Abnahme 1.
+- Vorher EEPROM-Vollabzug, Vergleich danach: nur 0x42–0x58 und 0x5A–0x5B dürfen sich ändern.
+- **Abnahme:** ein erzwungener Sicherungslauf (debugfs), CRC stimmt, Neustart lädt die frisch gesicherten Werte; Haptik funktioniert (gleicher Bus).
+- Ohne diesen Schritt beginnt bei H1 jedes Lernen nach jedem Start beim alten Android-Stand.
+
+### Schritt 7 – Flashen und Kaltstart
+- Kernel-Zeile `max17042_battery.gs101_modell=1` (Gerätepaket), Kaltstart-Rettung, erster Kaltstart mit dem Nutzer.
+- **Abnahme:** Kaltstart lädt das Modell, Anzeige plausibel, upower-Verlauf ohne Sprung nach dem Start.
+
+### Schritt 8 – Alltagsabnahme
+- Protokoll (alle 60 s: Spannung, Strom, `RepSOC`, `VFSOC`, `charge_now`, `charge_full`, Temperatur) über einen vollen Zyklus: Laden bis „Full“, Entladen bis zur Abschaltung.
+- Erwartet: „100 %“ fällt mit dem Ladeende des Laders zusammen (IChgTerm 0x05A0, FullSOCThr 95 %); zwischen 100 % und Abschaltung fließen `charge_full` ± 3 % laut Coulomb-Zähler; Abschaltung nahe 3,3 V unter Last (V_empty 0xA561), nicht bei zweistelligem Ladestand; kein Sprung über einen Neustart (± 1 %); `charge_full` zwischen 80 und 105 % von 4524 mAh und über mehrere Zyklen stabil; Schlafbilanz (`schlafbilanz.sh`) unverändert.
+- Vergleich mit Android: Startwerte und Grenzen aus dem DT, gelernte Werte aus dem `GMSR`-Abzug von Schritt 1 (letzter Android-Stand). Ein Android-Gegenlauf wäre nur über `flash-all.sh` möglich und ist nicht vorgesehen.
+
+## 7. Offene Fragen am Gerät
+
+1. Zelle: `BRID` 2 (COS) oder 3 (LSN)? Sonstiger Wert → Rückfrage vor jedem Laden.
+2. Reset bei jedem Start (H1)? `Timer`/`TimerH`, `Cycles` direkt nach dem Start.
+3. `GMSR` gültig (CRC, Plausibilität)? `CNHS`-Stand?
+4. `Temp` bei `TEX = 1`: bewegt sie sich?
+5. Antwortet das EEPROM neben der Haptik zuverlässig (400 kHz)?
+6. Verhalten des gesperrten Modellbereichs (0xFFFF?), Dauer von `LdMdl`.
+7. Größe des Sprungs der Anzeige beim ersten Laden.
+8. Schreibt der Bootloader nach einem geladenen Modell weiter DesignCap (H2), d. h. steht nach einem Neustart ohne Reset wieder 3000 im Register? Bei H1 erledigt.
+
+## 8. Umfang
+
+| Teil | Zeilen (geschätzt) |
+|---|---|
+| `max77759_fg_model.c/.h` (DT, Laden, Zustand, EEPROM, debugfs) | 600–700 |
+| Änderungen `max17042_battery.c` (Aufrufe, dSOCi, POR im IRQ, TaskPeriod, FilterCfg, Zyklen, Schalter, Patch 0005 abgrenzen) | 120–160 |
+| DT (Modelldaten dreier Zellen, nvmem-Zellen, FilterCfg) | 130–150 |
+| KUnit | 180–220 |
+| Werkzeuge (`fg-lesen.py --abzug`, `eeprom-lesen.py`, Abnahme-Protokollskript) | 180–220 |
+| Doku (Ledger, Status, offene Tests) | Rest |
+
+Kernelpakete: r297 (Schritt 2), r298 (3), r299 (4), r300 (5), r301 (6); Gerätepaket r47 für die Kernel-Zeile (Schritt 7). Schritte 1–3 brauchen den Nutzer nicht; Schritt 7 (Kaltstart) und die Entladung bis zur Abschaltung in Schritt 8 schon.

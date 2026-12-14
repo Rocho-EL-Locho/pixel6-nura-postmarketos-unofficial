@@ -465,3 +465,91 @@ Vorbedingungen: geflasht bleibt r296. Das Handy steht bei 100 % am Kabel; nötig
 - **Neustart in den geflashten r296** (Paket r296 zurück, `systemctl reboot`): **Modell bleibt im Chip** (TAlrtTh 0x0780, Cycles 478,7, Config 0x4217, TaskPeriod 0x2D00, DesignCap 0x08D6), Ladestand weiter 67 % – der Bootloader setzt den Messchip bei einem Warmstart nicht zurück; das POR stammte von einem echten Chip-Reset früher (Akku leer/Zelle getrennt). r296 kommt mit dem geladenen Modell zurecht.
 - Statusbit Tmx gesetzt (TAlrtTh-Oberbyte = Version 7 = 7 °C, wie bei Android), aber kein Alarm: Config2 ohne TAlrtEn; Messchip-IRQ 1 in 60 s.
 - Offen (Schritte 4–6): selbsttätiges Laden bei POR/Versionswechsel (nach einem echten Chip-Reset), dSOCi statt SALRT, FilterCfg nach Temperatur, Lernwerte ins EEPROM sichern, Flashen.
+
+## Nachtrag 2026-12-14 13:45 (Uhr des Baurechners) – Schritte 4–6 gebaut: Kernel r299 (nicht am Gerät geprüft)
+
+- **Stand:** Kernel `linux-k4` `haupt-r193`: `993ebe1bc` (Patch 0180, at24 + DT), `77547d7a4` (0181, Treiber Schritte 4–6), `bd8a85135` (0182, `cycle_count`); pmaports `local/e2-aoc` `c15dd61bb8` (r299); Paket `~/kt-akku/linux-postmarketos-gs101-7.3-r299.apk` (Baurechner, sha256 `90513dc61fd9dba0…`); pmaports-Export 0262 (im Repo, noch nicht committet). KUnit 25/25 (10 neue Fälle), W=1 ohne Warnung, checkpatch 0 Fehler/0 Warnungen (bis auf die Signaturzeile). Zehn Gegenproben brechen die Tests (dSOCi nicht gelöscht, Schreibgrenze 0x59, CNHS ohne Überlaufbit, CRC über 23 Byte, Hysterese, Versionswechsel ohne Reset, SALRT bleibt, Schalter übergangen, Grenze 32 statt 64, Sichern trotz POR).
+
+### Was r299 tut
+
+- **Schritt 4, `gs101_modell=2` (Vorgabe):** Nach der Zellerkennung (sobald `at24` das EEPROM liefert) läuft der Start wie `max1720x_init_chip`/`max1720x_init_max_m5`: BR/BI löschen, Zyklen aus CNHS wiederherstellen; ohne POR: Version im Chip ≠ DT → **Chip-Reset 0x60 = 0x000F, 150 ms**; sonst Zustand lesen (`max_m5_model_read_state`), prüfen (`max_m5_model_check_state`), `Config.TEN` prüfen (verdorben → Reset), Grenze der nächsten Sicherung setzen, Meldung „Modell im Chip, nichts zu laden“. Danach der Blick auf STATUS wie am Ende von `max1720x_init_work`: POR → `max1720x_model_reload` (nur wenn die Version im Chip abweicht – nach einem echten Reset steht dort 0x7F) → Arbeit `max1720x_model_work`: Laden ohne die Bedingung 40–80 %/Lader aus, unter der gemeinsamen Sperre mit den Lesern, POR erst nach gelungenem Laden gelöscht, bei Fehler alle 60 s wieder.
+- **POR im Betrieb:** fällt wie bei Android im IRQ-Handler oder bei der Abfrage von `PRESENT` auf (nach einem Reset ist AEN aus, es kommt kein Alarm – Android verlässt sich auf die Abfragen aus dem Userspace, hier upower).
+- **dSOCi statt SALRT:** Im Android-Betrieb schreibt der Treiber SALRT nicht mehr (im Probe einmal 0xFF00 = Einschaltwert = aus; Mainline hatte bis r298 ±1 % hinterlassen), `Config`/`Config2` kommen aus dem Modell (AEN, DSOCEN). Der IRQ-Handler löscht STATUS wie `max1720x_fg_irq_thread_fn`: nur dSOCi und die laut Config stehenbleibenden Alarme (bei 0x4217: SMN/SMX); POR, Tmx, BST bleiben stehen.
+- **FilterCfg nach Temperatur:** bei jeder Abfrage von `temp`: bis 10,0 °C 0xC615, darüber 0xC623; geschrieben wie bei Android erst unter 10,0 °C bzw. ab 13,0 °C, beim ersten Mal immer; nicht solange POR steht.
+- **Patch 0005 (Kapazität aus `monitored-battery`)** läuft im Android-Betrieb nicht mehr im Probe, nur als Rückfall, wenn es kein Modell gibt (keine Zelle, Akku-ID 0/170, EEPROM fehlt und keine erzwungene ID, Start aufgegeben) – dann auch SALRT ±1 % wie Mainline.
+- **`temp_alert_min/max`** sind beim MAX77759 nicht mehr schreibbar (Datei 0444, `set_property` → `-EPERM`; auch bei `gs101_modell=0`, sobald ein Modell im Chip steht).
+- **Schritt 5:** GMSR und CNHS kamen schon in r298 beim Laden aus dem EEPROM (`max_m5_load_state_data`, `max1720x_restore_battery_cycle`). Neu: Zyklen-Wiederherstellung auch beim Start ohne Laden, Zustand aus dem Chip beim Start ohne POR, ein zweites Laden im selben Lauf nimmt den zuletzt gelesenen Zustand statt der GMSR (wie Android), `cycle_count` in ganzen Zyklen (Register/100 gerundet + 655 je Überlauf, Stand des letzten dSOCi; heute 479 statt 47872).
+- **Schritt 6:** Bei jedem dSOCi `max1720x_update_cycle_count`: CNHS = halber Registerstand (Bit 15 nach dem Überlauf), geschrieben, sobald er größer ist als der gemerkte (also alle 2 Registerschritte = 0,02 Zyklen); GMSR (`max1720x_set_next_update` → `max_m5_save_state_data`): nach einem Start mit Modell im Chip ab der nächsten 64er-Grenze des Zyklenregisters, nach einem Laden beim ersten dSOCi, danach alle 64 Schritte (0,64 Zyklen); Zustand aus dem Chip, Androids Prüfung, CRC8, byteweise mit 1 ms Abstand wie `gbee_storage_write`, Zurücklesen. Nicht bei POR, nicht bei Akku-ID 0, nicht im RC1-Stand.
+- **Schreibschutz doppelt:** (1) `at24` hat die lokale DT-Eigenschaft `lokal,schreibbereiche = <0x42 0x17>, <0x5a 0x2>` (ersetzt `read-only`): jeder Schreibzugriff außerhalb gibt `-EPERM`, auch über die sysfs-Datei `eeprom`. (2) Im Treiber schreibt nur `m5_eeprom_schreiben`, und nur genau (0x42, 23) oder (0x5A, 2); weicht die Zellenadresse im DT von Androids Adresse ab, wird nicht geschrieben. Vor jedem Schreiben steht der alte Inhalt im dmesg (`Akkumodell sichern: GMSR 0x42 alt …/neu … (CRC8 …)`, `CNHS 0x5a alt …, neu …`).
+
+### Schalter und Vorgaben
+
+| Schalter | Werte | Vorgabe r299 |
+|---|---|---|
+| `max17042_battery.gs101_modell` (Kernel-Zeile, 0444) | 0 aus (wie r296), 1 Erkennung + Laden nur von Hand (wie r298, Mainline-Alarme), 2 selbsttätig wie Android | **2** |
+| `max17042_battery.gs101_speichern` (Kernel-Zeile und zur Laufzeit, 0644) | 0 nie schreiben, 1 nur von Hand über debugfs `speichern`, 2 selbsttätig wie Android | **1** |
+| `max17042_battery.gs101_batt_id` | −1 = aus dem EEPROM, sonst erzwungen | −1 |
+| `max77759_fg_model.laden_erzwingen` | Bedingungen des Ladens von Hand übergehen | 0 |
+
+- **Entscheidung `gs101_speichern`:** Vorgabe 1, nicht 2. Grund: Androids Regel kennt für CNHS keine Schwelle – mit Stufe 2 schriebe r299 schon beim Start bzw. beim ersten 1-%-Schritt ins EEPROM (Register/2 = 0x5D80 > CNHS 0x5D7F), also vor der Abnahme „von Hand mit Vergleich vorher/nachher“. Bei Stufe 1 zählt der Treiber die ausgelassenen Sicherungen und lässt die GMSR-Grenze stehen; mit `echo 2 > /sys/module/max17042_battery/parameters/gs101_speichern` wird beim nächsten dSOCi nachgeholt. Nach der Abnahme: Stufe 2 über die Kernel-Zeile (Gerätepaket r47) oder als neue Vorgabe.
+
+### debugfs `/sys/kernel/debug/max77759-fg/`
+
+- `speichern` (neu): lesen = Schalter, Zustand (selbsttätig, POR, Modell in Ordnung, Zyklenregister wiederhergestellt), Zyklenregister/ganze Zyklen/Versatz/gemerkter CNHS, nächste GMSR-Grenze, Protokoll der letzten Schreibzugriffe (Anzahl, Fehler, Zeit, GMSR alt/neu hex mit CRC, CNHS alt → neu), Zahl der ausgelassenen Sicherungen. `echo 1` = GMSR sofort einmal sichern (ohne Grenze), CNHS nach Androids Regel; `-EPERM` bei Schalter 0 oder Akku-ID 0, `-EBUSY` ohne Modell im Chip.
+- `modell`: zusätzlich `gs101_speichern`, Zeile „Selbsttätig: ja/nein; POR gemerkt, Modell in Ordnung, Neuladen (−1/0/Versuche), Zustand gültig“, zuletzt geschriebener FilterCfg.
+- `laden` (von Hand, Bedingungen wie r298), `zuruecksetzen` (bei Stufe 2 setzt der Reset das selbsttätige Laden an), `gmsr`, `vergleich` wie r298.
+
+### Abnahme am Gerät (RAM, mit Rettungsmarke; geflasht bleibt r296)
+
+Das Modell steht seit Schritt 3 im Chip. Reihenfolge so, dass zuerst nur gelesen wird.
+
+1. Akkustand prüfen (> 30 %). Paket r299 aufs Handy (`scp -l 48000`), installieren, `sudo touch /var/lib/oriole-testboot; sync`, RAM-Start r299, „USB eingerichtet“ abwarten.
+2. **Start ohne Laden:** `sudo dmesg | grep -i -e akkumodell -e at24`. Erwartet:
+   - `at24 …: 1024 byte 24c08 EEPROM, writable, 1 bytes/write`
+   - `Akkumodell: Zelle maxim,lsn-a1-3k (ID 3, EEPROM (BRID)), Version Chip 7 / Soll 7, Status 0x…: Modell im Chip, Android würde nicht laden; GMSR gültig; selbsttätig wie Android`
+   - `Akkumodell: Zyklen Register 4787x, CNHS 47870 (Überlauf 0), schreiben: nein`
+   - `Akkumodell: Modell im Chip, nichts zu laden (Version 7, Cycles 0xbb0x, nächste GMSR-Sicherung ab 0xbb40)`
+   - `Akkumodell: TaskPeriod 0x2d00 -> 0x2d00 (Modell im Chip)`; nach der ersten Temperaturabfrage `Akkumodell: FilterCfg 0xc623 bei … Zehntelgrad (0)`
+   - **kein** „Kapazität … -> …“, kein „laden:“, kein „sichern:“.
+   - `cat /sys/module/max17042_battery/parameters/{gs101_modell,gs101_speichern}` → 2, 1; `modell`: „Selbsttätig: ja; POR gemerkt 0, Modell in Ordnung 1, Neuladen 0“; `cycle_count` 479; `charge_full_design` 4524000; `ls -l …/max170xx_battery/temp_alert_max` → `-r--r--r--`.
+   - `tools/fg/fg-lesen.py --abzug --nur-android`: SAlrtTh 0xFF00, Config 0x4217, Config2 0x0090, TAlrtTh 0x07xx, Status ohne POR.
+3. **EEPROM-Abzug vorher und Schreibschutz:** `sudo cat /sys/bus/i2c/devices/*-0050/eeprom > /var/tmp/ee-vor.bin` (1024 Byte; mit dem Rückweg-Abzug `stock/pack-eeprom-2026-12-14.bin` per `cmp` vergleichen – gleich). Gegenprobe des at24-Schutzes mit einem Byte, das seinen eigenen Wert behält: `sudo dd if=/var/tmp/ee-vor.bin of=$(ls /sys/bus/i2c/devices/*-0050/eeprom) bs=1 skip=256 seek=256 count=1 conv=notrunc` → „Operation not permitted“, dmesg `Schreiben 1 Byte ab 0x100 abgelehnt (lokal,schreibbereiche)`.
+4. **dSOCi, genau 1 IRQ je 1 %:** `grep max170xx /proc/interrupts` und `capacity` notieren, Lader an (`lader.py an`), über 3 Prozentschritte laden: der Zähler steigt um genau 3 (vorher mit SALRT + dSOCi bis zu 2 je Schritt). Dabei `cat speichern`: „Ausgelassen …“ zählt je Schritt hoch (CNHS, an der Grenze GMSR), „GMSR geschrieben: 0“, „CNHS geschrieben: 0“.
+5. **Sichern von Hand:** `sudo cat …/speichern`, dann `echo 1 | sudo tee /sys/kernel/debug/max77759-fg/speichern`, `sudo dmesg | grep "Akkumodell sichern"`: `GMSR 0x42 alt 57 07 02 10 41 08 e2 ba 26 08 00 2d 00 14 80 07 80 06 1c 06 00 06 ca`, `GMSR 0x42 neu … (CRC8 0x.., Cycles 0xbb0x)`, `GMSR geschrieben, Zurücklesen gleich`, `CNHS 0x5a alt 0x5d7f, neu 0x5d8x`. Dann `sudo cat /sys/bus/i2c/devices/*-0050/eeprom > /var/tmp/ee-nach.bin; cmp -l /var/tmp/ee-vor.bin /var/tmp/ee-nach.bin | awk '{print $1-1}'` → **nur Zahlen von 66 bis 88 (0x42–0x58) und 90/91 (0x5A/0x5B)**, 0x59 unverändert. `sudo cat …/gmsr`: CRC „stimmt“, Androids Prüfung „gültig“, Werte = Chip (`vergleich`), CNHS = Register/2. Haptik kurz prüfen (gleicher Bus).
+6. **Selbsttätiges Laden über den Rückweg:** Akku 30–90 %, Lader aus, 5 min Ruhe (der Ladestand wird neu aus der Spannung gebildet). `capacity` notieren, `echo 1 | sudo tee …/zuruecksetzen`, dann `sudo dmesg | grep Akkumodell | tail -80`. Erwartet ohne weiteres Zutun: `zurücksetzen: Status 0x0002 (POR) …`, `TaskPeriod 0x2d00 -> 0x1680 (Modell wird geladen)`, `POR steht (Status 0x0002), Neuladen 0`, `Laden angesetzt, Akku-ID 3, Version 127 -> 7`, das Ladeprotokoll wie in Schritt 3 **mit den in Punkt 5 gesicherten Lernwerten** (`Lernwert … statt …`), `Zyklen Register 0, CNHS 4787x …, schreiben: ja`, `TaskPeriod 0x1680 -> 0x2d00 (Modell im Chip)`, `laden: fertig in … ms …, Lernwerte aus der GMSR`. Kein „Kapazität 3000 -> 4524“. Danach `modell`: Version 7, POR 0, „Modell in Ordnung 1, Neuladen 0“; `capacity` höchstens wenige Prozent neben vorher; `cycle_count` 479.
+7. **Selbsttätig sichern (optional, nach 5 und 6):** `echo 2 | sudo tee /sys/module/max17042_battery/parameters/gs101_speichern`, einen 1-%-Schritt abwarten: nach dem Laden aus Punkt 6 sichert der erste dSOCi die GMSR, CNHS folgt alle 0,02 Zyklen; `speichern` zeigt die Zähler; EEPROM-Vergleich wie in 5. Zurück mit `echo 1`.
+8. deep 1× (`rtcwake -m no -s 30; systemctl suspend`), `alltag-kabel.sh` kurz; Weckungen des Messchips beim Laden: eine je Prozent.
+9. Notschalter: RAM-Start mit `max17042_battery.gs101_modell=1` (`scripts/bootimg-cmdline.py`) → wie r298 (kein selbsttätiges Laden, SALRT ±1 %, `cycle_count` roh); mit `=0` → wie r296.
+10. Danach Paket r296 zurückspielen; flashen erst nach der Abnahme (Schritt 7 des Plans, Gerät r47 mit `gs101_speichern=2`).
+
+### Risiken
+
+- **Erster Schreibzugriff aufs Pack-EEPROM überhaupt** (Punkt 5). Rückweg: Vollabzug `stock/pack-eeprom-2026-12-14.bin`; zurückschreiben ließen sich mit r299 nur 0x42–0x58 und 0x5A–0x5B (mehr ändert r299 auch nicht). Ein Abbruch mitten in der GMSR (23 einzelne Bytes, ~50–150 ms) hinterlässt eine falsche CRC → Android und r299 verwerfen sie und nehmen die DT-Startwerte (Lernwerte weg, kein Schaden am Pack).
+- **CNHS-Überlaufbit:** Liegt Register/2 unter dem gemerkten CNHS, setzt Androids Regel Bit 15 (+655 Zyklen, bleibend). Das darf nur nach dem echten Überlauf bei 655,35 Zyklen geschehen; r299 sichert deshalb wie Android nie bei POR und erst nach gelungener Wiederherstellung des Registers (`cycle_reg_ok`), von Hand ebenso. Der Akku steht bei 479 Zyklen, der Überlauf käme in ~176 Zyklen.
+- **Laden ohne Bedingungen (Stufe 2):** Nach einem echten Chip-Reset (Akku leer/getrennt, `zuruecksetzen`, falsche Version) lädt der Treiber bei jedem Ladestand und mit laufendem Lader; der Ladestand wird neu aus der Spannung gebildet und kann springen (unter Last nach unten – unter ~5 % schaltet upower ab). Wie Android.
+- **Scheitert das Laden dauerhaft**, wiederholt der Treiber alle 60 s (jedes Mal Kennlinie + Parameter, ~40 Zeilen dmesg); bis dahin Einschaltmodell ohne Kapazitätskorrektur und ohne 1-%-Meldung. Abhilfe: `gs101_modell=1`.
+- **POR bei passender Version** (nur denkbar, wenn das Löschen von POR scheiterte): Android lädt dann nicht, r299 auch nicht (Meldung im dmesg); Sichern und FilterCfg ruhen.
+- **STATUS-Bits bleiben stehen:** Der Android-Handler löscht BI/BR/IMN/IMX/Tmx nicht. Tmx steht wegen der Modellversion in TAlrtTh dauernd (ohne Alarm, Schritt 3). Träte ein nicht gelöschter Alarm mit gezogener ALRT-Leitung auf, käme alle 500 ms ein IRQ – in Punkt 4 auf die IRQ-Rate achten.
+- **sysfs `eeprom`** ist jetzt für root schreibbar, durch at24 aber auf dieselben zwei Bereiche begrenzt (Punkt 3 prüft das).
+- **Sichern unter der Lesersperre:** EEPROM-Zugriffe (bis ~150 ms) halten `get_property` so lange auf.
+- **EEPROM-Verschleiß:** CNHS alle 0,02 Zyklen (≈ 50 Schreibzugriffe je Zyklus) wie Android; unkritisch (M24C08: Millionen Zyklen je Byte).
+- **Rückkehr zu r296/r298 mit Modell im Chip:** Mainline schreibt wieder SALRT ±1 % (zwei IRQs je Prozent) – harmlos; r299 stellt beim nächsten Start 0xFF00 her.
+
+### Abweichungen von Android (r299)
+
+- Akku-ID 0 oder 170 und „EEPROM fehlt“: kein Laden, Mainline-Verhalten (Android lüde das generische Modell und schriebe `Config2 = 0`).
+- Kein Löschen der GMSR beim Wechsel RC2 → RC1 (`max_m5_needs_reset_model_data`, für oriole nicht einschlägig), keine Ereigniszähler SELC/CELC, keine Drift-Korrektur.
+- Nach „Zustand verdorben → Reset“ liest Android den Zustand noch einmal aus dem zurückgesetzten Chip und lüde bei ungültiger GMSR dessen Einschaltwerte; hier gelten dann die DT-Startwerte.
+- `chip->por` folgt hier jedem Blick auf STATUS (IRQ, `PRESENT`, Start) und wird nach dem Löschen sofort zurückgenommen; Android erst bei der nächsten Abfrage von `PRESENT`.
+- Nach dem Laden wählt der Treiber FilterCfg neu (Android ließe bei Kälte den Modellwert stehen, bis die Temperatur eine Schwelle kreuzt).
+- CNHS wird nach dem Schreiben zurückgelesen (Android nur die GMSR); leeres CNHS wird nur bei `gs101_speichern=2` angelegt.
+- dSOCi-Arbeit (Zyklen, Sichern) läuft aus einer Warteschlange nach dem IRQ statt im IRQ-Thread, unter der Lesersperre (Android ohne).
+- `gs101_speichern` mit Stufe „nur von Hand“; at24-Schreibbereiche statt `gbee_storage_is_writable`.
+- `-EOPNOTSUPP` statt `-ENOSYS` im RC1-Stand (checkpatch).
+
+## Nachtrag 2026-12-14 14:10 – Schritte 4–6 am Gerät bestanden, r299 + Gerät r47 geflasht
+
+- r299 (Patches 0180–0182, Kernel `993ebe1bc`/`77547d7a4`/`bd8a85135`, pmaports `c15dd61bb8`, Export 0262): selbsttätiges Laden wie Android, dSOCi statt SALRT, FilterCfg nach Temperatur, Patch 0005 nur noch Rückfall, `temp_alert_*` nur lesbar, `cycle_count` in ganzen Zyklen, Sichern von GMSR/CNHS ins Pack-EEPROM (at24 lässt nur 0x42/23 und 0x5A/2 schreiben).
+- **RAM-Abnahme (13:47–13:54):** Start „Modell im Chip, nichts zu laden (Version 7, Cycles 0xbb09)“, kein Schreiben beim Start (EEPROM-Abzug gleich), `cycle_count` 479, SAlrtTh 0xFF00, Config2 0x0090 (dSOCen), `temp_alert_max` `-r--r--r--`. **dSOCi: genau 1 IRQ beim Schritt 84 → 85 %.** at24-Schutz: Schreiben auf 0x100 → `EPERM`. **`speichern` von Hand:** GMSR alt/neu im dmesg, Zurücklesen gleich, CRC 0x9A stimmt, CNHS 0x5D80 → 0x5D84; `cmp` vorher/nachher: nur 0x42, 0x48–0x4A, 0x54–0x55, 0x58 (CRC) und 0x5A verändert. **Selbsttätiges Laden:** `zuruecksetzen` (Lader aus) → Treiber lädt ohne Zutun in 1521 ms mit den eben gesicherten Lernwerten, 86 %, 479 Zyklen. deep 1/1.
+- **Geflasht 13:55: Kernel r299** (Abbilder `stock/haupt-r299/`, Rettung r296 „USB eingerichtet“); **Gerät r47** (pmaports `f8f9d297cb`, Patch 0263): `max17042_battery.gs101_speichern=2` (selbsttätig wie Android); vendor_boot `stock/haupt-r299-g47/` RAM-geprüft (Schalter 2, „Ausgelassen 0“) und geflasht 14:07, Kaltstart „USB eingerichtet“. Rückweg: vendor_boot `stock/haupt-r299/`, Kernel `stock/haupt-r296-g46/` + Paket r296. Vollabzug des Pack-EEPROMs als Rückweg: `stock/akku/pack-eeprom-2026-12-14.bin` (nicht im Repo).
+- Offen: Alltag – Ladestand gegen Spannung/Abschaltung bei leerem Akku (Plan-Schritt 8: voller Lade-/Entladezyklus mit Protokoll), erstes selbsttätiges GMSR-Sichern bei Zyklenregister 47936.

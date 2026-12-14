@@ -1,7 +1,7 @@
 From bae776a8317346d57fc5c8b959182d107d50bc23 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Tue, 24 Nov 2026 00:00:00 +0000
-Subject: [PATCH 204/261] =?UTF-8?q?local:=20Kernel=20r258=20(PCIe=20prepar?=
+Subject: [PATCH 204/262] =?UTF-8?q?local:=20Kernel=20r258=20(PCIe=20prepar?=
  =?UTF-8?q?e/complete=20wie=20Android,=20SPI-Abbruch=20nach=20Fehler)=20?=
  =?UTF-8?q?=E2=80=93=20erst=20RAM-Test?=
 MIME-Version: 1.0

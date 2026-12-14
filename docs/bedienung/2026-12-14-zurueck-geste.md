@@ -56,3 +56,7 @@ KWin-Skript reserviert nur noch den Rand (`[ScreenEdges] TouchTarget = 29` logis
 KWins Ecken (40 logische px) bleiben frei. Abweichungen: keine Fling-Erkennung, Pfeil folgt dem Finger vertikal nicht,
 feste Farben (Material-3-Grundpalette), INACTIVE→ACTIVE ohne 160-ms-Haltezeit. Pakete dazu: py3-evdev, py3-cairo,
 gtk4-layer-shell.
+
+**Abnahme 2026-12-14 (Nutzer am Gerät): […] Offen: Aufnahme ins Gerätepaket (Dienst, udev-Regel,
+KWin-Skript, `kwinrc`-Vorgabe, Kalibrierkopie aus persist, Abhängigkeiten py3-evdev/py3-cairo/gtk4-layer-shell) – sobald der
+Baurechner erreichbar ist.

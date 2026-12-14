@@ -2751,3 +2751,4 @@ Format je Eintrag:
 ## 2026-12-14 22:30 – Zurück-Geste Entwurf 2: Pfeil und Haptik wie Android
 - Android-Werte aus AOSP (SystemUI) und Pixel-Vibrations-HAL (Stock-Vendor-Abbild, llvm-objdump) ermittelt; Kalibrierdatei aus persist (nur lesend eingehängt) nach `/var/lib/oriole/haptik.cal`.
 - Dienst neu (Overlay, Zustandsautomat, Haptik Wellenform 2/69 und 9/59), udev-Regel erweitert (fts uaccess, Haptik-sysfs Gruppe feedbackd), `kwinrc [ScreenEdges] TouchTarget=29`, KWin-Skript nur noch Reservierung. Haptik-Weg einmal von Hand ausgelöst (kein Fehler, Gefühl ungeprüft). Test am Gerät durch den Nutzer offen.
+- 22:40 Nutzer am Gerät: Zurück-Geste mit Pfeil und Haptik „perfekt“.

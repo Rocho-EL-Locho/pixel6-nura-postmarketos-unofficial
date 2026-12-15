@@ -1,7 +1,7 @@
-From 7d1efbfd8025980778180fcda481eac18f94fc0e Mon Sep 17 00:00:00 2001
+From c9a5283ac6daf1d88de2efddcec1e614c53b619c Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sat, 24 Oct 2026 00:00:00 +0000
-Subject: [PATCH 114/262] local: temp/libcamera: r8, Android-Abstimmung der
+Subject: [PATCH 114/265] local: temp/libcamera: r8, Android-Abstimmung der
  Frontkamera (K.5a)
 
 0010 Sensorinfo beim Konfigurieren, 0011 AWB Bayes (libipa) mit Graupunkt-Kurve,

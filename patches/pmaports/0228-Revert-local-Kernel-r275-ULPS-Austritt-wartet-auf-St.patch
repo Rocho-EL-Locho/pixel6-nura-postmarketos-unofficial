@@ -1,7 +1,7 @@
-From d93d57383ad71f7cc37bde116ee4933d6dad9649 Mon Sep 17 00:00:00 2001
+From 5e84288cd5a5230f4a05835b2362aa5b435c0fc8 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Fri, 27 Nov 2026 00:00:00 +0000
-Subject: [PATCH 228/262] =?UTF-8?q?Revert=20=E2=80=9Elocal:=20Kernel=20r27?=
+Subject: [PATCH 228/265] =?UTF-8?q?Revert=20=E2=80=9Elocal:=20Kernel=20r27?=
  =?UTF-8?q?5=20(ULPS-Austritt=20wartet=20auf=20Stop-Zustand=20aller=20Lane?=
  =?UTF-8?q?s)=E2=80=9C=20=E2=80=93=20am=20Ger=C3=A4t=20wirkungslos?=
 MIME-Version: 1.0

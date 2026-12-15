@@ -1,7 +1,7 @@
-From 06a772cd5098522546e0a61a5a226ef53b7a00bc Mon Sep 17 00:00:00 2001
+From 426870fcd7c59e1e30e8c94a7592a7e3c77e86d3 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 13 Dec 2026 00:00:00 +0000
-Subject: [PATCH 248/262] local: device-google-oriole: r43 Anzeige-Hibernation
+Subject: [PATCH 248/265] local: device-google-oriole: r43 Anzeige-Hibernation
  als Vorgabe (gs101_drm.hibernation=1, wie Android)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8

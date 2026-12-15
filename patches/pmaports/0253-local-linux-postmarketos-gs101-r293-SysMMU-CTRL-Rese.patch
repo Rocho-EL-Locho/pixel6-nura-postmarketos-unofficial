@@ -1,7 +1,7 @@
-From 89be6e4d5d8bbc46269a92ee272a5a25ba6f491a Mon Sep 17 00:00:00 2001
+From b96a46b4bb67c4c624437779f7d50462617f9e7d Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 14 Dec 2026 00:00:00 +0000
-Subject: [PATCH 253/262] local: linux-postmarketos-gs101: r293 SysMMU:
+Subject: [PATCH 253/265] local: linux-postmarketos-gs101: r293 SysMMU:
  CTRL-Reset-Bits beim Einschalten, Diagnose mit VERSION
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8

@@ -1,7 +1,7 @@
-From 9132537e895ae59e13db8deb9e398a9d569cb6da Mon Sep 17 00:00:00 2001
+From 3ca4d135d077607fbe955b834c4ffd1a0f9caec7 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 14 Oct 2026 00:00:00 +0000
-Subject: [PATCH 053/262] local: linux-postmarketos-gs101: bcmdhd ohne doppelte
+Subject: [PATCH 053/265] local: linux-postmarketos-gs101: bcmdhd ohne doppelte
  Cipher (C.2), pkgrel 48
 
 ---

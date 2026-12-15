@@ -1,9 +1,9 @@
-From f8f9d297cb20079e3f112f19ecefda755fb0402c Mon Sep 17 00:00:00 2001
+From 546905d7a8a69b4695f8265df1a17c97ab1cbc7c Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Mon, 14 Dec 2026 00:00:00 +0000
-Subject: [PATCH] =?UTF-8?q?local:=20device-google-oriole:=20r47=20Akkumode?=
- =?UTF-8?q?ll-Lernwerte=20selbstt=C3=A4tig=20ins=20EEPROM=20(gs101=5Fspeic?=
- =?UTF-8?q?hern=3D2)?=
+Subject: [PATCH 263/265] =?UTF-8?q?local:=20device-google-oriole:=20r47=20?=
+ =?UTF-8?q?Akkumodell-Lernwerte=20selbstt=C3=A4tig=20ins=20EEPROM=20(gs101?=
+ =?UTF-8?q?=5Fspeichern=3D2)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit

@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-# Baut aus aoc.bin ein ELF für Ghidra: A32-SRAM (0x40000000) + DRAM-Sektion (0x9800d000)
+# Baut aus aoc.bin ein ELF für Ghidra: A32-SRAM (0x40000000) + DRAM-Sektion. Der Code läuft an 0x7800d000 (Sprünge aus
+# dem SRAM und die Log-Texte verweisen dorthin, 2026-12-15); 0x9800d000 ist derselbe Speicher für Datenzeiger.
+# Nur mit 0x98… erkennt Ghidra 4505 statt 7249 Funktionen.
 import struct,sys
 body=open(sys.argv[1],'rb').read()[4096:]
 segs=[(0x40000000, body[0x6f2340:0x6f2340+0xa0000]),
+      (0x7800d000, body[0xd000:0xd000+0x6e5340]),
       (0x9800d000, body[0xd000:0xd000+0x6e5340])]
 eh=52; ph=32
 off=eh+ph*len(segs)

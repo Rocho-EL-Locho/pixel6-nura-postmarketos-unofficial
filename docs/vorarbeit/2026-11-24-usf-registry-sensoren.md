@@ -1,6 +1,9 @@
 # Vorarbeit: USF-Registry und Sensoren am AoC (Pixel 6, oriole)
 
 Stand 2026-11-24. Reine Quellen-/REA-Arbeit am Rechner; **kein Gerätezugriff, nichts gebaut, nichts am Handy geprüft.**
+**Nachtrag 2026-12-15:** Schritt 1 ist erledigt, mehrere Annahmen hier sind berichtigt (u. a. Registry nie zeilenweise
+setzen, Meldemodi, Feld „nicht wecken“): [Protokoll und Werkzeug](../e/2026-12-15-sensoren-usf-protokoll.md).
+
 Alles unter „belegt“ stammt aus Quellen oder Dekompilaten (Fundstelle steht dabei). Alles unter „vermutet“ ist
 Schlussfolgerung und muss vor einer Umsetzung geprüft werden.
 

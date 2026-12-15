@@ -91,6 +91,10 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 - [ ] **Nach Suspend (s2idle)** – einmal schlafen lassen, aufwecken, dann `echo 0-001a | sudo tee /sys/bus/i2c/drivers/imx355/unbind; echo 0-001a | sudo tee /sys/bus/i2c/drivers/imx355/bind` → erwartet: bindet ohne Fehler (SLG51000 nach dem Schlaf noch ansprechbar).
 - [ ] **NFC-Schiene dauerhaft an** – Strom mit Display aus kurz vergleichen (`ldo31m` ist jetzt immer an; unter Android ebenso).
 
+## Sensoren am AoC (E.4) – Stand 2026-12-15
+- [ ] **Erster Versuch mit `usf.py`** (zusammen mit Claude, Kabel steckt) – Ablauf in `docs/e/2026-12-15-sensoren-usf-protokoll.md`, Abschnitt 5.
+  - Erwartet: Sensorliste mit Beschleunigung, Licht und Näherung; flach auf dem Tisch zeigt eine Achse etwa 9,8. Touch, Ton und WLAN funktionieren weiter. Zurück: Dienst `oriole-aoc-registry` wieder einschalten, Neustart.
+
 ## Audio und Akku – Stand 2026-12-15 (Kernel r303, Gerät r54)
 - [ ] **Lautsprecher mit Werkskalibrierung und Verstärkung 17** – Musik, Video und Sprache bei mittlerer und voller Lautstärke anhören.
   - Erwartet: lauter als bis r302, kein Kratzen; im Journal von `oriole-audio` steht „Werkskalibrierung übernommen, Verstärkung 17“. Details `docs/e/2026-12-15-mikrofon-plan.md` (Nachtrag 20:03).

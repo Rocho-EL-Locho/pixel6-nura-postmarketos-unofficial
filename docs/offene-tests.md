@@ -1,6 +1,6 @@
 # Offene Tests – Pixel 6 (postmarketOS)
 
-Stand 2026-10-16. Erledigte Punkte abhaken (`[x]`) und das Ergebnis mit Datum dahinterschreiben; Geräteversuche zusätzlich ins `logbuch.md`.
+Stand 2026-12-15 (Überblick: [README](../README.md)). Erledigte Punkte abhaken (`[x]`) und das Ergebnis mit Datum dahinterschreiben; Geräteversuche zusätzlich ins `logbuch.md`.
 Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; `sudo` fragt die Geräte-PIN.
 
 ## Schlafstrom S.2.3 / Touch (Kernel r266, Gerät r34 – deep ist Vorgabe) – Stand 2026-11-25 12:55
@@ -90,6 +90,14 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 - [x] **Nach dem Flashen von r113: normaler Neustart** – 2026-10-20 08:48: ok (kein `nfc: disabling`, slg51000/imx355 gebunden, nur `plymouth-start` failed). – `sudo dmesg | grep -iE "slg51000|imx355|nfc"` → erwartet: keine `-110`/`-6`, kein `nfc: disabling`; `ls -l /sys/bus/i2c/devices/0-001a/driver` zeigt `imx355`.
 - [ ] **Nach Suspend (s2idle)** – einmal schlafen lassen, aufwecken, dann `echo 0-001a | sudo tee /sys/bus/i2c/drivers/imx355/unbind; echo 0-001a | sudo tee /sys/bus/i2c/drivers/imx355/bind` → erwartet: bindet ohne Fehler (SLG51000 nach dem Schlaf noch ansprechbar).
 - [ ] **NFC-Schiene dauerhaft an** – Strom mit Display aus kurz vergleichen (`ldo31m` ist jetzt immer an; unter Android ebenso).
+
+## Audio und Akku – Stand 2026-12-15 (Kernel r303, Gerät r54)
+- [ ] **Lautsprecher mit Werkskalibrierung und Verstärkung 17** – Musik, Video und Sprache bei mittlerer und voller Lautstärke anhören.
+  - Erwartet: lauter als bis r302, kein Kratzen; im Journal von `oriole-audio` steht „Werkskalibrierung übernommen, Verstärkung 17“. Details `docs/e/2026-12-15-mikrofon-plan.md` (Nachtrag 20:03).
+- [ ] **Mikrofon aus einer App** – nach einem normalen Neustart in einer App aufnehmen (Sprachaufnahme, Video in Snapshot) und am Rechner anhören.
+  - Erwartet: Stimme klar, kein Stottern. Bekannt: am Anfang fehlen etwa 0,1 s.
+- [ ] **Voller Lade- und Entladezyklus (Akkumodell ab r299)** – im Alltag einmal bis fast leer und wieder auf 100 %, Ladestand gegen die Spannung notieren.
+  - Erwartet: keine Sprünge, kein Ausschalten bei angezeigtem Restladestand. Details `docs/e/2026-12-14-akkumodell-portierungsplan.md` (Plan-Schritt 8).
 
 ## Audio (E.2) – Lautsprecher rauscht/kratzt beim Kabelabziehen – Stand 2026-10-20
 - [ ] **Mit r180 (geflasht 2026-11-11 13:45) prüfen:** Rauschen/Kratzen beim Abziehen des USB-Kabels noch da? Die Interrupt-Ursache ist behoben (2026-11-11, Kernel r180: DT `cirrus,gpio2-src-select`/`-output-enable`, aktiv High – Zähler 0, keine −13-Flut, kein `nobody cared`); ob das Rauschen daran hing, ist ungeprüft.

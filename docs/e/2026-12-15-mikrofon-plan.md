@@ -72,3 +72,20 @@ nutzbar für Programme über PulseAudio.
 - **Nächster Schritt:** herausfinden, was Block 137 anlegt – Startablauf einer Aufnahme im primären HAL
   (Plattform-Tabelle unter `*(adev+0x3f8)`, Basis noch unbekannt; `aoc_send_tuning` = Index 0x22) bzw. welche
   Kategorie/Backend-Konfiguration der Aufnahme-Usecase hat (Kategorie 2 = „ignore uc“).
+
+## Nachtrag 16:55 – Ursache gefunden: kein Tuning bei Android, sondern Pfad „handset-mic“ + Pegel nach dem Start
+- **Android schickt bei einer normalen Aufnahme kein Tuning:** Plattform-Tabelle im primären HAL ab Versatz 0x948
+  (Basis aus `set_ultrasonic_prox_detection` = Index 0x21 bei +0xa50 abgeleitet; +0x9d0/+0x9d8 = report_scenario_state/
+  update_dsp_mode passen). Alle Aufrufe zugeordnet: get_capture_cfg, set_dsp_route, set_codec_route, set_route_ctrl,
+  uc_latency, set_ec, uc_vol, scenario, dsp_mode, camcorder_module_load, Mikrofon-Abfragen, voice_vol, sidetone,
+  ultrasonic, mic_field_dimension – **`aoc_send_tuning` (+0xa58) und Laufzeit-Tuning werden nie aufgerufen**, auch nicht
+  im Maschinencode (einziger `#0xa58`-Treffer ist ein PLT-Eintrag). `common_event_handle` meldet nur AoC bereit/nicht.
+  `.gatf` dient Abstimmwerkzeugen; die −1-Antworten des AoC sind damit erklärt (Block 137 nicht im normalen Weg).
+- **Androids Einstellung** (`mixer_paths.xml`, Codec-Pfad des Eingabegeräts): `handset-mic` = `Mic Spatial Module Enable 1`,
+  `BUILDIN MIC ID CAPTURE LIST 0,1,2,-1` (alle drei Mikrofone), `MIC DC Blocker 1`; `handset-mic-post` =
+  **`MIC Record Soft Gain (dB) 22`** (speaker-mic ebenso 22, camcorder 0, unprocessed 5, voice-* 0 mit HW-Gain 130 cB).
+- **Pegel wirkt nur im laufenden Stream:** vorher gesetzt kein Effekt (Spitzen 971 → 2100 nur durch drei Mikrofone/
+  Raumverarbeitung), während der Aufnahme gesetzt RMS 8 → 75 (+19 dB). Grund: Aufnahmeblock 136 (Treiber
+  `aoc_mic_record_gain_set`, Komponente 30, Schlüssel 16) entsteht erst mit dem Stream – daher Androids „-post“-Pfad.
+- **Umsetzung:** Kernel r301 (Patch 0185): Steuerung merkt sich den Wert, nach jedem erfolgreichen Aufnahmestart sendet
+  der Treiber ihn erneut. Gerät r50: `oriole-audio` setzt `handset-mic`-Werte und 22 dB.

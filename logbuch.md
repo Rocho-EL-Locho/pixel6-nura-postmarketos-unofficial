@@ -2775,3 +2775,4 @@ Format je Eintrag:
 ## 2026-12-15 16:00–abends – Mikrofon r301/r302, Gerät r50/r51 (RAM)
 - r301 (Pegel nach Start), r302 (Aufnahme ohne MMAP) nur im RAM gestartet, nicht geflasht. Stottern weg, Stimme für den Nutzer verzerrt. Messung mit dem x1: Mikrofonweg sauber, Lautsprecherweg verzerrt. Details und Berichtigungen: `docs/e/2026-12-15-mikrofon-plan.md`.
 - 16:51 r302 nach deep 3/3 geflasht, Gerät r52 (Stereo-Mikrofon, Lautsprecher über DSP), Start aus dem Flash in Ordnung.
+- Anmeldung am Greeter ohne Nutzer am Gerät (auf seinen Wunsch): `tools/bedienung/tippen.py` (virtuelle Tastatur, root): ENTER wählt den Nutzer, dann PIN + ENTER; Kontrolle per `grim` als `greetd`. Danach laufen PulseAudio-Quelle und `oriole-zurueck` von selbst.

@@ -30,3 +30,22 @@ nutzbar für Programme über PulseAudio.
 3. **REA Tuning:** Format von `recording.gatf`/`*.dat`, Schlüssel (`generateTuningKey`, Submode Aufnahme), Kopf und
    Ablauf auf `/dev/acd-audio_input_tuning`; danach ein Dienst, der beim Aufnahmestart Androids Tuning 62 sendet.
 4. Abnahme: Pegel und Klang gegen eine Android-Aufnahme (gleiche Stelle, gleicher Abstand).
+
+## Nachtrag 15:45 – Schritte 1/2 erledigt (Gerät r49), Tuning-Weg im HAL
+- **Gerät r49** (pmaports-Patch 0266): `oriole-audio` wartet bis 10 s auf `…/19000000.aoc/firmware`, setzt
+  `EP1 TX Mixer INTERNAL_MIC_TX = 1`; PulseAudio-Profil `google-oriole-aoc.conf` (udev `PULSE_PROFILE_SET`):
+  Sink `lautsprecher` (PCM 0), Quelle `mikrofon` (PCM 8, Standard), 48 kHz (`daemon.conf.d/90-oriole-48k.conf`).
+  Neustart: Karte kommt von selbst. **Route kostet nichts:** Setzen schickt keinen AoC-Befehl (`aoc_path_put` nur
+  Auswahl); beim Öffnen von PCM 8 folgen `mic_input_source`, `[input] 0x00d0`, Trigger `0x0125`, beim Schließen
+  `0x00eb`, `be_shutdown INTERNAL_MIC_TX`, `0x00d1` – kein Kernel-Umbau wie bei der Wiedergabe (r217) nötig.
+- **Tuning (REA `audio.platform.aoc.so`):**
+  - Dateien: `/vendor/etc/aoc/recording.gatf` (Googles Format, RIFF-artig: `tunc`, `vern`, `tung`, `etag` …) für
+    Aufnahme/Wiedergabe; `HANDSET/HANDSFREE/HEADSET/BLUETOOTH.dat` („FV_SAM“, Fortemedia-Sprachmodul, Telefonie).
+  - `AocTuning::generateTuningKey`: Eingang (`usecase+8 == 0`, nur TX) → `0x3000000000000000 | (tuning_id & 0x3fff) << 46`
+    (Ausgang 0x2…, Telefonie 0x1…); `generateCaptureSubmode` = 0. Normale Aufnahme Handy-Mikrofon: tuning_id 62.
+  - `aoc_send_tuning` → `getAocTuningData(key)` → `aoc_tuning_set_bulk_offline_modules(ctrl, handle, block_ids[4], 4,
+    data, len, flag)`; Block-IDs je Schnittstelle aus der Tabelle `DAT_0011e0c4` (je 0x88 Byte), für die Aufnahme laut
+    Konfiguration `BE_HW_TX_INTF_0` = 134, 128, 137. Kanal: `/dev/acd-audio_input_tuning` (Ausgang
+    `/dev/acd-audio_output_tuning`, Massendaten `acd-audio_input_bulk_tx/rx`).
+  - Offen: `.gatf`-Blockformat (`parseSingleFile`, `searchTuningData`) und Kopf/Ablauf auf dem Tuning-Kanal
+    (`init_aoc_tuning_ctrl`, `__aoc_tuning_set_bulk_data`, „control header“).

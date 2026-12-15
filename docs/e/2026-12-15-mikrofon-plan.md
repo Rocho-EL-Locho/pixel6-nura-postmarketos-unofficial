@@ -89,3 +89,20 @@ nutzbar für Programme über PulseAudio.
   `aoc_mic_record_gain_set`, Komponente 30, Schlüssel 16) entsteht erst mit dem Stream – daher Androids „-post“-Pfad.
 - **Umsetzung:** Kernel r301 (Patch 0185): Steuerung merkt sich den Wert, nach jedem erfolgreichen Aufnahmestart sendet
   der Treiber ihn erneut. Gerät r50: `oriole-audio` setzt `handset-mic`-Werte und 22 dB.
+
+## Nachtrag abends – r302/r51, Stereo, Messung mit dem x1; Berichtigungen
+- **Berichtigung Tuning:** Bei `Mic Spatial Module Enable = 1` und laufender Aufnahme nimmt der AoC Tuning 62 an (Block 137,
+  Komponenten 14/7/8, Status 0). Block 137 gehört also zur Raumverarbeitung; die −1 kamen, weil sie in den früheren
+  Versuchen aus war. Damit ist die Erklärung im Nachtrag 16:55 („Block 137 nicht im normalen Weg“) falsch, und „Android
+  schickt kein Tuning“ ist **nicht belegt**: gefunden wurde nur kein Aufruf im primären HAL (Dekompilat + Suche nach
+  `#0xa58`); ein anderer Weg ist offen. Mit Tuning Spitze 7513 statt ~3500, für den Nutzer weiter verzerrt.
+- **Stottern über PulseAudio:** MMAP-Zugriff auf den Aufnahmekanal (Treiber liefert nur über `.copy`); mit `mmap=0` laut Nutzer
+  weg. Kernel r302 (Patch 0186) bietet MMAP für die Aufnahme nicht mehr an → RW, 4 × 960 Frames. Kurze Lücke am Start bleibt.
+- **Kanäle:** `setup_general_input` (primärer HAL) lädt eine pcm_config mit 2 Kanälen, 48 kHz, S16. PulseAudio-Profil auf
+  Stereo gestellt (nur von Hand auf dem Handy, noch nicht im Paket). Beide Kanäle sind identisch. Sprache danach Spitze 20975 (mit
+  lautem Geräusch), laut Nutzer […] – Mono war also nicht (allein) die Ursache.
+- **Messung** (`tools/audio/toene.py`, `klirr.py`): x1-Lautsprecher → Handy-Mikrofon: 440 Hz 1,6–2,4 %, 1 kHz 0,7 % Klirr
+  (inkl. x1-Lautsprecher). Handy-Lautsprecher → x1-Mikrofon: 440 Hz 17–26 %, 1 kHz 5 %, unabhängig vom Mikrofonbetrieb, nur
+  scharfe Obertöne (keine Aussetzer). Verdacht: die gehörte Verzerrung entsteht bei der Wiedergabe. Nicht bewiesen: frühere
+  Proben klangen über denselben Lautsprecher gut; Gegenprobe = Aufnahme am x1 anhören.
+- **Zustand:** r302 läuft nur im RAM, geflasht ist r300; im Dateisystem liegen die r302-Module. Deep-Test für r302 fehlt.

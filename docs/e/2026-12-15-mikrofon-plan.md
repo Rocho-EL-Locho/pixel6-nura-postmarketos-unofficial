@@ -106,3 +106,13 @@ nutzbar für Programme über PulseAudio.
   scharfe Obertöne (keine Aussetzer). Verdacht: die gehörte Verzerrung entsteht bei der Wiedergabe. Nicht bewiesen: frühere
   Proben klangen über denselben Lautsprecher gut; Gegenprobe = Aufnahme am x1 anhören.
 - **Zustand:** r302 läuft nur im RAM, geflasht ist r300; im Dateisystem liegen die r302-Module. Deep-Test für r302 fehlt.
+
+## Nachtrag 16:55 (Uhr des Handys) – Mikrofon bestätigt, r302 + Gerät r52 geflasht; Lautsprecher-DSP
+- **Mikrofon:** Nutzer hört die Aufnahme am x1 ab – Verzerrung kommt vom Handy-Lautsprecher, nicht von der Aufnahme. r302: deep 3/3, geflasht 16:51
+  (`stock/haupt-r302/`, Rückweg `stock/haupt-r300/` + Paket r300). Gerät r52: Stereo-Profil. Offen: Startlücke (~0,1 s),
+  Tuning 62 (siehe Berichtigung), Aufnahme nach einem Neustart aus einer App heraus.
+- **Lautsprecher:** `L/R PCM Source` stand seit E.2 auf der Treibervorgabe ASP – Ton lief an der geladenen CSPL-Firmware vorbei. Android
+  (`mixer_paths.xml`): DSP, `DSP RX2 Source` ASPRX1. A/B mit x1 (je 2×, Verstärkung 10): 1 kHz 4,9 → 1,5 %, 440 Hz 18–20 → 15–17 %
+  Klirr, Pegel −3 dB. In Gerät r52 übernommen. Weitere Abweichungen: TDM_0_RX S32_LE/Four (wir S16_LE/Two), AMP PCM Gain 17 (wir
+  10), Boost-Spitzenstrom 1,70/1,90 A (Steuerung fehlt im Treiber), CSPL-Kalibrierung (`CAL_R` = 0).
+- WLAN-Warnungen „State of device not saved“ und „dhd_rpm_state_t blocked“ stehen seit 14.12. auf allen Kerneln im Journal (nicht r302).

@@ -1,0 +1,11 @@
+[Unit]
+Description=Werkskalibrierung des Vibrationsmotors aus persist kopieren
+ConditionPathExists=!/var/lib/oriole/haptik.cal
+ConditionPathExists=/dev/disk/by-partlabel/persist
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/oriole-haptik-kal
+
+[Install]
+WantedBy=multi-user.target

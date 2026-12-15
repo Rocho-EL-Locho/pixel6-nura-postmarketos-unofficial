@@ -37,7 +37,8 @@ def dp(x):
 	return x * DICHTE
 RAND = dp(30)			# config_backGestureInset (NavigationBarModeGesturalOverlay) 30 dp
 UNTEN_FREI = dp(48)		# navigation_bar_gesture_height 48 dp
-ECKE = 110			# KWin m_cornerOffset 40 logische px × Skalierung 2,75: dort reserviert KWin nichts
+ECKE = 110			# KWin m_cornerOffset (40 logische px) × Skalierung; beim Start neu berechnet
+KWIN_ECKE = 40			# screenedge.cpp: m_cornerOffset(40), dort reserviert KWin nichts
 RAND_SLOP = round(12 * DICHTE)	# ViewConfiguration EDGE_SLOP 12 dp (scaledEdgeSlop)
 AUSLOESE = dp(16)		# navigation_edge_action_drag_threshold
 DEAKTIV = dp(32)		# navigation_edge_action_deactivation_drag_threshold
@@ -431,7 +432,30 @@ def touch_faden(geste):
 					GLib.idle_add(geste.bewegt, f[0], f[1])
 
 
+def kwin_einrichten():
+	# KWin-Randzone = Androids 30 dp bei der aktuellen Skalierung ([ScreenEdges] TouchTarget,
+	# logische px), KWin-Skript ein, KWin neu einlesen lassen. Liefert die Skalierung.
+	global ECKE
+	import subprocess
+	mon = Gdk.Display.get_default().get_monitors().get_item(0)
+	skala = HOEHE_PX / mon.get_geometry().height
+	ECKE = round(KWIN_ECKE * skala)
+	ziel = str(round(RAND / skala))
+	for gruppe, schluessel, wert in (('ScreenEdges', 'TouchTarget', ziel),
+					 ('Plugins', 'oriole-zurueckEnabled', 'true')):
+		subprocess.run(['kwriteconfig6', '--file', 'kwinrc', '--group', gruppe, '--key', schluessel, wert])
+	try:
+		bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+		bus.call_sync('org.kde.KWin', '/KWin', 'org.kde.KWin', 'reconfigure', None, None,
+			      Gio.DBusCallFlags.NONE, 2000, None)
+	except GLib.Error as fehler:
+		print(f'KWin nicht neu eingelesen: {fehler.message}', flush=True)
+	return skala, ziel
+
+
 def start(app):
+	skala, ziel = kwin_einrichten()
+	print(f'Skalierung {skala:.2f}: KWin-Randzone {ziel} logische px, Ecken {ECKE} px', flush=True)
 	geste = Geste(app)
 	app.hold()
 	threading.Thread(target=touch_faden, args=(geste,), daemon=True).start()

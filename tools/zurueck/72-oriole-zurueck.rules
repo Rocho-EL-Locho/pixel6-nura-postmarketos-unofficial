@@ -1,4 +1,4 @@
-# Zurück-Geste (oriole-zurueck): uinput (KEY_BACK) und Touchscreen fts für den Nutzer am Sitz
+# Zurück-Geste (device-google-oriole-zurueck): uinput (KEY_BACK) und Touchscreen fts für den Nutzer am Sitz
 KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"
 SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="fts", TAG+="uaccess"
 # Haptik-Tick wie Pixels Vibrations-HAL: Tabellenplatz und Stärke für die Gruppe feedbackd

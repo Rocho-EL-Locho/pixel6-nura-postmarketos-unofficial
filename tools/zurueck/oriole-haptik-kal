@@ -1,0 +1,10 @@
+#!/bin/sh
+# Werkskalibrierung des Vibrationsmotors (persist/haptics/cs40l25a.cal, wie Androids
+# CALIBRATION_FILEPATH) einmalig nach /var/lib/oriole/haptik.cal kopieren – persist nur lesend.
+set -e
+Z=/var/lib/oriole/haptik.cal
+M=$(mktemp -d)
+mount -o ro,noload /dev/disk/by-partlabel/persist "$M"
+mkdir -p /var/lib/oriole
+cp "$M"/haptics/cs40l25a.cal "$Z.neu" && chmod 644 "$Z.neu" && mv "$Z.neu" "$Z" || true
+umount "$M"; rmdir "$M"

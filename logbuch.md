@@ -2752,3 +2752,9 @@ Format je Eintrag:
 - Android-Werte aus AOSP (SystemUI) und Pixel-Vibrations-HAL (Stock-Vendor-Abbild, llvm-objdump) ermittelt; Kalibrierdatei aus persist (nur lesend eingehängt) nach `/var/lib/oriole/haptik.cal`.
 - Dienst neu (Overlay, Zustandsautomat, Haptik Wellenform 2/69 und 9/59), udev-Regel erweitert (fts uaccess, Haptik-sysfs Gruppe feedbackd), `kwinrc [ScreenEdges] TouchTarget=29`, KWin-Skript nur noch Reservierung. Haptik-Weg einmal von Hand ausgelöst (kein Fehler, Gefühl ungeprüft). Test am Gerät durch den Nutzer offen.
 - 22:40 Nutzer am Gerät: Zurück-Geste mit Pfeil und Haptik „perfekt“.
+
+## 2026-12-15 13:55–14:20 – RAM-Abnahme r300 gescheitert vor dem Start: mkinitfs-Fehler, Handy hängt beim Hochfahren
+- Kernel r300 + Gerät r48 auf zweitrechner gebaut (erster Bau abgebrochen: paralleles `pmbootstrap checksum` leerte das Quellverzeichnis).
+- `ram-boot.sh 300`: `apk add` r300 installierte die Module, aber der mkinitfs-Trigger scheiterte (`/bin/udevadm` fehlt – vermutlich Folge der Paket-Aktualisierungen bei der Plasma-Installation 14.12.); `/boot/*.img` blieben auf r299/g47 (Hash-Vergleich im Skript prüft nur Kopie gegen Handy). Fastboot startete diese alten Abbilder im RAM.
+- Seit 13:56 hängt der Start: USB-Gadget 18d1:d001 da, Ping geht, SSH/Telnet abgewiesen. Erster Neustart seit der Plasma-Installation (vorher 23:47 h Laufzeit) – Ursache vermutlich im Dateisystem, nicht im Kernel.
+- Nächster Schritt: Nutzer erzwingt Fastboot (Power + Leiser), RAM-Start der r299/g47-Abbilder mit `pmos.debug-shell` (Kopie per `scripts/bootimg-cmdline.py`, nichts geflasht), über Telnet Journal des Hängers lesen und udevadm reparieren.

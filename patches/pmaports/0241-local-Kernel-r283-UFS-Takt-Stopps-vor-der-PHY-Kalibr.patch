@@ -1,7 +1,7 @@
-From d937f31ebd355525fbd3bd8f210fb2956c77bd30 Mon Sep 17 00:00:00 2001
+From 2d5db638efd3e1c80d83c687ad83b6371c7aeac2 Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Wed, 2 Dec 2026 00:00:00 +0000
-Subject: [PATCH 241/265] =?UTF-8?q?local:=20Kernel=20r283=20(UFS:=20Takt-S?=
+Subject: [PATCH 241/262] =?UTF-8?q?local:=20Kernel=20r283=20(UFS:=20Takt-S?=
  =?UTF-8?q?topps=20vor=20der=20PHY-Kalibrierung=20im=20Resume=20aufheben)?=
  =?UTF-8?q?=20=E2=80=93=20erst=20RAM-Test?=
 MIME-Version: 1.0

@@ -1,7 +1,7 @@
-From c21d45fb83db534608c1aad5c3e870171461399b Mon Sep 17 00:00:00 2001
+From b62b39084b699fe22cf37845503cdf48e47cb37a Mon Sep 17 00:00:00 2001
 From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
 Date: Sun, 13 Dec 2026 00:00:00 +0000
-Subject: [PATCH 247/265] local: device-google-oriole: r42 kernel.panic = -1
+Subject: [PATCH 247/262] local: device-google-oriole: r42 kernel.panic = -1
  wie Android (Alpine-sysctl setzte 120)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8

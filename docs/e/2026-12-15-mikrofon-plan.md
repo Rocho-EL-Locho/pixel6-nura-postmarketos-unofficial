@@ -49,3 +49,26 @@ nutzbar für Programme über PulseAudio.
     `/dev/acd-audio_output_tuning`, Massendaten `acd-audio_input_bulk_tx/rx`).
   - Offen: `.gatf`-Blockformat (`parseSingleFile`, `searchTuningData`) und Kopf/Ablauf auf dem Tuning-Kanal
     (`init_aoc_tuning_ctrl`, `__aoc_tuning_set_bulk_data`, „control header“).
+
+## Nachtrag 16:30 – Tuning nachgebaut, AoC lehnt ab (−1)
+- **Format vollständig:** `recording.gatf` = `tunc { vern(1), tung × 7 { etag (32 B), keys (u64), data } }`; Tuning-IDs
+  62/63/64 (Handy 1/2/3 Mikrofone, je 2892 B), 70–75 (Camcorder, je 43876 B). Daten von 62: Kopf (2, 2884), dann
+  **Block 137** mit Komponenten 14 (96 B), 7 (2236 B), 8 (512 B) – geht genau auf.
+- **Protokoll vollständig** (HAL + GPL `aoc-interface-gs101.h`): je Komponente Daten auf 0x1400 B aufgefüllt nach
+  `/dev/acd-audio_input_bulk_tx` (Ring „Down 1×5120 B“), dann `CMD_AUDIO_INPUT_SET_PARAMETER_BULK` (0x00ea, 22 B:
+  `CONTAINER_HDR{type 0, cntr, len 0x16}`, id, reply, block, component, tx_offset 0, tx_address 0, tx_size) nach
+  `/dev/acd-audio_input_tuning`, Antwort gleiche ID, Status bei Byte 6. Werkzeug `tools/audio/oriole-mic-tuning`.
+- **Ergebnis:** AoC antwortet für alle drei Komponenten mit Status **−1** und holt die Daten nie ab
+  (`audio_input_bulk_tx … Rx:0`). Geprüft: ohne Stream, mit laufendem Stream, in der Lücke zwischen prepare
+  (0x00e0, 0x00e9, 0x00d0) und Start (`tools/audio/aoc-prep-test.py`), `Audio DSP Mode` Ambient/Record,
+  `BUILDIN MIC ID CAPTURE LIST` 0,-1,-1,-1 (Kernelvorgabe, Maske 1) bzw. -1,-1,-1,-1 (Androids `mixer_paths.xml`,
+  Maske 0 → AoC wählt selbst; Aufnahme läuft weiter). Block-Liste stimmt (Tabelle `DAT_0011e0c4` wird zur Laufzeit
+  aus `hw_intf` gefüllt: TX_INTF_0 = 134, 128, 137).
+- **Lesende Probe** `CMD_AUDIO_INPUT_GET_PARAMETER` (0x00eb, `tools/audio/aoc-blockprobe.py`) bei laufender Aufnahme,
+  Schlüssel 0: nur Block 136 (Komponenten 0, 30 – Aufnahmepegel wie im Kerneltreiber) antwortet 0; alle anderen −1,
+  auch Block 139 (PDM, existiert sicher) – Schlüssel 0 ist dort ungültig, Probe also nicht eindeutig.
+- **Nebenbefund:** Androids `mixer_paths.xml` setzt `BUILDIN MIC ID CAPTURE LIST` auf -1,-1,-1,-1; unser Treiber
+  startet mit 0,-1,-1,-1 → für Gerät r50 übernehmen (Androids Grundzustand).
+- **Nächster Schritt:** herausfinden, was Block 137 anlegt – Startablauf einer Aufnahme im primären HAL
+  (Plattform-Tabelle unter `*(adev+0x3f8)`, Basis noch unbekannt; `aoc_send_tuning` = Index 0x22) bzw. welche
+  Kategorie/Backend-Konfiguration der Aufnahme-Usecase hat (Kategorie 2 = „ignore uc“).

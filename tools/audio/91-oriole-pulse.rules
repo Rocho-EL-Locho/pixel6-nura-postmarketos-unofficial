@@ -1,0 +1,2 @@
+# AoC-Soundkarte: eigenes PulseAudio-Profil (Lautsprecher PCM 0, Mikrofon PCM 8)
+SUBSYSTEM=="sound", KERNEL=="card*", ATTR{id}=="googleaocsndcar", ENV{PULSE_PROFILE_SET}="google-oriole-aoc.conf"

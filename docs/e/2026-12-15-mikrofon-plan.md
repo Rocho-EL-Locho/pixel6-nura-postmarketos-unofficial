@@ -116,3 +116,20 @@ nutzbar für Programme über PulseAudio.
   Klirr, Pegel −3 dB. In Gerät r52 übernommen. Weitere Abweichungen: TDM_0_RX S32_LE/Four (wir S16_LE/Two), AMP PCM Gain 17 (wir
   10), Boost-Spitzenstrom 1,70/1,90 A (Steuerung fehlt im Treiber), CSPL-Kalibrierung (`CAL_R` = 0).
 - WLAN-Warnungen „State of device not saved“ und „dhd_rpm_state_t blocked“ stehen seit 14.12. auf allen Kerneln im Journal (nicht r302).
+
+## Nachtrag 20:03 – Lautsprecher mit Werkskalibrierung, eigener Abstimmung und Verstärkung 17 (r303, Gerät r54, geflasht)
+- **Android (`audio_spk_35l41.so`, `cs35l41_apply_calibration_thread`):** je Verstärker `CAL_R/STATUS/CHECKSUM/AMBIENT` aus
+  `/persist/audio/speaker.cal` (6 × u32; oben 5,59 Ω, unten 6,64 Ω, `amp_pcm_gain` 17) in die CSPL-Firmware, **vor** der ersten
+  Wiedergabe; `CAL_SET_STATUS` 2 = übernommen, 1 = Ersatzwerte. Unten gehört die eigene Abstimmung `R-…prot.bin` (`o6_bottom_retune`);
+  bis r302 liefen beide mit der oberen.
+- **Handtest (x1-Mikrofon):** Klirr 440 Hz ~16 → ~2 %, 200 Hz ~4 %, 1 kHz 0,9–2,8 % bei Verstärkung 10–17; Pegel 1 kHz 10 → 17: +6,5 dB.
+- **Gerät r53 scheiterte beim Start** (Umweg über den Firmware-Suchpfad): PulseAudio öffnete PCM 0 0,3 s nach dem ersten Verstärker,
+  R lud noch mit dem alten Pfad, die DSPs starteten ohne Kalibrierung.
+- **Lösung:** Kernel r303 (Patch 0187) `cirrus,subsystem-id = "google-oriole"` – der Mainline-Treiber fragt dann
+  `cirrus/cs35l41-dsp1-spk-prot-google-oriole-{l,r}.bin` an (Firmware-Paket Audio r2: Verweise). Gerät r54: Karte trägt
+  `PULSE_IGNORE=1`, bis `oriole-audio` fertig ist (Marke `/run/oriole-audio-bereit`, dann `change`-Ereignis). Verstärkung 17 nur bei
+  `CAL_SET_STATUS` 2 beider Verstärker und vorhandener `subsystem-id`, sonst 10.
+- **Abnahme:** RAM-Start und Start aus dem Flash „Werkskalibrierung übernommen, Verstärkung 17“; deep 3/3, danach Status 2 und
+  `CAL_R_SELECTED` richtig. Abbilder `stock/haupt-r303/`, Rückweg `stock/haupt-r302/` + Paket r302. Urteil des Nutzers zur Lautstärke offen.
+- **Bekannt:** `oriole-audio` von Hand neu starten, während Ton läuft → Stille-Probe bekommt das PCM nicht, Verstärkung fällt evtl. auf 10.
+- **Reste gegen Android:** TDM_0_RX S32_LE/Four, Waves-Abstimmung im AoC, Boost-Spitzenstrom 1,70/1,90 A.

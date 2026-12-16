@@ -4,10 +4,10 @@ Stand 2026-12-16. Vorgeschichte und Stufenplan: [Machbarkeitsprüfung](2026-12-1
 
 **Ergebnis: Das Modem läuft.** Googles Modemtreiber `cpif` ist portiert, Androids Startprogramm `cbd` lädt die Firmware, das
 Modem meldet sich „ONLINE“ und beantwortet AT-Befehle. Eine SIM-Karte steckt nicht im Handy. Seit dem Abend ist es mit einer
-Telekom-eSIM auch im Netz angemeldet, bisher nur über 2G ([M.3](#m3--netzanmeldung)). Damit
+Telekom-eSIM auch im Netz angemeldet, über LTE ([M.3](#m3--netzanmeldung)). Damit
 ist die größte Unsicherheit der Machbarkeitsprüfung erledigt.
 
-Noch nicht vorhanden: LTE-Anmeldung, SMS in der Oberfläche, Daten, Anrufe, ein Dienst, der das Modem beim Start hochfährt, und die Anzeige in der
+Noch nicht vorhanden: SMS in der Oberfläche, Daten, Anrufe, ein Dienst, der das Modem beim Start hochfährt, und die Anzeige in der
 Oberfläche.
 
 ## M.0 – Sicherung
@@ -136,14 +136,26 @@ SIM an (Ablehnung, `CREG` 3).
 
 Verbrauch des Modems (`m:VC2`): 49 mW angemeldet über 2G, 35 mW bei hängender LTE-Anmeldung.
 
-**Offen: warum LTE hängt.** Das Modem nennt keine Ursache (`AT+CEER`). Nächster Schritt ist, per REA an `libsitril` nachzusehen,
-was Android vor der Anmeldung setzt (Anmelde-APN, IMS, Netzarten, Anbieterkonfiguration). Keine weiteren Versuchsreihen im Netz.
+**Gelöst am selben Abend (20:05): LTE.** Nach der Analyse von Androids `libsitril` ([SIT-Protokoll](2026-12-16-sit-protokoll.md))
+meldet sich das Modem in weniger als 5 Sekunden über LTE an, für Daten und Sprache, zwei Minuten ohne Aussetzer, 33 mW. Neu
+gegenüber den gescheiterten Versuchen, in dieser Reihenfolge wie Android:
+
+1. Betreiberpaket `de_dtag` auf die Anfrage des Modems gesetzt
+2. Anmelde-APN über SIT statt über `AT+CGDCONT`
+3. Daten erlaubt
+4. Funk über SIT eingeschaltet
+
+Welcher der Schritte allein den Ausschlag gibt, ist nicht einzeln geprüft.
+
+```sh
+systemd-run --unit=modem-sit python3 -u sit.py; systemd-run --unit=modem-at python3 -u at-dienst.py
+python3 at-dienst.py frage 'AT+CFUN=4'     # SIM einlesen, auf „0x4601 … Wert 1“ im Protokoll warten
+python3 sit.py frage apn internet.telekom IPV4V6 telekom tm
+python3 sit.py frage daten-erlauben 1
+python3 sit.py frage funk 1
+python3 sit.py frage daten
+```
 
 **SMS:** Das Modem speichert selbst keine (`+CPMS: "ME",0,0`). `tools/modem/at-dienst.py` ist der einzige Leser des AT-Kanals,
 sichert jede SMS nach `/var/lib/modem/sms/` und bestätigt sie erst danach. Bisher kam keine an, der Weg ist also ungeprüft.
 Solange die Oberfläche SMS nicht zeigt, bleibt der Funk im Alltag aus.
-
-```sh
-systemd-run --unit=modem-at python3 -u at-dienst.py
-python3 at-dienst.py frage 'AT+CFUN=4' 'AT+CPIN?' 'AT+CGDCONT=1,"IPV4V6","internet.telekom"' 'AT+CFUN=1' 'AT+CGATT=1'
-```

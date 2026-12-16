@@ -156,9 +156,7 @@ python3 sit.py frage funk 1
 python3 sit.py frage daten
 ```
 
-**SMS:** Das Modem speichert selbst keine (`+CPMS: "ME",0,0`). `tools/modem/at-dienst.py` ist der einzige Leser des AT-Kanals,
-sichert jede SMS nach `/var/lib/modem/sms/` und bestätigt sie erst danach. Bisher kam keine an, der Weg ist also ungeprüft.
-Solange die Oberfläche SMS nicht zeigt, bleibt der Funk im Alltag aus.
+**SMS:** siehe [SMS und USSD](#sms-und-ussd).
 
 ## Mobiles Internet (M.3)
 
@@ -184,3 +182,15 @@ gehen darüber, alles andere bleibt im WLAN. Umschalten zwischen WLAN und Mobilf
 **Offen für den Schlaf (M.6):** Mit bestehender Verbindung weckt das Modem das Handy nach wenigen Sekunden wieder
 (`cp2ap_wakeup`). Mögliche Gründe sind Meldungen des Modems (Android schaltet sie bei ausgeschaltetem Display ab) und Pakete
 von außen. Noch nicht untersucht.
+
+## SMS und USSD
+
+Stand 2026-12-16: vorbereitet, noch keine echte SMS empfangen oder gesendet.
+
+- `sit.py` schreibt jede eingehende SMS nach `/var/lib/modem/sms/` und bestätigt sie erst danach. `sit.py sms-liste` zeigt sie,
+  `sit.py frage sms-senden DATEI` sendet. Das Format übernimmt `sms.py` (Umlaute, Emoji, lange und mehrteilige Texte,
+  Zustellberichte; Selbsttest `sms.py test`).
+- **Klassische Dienste fehlen über LTE:** Das Handy ist dort nur für Daten angemeldet (`CREG` 0). USSD lehnt das Modem dann ab,
+  SMS gehen dort vermutlich auch nicht. Android nutzt dafür IMS, das gibt es hier noch nicht. Mit `sit.py frage netzarten 206`
+  wechselt das Handy in etwa 16 Sekunden auf 2G, dort ist es voll angemeldet.
+

@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""AT-Kanal des Modems dauerhaft bedienen: SMS sichern, Befehle annehmen (Telefonie M.3, als root)
+"""AT-Kanal des Modems dauerhaft bedienen: Befehle annehmen, Meldungen protokollieren (Telefonie M.3, als root)
 
   at-dienst.py                 Dienst starten (einziger Leser von /dev/umts_router)
   at-dienst.py frage BEFEHL…   Befehle über den laufenden Dienst schicken, Nummern unkenntlich
 
-Das Modem hat keinen eigenen SMS-Speicher (+CPMS: "ME",0,0). Neue SMS kommen mit AT+CNMI=2,2
-als +CMT direkt auf den Kanal. Sie werden als PDU in /var/lib/modem/sms/ gesichert (fsync) und
-erst danach mit AT+CNMA bestätigt (AT+CSMS=1). Ohne Bestätigung stellt das Netz sie erneut zu.
+SMS übernimmt sit.py (SIT-Kanal, wie Android). Dieser Dienst stellt deshalb nichts um (kein AT+CNMI, kein
+AT+CSMS). Kommt trotzdem eine SMS hier an (+CMT), wird sie nach /var/lib/modem/sms/ gesichert und bestätigt.
 Im Protokoll stehen weder Inhalte noch Nummern.
 """
 import os
@@ -106,7 +105,7 @@ def dienst():
     os.umask(0o077)
     os.makedirs(ORDNER, exist_ok=True)
     k = Kanal()
-    for b in ("AT", "AT+CMGF=0", "AT+CSMS=1", "AT+CNMI=2,2,0,1,0", "AT+CNMI?", "AT+CEREG=2", "AT+CREG=2"):
+    for b in ("AT", "AT+CMGF=0", "AT+CNMI?", "AT+CEREG=2", "AT+CREG=2"):
         log(b, "→", maske(" ".join(z.decode("latin1") for z in k.befehl(b, 10)[1:])))
     if os.path.exists(SOCKEL):
         os.unlink(SOCKEL)

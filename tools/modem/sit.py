@@ -3,7 +3,8 @@
 
   sit.py                     Dienst: Betreiberpaket setzen, Meldungen protokollieren, Befehle annehmen
   sit.py frage BEFEHL [ARG]  funk 0|1 · funkstand · sprache · daten · daten-erlauben 0|1 ·
-                             apn NAME [PROTOKOLL BENUTZER KENNWORT] · sim · verbinden · trennen
+                             apn NAME [PROTOKOLL BENUTZER KENNWORT] · sim · smsc · netzarten [MASKE] · ussd CODE · sms-senden DATEI ·
+                             verbinden · trennen
                              verbinden: Datenverbindung mit dem zuletzt gesetzten APN, Schnittstelle rmnet0 mit
                              eigener Routentabelle 100 (nur für Programme, die an rmnet0 gebunden sind)
 
@@ -14,11 +15,16 @@ Quelle: libsitril.so, vendor.radio.protocol.sit.stream.so (docs/telefonie/2026-1
 Betreiberpaket: Nach dem Einlesen der SIM schickt das Modem 0x4602 (ICCID, IMSI, SPN …). Android
 sucht in /vendor/firmware/carrierconfig/cfg.db das Paket und antwortet mit 0x4600 (Ordner, SHA-1 des
 Manifests). Das Modem liest manifests/ und confseqs/ danach selbst über rfsd.
-ICCID, IMSI und SMS stehen nie im Protokoll. SMS-Meldungen (0x01xx) werden roh nach
-/var/lib/modem/sms/ gesichert, aber nicht bestätigt – das Netz stellt sie erneut zu.
+ICCID, IMSI und SMS stehen nie im Protokoll.
+
+SMS: Neue Nachrichten und Berichte (0x010c/0x010d) werden nach /var/lib/modem/sms/ geschrieben (fsync) und
+erst dann bestätigt (0x0102). Ohne Bestätigung stellt das Netz sie erneut zu. Andere Meldungen 0x01xx werden
+nur gesichert. Lesen: sit.py sms-liste (als root, ohne Dienst); Senden: sit.py sms-senden DATEI
+(1. Zeile Nummer, Rest Text; nicht auf der Befehlszeile, damit nichts davon in der Prozessliste steht).
 """
 import ipaddress
 import os
+import re
 import select
 import socket
 import sqlite3
@@ -26,6 +32,9 @@ import struct
 import subprocess
 import sys
 import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sms  # noqa: E402
 
 SOCKEL = "/run/modem-sit.sock"
 ORDNER = "/var/lib/modem/sms"
@@ -40,6 +49,44 @@ def log(*a):
 
 def text(b):
     return b.split(b"\0")[0].decode("latin1")
+
+
+def sichern(art, b):
+    pfad = "%s/%s-%d.bin" % (ORDNER, art, time.time_ns())
+    with open(pfad + ".neu", "wb") as f:
+        f.write(b)
+        f.flush()
+        os.fsync(f.fileno())
+    os.rename(pfad + ".neu", pfad)
+    d = os.open(ORDNER, os.O_RDONLY)
+    os.fsync(d)
+    os.close(d)
+    return pfad
+
+
+def sms_liste():
+    """gesicherte SMS, mehrteilige zusammengesetzt"""
+    teile, aus = {}, []
+    for n in sorted(x for x in os.listdir(ORDNER) if x.startswith("sms-") and x.endswith(".bin") and x[4:-4].isdigit()):
+        with open(os.path.join(ORDNER, n), "rb") as f:
+            b = f.read()
+        try:
+            m = sms.lesen(b[10:10 + b[9]])
+        except (ValueError, IndexError) as e:
+            aus.append({"art": "unlesbar", "von": None, "zeit": None, "text": "%s: %s" % (n, e)})
+            continue
+        if m.get("teil"):
+            k = (m["von"],) + m["teil"][:2]
+            g = teile.setdefault(k, {})
+            g[m["teil"][2]] = m
+            if len(g) == m["teil"][1]:
+                del teile[k]
+                aus.append(dict(g[1], text="".join(g[i]["text"] for i in sorted(g)), teil=None))
+        else:
+            aus.append(m)
+    for g in teile.values():
+        aus.append(dict(next(iter(g.values())), text="(unvollständig) " + " … ".join(g[i]["text"] for i in sorted(g))))
+    return aus
 
 
 def manifest(mccmnc, spn, gid1, gid2, imsi):
@@ -68,6 +115,7 @@ class Sit:
         self.fd = os.open("/dev/umts_ipc0", os.O_RDWR | os.O_NONBLOCK)
         self.nr = 0
         self.apn = self.cid = None
+        self.offen = []
 
     def senden(self, mid, daten=b""):
         self.nr = (self.nr + 1) & 0x7FFFFFFF or 1
@@ -98,18 +146,28 @@ class Sit:
 
     def meldung(self, mid, b):
         if mid >> 8 == 1:
-            pfad = "%s/sit-%04x-%d.bin" % (ORDNER, mid, time.time_ns())
-            with open(pfad, "wb") as f:
-                f.write(b)
-                f.flush()
-                os.fsync(f.fileno())
+            pfad = sichern("sms" if mid in (0x10C, 0x10D) else "sms-%04x" % mid, b)
             log("SMS-Meldung 0x%04x gesichert, %d Byte" % (mid, len(b)))
+            if mid in (0x10C, 0x10D) and len(b) >= 10:
+                self.offen.append((b[8], pfad))
         elif mid == 0x4602 and len(b) >= 0xB6:
             self.paket(b)
+        elif mid >> 8 == 5 and len(b) >= 11 + b[10] > 11:  # USSD: Stand, Kodierung, Länge, Text
+            art = sms.kodierung(b[9])
+            d = b[11:11 + b[10]]
+            t = sms.gsm_text(sms.entpacken(d, len(d) * 8 // 7)) if art == 7 else d.decode("utf-16-be" if art == 16 else "latin1", "replace")
+            log("USSD (0x%04x, Stand %d): %s" % (mid, b[8], re.sub(r"\+?\d{7,}", "<Nr>", t.rstrip("\r\0"))))
         elif mid >> 8 in (2, 3, 6, 0x46):  # SIM, Telefonbuch, Verbindungen (Adressen), Betreiberpaket: nie Inhalte
             log("Meldung 0x%04x, %d Byte%s" % (mid, len(b), ", Wert %d" % b[8] if mid >> 8 == 0x46 else ""))
         else:
             log("Meldung 0x%04x, %d Byte: %s" % (mid, len(b), b[8:32].hex() if mid >> 8 != 4 else "(Anruf)"))
+
+    def bestaetigen(self):
+        """erst nach dem Sichern; außerhalb von meldung(), weil hier auf die Antwort gewartet wird"""
+        while self.offen:
+            tpid, pfad = self.offen.pop(0)
+            e = self.anfrage(0x102, struct.pack("<IBI", 1, tpid, 0), 10)[0]
+            log("SMS bestätigt: Fehler %s" % e)
 
     def paket(self, b):
         iccid, imsi = text(b[0x0C:0x21]), text(b[0x21:0x31]) or text(b[0x31:0x41])
@@ -229,6 +287,23 @@ def trennen(s):
     return "Fehler %s" % e
 
 
+def sms_senden(s, pfad):
+    with open(pfad, encoding="utf-8") as f:
+        nummer, _, text = f.read().partition("\n")
+    aus = []
+    for p in sms.schreiben(nummer.strip(), text.rstrip("\n"), time.time_ns() // 1000000 & 255):
+        d = bytearray(0x10F)  # Versatz wie in der ganzen Nachricht
+        d[12], d[13], d[14] = 0, 1, 0  # Netz wählen lassen, SMS-Zentrale aus der SIM
+        d[26] = len(p)
+        d[27:27 + len(p)] = p
+        e, r = s.anfrage(0x100, bytes(d[12:]), 60)
+        grund = struct.unpack_from("<I", r, 0x105 - 12)[0] if len(r) >= 0x109 - 12 else None
+        aus.append("Fehler %s, Nummer %s%s" % (e, r[0] if r else None, ", Grund %d" % grund if e and grund else ""))
+        if e:
+            break
+    return "; ".join(aus)
+
+
 def befehl(s, a):
     b, a = a[0], a[1:]
     if b == "funk":
@@ -247,6 +322,24 @@ def befehl(s, a):
     elif b == "apn":
         s.apn = apn(a)
         e, _ = s.anfrage(0x603, s.apn)
+    elif b == "sms-senden":
+        return sms_senden(s, a[0])
+    elif b == "ussd":  # Antwort des Netzes kommt als Meldung ins Protokoll
+        w = sms.gsm_werte(a[0])
+        d = bytearray(0xC5 - 12)
+        p = sms.packen(w)
+        d[0], d[1], d[2] = 1, 0x0F, len(p)
+        d[3:3 + len(p)] = p
+        e, _ = s.anfrage(0x505, bytes(d), 60)
+    elif b == "netzarten":  # ohne Wert abfragen, sonst Bitmaske des Modems (0x206 = nur 2G) setzen
+        if a:
+            e, _ = s.anfrage(0x74F, struct.pack("<I", int(a[0], 16)))
+        else:
+            e, d = s.anfrage(0x750)
+            return "Fehler %s, Maske %s" % (e, "0x%x" % struct.unpack_from("<I", d)[0] if len(d) >= 4 else d.hex())
+    elif b == "smsc":
+        e, d = s.anfrage(0x108)
+        return "Fehler %s, SMS-Zentrale %s" % (e, "gesetzt" if len(d) > 1 and d[0] > 1 else "fehlt")
     elif b == "verbinden":
         return verbinden(s)
     elif b == "trennen":
@@ -275,6 +368,8 @@ def dienst():
     u.listen(4)
     log("bereit")
     while True:
+        if s.offen:
+            s.bestaetigen()
         r = select.select([s.fd, u], [], [])[0]
         if s.fd in r:
             a = s.lesen(0)
@@ -297,5 +392,10 @@ if sys.argv[1:2] == ["frage"]:
     c.connect(SOCKEL)
     c.sendall("\t".join(sys.argv[2:]).encode() + b"\n")
     print(c.makefile().read().strip())
-else:
+elif sys.argv[1:2] == ["sms-liste"]:
+    for m in sms_liste():
+        print("%s  %s  %s\n    %s" % (m["zeit"], m["art"], m["von"], m["text"].replace("\n", "\n    ")))
+elif not sys.argv[1:]:
     dienst()
+else:
+    sys.exit(__doc__)

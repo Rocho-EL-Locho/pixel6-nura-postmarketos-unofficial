@@ -1,12 +1,12 @@
 # Automatische Helligkeit wie Android (E.4 Schritt 4)
 
-Stand 2026-12-16, Gerät r56. Der Test in der Hand steht noch aus.
+Stand 2026-12-16, Gerät r56. Vom Nutzer bestätigt.
 
 ## Wie Android es macht
 
 Quellen: `framework-res__oriole__auto_generated_rro_vendor.apk` und `/vendor/etc/displayconfig/display_id_….xml` aus dem
 Stock-Image (gelesen mit `tools/licht/arsc.py`), dazu `AutomaticBrightnessController.java`, `HysteresisLevels.java` und
-`BrightnessMappingStrategy.java` aus AOSP (`android-16.0.0_r1`; der Stand von Android 17 ist nicht öffentlich geprüft).
+`BrightnessMappingStrategy.java` aus AOSP (`android-16.0.0_r1`; gegen Android 17 nicht geprüft).
 
 | Teil | Wert |
 |---|---|
@@ -29,6 +29,18 @@ Stock-Image (gelesen mit `tools/licht/arsc.py`), dazu `AutomaticBrightnessContro
   Kurve oder ein späteres Ausschalten fasst es nicht mehr an.
 - **Umrechnung:** 2 bis 500 Nits linear auf Panelstufe 4 bis 2047, KWins Prozentwert ist Stufe / 2047. Geraden statt Androids
   Kubik weichen höchstens 2,3 % ab.
+
+## Ergebnis am Gerät (2026-12-16, 11:50)
+
+| Umgebung | Panelstufe | Soll aus der Kurve | Dauer |
+|---|---|---|---|
+| 7 Lux (Schreibtisch) | 114 | 114 | – |
+| Sensor zugehalten, 1,7 Lux | 61 | 61 | 4 s |
+| angeleuchtet, 37 Lux | 198 | 198 | 2 bis 3 s |
+| angeleuchtet, 65 Lux | 237 | 237 | 2 s |
+
+KWin blendet in etwa einer Sekunde über. Lage- und Lichtsensor gehen mit dem Display aus und wieder an, im Schlaf laufen sie
+also nicht. Nicht geprüft: der Helligkeitsregler bei laufender Automatik und helles Tageslicht.
 
 ## Abweichungen von Android
 

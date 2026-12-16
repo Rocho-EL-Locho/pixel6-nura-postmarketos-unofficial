@@ -13,8 +13,7 @@ Ziel dieses Projekts ist ein Pixel 6 (`google-oriole`, Google Tensor gs101), das
 ### Fehlt noch für den Alltag
 
 - [ ] **Telefonie, SMS und mobiles Internet:** Das Modem ist aus und hat keinen Treiber. Die erste Einschätzung war „sehr wahrscheinlich nicht machbar“, untersucht wurde es aber noch nie. Der erste Schritt ist deshalb eine Machbarkeitsprüfung. Was Android dafür nutzt, steht in der [Bestandsaufnahme der Android-Treiber](docs/suspend/2026-11-21-android-kernel-bestandsaufnahme.md).
-- [ ] **Automatische Helligkeit:** Seit 2026-12-16 mit Androids Kurve und Wartezeiten eingebaut, der Test in der Hand steht noch aus: [Werte, Umsetzung und Abweichungen](docs/e/2026-12-16-automatische-helligkeit.md).
-- [ ] **Näherungssensor:** Er liefert Werte, es fehlt die Anbindung an die Oberfläche: [Protokoll, Werkzeug und Messwerte](docs/e/2026-12-15-sensoren-usf-protokoll.md), [Stufenplan](docs/vorarbeit/2026-11-24-usf-registry-sensoren.md).
+- [ ] **Näherungssensor:** Er liefert Werte, es fehlt die Anbindung an die Oberfläche. Gebraucht wird er vor allem beim Telefonieren: [Protokoll, Werkzeug und Messwerte](docs/e/2026-12-15-sensoren-usf-protokoll.md), [Stufenplan](docs/vorarbeit/2026-11-24-usf-registry-sensoren.md).
 - [ ] **Laden an jedem Ladegerät:** Laut Quellcode lädt das Handy an USB-A-auf-C-Kabeln gar nicht, und das schnelle Laden mit 9 V ist abgeschaltet. Zuerst muss ein Test mit Kabel und altem Netzteil das bestätigen: [Plan](docs/vorarbeit/2026-11-24-usb-bc12-hsi0-rest.md), [Test „BC1.2 E0“](docs/offene-tests.md). Drahtloses Laden ist noch nicht untersucht.
 - [ ] **Ausschalten am Kabel:** Das Handy startet nach etwa 30 Sekunden von selbst wieder. Android zeigt in diesem Fall nur eine Ladeanzeige: [Plan, Abschnitt f.1](docs/vorarbeit/2026-11-24-usb-bc12-hsi0-rest.md).
 - [ ] **Kopfhörer und USB-Geräte am USB-C-Anschluss:** Im Gerätebaum fehlt die 5-V-Versorgung für angeschlossene Geräte: [Bericht, Abschnitt Audio](docs/e/2026-10-18-e-spike.md).
@@ -104,6 +103,7 @@ Die Kürzel in der ersten Spalte sind die Namen, unter denen die Phasen in der D
 | E.2b | Mikrofon mit allen drei Mikrofonen wie Android | 2026-12-15 | [Plan und Ergebnis](docs/e/2026-12-15-mikrofon-plan.md) |
 | E.5 | Taschenlampe, Helligkeit wie Android | 2026-11-13 | [Bericht](docs/e/2026-11-13-taschenlampe-rea.md) |
 | E.4 | Alle 37 Sensoren werden beim Start geladen, Bildschirmdrehung | 2026-12-16 | [Protokoll, Dienst und Messwerte](docs/e/2026-12-15-sensoren-usf-protokoll.md) |
+| E.4 | Automatische Helligkeit mit Androids Kurve, noch ohne Sonnenmodus | 2026-12-16 | [Werte, Umsetzung und Abweichungen](docs/e/2026-12-16-automatische-helligkeit.md) |
 | T | Temperaturregelung wie Android | 2026-11-13 | [Bericht](docs/e/2026-11-13-thermal-rea.md) |
 | – | Speichertakt nach Bedarf | 2026-11-12 | [Stand](docs/mif/2026-11-11-mif-regler-stand.md) |
 | K.1 bis K.4 | Frontkamera in der Kamera-App Snapshot | 2026-10-20 | [Ledger K.2](docs/kamera/2026-10-20-k2-ledger.md), [Ledger K.4](docs/kamera/2026-10-20-k4-ledger.md) |

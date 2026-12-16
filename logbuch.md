@@ -2800,3 +2800,4 @@ Format je Eintrag:
 ## 2026-12-16 11:36–11:47 (x1) – Automatische Helligkeit, Gerät r56 (E.4 Schritt 4)
 - AoC-Sensor „Auto Brightness“ (Nummer 39, 1 Hz) liefert am Schreibtisch 8,4 Lux. KWin meldet mit dem erweiterten Dienst „Automatic brightness: supported“; erster Wert 0,2 s nach der Anforderung.
 - 11:45 Gerät r56 installiert (Trockenlauf: nur die eigenen zwei Pakete), Neustart: Dienste in Ordnung, der Anmeldebildschirm fordert den Lichtsensor nicht an (Panelstufe bleibt 80). Nichts geflasht.
+- 11:50–11:56 Test durch den Nutzer: 1,7 Lux → Stufe 61 nach 4 s, 37 Lux → 198 und 65 Lux → 237 nach 2–3 s, „passt“. Display per `kscreen-doctor` aus/an: Lage- und Lichtsensor gehen mit aus und an.

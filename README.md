@@ -12,7 +12,7 @@ Ziel dieses Projekts ist ein Pixel 6 (`google-oriole`, Google Tensor gs101), das
 
 ### Fehlt noch für den Alltag
 
-- [ ] **Telefonie, SMS und mobiles Internet:** Das Modem startet mit Googles Treiber und beantwortet Befehle. Mit einer Telekom-eSIM ist es über LTE im Netz und lädt Daten mit rund 17 Mbit/s, bisher nur von Hand gestartet: [So läuft es](docs/telefonie/2026-12-16-modem-start.md). Es fehlen SMS, Anrufe mit Ton, ein Dienst mit Anzeige in der Oberfläche und der Alltagstest: [Stufenplan und Risiken](docs/telefonie/2026-12-16-machbarkeit.md).
+- [ ] **Telefonie, SMS und mobiles Internet:** Das Modem startet mit Googles Treiber und beantwortet Befehle. Mit einer Telekom-eSIM ist es über LTE im Netz und lädt Daten mit rund 17 Mbit/s, bisher nur von Hand gestartet: [So läuft es](docs/telefonie/2026-12-16-modem-start.md). SMS gehen über 2G, ebenfalls von Hand. Es fehlen Anrufe mit Ton, ein Dienst mit Anzeige in der Oberfläche und der Alltagstest: [Stufenplan und Risiken](docs/telefonie/2026-12-16-machbarkeit.md).
 - [ ] **Näherungssensor:** Er liefert Werte, es fehlt die Anbindung an die Oberfläche. Gebraucht wird er vor allem beim Telefonieren: [Protokoll, Werkzeug und Messwerte](docs/e/2026-12-15-sensoren-usf-protokoll.md), [Stufenplan](docs/vorarbeit/2026-11-24-usf-registry-sensoren.md).
 - [ ] **Laden an jedem Ladegerät:** Seit 2026-12-16 eingebaut: USB-A-Kabel, schnelles Laden mit 9 V, Grenzen nach Akkutemperatur und volle 100 % statt 85 %. Am Laptop geprüft, der Test an Netzteilen steht noch aus: [Beschreibung und Ergebnisse](docs/e/2026-12-16-laden-wie-android.md), [Testliste](docs/offene-tests.md). Drahtloses Laden ist noch nicht untersucht.
 - [ ] **Ausschalten am Kabel:** Das Handy startet nach etwa 30 Sekunden von selbst wieder. Android zeigt in diesem Fall nur eine Ladeanzeige: [Plan, Abschnitt f.1](docs/vorarbeit/2026-11-24-usb-bc12-hsi0-rest.md).
@@ -111,7 +111,7 @@ Die Kürzel in der ersten Spalte sind die Namen, unter denen die Phasen in der D
 | K.6 | Ultraweitwinkel und Hauptkamera, Autofokus in etwa 0,4 s | 2026-10-25 | [Ledger](docs/kamera/k6/2026-10-25-k6-ledger.md) |
 | B | Plasma Mobile neben Phosh, Zurück-Geste wie Android | 2026-12-14 | [Zurück-Geste](docs/bedienung/2026-12-14-zurueck-geste.md) |
 | M.0–M.2 | Modemdaten gesichert, Modem eingeschaltet, Firmware geladen, erste Antwort auf AT-Befehle | 2026-12-16 | [Beschreibung und Startanleitung](docs/telefonie/2026-12-16-modem-start.md) |
-| M.3 | Anmeldung im Telekom-Netz über LTE mit einer eSIM, mobiles Internet (von Hand) | 2026-12-16 | [Beschreibung](docs/telefonie/2026-12-16-modem-start.md#m3--netzanmeldung), [SIT-Protokoll](docs/telefonie/2026-12-16-sit-protokoll.md) |
+| M.3 | Anmeldung im Telekom-Netz über LTE mit einer eSIM, mobiles Internet, SMS über 2G (alles von Hand) | 2026-12-16 | [Beschreibung](docs/telefonie/2026-12-16-modem-start.md#m3--netzanmeldung), [SIT-Protokoll](docs/telefonie/2026-12-16-sit-protokoll.md) |
 
 ## Dokumentation
 

@@ -21,7 +21,7 @@ Android benutzt für Telefonie, SMS und Daten nicht den AT-Kanal, sondern das Pr
 
 | Nummer | Zweck | Daten (Versatz in der ganzen Nachricht) |
 |---|---|---|
-| 0x0100 | SMS senden, Länge 0x10F | 13 = 1 und 14 = 0: SMS-Zentrale aus der SIM, 26 Länge, 27 PDU (SUBMIT ohne Zentrale). Antwort: 12 laufende Nummer, 0x105 u32 Grund |
+| 0x0100 | SMS senden, Länge 0x10F | 13 Länge und 14 Adresse der SMS-Zentrale wie von 0x0108 geliefert (leer = SMS geht verloren), 26 Länge, 27 PDU (SUBMIT ohne Zentrale). Antwort: 12 laufende Nummer, 0x105 u32 Grund |
 | 0x0102 | SMS bestätigen, Länge 0x15 | 12 u32: 1 = angenommen, 16 Kennung aus der Meldung, 17 u32 Grund |
 | 0x0108 | SMS-Zentrale abfragen | – |
 | 0x010C / 0x010D | Meldung: neue SMS / Zustellbericht | 8 Kennung, 9 Länge, 10 PDU mit Zentrale |

@@ -185,7 +185,11 @@ von außen. Noch nicht untersucht.
 
 ## SMS und USSD
 
-Netz an (Fehler 0), aber weder Antwort noch Zustellbericht kam zurück.
+Stand 2026-12-16, 20:49: **Senden und Empfangen gehen, über 2G.** Eine SMS an die eigene Nummer kam nach 5 Sekunden zurück, mit
+
+**Die SMS-Zentrale muss beim Senden mitgegeben werden.** Mit leerer Zentrale (so baut `libsitril` die Nachricht, wenn es keine
+bekommt) meldet das Modem „gesendet“, die SMS geht aber verloren; so zweimal passiert. `sit.py` liest die Zentrale jetzt vorher
+aus der SIM (0x0108) und trägt sie ein.
 
 - `sit.py` schreibt jede eingehende SMS nach `/var/lib/modem/sms/` und bestätigt sie erst danach. `sit.py sms-liste` zeigt sie,
   `sit.py frage sms-senden DATEI` sendet. Das Format übernimmt `sms.py` (Umlaute, Emoji, lange und mehrteilige Texte,

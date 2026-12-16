@@ -291,14 +291,18 @@ def sms_senden(s, pfad):
     with open(pfad, encoding="utf-8") as f:
         nummer, _, text = f.read().partition("\n")
     aus = []
+    zentrale = s.anfrage(0x108)[1]  # Länge, dann Adresse wie im PDU
     for p in sms.schreiben(nummer.strip(), text.rstrip("\n"), time.time_ns() // 1000000 & 255, bericht=True):
         d = bytearray(0x10F)  # Versatz wie in der ganzen Nachricht
-        d[12], d[13], d[14] = 0, 1, 0  # Netz wählen lassen, SMS-Zentrale aus der SIM
+        d[12], d[13], d[14] = 0, 1, 0  # wie Android ohne Angabe: leere SMS-Zentrale
+        if len(zentrale) > 2 and zentrale[0] <= 12:
+            d[13:14 + zentrale[0]] = zentrale[:1 + zentrale[0]]
         d[26] = len(p)
         d[27:27 + len(p)] = p
         e, r = s.anfrage(0x100, bytes(d[12:]), 60)
         grund = struct.unpack_from("<I", r, 0x105 - 12)[0] if len(r) >= 0x109 - 12 else None
-        aus.append("Fehler %s, Nummer %s%s" % (e, r[0] if r else None, ", Grund %d" % grund if e and grund else ""))
+        aus.append("Fehler %s, Nummer %s, Grund %s, %d Byte, Quittung %s" % (
+            e, r[0] if r else None, grund, len(r), r[5:5 + r[4]].hex() if len(r) > 5 else ""))
         if e:
             break
     return "; ".join(aus)

@@ -40,7 +40,8 @@ SMS gehen auch über LTE (Test 20:52). Die frühere Vermutung „nur über 2G“
   Attrappe (`aoc_alsa_ctl.c`), Android regelt also woanders. Zu prüfen: Lautstärkebefehl ans Modem über SIT, Abstimmung im AoC.
   Wirksam bei uns: Verstärkung 17 unten, wie Android.
 - **Offen: drei Versuche vor dem ersten Gespräch endeten vor dem Klingeln** (Grund 178 nach 7 und 4 s, Grund 128 nach 0,5 s).
-  Ob aufgelegt wurde, stand bis r5 nicht im Protokoll; Bedeutung der Gründe unbekannt.
+  sagt, die erste Nummer „hat nicht geklappt“. Ob aufgelegt wurde, stand bis r5 nicht im Protokoll. Die Gründe reicht auch
+  Androids RIL nur als Zahl weiter (`libsitril`), ihre Bedeutung ist unbekannt.
 - **Noch nicht getestet:** ankommende Anrufe, Wecken aus dem Schlaf durch einen Anruf, Lautstärke am
   Hörer und Lautstärketasten, Anklopfen, Bluetooth. **Notrufe sind ungetestet, dafür nicht auf dieses Handy verlassen.**
 

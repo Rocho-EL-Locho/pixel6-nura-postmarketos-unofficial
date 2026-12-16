@@ -13,6 +13,8 @@ Ziel dieses Projekts ist ein Pixel 6 (`google-oriole`, Google Tensor gs101), das
 ### Fehlt noch für den Alltag
 
 - [ ] **Lautsprecher im Gespräch lauter machen:** Er ist deutlich zu leise, Androids Lautstärkeregelung für Gespräche fehlt noch: [Stand](docs/telefonie/2026-12-16-modem-dienst.md#anrufe).
+- [ ] **Lautstärke im Gespräch einstellen:** Die Lautstärketasten wirken noch nicht auf Gespräche.
+- [ ] **Bildschirm am Ohr ausschalten:** Er bleibt beim Telefonieren an, der Näherungssensor ist noch nicht angebunden.
 - [ ] **Anrufe:** Netz, mobiles Internet und SMS laufen seit 2026-12-16 von selbst, Anrufe über VoLTE lassen sich aufbauen, und das erste echte Gespräch hat geklappt. Es fehlen ankommende Anrufe, die Näherungserkennung am Ohr und Notrufe: [Stand und offene Punkte](docs/telefonie/2026-12-16-modem-dienst.md). Ein anderes Projekt hat Anrufe mit diesem Modem schon geschafft: [Vergleich](docs/telefonie/2026-12-16-vergleich-pixel6-mainline-nura.md).
 - [ ] **Akku mit eingeschaltetem Funk:** Verbrauch über Nacht messen, Push-Nachrichten im Schlaf ohne WLAN.
 - [ ] **Näherungssensor:** Er liefert Werte, es fehlt die Anbindung an die Oberfläche. Gebraucht wird er vor allem beim Telefonieren: [Protokoll, Werkzeug und Messwerte](docs/e/2026-12-15-sensoren-usf-protokoll.md), [Stufenplan](docs/vorarbeit/2026-11-24-usf-registry-sensoren.md).

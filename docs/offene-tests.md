@@ -19,11 +19,7 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 - [ ] **rmmod bcmdhd4389 + deep** (Fix seit r259) – `sudo rmmod bcmdhd4389; sudo /var/tmp/hsi0-strom.sh 300 deep-aus`, danach `sudo modprobe bcmdhd4389`.
   - Erwartet: Handy kommt nach 300 s von selbst zurück (früher hing es, Power ~30 s nötig). Kommt es nicht: Power ~30 s halten, danach Bescheid geben.
   - Kommt es zurück, gleich danach einmal länger für den **Vergleich mit Android** (Googles `power_profile.xml`: `cpu.suspend` 10 mA ohne Funk): `sudo rmmod bcmdhd4389; sudo /var/tmp/hsi0-strom.sh 1800 deep-aus; sudo modprobe bcmdhd4389`, Zeile aus `/var/tmp/hsi0-strom.log` notieren (mit WLAN verbunden sind es 15–17 mA).
-- [ ] **BC1.2 E0 (nur lesen)** – Handy mit **A→C-Kabel** an Rechner und an ein **altes USB-A-Netzteil**, jeweils: `sudo python3 /var/tmp/bc12-lesen.py; cat /sys/class/power_supply/tcpm-source-psy-5-0025/current_max; cat /sys/class/power_supply/max77759-charger/{online,status,input_current_limit}`.
-  - Erwartet laut Code: tcpm `current_max` 0 und Lader aus (lädt nicht); `CHGTYP` 1/2 am Rechner, 3 am Netzteil. Ergebnis notieren – entscheidet, ob der BC1.2-Zweig gebraucht wird.
-
-## GPS (G.3 / G.3b)
-
+- [x] (2026-12-16: entfallen, siehe Abschnitt „Laden“) **BC1.2 E0**
 - [ ] **Draußen-Test** – freier Himmel, WLAN aus, Kabel ab.
   1. Karten-App öffnen, Zeit bis zur Position stoppen.
   2. App schließen, ~1 min warten.
@@ -91,11 +87,20 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 - [ ] **Nach Suspend (s2idle)** – einmal schlafen lassen, aufwecken, dann `echo 0-001a | sudo tee /sys/bus/i2c/drivers/imx355/unbind; echo 0-001a | sudo tee /sys/bus/i2c/drivers/imx355/bind` → erwartet: bindet ohne Fehler (SLG51000 nach dem Schlaf noch ansprechbar).
 - [ ] **NFC-Schiene dauerhaft an** – Strom mit Display aus kurz vergleichen (`ldo31m` ist jetzt immer an; unter Android ebenso).
 
+## Laden (Kernel r307) – Stand 2026-12-16
+Auf dem Handy läuft ein Mitschnitt (`/var/tmp/laden.log`). Je Netzteil etwa 1 Minute stecken lassen, dazwischen 10 Sekunden abziehen.
+- [ ] **Altes USB-A-Netzteil mit USB-A-auf-C-Kabel** – erwartet: lädt, nach 3 s bis 1500 mA (bis r303 gar nicht).
+- [ ] **Rechner mit USB-A-auf-C-Kabel** – erwartet: lädt mit bis zu 500 mA, an USB 3 bis 900 mA.
+- [ ] **USB-C-Netzteil mit Power Delivery** – erwartet: 9 V, bis 2200 mA.
+- [ ] **Powerbank oder Auto**, falls zur Hand.
+- [ ] **Voller Lade- und Entladezyklus im Alltag** – Ladestand läuft ohne Sprünge bis „voll“ und wieder herunter.
+
 ## Sensoren am AoC (E.4) – Stand 2026-12-16 (Gerät r55)
 - [x] (2026-12-16: alle vier Lagen richtig, vom Nutzer bestätigt; Phosh nicht geprüft) **Bildschirmdrehung** – Plasma Mobile, entsperrt, automatische Drehung in den Schnelleinstellungen an. Handy aufrecht halten, dann links quer, aufrecht, rechts quer, kopfüber, je etwa 3 Sekunden.
   - Erwartet: Das Bild dreht jedes Mal richtig herum mit, Touch trifft weiter. Dasselbe am Anmeldebildschirm und unter Phosh, falls benutzt.
 - [x] (2026-12-16: dunkler nach 4 s, heller nach 2–3 s, „passt“; Helligkeitsregler und Sonne draußen nicht geprüft) **Automatische Helligkeit (Gerät r56)** – Plasma Mobile, entsperrt. Lichtsensor oben am Display etwa 10 Sekunden zuhalten, loslassen, dann mit einer Lampe anleuchten. Danach den Helligkeitsregler verstellen.
   - Erwartet: zugehalten wird es nach etwa 4 s dunkler, angeleuchtet nach etwa 2 s heller, ohne Flackern. Der verstellte Wert bleibt. Draußen in der Sonne: volle Helligkeit, aber kein Sonnenmodus.
+- [ ] **Sonnenmodus (Kernel r307, Gerät r57)** – draußen in praller Sonne, automatische Helligkeit an. Erwartet: deutlich heller als bisher, nach spätestens 5 Minuten zurück auf normal.
 - [ ] **Nacht ohne Kabel** mit geladenen Sensoren – Schlafstrom wie vorher (`scripts/schlafbilanz.sh`, zuletzt etwa 12 mA).
 - [x] (2026-12-16: 37 Sensoren, Werte plausibel, deep 11 mA) **Erster Versuch mit `usf.py`** (zusammen mit Claude, Kabel steckt) – Ablauf in `docs/e/2026-12-15-sensoren-usf-protokoll.md`, Abschnitt 5.
   - Erwartet: Sensorliste mit Beschleunigung, Licht und Näherung; flach auf dem Tisch zeigt eine Achse etwa 9,8. Touch, Ton und WLAN funktionieren weiter. Der Dienst `oriole-aoc-registry` ist ab Gerät r55 durch `oriole-sensoren` ersetzt.

@@ -1,6 +1,6 @@
 # Automatische Helligkeit wie Android (E.4 Schritt 4)
 
-Stand 2026-12-16, Gerät r56. Vom Nutzer bestätigt.
+Stand 2026-12-16, Gerät r57 und Kernel r307. Helligkeit vom Nutzer bestätigt, Sonnenmodus noch nicht in der Sonne geprüft.
 
 ## Wie Android es macht
 
@@ -42,11 +42,24 @@ Stock-Image (gelesen mit `tools/licht/arsc.py`), dazu `AutomaticBrightnessContro
 KWin blendet in etwa einer Sekunde über. Lage- und Lichtsensor gehen mit dem Display aus und wieder an, im Schlaf laufen sie
 also nicht. Nicht geprüft: der Helligkeitsregler bei laufender Automatik und helles Tageslicht.
 
+## Sonnenmodus (HBM), Kernel ab r306, Gerät ab r57
+
+- **Android:** ab 10000 Lux, nur mit automatischer Helligkeit, nur bei 90 Hz, höchstens 300 s in jeder halben Stunde und
+  eingeschaltet nur mit mindestens 60 s Rest (`displayconfig`, `HighBrightnessModeController.java`). Im Panel setzt er die
+  HBM-Bits in 0x53 (0xE0) und nutzt die Stufen 2048 bis 4095 für 550 bis 800 Nits; beim Wechsel blendet das Panel 5 s über
+  (`panel-samsung-s6e3fc3.c`, `BrightnessController.cpp`).
+- **Panel-Treiber** (Patch 0191): Datei `sonne` am DSI-Gerät (`/sys/bus/mipi-dsi/devices/1c2c0000.dsi.0/sonne`), schreiben
+  0 oder 2048 bis 4095, lesen „Stufe Restsekunden“. Zeitgrenze, 90 Hz und „nur bei voller Helligkeit“ prüft der Kernel, weil
+  sie das Panel schützen. Ein Ablaufmodell mit zufälligem Ein und Aus kam nie über 300 s je halbe Stunde.
+- **`oriole-sensoren`** fordert ihn ab 10000 Lux an und alle 30 s erneut, solange es hell bleibt. KWin steht ab 6417 Lux ohnehin
+  auf 100 %. Regelt der Nutzer herunter, endet der Sonnenmodus von selbst.
+- **Geprüft am Gerät:** An, Aus, Herunterregeln und Zeitbuchung über die Datei `sonne`. Nicht geprüft: das Bild in der Sonne.
+- **Nicht übernommen:** Androids Drosselung der Helligkeit bei Wärme.
+
 ## Abweichungen von Android
 
 - Heller wird es nach 2 statt 1 s, weil KWins Wartezeit fest ist. Dunkler stimmt mit 4 s.
 - Nach dem Einschalten des Displays setzt Android die Helligkeit sofort, KWin erst nach 2 s.
-- Kein Sonnenmodus: Ab etwa 6400 Lux bleibt es bei 500 Nits. Der Panel-Treiber sperrt die Stufen über 2047.
 - Änderungen unter 20 % übergeht KWin (Android: 10 % heller, 20 % dunkler).
 - Aus dem Regler lernt KWin nur an der einen Stelle, Android verschiebt die ganze Kurve.
 - Beim allerersten Anmelden gibt es noch keine KWin-Einstellungen; die Kurve kommt dann erst bei der zweiten Anmeldung.

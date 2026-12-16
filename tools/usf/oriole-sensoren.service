@@ -22,6 +22,8 @@ PrivateTmp=true
 PrivateNetwork=true
 ProtectKernelModules=true
 ProtectKernelTunables=true
+# Sonnenmodus des Panels (Datei sonne am DSI-Gerät)
+ReadWritePaths=-/sys/devices/platform/soc@0/1c2c0000.dsi
 ProtectControlGroups=true
 NoNewPrivileges=true
 CapabilityBoundingSet=

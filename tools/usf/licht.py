@@ -15,12 +15,33 @@ LANG, KURZ = 5.0, 0.05                      # ambientLightHorizonLong/Short
 VORAUS = 0.1                                # AMBIENT_LIGHT_PREDICTION_TIME_MILLIS
 TAKT = 0.25                                 # config_autoBrightnessLightSensorRate
 
+# Helligkeitskurve: config_autoBrightnessLevels (davor 0) und config_autoBrightnessDisplayValuesNits
+LUX = (0, 1, 2, 3, 4, 8, 12, 20, 33, 55, 90, 148, 245, 403, 665, 1097, 1808, 2981, 5000, 10000, 20000)
+NITS = (5.139054775, 9.962018967, 18.34823036, 21.55068207, 24.01677895, 30.62162209, 35.09486389, 41.22496414, 47.67607117,
+        55.73002243, 66.24126434, 79.67613983, 98.04727173, 125.1222, 161.6875153, 208.4885559, 264.8221436, 327.8974304,
+        401.1676636, 750.0, 900.0)
+# Sonnenmodus (HBM): displayconfig highBrightnessMode minimumLux; Panelstufen 2048…4095 = 550…800 Nits
+# (s6e3fc3_brightness_capability). Zeitgrenze und 90 Hz überwacht der Panel-Treiber.
+SONNE_AB_LUX = 10000.0
+SONNE_NITS, SONNE_STUFE = (550.0, 800.0), (2048, 4095)
+
 
 def schwellen(lux):
     """(heller ab, dunkler ab) zum geltenden Wert, wie HysteresisLevels."""
     i = sum(lux >= s for s in STUFEN)
     return (max(lux * (1 + HELLER[i] / 1000), lux + HELLER_MIN),
             max(min(lux * (1 - DUNKLER[i] / 1000), lux - DUNKLER_MIN), 0.0))
+
+
+def sonnenstufe(lux):
+    """Panelstufe im Sonnenmodus oder 0, wenn es dafür nicht hell genug ist."""
+    if lux is None or lux < SONNE_AB_LUX:
+        return 0
+    i = min(max(k for k, x in enumerate(LUX) if x <= lux), len(LUX) - 2)
+    nits = NITS[i] + (NITS[i + 1] - NITS[i]) * (lux - LUX[i]) / (LUX[i + 1] - LUX[i])
+    nits = min(max(nits, SONNE_NITS[0]), SONNE_NITS[1])
+    a, b = SONNE_STUFE
+    return round(a + (nits - SONNE_NITS[0]) / (SONNE_NITS[1] - SONNE_NITS[0]) * (b - a))
 
 
 class Umgebungslicht:

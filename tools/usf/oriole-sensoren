@@ -11,6 +11,7 @@ Skripte: /usr/lib/firmware/oriole-sensoren/registry (samt append/), Werkskalibri
 oriole-sensoren-vorbereiten aus persist kopiert). Fehlen die Skripte, setzt der Dienst wie früher oriole-aoc-registry nur
 die Marke / loaded=1, damit der Speicher im Tiefschlaf abschaltet.
 """
+import glob
 import os
 import signal
 import socket
@@ -19,7 +20,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import usf  # noqa: E402
-from licht import Umgebungslicht  # noqa: E402
+from licht import Umgebungslicht, sonnenstufe  # noqa: E402
 from gi.repository import Gio, GLib, GLibUnix  # noqa: E402
 
 REGISTRY = os.environ.get("SENSOR_REGISTRY", "/usr/lib/firmware/oriole-sensoren/registry")
@@ -30,6 +31,8 @@ RECHT = "net.hadess.SensorProxy.claim-sensor"
 LAGEN = {0: "normal", 1: "right-up", 2: "bottom-up", 3: "left-up"}
 T_LAGE = 0x10
 T_HELLIGKEIT = 0x30         # com.google.sensor.auto_brightness, config_displayLightSensorType des Pixel 6
+SONNE = "/sys/bus/mipi-dsi/devices/*/sonne"     # Sonnenmodus des Panels, Kernel ab r304
+SONNE_ERNEUT = 30.0         # s
 KWIN_WARTEZEIT = 2.0        # KWin wartet nach einer Änderung 2 s und nimmt dann den aktuellen Wert (workspace.cpp)
 
 XML = """<node><interface name="net.hadess.SensorProxy">
@@ -140,6 +143,7 @@ class Licht(Sensor):
     def __init__(self, k):
         super().__init__(k, "Lichtsensor", T_HELLIGKEIT, 1_000_000_000)
         self.regler = self.uhr = None
+        self.sonne, self.sonne_grund, self.sonne_uhr = 0, None, None
 
     def laufen(self, an):
         if an and self.abo is None:
@@ -148,9 +152,39 @@ class Licht(Sensor):
         if not an:
             self.regler = None
             self.wecker(None)
+            self.sonne_stellen()
 
     def messwert(self, zahlen):
         self.wecker(self.regler.messwert(time.monotonic(), max(zahlen[0], 0.0)))
+        self.sonne_stellen()
+
+    def sonne_stellen(self, erneut=False):
+        """Sonnenmodus wie Androids HighBrightnessModeController: nur mit automatischer Helligkeit ab 10000 Lux. Das Panel
+        schaltet ihn erst ein, wenn die Helligkeit ganz oben steht, und nur bei 90 Hz und innerhalb von 5 in 30 Minuten. Es
+        beendet ihn auch von selbst; solange es hell bleibt, wird er deshalb alle 30 s neu angefordert."""
+        stufe = sonnenstufe(self.regler.lux if self.regler else None)
+        if stufe == self.sonne and not erneut:
+            return
+        pfad = (glob.glob(SONNE) or [None])[0]
+        if pfad is None:
+            return
+        grund = None
+        try:
+            with open(pfad, "w") as f:
+                f.write(str(stufe))
+        except OSError as e:        # EBUSY: Zeit aufgebraucht, EAGAIN: Display noch nicht an
+            grund = e.strerror
+        if bool(stufe) != bool(self.sonne) or (erneut and grund != self.sonne_grund):
+            meldung("Sonnenmodus %s" % ("gewünscht, Stufe %d%s" % (stufe, ", geht gerade nicht: " + grund if grund else "")
+                                        if stufe else "aus"))
+        self.sonne, self.sonne_grund = stufe, grund
+        if self.sonne_uhr is not None and not erneut:
+            GLib.source_remove(self.sonne_uhr)
+        self.sonne_uhr = GLib.timeout_add(int(SONNE_ERNEUT * 1000), self.sonne_erneut) if stufe else None
+
+    def sonne_erneut(self):
+        self.sonne_stellen(erneut=True)
+        return GLib.SOURCE_REMOVE
 
     def wecker(self, warte):
         if self.uhr is not None:
@@ -160,6 +194,7 @@ class Licht(Sensor):
     def nachpruefen(self):
         self.uhr = None
         self.wecker(self.regler.pruefen(time.monotonic()))
+        self.sonne_stellen()
         self.melden()
         return GLib.SOURCE_REMOVE
 

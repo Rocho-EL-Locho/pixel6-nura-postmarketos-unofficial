@@ -239,6 +239,36 @@ class AmBus(unittest.TestCase):
             self.ruf(b, "ClaimProximity")                   # angekündigt als nicht vorhanden, stört aber nicht
         self.assertIn("Lichtsensor an", aus.getvalue())
 
+    def test_sonnenmodus(self):
+        aoc, aus = LageAoc(), io.StringIO()
+        with tempfile.TemporaryDirectory() as t, contextlib.redirect_stdout(aus):
+            p = t + "/sonne"
+
+            def stand():
+                with open(p) as f:
+                    return f.read()
+            with open(p, "w") as f:
+                f.write("-")
+            self.addCleanup(setattr, os_, "SONNE", os_.SONNE)
+            self.addCleanup(setattr, os_, "SONNE_ERNEUT", os_.SONNE_ERNEUT)
+            os_.SONNE, os_.SONNE_ERNEUT = p, 0.3
+            d = self.dienst(aoc)
+            b = self.verbindung()
+            self.ruf(b, "ClaimLight")
+            aoc.leuchten(12000)                             # erster Wert gilt sofort
+            self.warten(lambda: stand() == "3931")
+            with open(p, "w") as f:                         # das Panel hat ihn beendet (Zeitgrenze)
+                f.write("0")
+            self.warten(lambda: stand() == "3931")          # später noch einmal versucht
+            self.ruf(b, "ReleaseLight")                     # Display aus
+            self.warten(lambda: stand() == "0")
+            self.assertIsNone(d.sensoren["Light"].sonne_uhr)
+            self.ruf(b, "ClaimLight")
+            aoc.leuchten(9000)
+            self.warten(lambda: d.gesendet.get("LightLevel"))
+            self.assertEqual(stand(), "0")
+        self.assertEqual(aus.getvalue().count("Sonnenmodus gewünscht"), 1)
+
     def test_getall_ohne_lichtwert(self):
         self.dienst(LageAoc())
         alle = self.ruf(self.verbindung(), "GetAll", os_.SCHNITTSTELLE, schnittstelle="org.freedesktop.DBus.Properties",
@@ -300,6 +330,11 @@ class Regler(unittest.TestCase):
         self.lauf(r, 0, 1000, 10)
         # langsames Mittel unter der Schwelle 1000 * 0,620 schon nach gut 1 s, maßgeblich ist die Wartezeit
         self.assertEqual(self.lauf(r, 10, 10, 8), [(14.0, 10, 10)])
+
+    def test_sonnenstufe(self):
+        self.assertEqual([licht.sonnenstufe(x) for x in (None, 0, 9999)], [0, 0, 0])
+        self.assertEqual(licht.sonnenstufe(10000), round(2048 + 200 / 250 * 2047))      # 750 Nits
+        self.assertEqual([licht.sonnenstufe(x) for x in (14000, 20000, 1e6)], [4095] * 3)   # höchstens 800 Nits
 
     def test_kurzer_schatten_zaehlt_nicht(self):
         r = licht.Umgebungslicht()

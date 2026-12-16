@@ -2801,3 +2801,10 @@ Format je Eintrag:
 - AoC-Sensor „Auto Brightness“ (Nummer 39, 1 Hz) liefert am Schreibtisch 8,4 Lux. KWin meldet mit dem erweiterten Dienst „Automatic brightness: supported“; erster Wert 0,2 s nach der Anforderung.
 - 11:45 Gerät r56 installiert (Trockenlauf: nur die eigenen zwei Pakete), Neustart: Dienste in Ordnung, der Anmeldebildschirm fordert den Lichtsensor nicht an (Panelstufe bleibt 80). Nichts geflasht.
 - 11:50–11:56 Test durch den Nutzer: 1,7 Lux → Stufe 61 nach 4 s, 37 Lux → 198 und 65 Lux → 237 nach 2–3 s, „passt“. Display per `kscreen-doctor` aus/an: Lage- und Lichtsensor gehen mit aus und an.
+
+## 2026-12-16 13:37–14:31 (x1) – Laden wie Android und Sonnenmodus: r304, r306, r307 im RAM
+- Befund auf r303: Laderchip meldet „fertig“ bei 85 % (Mainline fest 4,30 V), USB-Gadget meldet 2 mA Bedarf.
+- 13:38 **r304** im RAM (Marke, „USB eingerichtet“): USB-PD handelt am Laptop 5 V/3 A aus (vorher 1,5 A), Laden mit 1,2 A auf 4,42 V, Akkustatus „Charging“. Schlaf am Kabel: wacht beim Laden nach 30 s auf. Fehler: nach dem Aufwachen BC1.2-Grenze kurz 1500 mA → r306.
+- 13:48 **r306** (+ Sonnenmodus, Gerät r57): Sonnenmodus über die Datei `sonne` geprüft (An nur bei Stufe 2047, Aus beim Herunterregeln, Zeitbuchung). Dabei am Anmeldebildschirm kurz volle Helligkeit. Fehler: in den ersten 18 s Ziel 4,45 V, weil die Zyklen fehlen → r307.
+- 13:59 **r307**: deep 4/4, WLAN verbunden. Laden 85 → 100 %, 14:30 „voll“ bei 227 mA, danach 0 mA, Modus 4.
+- `zweitrechner` war von 12:30 bis 13:33 nicht erreichbar (VPN „heim“ lief dort); ein Bau auf dem x1 wurde abgebrochen. Weckpaket (Wake-on-LAN) an `zweitrechner` gesendet, ohne Wirkung: Der Rechner war wach.

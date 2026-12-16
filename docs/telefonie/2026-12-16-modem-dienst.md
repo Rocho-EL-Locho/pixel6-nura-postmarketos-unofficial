@@ -1,6 +1,6 @@
 # Modem im Alltag: Dienst mit der Schnittstelle von ModemManager (M.4)
 
-Stand 2026-12-16, Paket `modem-google-oriole` r3, Kernel r313. Das Modem startet mit dem Handy: 48 Sekunden nach dem
+Stand 2026-12-16, Paket `modem-google-oriole` r4, Kernel r313. Das Modem startet mit dem Handy: 48 Sekunden nach dem
 Einschalten ist es im Telekom-Netz und online.
 
 ## Was geht
@@ -10,6 +10,7 @@ Einschalten ist es im Telekom-Netz und online.
 | Netz, Empfang, Netzname in der Oberfläche | `org.freedesktop.ModemManager1` |
 | Mobiles Internet (IPv4 und IPv6), Wechsel mit dem WLAN in beide Richtungen | NetworkManager, Profil „Telekom Mobilfunk“ |
 | SMS empfangen und senden, Zustellbericht, mehrteilig, Emoji | „Unterhaltungen“ (Chatty) |
+| Anrufe über VoLTE (IMS): Wählen, Auflegen und Ton vom Netz und vom Mikrofon gemessen, mit einem Menschen noch nicht getestet | „Anrufe“ (GNOME Calls) bzw. `mmcli` |
 | Funk aus und an, Netzart (2G, 4G, beides) | Schalter „Mobile Daten“ bzw. `mmcli` |
 
 SMS gehen auch über LTE (Test 20:52). Die frühere Vermutung „nur über 2G“ war falsch.
@@ -23,6 +24,20 @@ SMS gehen auch über LTE (Test 20:52). Die frühere Vermutung „nur über 2G“
 - `/etc/nftables.d/02_rmnet.nft`: sperrt alles, was über Mobilfunk von außen kommt.
 - Paketquellen: `scripts/export-modem.sh`. Test ohne Handy: `MODEM_XML=… dbus-run-session -- python3
   tools/modem/test_oriole_modem.py` (nachgebildetes Modem, Gegenprobe mit `mmcli`).
+
+## Anrufe
+
+- **Steuerung:** `oriole-modem` baut eine zweite Datenverbindung (APN `ims`) auf und meldet das Modem darüber bei der Telekom
+  für Sprache an (`tools/modem/ims.py`, nach dem GPL-Plugin von TheNoswad). Anrufe gehen nur über IMS, einen Rückfall auf 2G
+  gibt es nicht. Abschalten: `"ims": false` in `/var/lib/modem/dienst.json`.
+- **Ton:** Sprache läuft im AoC, nicht über Linux. `oriole-gespraech.service` (`tools/modem/gespraech.py`) stellt während eines
+  Anrufs Androids Wege aus `mixer_paths.xml` ein, hält die Kanäle EP5 (Gerät 4) und EP4 (Gerät 11) offen, verhindert den Schlaf
+  und stellt danach alles zurück. Hörer = oberer Verstärker mit Verstärkung 6 am Lautsprecher-DSP vorbei, Lautsprecher = nur unten.
+- **Knöpfe:** `oriole-callaudio` ersetzt in der Sitzung `callaudiod` und reicht „Lautsprecher“ und „Stumm“ weiter.
+- **Messung 2026-12-16:** zwei Anrufe bei der Mailbox (3311). Vom Netz 15 s Sprache um −20 dBFS, vom Mikrofon −40 bis −70 dBFS
+  (`Incall Capture Stream0/1`, Geräte 20 und 21; Puffer 160 ms, mit dem kleinen Vorgabepuffer brach die Aufnahme ab).
+- **Noch nicht getestet:** Gespräch mit einem Menschen, ankommende Anrufe, Wecken aus dem Schlaf durch einen Anruf, Lautstärke am
+  Hörer und Lautstärketasten, Anklopfen, Bluetooth. **Notrufe sind ungetestet, dafür nicht auf dieses Handy verlassen.**
 
 ## Wo SMS liegen
 
@@ -46,7 +61,7 @@ Kernel-Zeile. Paket entfernen stellt ModemManager wieder her.
 
 ## Offen
 
-- **Anrufe** (VoLTE über IMS, Ton über den AoC)
+- **Anrufe:** Tests mit dem Nutzer (siehe oben), Näherungssensor am Ohr, Bluetooth
 - **Schlaf:** Der Dienst schaltet unwichtige Meldungen des Modems vor dem Schlaf ab, das Handy schlief danach 46 und 58
   Sekunden am Stück (geweckt vom WLAN). Verbrauch über eine Nacht mit Funk ist noch nicht gemessen.
 - NetworkManager trennt mobile Daten vor jedem Schlaf. Push-Nachrichten kommen unterwegs also erst nach dem Aufwachen.

@@ -3,18 +3,23 @@
 # Quelle: tools/modem/ und scripts/export-modem.sh im Pixel6-Repo.
 pkgname=modem-google-oriole
 pkgver=1
-pkgrel=3
-pkgdesc="Modem des Pixel 6: Telefonnetz, mobiles Internet und SMS (privat)"
+pkgrel=4
+pkgdesc="Modem des Pixel 6: Telefonnetz, mobiles Internet, SMS und Anrufe (privat)"
 url="https://developers.google.com/android/images"
 arch="aarch64"
 license="proprietary"
 # modemmanager bleibt installiert (D-Bus-Regeln, polkit, XML der Schnittstelle), sein Dienst ist maskiert
-depends="python3 py3-gobject3 modemmanager mobile-broadband-provider-info iproute2 nftables setpriv lpac"
+depends="python3 py3-gobject3 modemmanager mobile-broadband-provider-info iproute2 nftables setpriv lpac alsa-utils callaudiod"
+# eigene Fassung von org.mobian_project.CallAudio.service
+replaces="callaudiod"
 options="!check !strip !archcheck !tracedeps pmb:cross-native"
 source="
 	android-modem-root.tar.gz
 	props.vorgabe
 	oriole-modem
+	oriole-callaudio
+	gespraech.py
+	ims.py
 	sit.py
 	sms.py
 	esim.py
@@ -24,6 +29,9 @@ source="
 	logdw.py
 	oriole-modem-firmware.service
 	oriole-modem.service
+	oriole-gespraech.service
+	org.oriole.Gespraech.conf
+	org.mobian_project.CallAudio.service
 	02_rmnet.nft
 "
 
@@ -33,13 +41,17 @@ package() {
 	tar -xzf "$srcdir"/android-modem-root.tar.gz -C "$l" --no-same-owner
 	install -Dm755 "$srcdir"/oriole-modem "$l"/oriole-modem
 	install -Dm755 "$srcdir"/modem-umgebung "$l"/modem-umgebung
-	for f in sit.py sms.py esim.py cpctl.py at.py logdw.py props.vorgabe; do
+	install -Dm755 "$srcdir"/oriole-callaudio "$l"/oriole-callaudio
+	for f in gespraech.py ims.py sit.py sms.py esim.py cpctl.py at.py logdw.py props.vorgabe; do
 		install -Dm644 "$srcdir"/$f "$l"/$f
 	done
-	for u in oriole-modem-firmware.service oriole-modem.service; do
+	for u in oriole-modem-firmware.service oriole-modem.service oriole-gespraech.service; do
 		install -Dm644 "$srcdir"/$u "$s"/$u
 		ln -s ../$u "$s"/multi-user.target.wants/$u
 	done
+	install -Dm644 "$srcdir"/org.oriole.Gespraech.conf "$pkgdir"/usr/share/dbus-1/system.d/org.oriole.Gespraech.conf
+	install -Dm644 "$srcdir"/org.mobian_project.CallAudio.service \
+		"$pkgdir"/usr/share/dbus-1/services/org.mobian_project.CallAudio.service
 	ln -s /dev/null "$pkgdir"/etc/systemd/system/ModemManager.service
 	install -Dm644 "$srcdir"/02_rmnet.nft "$pkgdir"/etc/nftables.d/02_rmnet.nft
 }

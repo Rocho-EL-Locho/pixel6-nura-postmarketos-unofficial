@@ -88,6 +88,10 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 - [ ] **NFC-Schiene dauerhaft an** – Strom mit Display aus kurz vergleichen (`ldo31m` ist jetzt immer an; unter Android ebenso).
 
 ## Telefonie (Kernel r313) – Stand 2026-12-16
+
+- [ ] **Gespräch führen** (Paket r4): mit „Anrufe“ eine bekannte Nummer wählen. Hört ihr euch beide? Lautstärke am Ohr angenehm? Dann Lautsprecher und Stumm ausprobieren.
+- [ ] **Angerufen werden:** einmal bei wachem, einmal bei schlafendem Handy. Klingelt es, lässt es sich annehmen, geht der Ton?
+- [ ] **Keine Notrufe zum Testen wählen.** Notrufe sind ungetestet.
 - [x] (2026-12-16) **eSIM geladen** (Telekom).
 - [x] (2026-12-16) **eSIM und Funk eingeschaltet** – angemeldet über LTE.
 - [x] (2026-12-16) **SMS-Test** – gesendet, empfangen, Zustellbericht.

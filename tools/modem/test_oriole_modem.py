@@ -38,6 +38,12 @@ def deliver(nummer, text, **k):
     return r
 
 
+def anruf(nr, zustand, gegenstelle):
+    g = ("<sip:%s@ims.example;user=phone>" % gegenstelle).encode() if gegenstelle else b""
+    f = struct.pack("<H", len(g)) + g
+    return bytes([1, 0, nr, zustand, 0, 1, 0, 0, 0]) + bytes(2) + bytes(2) + f + bytes(3) + f
+
+
 def modem():
     while True:
         m = b.recv(70000)
@@ -67,15 +73,36 @@ def modem():
             assert d[1] == 8 and d[2:10] == bytes.fromhex("0791947101670000"), d[:12].hex()
             r = bytes([len(gesendet)]) + bytes(252)
         elif mid == 0x600:
+            if d[0] == 2:
+                assert d[3] == 1 and d[4:7] == b"ims"
+                antworten["ims"] = 1
             e = bytearray(0xF0)
             e[2], e[3], e[4] = d[0], 2, 3
             e[5:9], e[9:25] = bytes([10, 1, 2, 3]), bytes.fromhex("2a01059812345678") + bytes(7) + b"\1"
             e[0x19], e[0x1A:0x1E], e[0x1E:0x2E] = 3, bytes([10, 74, 210, 210]), bytes.fromhex("2a0105980000") + bytes(9) + b"\5"
             e[0x7F:0x83] = struct.pack("<I", 1500)
             r = bytes(e)
-            antworten["apn"] = d[4:104].split(b"\0")[0]
+            antworten["apn"] = d[4:104].split(b"\0")[0] if d[0] != 2 else antworten.get("apn")
         elif mid == 0x602:
-            r = b"\1" + bytes([0, 0, 3, 2]) + bytes(276)
+            e = bytearray(0x118)
+            e[2], e[3] = (3, 2) if not antworten.get("ims") else (2, 2)
+            e[9:25], e[0x4F:0x5F] = b"\x20" * 16, b"\x21" * 16
+            r = b"\1" + bytes(e)
+        elif mid == 0xD1B:
+            assert n == 12 + 260 and d[0] == 8 and d[1:9] == bytes.fromhex("0791947101670000"), d[:12].hex()
+            gesendet.append(d[14:14 + d[13]])
+            r = struct.pack("<I", len(gesendet)) + bytes(249)
+        elif mid == 0xD08:
+            danach = lambda: ind(0xD05, bytes([2, 3]) + bytes(10))  # noqa: E731
+        elif mid == 0xD00:
+            antworten["gewaehlt"] = d[5:5 + d[3]].decode()
+            danach = lambda: (ind(0xD04, anruf(0, 2, antworten["gewaehlt"])), ind(0xD04, anruf(0, 3, antworten["gewaehlt"])),  # noqa: E731
+                              ind(0xD04, anruf(0, 0, antworten["gewaehlt"])))
+        elif mid == 0xD02:
+            danach = lambda: ind(0xD04, anruf(1, 0, "+491710000009"))  # noqa: E731
+        elif mid == 0xD03:
+            antworten["aufgelegt"] = bytes(d[:3])
+            danach = lambda: ind(0xD04, anruf(d[0], 6, ""))  # noqa: E731
         elif mid == 0x601:
             antworten["abgebaut"] = antworten.get("abgebaut", b"") + d[:1]
             danach = lambda: ind(0x604, b"\0")  # noqa: E731
@@ -172,6 +199,26 @@ def pruefung():
         assert "successfully disabled" in mmcli("-m", "0", "-d") and bis(lambda: "disabled" in mmcli("-m", "0"))
         assert antworten["funk"] == 1
         assert "successfully enabled" in mmcli("-m", "0", "-e") and bis(lambda: "registered" in mmcli("-m", "0"))
+        # Anrufe: gewählt, gesprochen, aufgelegt; angenommen; abgelehnt
+        assert bis(lambda: 0xD08 in log and om.D.ims_stand == "an")
+        o = mmcli("-m", "0", "--voice-create-call=number=+491710000008")
+        assert "Call/0" in o, o
+        assert "successfully started" in mmcli("-o", "0", "--start") and bis(lambda: "active" in mmcli("-o", "0")), mmcli("-o", "0")
+        assert antworten["gewaehlt"] == "+491710000008"
+        assert bis(lambda: 0xA0A in log and 0xA05 in log)
+        assert "successfully hung up" in mmcli("-o", "0", "--hangup") and bis(lambda: "terminated" in mmcli("-o", "0"))
+        assert antworten["aufgelegt"] == b"\0\1\0"
+        ind(0xD01, bytes([1, 0, 1]) + struct.pack("<H", 17) + b"tel:+491710000009")
+        assert bis(lambda: "ringing-in" in mmcli("-o", "1")), mmcli("-m", "0", "--voice-list-calls")
+        t = mmcli("-o", "1")
+        assert "+491710000009" in t and "incoming" in t, t
+        assert "successfully accepted" in mmcli("-o", "1", "--accept") and bis(lambda: "active" in mmcli("-o", "1")), mmcli("-o", "1")
+        assert "successfully" in mmcli("-o", "1", "--hangup") and bis(lambda: "terminated" in mmcli("-o", "1"))
+        ind(0xD01, bytes([1, 0, 2]) + struct.pack("<H", 17) + b"tel:+491710000009")
+        assert bis(lambda: "ringing-in" in mmcli("-o", "2"))
+        assert "successfully" in mmcli("-o", "2", "--hangup") and bis(lambda: "terminated" in mmcli("-o", "2"))
+        assert antworten["aufgelegt"] == b"\2\1\2", antworten
+        assert "successfully" in mmcli("-m", "0", "--voice-delete-call=2")
         # Modem verschwindet
         b.shutdown(socket.SHUT_RDWR)
         assert bis(lambda: "No modems" in mmcli("-L")), mmcli("-L")

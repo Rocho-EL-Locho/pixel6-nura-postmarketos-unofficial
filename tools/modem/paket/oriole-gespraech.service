@@ -1,0 +1,22 @@
+[Unit]
+Description=Pixel 6: Ton im Gespräch
+After=multi-user.target dbus.socket oriole-audio.service
+
+[Service]
+Type=dbus
+BusName=org.oriole.Gespraech
+ExecStart=/usr/bin/python3 /usr/lib/oriole/modem/gespraech.py dienst
+Restart=on-failure
+RestartSec=5
+RuntimeDirectory=oriole-gespraech
+RuntimeDirectoryPreserve=restart
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateNetwork=true
+NoNewPrivileges=true
+CapabilityBoundingSet=CAP_DAC_OVERRIDE
+RestrictAddressFamilies=AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

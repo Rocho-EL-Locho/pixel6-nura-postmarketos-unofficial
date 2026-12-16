@@ -159,3 +159,28 @@ python3 sit.py frage daten
 **SMS:** Das Modem speichert selbst keine (`+CPMS: "ME",0,0`). `tools/modem/at-dienst.py` ist der einzige Leser des AT-Kanals,
 sichert jede SMS nach `/var/lib/modem/sms/` und bestätigt sie erst danach. Bisher kam keine an, der Weg ist also ungeprüft.
 Solange die Oberfläche SMS nicht zeigt, bleibt der Funk im Alltag aus.
+
+## Mobiles Internet (M.3)
+
+Am 2026-12-16 ab 20:17 über LTE, IPv4 und IPv6 gleichzeitig. `sit.py frage verbinden` baut die Verbindung auf und richtet
+`rmnet0` ein, `trennen` baut sie ab. Beides geht auch wiederholt.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Ping (v4 und v6) | je 4 von 4, 35–108 ms; auch mit 1500-Byte-Paketen |
+| DNS der Telekom | 4 von 4 Servern antworten |
+| Laden 5 MB | v4 16,6 Mbit/s, v6 12,1 Mbit/s (RSRP −107 dBm, schwacher Empfang) |
+| Hochladen 2 MB | 6,8 Mbit/s |
+| Fehler am Treiber | 0 |
+| Tiefschlaf mit Verbindung | 2 von 2, danach Ping 4 von 4 |
+
+**Firewall:** postmarketOS sperrt eingehende Verbindungen nur auf `wwan*` und lässt SSH sonst zu. Über `rmnet0` wäre das Handy
+aus dem Mobilfunknetz per SSH erreichbar. `sit.py` legt deshalb vor jeder Verbindung die Tabelle `inet modem_schutz` an, die auf
+`rmnet*` nur Antworten durchlässt. **`rmnet*` nie ohne diese Sperre hochfahren.**
+
+**Noch Versuchsfassung:** Die Verbindung hat eine eigene Routentabelle (100). Nur Programme, die ausdrücklich `rmnet0` benutzen,
+gehen darüber, alles andere bleibt im WLAN. Umschalten zwischen WLAN und Mobilfunk kommt mit dem Dienst (M.4).
+
+**Offen für den Schlaf (M.6):** Mit bestehender Verbindung weckt das Modem das Handy nach wenigen Sekunden wieder
+(`cp2ap_wakeup`). Mögliche Gründe sind Meldungen des Modems (Android schaltet sie bei ausgeschaltetem Display ab) und Pakete
+von außen. Noch nicht untersucht.

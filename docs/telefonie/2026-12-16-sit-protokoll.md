@@ -23,6 +23,8 @@ Android benutzt für Telefonie, SMS und Daten nicht den AT-Kanal, sondern das Pr
 |---|---|---|
 | 0x0200 | SIM-Zustand | – |
 | 0x0603 | Anmelde-APN setzen, Länge 0xFB | 12 cid = 1, 13 Funkart = 14 (LTE), 14 Datenprofil, 15 APN-Art, 16 APN, 117 Benutzer, 167 Kennwort, 217 Anmeldeverfahren (3 = PAP/CHAP), 218 IP-Art (3 = v4 und v6), 219 P-CSCF, 248 IP-Art beim Roaming |
+| 0x0600 | Datenverbindung aufbauen, Länge 0xF6 | 12–219 wie 0x0603 |
+| 0x0601 | Datenverbindung abbauen | 12 cid, 13 Grund |
 | 0x0700 / 0x0701 | Anmeldestand Sprache / Daten | Antwort: 12 Stand, 13 Ablehnungsgrund, 14 bzw. 15 Funkart |
 | 0x0710 | Daten erlauben | 12: 1 = ja |
 | 0x0800 / 0x0801 | Funk schalten / abfragen | 12 u32: 2 = an, 1 = aus |
@@ -31,6 +33,19 @@ Android benutzt für Telefonie, SMS und Daten nicht den AT-Kanal, sondern das Pr
 | 0x4600 | Betreiberpaket setzen, Länge 0x214 | 12 u32 Länge, 16 Ordner, 0x110 u32 Länge, 0x114 SHA-1 des Manifests |
 | 0x4601 | Meldung: Betreiberpaket | 0 = nicht übernommen, 1 = übernommen (beobachtet) |
 | 0x4602 | Meldung: SIM gelesen, welches Paket? | ICCID, IMSI, Länge der Netzkennung (0x41), Anbietername (0x42), GID … |
+
+## Antwort auf 0x0600 (Versatz ab den Daten)
+
+| Versatz | Inhalt |
+|---|---|
+| 0 | u16 Ablehnungsgrund, 0 = verbunden |
+| 2 | cid; die Schnittstelle ist `rmnet<cid − 1>` |
+| 4 | IP-Art: 1 = v4, 2 = v6, 3 = beide |
+| 5, 9 | IPv4- und IPv6-Adresse |
+| 0x19 | Art der DNS-Angaben, 0x1A/0x2E DNS v4, 0x1E/0x32 DNS v6 |
+| 0x7F | u32 MTU |
+
+Android schickt inzwischen eine längere Fassung von 0x0600 (0x27E bzw. 0x3D7 Byte, mit 5G-Angaben). Das Modem nimmt die kurze an.
 
 ## Betreiberpaket
 

@@ -3,7 +3,9 @@
 
   sit.py                     Dienst: Betreiberpaket setzen, Meldungen protokollieren, Befehle annehmen
   sit.py frage BEFEHL [ARG]  funk 0|1 · funkstand · sprache · daten · daten-erlauben 0|1 ·
-                             apn NAME [PROTOKOLL BENUTZER KENNWORT] · sim
+                             apn NAME [PROTOKOLL BENUTZER KENNWORT] · sim · verbinden · trennen
+                             verbinden: Datenverbindung mit dem zuletzt gesetzten APN, Schnittstelle rmnet0 mit
+                             eigener Routentabelle 100 (nur für Programme, die an rmnet0 gebunden sind)
 
 Nachricht (little endian): u8 Art (0 Anfrage, 1 Antwort, 2 Meldung), u8 0, u16 Nummer, u16 Länge
 gesamt, bei Anfrage/Antwort u32 Kennzahl, u8 Fehler, u8 0; Daten ab 12 (Meldungen ab 8).
@@ -15,11 +17,13 @@ Manifests). Das Modem liest manifests/ und confseqs/ danach selbst über rfsd.
 ICCID, IMSI und SMS stehen nie im Protokoll. SMS-Meldungen (0x01xx) werden roh nach
 /var/lib/modem/sms/ gesichert, aber nicht bestätigt – das Netz stellt sie erneut zu.
 """
+import ipaddress
 import os
 import select
 import socket
 import sqlite3
 import struct
+import subprocess
 import sys
 import time
 
@@ -63,6 +67,7 @@ class Sit:
     def __init__(self):
         self.fd = os.open("/dev/umts_ipc0", os.O_RDWR | os.O_NONBLOCK)
         self.nr = 0
+        self.apn = self.cid = None
 
     def senden(self, mid, daten=b""):
         self.nr = (self.nr + 1) & 0x7FFFFFFF or 1
@@ -101,7 +106,7 @@ class Sit:
             log("SMS-Meldung 0x%04x gesichert, %d Byte" % (mid, len(b)))
         elif mid == 0x4602 and len(b) >= 0xB6:
             self.paket(b)
-        elif mid >> 8 in (2, 3, 0x46):  # SIM, Telefonbuch, Betreiberpaket: nie Inhalte
+        elif mid >> 8 in (2, 3, 6, 0x46):  # SIM, Telefonbuch, Verbindungen (Adressen), Betreiberpaket: nie Inhalte
             log("Meldung 0x%04x, %d Byte%s" % (mid, len(b), ", Wert %d" % b[8] if mid >> 8 == 0x46 else ""))
         else:
             log("Meldung 0x%04x, %d Byte: %s" % (mid, len(b), b[8:32].hex() if mid >> 8 != 4 else "(Anruf)"))
@@ -138,6 +143,92 @@ def apn(a):
     return bytes(d[12:])
 
 
+# Von außen darf über Mobilfunk nichts hereinkommen: Die Firewall von postmarketOS kennt nur wwan*,
+# nicht rmnet*, und lässt SSH zu.
+SCHUTZ = """table inet modem_schutz
+delete table inet modem_schutz
+table inet modem_schutz {
+	chain input {
+		type filter hook input priority filter - 10; policy accept;
+		iifname != "rmnet*" accept
+		ct state { established, related } accept
+		icmpv6 type { packet-too-big, time-exceeded, destination-unreachable, nd-neighbor-solicit, nd-neighbor-advert, nd-router-advert } accept
+		counter drop
+	}
+	chain forward {
+		type filter hook forward priority filter - 10; policy accept;
+		iifname "rmnet*" counter drop
+		oifname "rmnet*" counter drop
+	}
+}
+"""
+
+
+def lauf(*a, ein=None):
+    r = subprocess.run(a, input=ein, capture_output=True, text=True)
+    if r.returncode:
+        raise OSError("%s: %s" % (" ".join(a[:4]), r.stderr.strip()[:120]))
+
+
+def netz_aus(dev="rmnet0"):
+    for f in ("-4", "-6"):
+        while subprocess.run(["ip", f, "rule", "del", "table", "100"], capture_output=True).returncode == 0:
+            pass
+        subprocess.run(["ip", f, "route", "flush", "table", "100"], capture_output=True)
+    subprocess.run(["ip", "addr", "flush", "dev", dev], capture_output=True)
+    subprocess.run(["ip", "link", "set", dev, "down"], capture_output=True)
+
+
+def verbinden(s):
+    if not s.apn:
+        return "erst apn setzen"
+    d = bytearray(0xF6)  # sit_pdp_setup_data_call_req, erste Fassung; bis 219 wie der Anmelde-APN
+    d[12:220] = s.apn[:208]
+    e, r = s.anfrage(0x600, bytes(d[12:]), 60)
+    if e or len(r) < 0x84:
+        return "Fehler %s, %d Byte" % (e, len(r))
+    stand, cid, aktiv, art = struct.unpack_from("<HBBB", r)
+    mtu = struct.unpack_from("<I", r, 0x7F)[0]
+    if stand or not art:
+        return "abgelehnt, Grund %d" % stand
+    v4 = ipaddress.ip_address(r[5:9]) if art & 1 else None
+    v6 = ipaddress.ip_address(r[9:25]) if art & 2 else None
+    dns = []
+    if r[0x19] & 1:
+        dns += [ipaddress.ip_address(r[i:i + 4]) for i in (0x1A, 0x2E)]
+    if r[0x19] & 2:
+        dns += [ipaddress.ip_address(r[i:i + 16]) for i in (0x1E, 0x32)]
+    dns = [str(x) for x in dns if not x.is_unspecified]
+    dev = "rmnet%d" % (cid - 1)
+    lauf("nft", "-f", "-", ein=SCHUTZ)
+    netz_aus(dev)
+    for k, w in (("forwarding", "0"), ("accept_ra", "0"), ("addr_gen_mode", "1")):
+        try:
+            with open("/proc/sys/net/ipv6/conf/%s/%s" % (dev, k), "w") as f:
+                f.write(w)
+        except OSError:
+            pass
+    lauf("ip", "link", "set", dev, "up", "mtu", str(mtu if 1280 <= mtu <= 1500 else 1500))
+    for a, f, n in ((v4, "-4", 32), (v6, "-6", 64)):
+        if a:
+            lauf("ip", f, "addr", "add", "%s/%d" % (a, n), "dev", dev, "noprefixroute")
+            lauf("ip", f, "route", "replace", "default", "dev", dev, "table", "100")
+            lauf("ip", f, "rule", "add", "from", str(a), "table", "100", "priority", "100")
+            lauf("ip", f, "rule", "add", "oif", dev, "table", "100", "priority", "101")
+    s.cid = cid
+    with open("/run/modem-dns", "w") as f:
+        f.write("\n".join(dns) + "\n")
+    return "verbunden: %s, cid %d, %s, MTU %d, %d DNS-Server" % (
+        dev, cid, " und ".join(x for x, a in (("IPv4", v4), ("IPv6", v6)) if a), mtu, len(dns))
+
+
+def trennen(s):
+    e = s.anfrage(0x601, bytes([s.cid or 1, 0]))[0]
+    netz_aus("rmnet%d" % ((s.cid or 1) - 1))
+    s.cid = None
+    return "Fehler %s" % e
+
+
 def befehl(s, a):
     b, a = a[0], a[1:]
     if b == "funk":
@@ -154,7 +245,12 @@ def befehl(s, a):
     elif b == "daten-erlauben":
         e, _ = s.anfrage(0x710, bytes([a[0] == "1"]))
     elif b == "apn":
-        e, _ = s.anfrage(0x603, apn(a))
+        s.apn = apn(a)
+        e, _ = s.anfrage(0x603, s.apn)
+    elif b == "verbinden":
+        return verbinden(s)
+    elif b == "trennen":
+        return trennen(s)
     elif b == "sim":
         e, d = s.anfrage(0x200)
         return "Fehler %s, %d Byte" % (e, len(d))

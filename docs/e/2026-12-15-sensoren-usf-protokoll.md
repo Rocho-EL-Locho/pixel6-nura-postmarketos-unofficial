@@ -1,6 +1,7 @@
-# Sensoren am AoC (E.4) – Schritt 1: Protokoll und Werkzeug
+# Sensoren am AoC (E.4) – Protokoll, Werkzeug und erste Messwerte
 
-Stand 2026-12-15, nur am Rechner gearbeitet. **Am Handy ist noch nichts ausprobiert.**
+Stand 2026-12-16. Schritt 1 (Protokoll, 2026-12-15) und Schritt 2 (erster Versuch am Handy, 2026-12-16) sind erledigt:
+**37 Sensoren antworten, Ergebnis in Abschnitt 6.** Als Nächstes kommt ein Dienst, der die Registry beim Start lädt.
 Grundlage und Stufenplan: [Vorarbeit vom 24.11.](../vorarbeit/2026-11-24-usf-registry-sensoren.md). Wo sich beide
 widersprechen, gilt dieses Dokument.
 
@@ -14,8 +15,8 @@ widersprechen, gilt dieses Dokument.
   Prüfungen bestehen: Die Anfrage nach einem Server und die Zerlegung großer Nachrichten sind Byte für Byte gleich wie
   bei Googles Client, und Googles Registry enthält nach `laden` genau die Werte aus dem oriole-Skript.
 - **Der Touch ist beim ersten Versuch nicht gefährdet**, solange `/dev/ftm5` und `/tbn` fehlen (Abschnitt 2).
-- **Nicht geprüft:** echte Sensoren und Messwerte. Die Bibliothek bringt keine Sensoren mit; die Befehle `sensoren` und
-  `messen` sind nur gegen einen selbst geschriebenen Ersatz getestet.
+- **Am Handy geprüft (2026-12-16):** Registry laden, Sensorliste und Messwerte. Stapel-Nachrichten (Art 4) und der Kanal mit
+  Wecken kamen dabei nicht vor, sie sind nur gegen einen Ersatz getestet.
 
 ## 1. Berichtigungen zur Vorarbeit
 
@@ -131,3 +132,40 @@ Alles wirkt nur im Arbeitsspeicher des AoC. Ein Neustart stellt den alten Zustan
 6. **Zurück:** `sudo systemctl enable oriole-aoc-registry.service`, neu starten.
 
 **Abbrechen bei:** Touch-Ausfall, Neustart oder Absturz des AoC, MIF bleibt im Schlaf an.
+
+## 6. Ergebnis von Schritt 2 (2026-12-16, Kernel r303, Gerät r54)
+
+- **Gerät:** CDT 0x36100 (Serie). `oriole_dvt.reg` passt als einziges Skript. `persist` enthält Werkskalibrierungen für
+  Beschleunigung, Gyroskop, Barometer, Licht, Näherung und Rücklicht; gesichert unter `stock/persist/`.
+- **Laden:** Skripte und `/ loaded=1` etwa 40 s nach dem Start, danach sofort 37 Sensoren statt 15. Die 30 s Wartezeit des
+  bisherigen Dienstes waren nicht nötig. Wie früh es geht, ist nicht ausprobiert.
+- **Messwerte:**
+
+| Sensor | Ergebnis |
+|---|---|
+| Beschleunigung (LSM6DSR) | flach 9,76 m/s² auf z; quer ±10 auf x, beide Richtungen |
+| Gyroskop (LSM6DSR) | in Ruhe unter 0,003 rad/s |
+| Luftdruck (ICP10101) | 998,8 hPa |
+| Licht (TMD3719) | erster Wert = Lux: 0,9 bei abgedecktem Rand, 28 beim Anleuchten |
+| Näherung (TMD3719) | erster Wert in cm: 5 = frei, 0 = nah; dreimal Hand davor, dreimal erkannt |
+| Kompass (MMC5603) | liefert Werte, nicht kalibriert |
+| Gerätelage (errechnet) | nur ein Wert (0); die Querlagen dauerten je etwa 1 s. Mit längeren Lagen nachprüfen |
+
+- **Schlaf:** deep 600 s am Kabel, USB-Domäne aus: MIF schaltet ab, 2 mAh = 11 mA (14.12. im selben Aufbau 23 mA). Ein mAh
+  entspricht hier 6 mA, belegt ist also nur „nicht schlechter“. Sensoren messen nach dem Aufwachen weiter.
+- **Touch:** wie in Abschnitt 2 vorhergesagt startet nur der FTM5-Verwalter, ohne Gerät. Touch, WLAN und Soundkarte in
+  Ordnung; der Nutzer hat nichts Auffälliges gemeldet.
+- **AoC-Protokoll** (`/dev/acd-logging`): nur fehlende Werte mit Vorgabe. Die Meldungen „finger in the jar“ stehen dort auch
+  schon vor dem Laden der Registry.
+- **Kanaltreiber:** `write()` und `read()` zählen 4 Byte Kanalnummer mit; `usf.py` berücksichtigt das.
+- **Zustand danach:** Der alte Dienst `oriole-aoc-registry` ist wieder eingeschaltet. Bis zum nächsten Neustart bleibt die
+  volle Registry geladen, danach gilt wieder nur die Marke.
+
+**Für weitere Mitschnitte:** nie Touch-Koordinaten aufzeichnen, sie verraten die PIN. Es reicht, Berührungen zu zählen.
+
+## 7. Nächste Schritte
+
+1. Dienst statt `oriole-aoc-registry`: Skripte aus einem privaten Firmware-Paket, Kalibrierung aus `persist`, danach
+   `loaded=1` und Zeitabgleich.
+2. Anbindung an die Oberfläche: Bildschirmdrehung aus der Beschleunigung, danach Helligkeit und Näherung.
+3. Stromverbrauch mit laufendem Sensor bei eingeschaltetem Display und ein Nachtlauf ohne Kabel.

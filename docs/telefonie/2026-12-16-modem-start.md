@@ -101,7 +101,7 @@ die Rückfallebene.
 
 | Steckplatz (`AT+CSUS`) | Was dort sitzt | Befund |
 |---|---|---|
-| 1 (Vorgabe) | eingebauter eSIM-Chip | `+CPIN: READY`, aber leer: ICCID nur Nullen, keine IMSI, kein Anbietername; die eSIM-Verwaltung (ISD-R) antwortet |
+| 1 (Vorgabe) | eingebauter eSIM-Chip | vor dem Laden des Profils `+CPIN: READY`, aber leer: ICCID nur Nullen, keine IMSI, kein Anbietername; die eSIM-Verwaltung (ISD-R) antwortet |
 | 2 | Kartenschacht | `+CPIN: SIM not inserted` |
 
 `READY` heißt also nicht, dass eine nutzbare SIM da ist. Für eine Karte im Schacht zuerst `AT+CSUS=2` senden.
@@ -109,16 +109,23 @@ die Rückfallebene.
 ### eSIM
 
 Der eSIM-Chip lässt sich über das Modem verwalten. `tools/modem/esim.py` verbindet das freie Programm `lpac` mit dem AT-Kanal;
-Auslesen geht mit `esim.py chip info` und `esim.py profile list` (Funk aus, nur lesend). Befund vom 2026-12-16: kein Profil
+Auslesen geht mit `esim.py chip info` und `esim.py profile list` (Funk aus, nur lesend). Befund vom 2026-12-16 vor dem Laden: kein Profil
 gespeichert, rund 900 KB frei, GSMA-Schlüssel für echte Anbieterprofile vorhanden.
 
-**Noch nicht versucht: ein Profil laden.** Dafür braucht es den Aktivierungscode des Anbieters (QR-Code) und WLAN, der Funk kann
-aus bleiben. Der Code gilt bei vielen Anbietern nur einmal. `esim.py` lehnt verändernde Befehle ohne `ESIM_SCHREIBEN=ja` ab. Der
-Chip ist echt, hier arbeiten wir nicht mit einer Kopie.
+das GSMA-Verzeichnis (`lpa.ds.gsma.com`) und lud sie über WLAN, ohne QR-Code. Sie steht im Chip als „Telekom.de“, Zustand
+`disabled` (noch nicht eingeschaltet). Die Installation ist dem Server bestätigt.
+
+Was dafür nötig war:
+- Nach dem Modemstart zuerst `AT+CFUN=4` und auf `+CPIN: READY` warten, vorher antwortet der eSIM-Chip nicht.
+- `AT+CGLA` kürzt Antworten auf rund 2000 Zeichen; `esim.py` nimmt deshalb `AT+CSIM`.
+- `lpac` meldet bei jedem Fehler „Nutzer lehnt ab“ an den Server, das Profil könnte damit verfallen. `esim.py` hält das zurück.
+- `lpac` prüft beim Verbinden keine TLS-Zertifikate (Quelltext 2.3.0). Den Server prüft der Chip selbst.
+
+Nächster Schritt: `ESIM_SCHREIBEN=ja esim.py profile enable <ICCID>`, dann Funk ein. `notification process -a` hat auch vier alte
 
 ## Nächste Stufe (M.3)
 
-Voraussetzung ist eine SIM-Karte im Schacht oder ein eSIM-Profil.
+Voraussetzung ist eine SIM-Karte im Schacht oder ein eingeschaltetes eSIM-Profil (Telekom-Profil ist geladen).
 
 Der erste Schritt ist `AT+CFUN=1`. Damit meldet sich das Handy mit dieser SIM im Netz an. Wartende SMS werden dann
 zugestellt und könnten verloren gehen, solange sie niemand abspeichert. Das geschieht nur nach Zustimmung des Nutzers.

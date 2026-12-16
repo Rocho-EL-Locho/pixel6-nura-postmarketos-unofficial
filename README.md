@@ -12,7 +12,7 @@ Ziel dieses Projekts ist ein Pixel 6 (`google-oriole`, Google Tensor gs101), das
 
 ### Fehlt noch für den Alltag
 
-- [ ] **Telefonie, SMS und mobiles Internet:** Das Modem ist aus und hat keinen Treiber. Die erste Einschätzung war „sehr wahrscheinlich nicht machbar“, untersucht wurde es aber noch nie. Der erste Schritt ist deshalb eine Machbarkeitsprüfung. Was Android dafür nutzt, steht in der [Bestandsaufnahme der Android-Treiber](docs/suspend/2026-11-21-android-kernel-bestandsaufnahme.md).
+- [ ] **Telefonie, SMS und mobiles Internet:** Das Modem ist aus und hat keinen Treiber. Die Prüfung vom 2026-12-16 ergibt: wahrscheinlich machbar, aber das größte Einzelvorhaben. Googles Kerneltreiber ist öffentlich, und die Androidteile lassen sich wie beim GPS betreiben: [Machbarkeit, Risiken und Stufenplan](docs/telefonie/2026-12-16-machbarkeit.md).
 - [ ] **Näherungssensor:** Er liefert Werte, es fehlt die Anbindung an die Oberfläche. Gebraucht wird er vor allem beim Telefonieren: [Protokoll, Werkzeug und Messwerte](docs/e/2026-12-15-sensoren-usf-protokoll.md), [Stufenplan](docs/vorarbeit/2026-11-24-usf-registry-sensoren.md).
 - [ ] **Laden an jedem Ladegerät:** Seit 2026-12-16 eingebaut: USB-A-Kabel, schnelles Laden mit 9 V, Grenzen nach Akkutemperatur und volle 100 % statt 85 %. Am Laptop geprüft, der Test an Netzteilen steht noch aus: [Beschreibung und Ergebnisse](docs/e/2026-12-16-laden-wie-android.md), [Testliste](docs/offene-tests.md). Drahtloses Laden ist noch nicht untersucht.
 - [ ] **Ausschalten am Kabel:** Das Handy startet nach etwa 30 Sekunden von selbst wieder. Android zeigt in diesem Fall nur eine Ladeanzeige: [Plan, Abschnitt f.1](docs/vorarbeit/2026-11-24-usb-bc12-hsi0-rest.md).

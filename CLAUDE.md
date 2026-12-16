@@ -29,6 +29,7 @@
 | K.1–K.4 Frontkamera (IMX355, CSIS) | ✅ Snapshot nutzbar (r143) | Minors M1–M7 | `docs/kamera/2026-10-20-k4-ledger.md` |
 | K.5 Bildqualität | ✅ Androids Abstimmung (CCM, AWB, LSC, Look), gcam-AE + HDRnet-LTM, Entrauschen räumlich/zeitlich | Snapshot-Urteil K.5d, Delta-Y, TET-Glättung, Pixel-10-Vergleich | `docs/kamera/2026-10-24-k5a-ledger.md`, `docs/kamera/k5d/` |
 | K.6 Rückkameras (IMX386, GN1) | ✅ Ultraweit und Hauptkamera mit AF und PDAF, scharf nach ~0,4 s (r162, libcamera r50, gcam r3) | gAF-PD-Schwellen per REA, OIS, Rauschmessung GN1, Snapshot-Urteil | `docs/kamera/k6/2026-10-25-k6-ledger.md` |
+| M Telefonie (Exynos 5123 an PCIe 0) | Machbarkeit geprüft 2026-12-16: wahrscheinlich machbar, nichts begonnen | Stufen M.0 (EFS sichern) bis M.6; **`efs`, `efs_backup`, `modem_userdata` nie beschreiben** (IMEI, Funkabgleich) | `docs/telefonie/2026-12-16-machbarkeit.md` |
 | B Bedienung wie Android (Plasma Mobile) | ✅ Zurück-Geste (Randwisch, Pfeil, Haptik-Tick) vom Nutzer abgenommen 2026-12-14; Plasma Mobile 6.8.4 neben Phosh (Sitzungswahl in phrog) | weitere Gesten (Zurück-Geste seit Gerät r48 im Unterpaket `device-google-oriole-zurueck`) | `docs/bedienung/2026-12-14-zurueck-geste.md` |
 
 ## Fakten

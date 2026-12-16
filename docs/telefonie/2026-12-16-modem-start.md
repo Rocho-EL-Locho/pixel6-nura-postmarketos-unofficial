@@ -162,7 +162,7 @@ Solange die Oberfläche SMS nicht zeigt, bleibt der Funk im Alltag aus.
 
 ## Mobiles Internet (M.3)
 
-Am 2026-12-16 ab 20:17 über LTE, IPv4 und IPv6 gleichzeitig. `sit.py frage verbinden` baut die Verbindung auf und richtet
+Am 2026-12-16 ab 20:18 über LTE, IPv4 und IPv6 gleichzeitig. `sit.py frage verbinden` baut die Verbindung auf und richtet
 `rmnet0` ein, `trennen` baut sie ab. Beides geht auch wiederholt.
 
 | Prüfung | Ergebnis |

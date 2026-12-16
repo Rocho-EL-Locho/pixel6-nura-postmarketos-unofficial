@@ -122,7 +122,7 @@ Was dafür nötig war:
 - `lpac` meldet bei jedem Fehler „Nutzer lehnt ab“ an den Server, das Profil könnte damit verfallen. `esim.py` hält das zurück.
 - `lpac` prüft beim Verbinden keine TLS-Zertifikate (Quelltext 2.3.0). Den Server prüft der Chip selbst.
 
-19:33 eingeschaltet (`profile enable`). **Danach muss das Modem neu starten**, sonst kennt es die eSIM nicht und meldet sich ohne
+19:36 eingeschaltet (`profile enable`). **Danach muss das Modem neu starten**, sonst kennt es die eSIM nicht und meldet sich ohne
 SIM an (Ablehnung, `CREG` 3).
 
 ## M.3 – Netzanmeldung

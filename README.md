@@ -13,6 +13,9 @@ Linux instead of Android on the Google Pixel 6 (`google-oriole`, Tensor gs101), 
 > This is not an official project of Nura, postmarketOS or Google.
 
 > [!WARNING]
+> **The rest of the documentation is entirely in German.** Only this page, the [build guide](docs/building.md) and the commit messages are in English. Everything else in `docs/`, the logbook, `CLAUDE.md` and most code comments are in German. Issues are welcome in English or German.
+
+> [!WARNING]
 > **Emergency calls have never been tested. Do not rely on this phone for them.** Everything is at your own risk: installing erases all data, and some of the tools access the hardware directly. Read the warnings in the [build guide](docs/building.md#warnings) before your first attempt.
 
 ## Status

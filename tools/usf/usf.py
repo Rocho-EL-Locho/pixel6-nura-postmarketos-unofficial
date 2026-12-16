@@ -45,7 +45,7 @@ FEHLER = {2: "allgemeiner Fehler", 5: "fehlerhafte Nachricht", 6: "kein Speicher
           8: "nicht unterstützt", 0xB: "nicht bereit", 0xE: "Ein-/Ausgabefehler", 0xF: "ungültige Angabe",
           0x13: "schon vorhanden"}
 
-# UsfSensorType (sensors.usf.so, usf::Sensor::GetDescription)
+# UsfSensorType (sensors.usf.so, usf::Sensor::GetDescription; 0x24, 0x36, 0x42, 0x46 aus der Sensorliste des Handys)
 TYPEN = {1: "accelerometer", 2: "gyroscope", 3: "proximity", 4: "pressure", 5: "pressure temperature",
          6: "magnetometer", 8: "IMU temperature", 9: "ambient light", 0xA: "color", 0xB: "camera vsync",
          0xC: "spectral", 0xD: "flicker", 0xE: "binned brightness", 0xF: "camera lift", 0x10: "device orientation",
@@ -54,6 +54,7 @@ TYPEN = {1: "accelerometer", 2: "gyroscope", 3: "proximity", 4: "pressure", 5: "
          0x19: "proximity gated single tap", 0x1A: "proximity gated double tap", 0x1B: "rotation vector",
          0x1C: "significant motion", 0x1D: "step detector", 0x1E: "step counter", 0x1F: "tilt detector",
          0x20: "motion detect", 0x21: "stationary detect", 0x22: "touch gesture", 0x23: "counter",
+         0x24: "proximity temperature", 0x36: "ambient light raw", 0x42: "free fall", 0x46: "motion state",
          0x2E: "rear light", 0x30: "auto brightness", 0x33: "proximity gated long press", 0x34: "quick pickup",
          0x44: "proximity for AAD", 0x45: "proximity for voice-calls"}
 # Meldemodus je Typ aus Androids HAL (…Sensor::PopulateHalSensorInfo, Sensor::Init); alles andere fortlaufend
@@ -143,9 +144,9 @@ def start(modus, periode_ns, latenz_ns=0, nicht_wecken=True, kunde=1, stufe=3, s
 # --- Antworten lesen ----------------------------------------------------------------------------------------------
 def sensor_info(handle, t):
     """SensorInfoResp; Bedeutung der Felder aus UsfSensor::ProcessSensorInfoReq und SensorHal::GetUsfSensorInfo."""
-    return {"handle": handle, "name": t.text(0), "typ": t.zahl(1, "i"), "aufloesung": t.zahl(2, "f"),
+    return {"handle": handle, "name": t.text(0), "typ": t.zahl(1, "i"), "bereich": t.zahl(2, "f"),
             "min_periode_ns": t.zahl(3, "q"), "fifo": t.zahl(4, "i"), "max_periode_ns": t.zahl(6, "q"),
-            "hersteller": t.text(7), "src": bool(t.zahl(8, "B")), "bereich": t.zahl(9, "f"), "pfad": t.text(10),
+            "hersteller": t.text(7), "src": bool(t.zahl(8, "B")), "aufloesung": t.zahl(9, "f"), "pfad": t.text(10),
             "nr": t.zahl(11, "i"), "versteckt": bool(t.zahl(13, "B"))}
 
 
@@ -186,7 +187,11 @@ class Zusammensetzer:
 # --- Verbindung ---------------------------------------------------------------------------------------------------
 class AocKanal:
     """Beide Zeichengeräte wie EfwTransportClient; je read()/write() genau eine Nachricht. Beide müssen gelesen werden,
-    sonst sperrt der Kanaltreiber den Kanal (AOCC_CMD_BLOCK_CHANNEL)."""
+    sonst sperrt der Kanaltreiber den Kanal (AOCC_CMD_BLOCK_CHANNEL).
+
+    aoc_channel_dev zählt in beiden Rückgaben seine 4 Byte Kanalnummer mit: write() meldet 4 Byte zu viel, read() hängt
+    4 bedeutungslose Byte an. Beides stört nicht (FlatBuffers lesen nur über ihre Verweise, libusf prüft ebenso nur
+    auf „weniger als geschickt“)."""
 
     def __init__(self):
         self.fd = []
@@ -201,7 +206,7 @@ class AocKanal:
         ende = time.monotonic() + 2
         while True:
             try:
-                if os.write(self.fd[nicht_wecken], n) != len(n):
+                if os.write(self.fd[nicht_wecken], n) < len(n):
                     raise UsfFehler("Nachricht nur teilweise geschrieben")
                 return
             except BlockingIOError:

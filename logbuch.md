@@ -2779,3 +2779,10 @@ Format je Eintrag:
 
 ## 2026-12-15 18:06–20:05 – Lautsprecher: Werkskalibrierung, R-Abstimmung, Verstärkung 17 (Gerät r53/r54, Kernel r303)
 - 18:07 Gerät r53 nach Neustart nicht bestanden (Wettlauf mit PulseAudio, Verstärkung 10). 19:59 r303 + Gerät r54 im RAM (Marke): Kalibrierung übernommen, Verstärkung 17; deep 3/3. 20:02 geflasht, Start aus dem Flash in Ordnung. Details: `docs/e/2026-12-15-mikrofon-plan.md`.
+
+## 2026-12-16 10:46–11:05 (x1, Nutzer dabei) – Sensoren am AoC: erste Messwerte (E.4 Schritt 2)
+- Gerätekennung CDT 0x36100 (Serie), pcbcfg `G650-07839-05` → `oriole_dvt.reg` passt als einziges Skript. `persist` gesichert (`stock/persist/persist.img`, Werkskalibrierung für IMU, Licht, Näherung, Barometer, Rücklicht).
+- `usf.py` erst am alten Zustand (nur Marke `loaded=1`): 15 errechnete Sensoren. Ein Fehler im Werkzeug: `aoc_channel_dev` zählt in `write()`/`read()` 4 Byte Kanalnummer mit (behoben).
+- Dienst `oriole-aoc-registry` abgeschaltet, Neustart. Registry (ohne `/dev/ftm5` und `/tbn`) + `motion_state.reg` + persist-Kalibrierung geladen, `loaded=1` etwa 40 s nach dem Start: **37 Sensoren**, alle Bausteine erkannt (MMC5603 ID 0x10, ICP10101 ID 0x0148), im AoC-Protokoll nur „Wert fehlt, Vorgabe“.
+- Messwerte: Beschleunigung −0,16/−0,07/9,76 m/s² flach auf dem Tisch, Gyroskop ≈ 0, Druck 998,8 hPa, Licht 8,4 Lux, Näherung 5 (frei), Kompass liefert Werte (nicht kalibriert). Sensor-Info Feld 2 ist der Messbereich, Feld 9 die Auflösung (in Schritt 1 vertauscht).
+- deep 600 s am Kabel, Lader aus, HSI0 aus: gültig, MIF-Aus +1, 2 mAh = **11 mA** (14.12. ohne Sensoren im selben Aufbau 23 mA; Auflösung 6 mA je mAh, ein Gewinn ist damit nicht belegt). Danach Sensoren, WLAN und Soundkarte in Ordnung.

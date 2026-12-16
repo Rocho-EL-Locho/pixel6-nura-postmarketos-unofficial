@@ -102,6 +102,24 @@ class OhneAoc(unittest.TestCase):
         self.assertEqual(usf.geraetekennung("/gibt/es/nicht"), (0, 0))
 
 
+class Geraetetreiber(unittest.TestCase):
+    def test_laengen_wie_aoc_channel_dev(self):
+        """write() und read() des Kanaltreibers zählen 4 Byte Kanalnummer mit (am Handy gesehen 2026-12-16)."""
+        from unittest import mock
+        k = usf.AocKanal.__new__(usf.AocKanal)
+        k.fd = [100, 101]
+        n = usf.huelle(usf.ANTWORT, usf.mit_zahl(5))
+        with mock.patch("os.write", side_effect=lambda fd, d: len(d) + 4) as w:
+            k.sende(n, True)
+            self.assertEqual(w.call_args[0], (101, n))
+        with mock.patch("os.write", side_effect=lambda fd, d: len(d) - 1), self.assertRaises(usf.UsfFehler):
+            k.sende(n)
+        with mock.patch("select.select", return_value=([101], [], [])), \
+                mock.patch("os.read", return_value=n + b"\xde\xad\xbe\xef"):
+            kanal, d = k.lies(1)[0]
+        self.assertEqual((kanal, Tabelle(Tabelle(d).bytes(1)).zahl(0, "I")), (1, 5))
+
+
 class FalscherAoc:
     """Kleinster AoC-Ersatz für den Befehl „messen“: ein Beschleunigungssensor, zwei Messwerte nach dem Start."""
 
@@ -126,8 +144,9 @@ class FalscherAoc:
         elif typ == usf.SENSOR_INFO:
             b = Bauer()
             name, her, pfad = b.text("LSM6DSR Accelerometer"), b.text("STMicro"), b.text("/dev/lsm6dsr/0/accel")
-            self.antwort(typ, nr, b.fertig(b.tabelle([(0, "o", name), (1, "i", 1), (3, "q", 2500000), (7, "o", her),
-                                                     (8, "B", 1), (9, "f", 78.4), (10, "o", pfad)])))
+            self.antwort(typ, nr, b.fertig(b.tabelle([(0, "o", name), (1, "i", 1), (2, "f", 156.9), (3, "q", 2500000),
+                                                     (7, "o", her), (8, "B", 1), (9, "f", 0.00479),
+                                                     (10, "o", pfad)])))
         elif typ == usf.START:
             self.gestartet = (handle, nicht_wecken, t.zahl(0, "i"), t.zahl(1, "q"), t.zahl(3, "B"), t.zahl(5, "B"))
             self.antwort(typ, nr, usf.mit_zahl(77))
@@ -175,6 +194,7 @@ class Messen(unittest.TestCase):
             self.assertEqual(usf.main(["sensoren"], FalscherAoc()), 0)
         self.assertIn("LSM6DSR Accelerometer", aus.getvalue())
         self.assertIn("400.0", aus.getvalue())
+        self.assertIn("156.9", aus.getvalue())
 
     def test_schon_geladen(self):
         class Geladen(FalscherAoc):

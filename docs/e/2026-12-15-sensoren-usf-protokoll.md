@@ -71,8 +71,8 @@ Alles sind FlatBuffers. Texte sind Bytevektoren **mit** abschließender Null. Ei
 
 Server: Registry `d76a14cc…82c0`, Sensoren `6b31cbf0…fc4d`, Zeit `8bb81b18…c541`.
 
-**Sensor-Info:** 0 Name, 1 Typ, 2 Auflösung (float), 3 kleinste Periode ns, 4/5 FIFO-Größe, 6 größte Periode ns, 7 Hersteller,
-8 Ratenumrechnung möglich, 9 Messbereich (float), 10 Registry-Pfad, 11 laufende Nummer je Typ, 12 kleinste Periode ohne
+**Sensor-Info:** 0 Name, 1 Typ, 2 Messbereich (float), 3 kleinste Periode ns, 4/5 FIFO-Größe, 6 größte Periode ns, 7 Hersteller,
+8 Ratenumrechnung möglich, 9 Auflösung (float), 10 Registry-Pfad, 11 laufende Nummer je Typ, 12 kleinste Periode ohne
 Begrenzung, 13 versteckt (Android zeigt ihn nicht).
 
 **Sensor starten:** 0 Modus, 1 Periode ns, 2 Latenz ns, 3 Ratenumrechnung (`src`), 4 passiv, 5 nicht wecken, 6 Ereignis-Kanal

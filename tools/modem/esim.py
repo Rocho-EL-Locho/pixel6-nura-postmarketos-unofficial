@@ -4,7 +4,7 @@
 Brücke zwischen lpac und dem AT-Kanal umts_router über ein Pseudo-Terminal: Das Modem lehnt
 lpacs Vorabfragen (AT+CCHO=? …) ab und nennt bei AT+CCHO nur die Kanalnummer. lpacs
 stdio-Schnittstelle geht in 2.3.0 nicht (json_request: Rückgabewert verdreht).
-Kennungen (EID, ICCID) werden in der Ausgabe unkenntlich gemacht. Befehle, die den Chip
+Kennungen (EID, ICCID) werden unkenntlich gemacht (außer mit ESIM_KENNUNGEN=zeigen). Befehle, die den Chip
 verändern (profile download/enable/disable/delete, chip purge …), nur mit ESIM_SCHREIBEN=ja.
 """
 import json
@@ -67,6 +67,8 @@ def vermitteln(befehl):
 
 
 def maske(z):
+    if os.environ.get("ESIM_KENNUNGEN") == "zeigen":
+        return z
     return re.sub(r"(?<![0-9A-Za-z])\d{14,}F?(?![0-9A-Za-z])", "<Kennung>", z)
 
 

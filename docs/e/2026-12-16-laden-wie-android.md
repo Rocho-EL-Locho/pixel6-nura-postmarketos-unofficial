@@ -1,6 +1,6 @@
 # Laden wie Android
 
-Stand 2026-12-16, Kernel r307. Vorarbeit: [USB/HSI0-Restpunkte, Abschnitte a und e](../vorarbeit/2026-11-24-usb-bc12-hsi0-rest.md).
+Stand 2026-12-16, Kernel r307 (geflasht 17:05). Vorarbeit: [USB/HSI0-Restpunkte, Abschnitte a und e](../vorarbeit/2026-11-24-usb-bc12-hsi0-rest.md).
 
 ## Was bis r303 falsch war
 

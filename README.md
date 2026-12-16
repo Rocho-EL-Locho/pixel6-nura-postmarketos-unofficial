@@ -2,7 +2,7 @@
 
 Ziel dieses Projekts ist ein Pixel 6 (`google-oriole`, Google Tensor gs101), das mit postmarketOS als Alltagshandy taugt und sich dabei so verhält wie unter Android. Es ist ein privates Projekt. Nichts davon wird bei postmarketOS eingereicht, weil dort keine KI-generierten Beiträge erlaubt sind.
 
-**Stand 2026-12-16:** Kernel r303 ist geflasht, Gerätepaket r56 installiert. Display, GPU, WLAN, Bluetooth, GPS, Kameras, Lautsprecher, Mikrofon und Vibration sind nutzbar. Im Schlaf braucht das Handy etwa so viel Strom wie unter Android. Die größten Lücken sind Telefonie, Sensoren und das Laden an einfachen Ladegeräten.
+**Stand 2026-12-16:** Kernel r307 ist geflasht, Gerätepaket r57 installiert. Display, GPU, WLAN, Bluetooth, GPS, Kameras, Lautsprecher, Mikrofon und Vibration sind nutzbar. Im Schlaf braucht das Handy etwa so viel Strom wie unter Android. Die größte Lücke ist die Telefonie. Das Laden ist erneuert, aber noch nicht an verschiedenen Netzteilen getestet.
 
 - [Was zu tun ist](#was-zu-tun-ist)
 - [Was erledigt ist](#was-erledigt-ist)

@@ -88,7 +88,7 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 - [ ] **NFC-Schiene dauerhaft an** – Strom mit Display aus kurz vergleichen (`ldo31m` ist jetzt immer an; unter Android ebenso).
 
 ## Laden (Kernel r307) – Stand 2026-12-16
-Auf dem Handy läuft ein Mitschnitt (`/var/tmp/laden.log`). Je Netzteil etwa 1 Minute stecken lassen, dazwischen 10 Sekunden abziehen.
+Je Netzteil etwa 1 Minute stecken lassen, dazwischen 10 Sekunden abziehen. Auswertung danach im Kernelprotokoll (Zeilen „Laden:“ und „BC1.2:“) oder mit `scripts/lade-mitschnitt.py`.
 - [ ] **Altes USB-A-Netzteil mit USB-A-auf-C-Kabel** – erwartet: lädt, nach 3 s bis 1500 mA (bis r303 gar nicht).
 - [ ] **Rechner mit USB-A-auf-C-Kabel** – erwartet: lädt mit bis zu 500 mA, an USB 3 bis 900 mA.
 - [ ] **USB-C-Netzteil mit Power Delivery** – erwartet: 9 V, bis 2200 mA.

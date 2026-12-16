@@ -2808,3 +2808,4 @@ Format je Eintrag:
 - 13:48 **r306** (+ Sonnenmodus, Gerät r57): Sonnenmodus über die Datei `sonne` geprüft (An nur bei Stufe 2047, Aus beim Herunterregeln, Zeitbuchung). Dabei am Anmeldebildschirm kurz volle Helligkeit. Fehler: in den ersten 18 s Ziel 4,45 V, weil die Zyklen fehlen → r307.
 - 13:59 **r307**: deep 4/4, WLAN verbunden. Laden 85 → 100 %, 14:30 „voll“ bei 227 mA, danach 0 mA, Modus 4.
 - `zweitrechner` war von 12:30 bis 13:33 nicht erreichbar (VPN „heim“ lief dort); ein Bau auf dem x1 wurde abgebrochen. Weckpaket (Wake-on-LAN) an `zweitrechner` gesendet, ohne Wirkung: Der Rechner war wach.
+- 17:04 **r307 geflasht** (Netzteil-Test auf Wunsch des Nutzers übersprungen), Kaltstart-Rettung mit r303 hinterlegt. Erster Kaltstart: „USB eingerichtet“, WLAN, Ton, 90 Hz und Sensordienst in Ordnung, Akku „Full“ 100 %.

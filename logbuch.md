@@ -2818,3 +2818,4 @@ Format je Eintrag:
 - 18:34 **r311** im RAM (Schienen nur bei laufendem Modem): nach deep L16M/L18M an, 44 mW. 18:41 deep mit laufendem Modem: Handy wacht auf, Modem danach nicht mehr erreichbar (PCI-Kern: „getrennt“). → 0202, 0203. r312 nur gebaut.
 - 18:51 **r313** im RAM: deep 2/2 mit Modem aus (Schienen danach aus), 2/2 mit laufendem Modem (6,6 mW, AT danach sofort), keine Oops, KUnit PCIe 23/23.
 - 18:59 **r313 geflasht**, Kaltstart-Rettung mit r307 hinterlegt. Erster Kaltstart: „USB eingerichtet“, WLAN, Ton, Sensoren in Ordnung, Modemstart danach in Ordnung. Modem wieder aus.
+- 19:10–19:20 SIM geprüft (Funk aus, Frage des Nutzers): `CPIN READY` kommt vom eingebauten, leeren eSIM-Chip (Steckplatz 1: ICCID nur Nullen, keine IMSI). Steckplatz 2 = Kartenschacht: „SIM not inserted“. Danach zurück auf 1, Modem aus. Die frühere Angabe „SIM erkannt“ war falsch.

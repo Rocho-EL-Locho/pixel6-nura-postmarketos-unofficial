@@ -3,7 +3,7 @@
 Stand 2026-12-16. Vorgeschichte und Stufenplan: [Machbarkeitsprüfung](2026-12-16-machbarkeit.md).
 
 **Ergebnis: Das Modem läuft.** Googles Modemtreiber `cpif` ist portiert, Androids Startprogramm `cbd` lädt die Firmware, das
-Modem meldet sich „ONLINE“ und beantwortet AT-Befehle. Die SIM-Karte wird erkannt. Der Funk war dabei nie eingeschaltet. Damit
+Modem meldet sich „ONLINE“ und beantwortet AT-Befehle. Eine SIM-Karte steckt nicht im Handy. Der Funk war dabei nie eingeschaltet. Damit
 ist die größte Unsicherheit der Machbarkeitsprüfung erledigt.
 
 Noch nicht vorhanden: Netzanmeldung, SMS, Daten, Anrufe, ein Dienst, der das Modem beim Start hochfährt, und die Anzeige in der
@@ -86,7 +86,7 @@ Kernel r313, im RAM abgenommen und am 2026-12-16 um 18:59 geflasht:
 - Tiefschlaf mit Modem aus: 2 von 2, L16M/L18M danach wieder aus.
 - Tiefschlaf mit laufendem Modem: 2 von 2, das Modem bleibt online und antwortet danach sofort. Einmal hat es das Handy nach
   wenigen Sekunden selbst geweckt, weil es Meldungen loswerden wollte, die noch niemand liest.
-- Modemstart nach dem ersten Kaltstart: in Ordnung, `AT+CPIN?` meldet im Flugmodus `READY`.
+- Modemstart nach dem ersten Kaltstart: in Ordnung, `AT+CPIN?` meldet im Flugmodus `READY` (leere eSIM, siehe unten).
 - KUnit für den PCIe-Treiber: 23 von 23.
 
 Bekannt: Beim Laden des PCIe-Treibers wartet Kanal 0 eine Sekunde vergeblich auf das ausgeschaltete Modem („Device not found“).
@@ -97,7 +97,18 @@ Bekannt: Beim Laden des PCIe-Treibers wartet Kanal 0 eine Sekunde vergeblich auf
 Datenverbindungen, Netzwahl und USSD. Der einfache Weg über AT-Befehle reicht damit voraussichtlich; Androids `libsitril` wäre
 die Rückfallebene.
 
+## SIM-Steckplätze
+
+| Steckplatz (`AT+CSUS`) | Was dort sitzt | Befund |
+|---|---|---|
+| 1 (Vorgabe) | eingebauter eSIM-Chip | `+CPIN: READY`, aber leer: ICCID nur Nullen, keine IMSI, kein Anbietername; die eSIM-Verwaltung (ISD-R) antwortet |
+| 2 | Kartenschacht | `+CPIN: SIM not inserted` |
+
+`READY` heißt also nicht, dass eine nutzbare SIM da ist. Für eine Karte im Schacht zuerst `AT+CSUS=2` senden.
+
 ## Nächste Stufe (M.3)
 
-Der erste Schritt ist `AT+CFUN=1`. Damit meldet sich das Handy mit der eingelegten SIM im Netz an. Wartende SMS werden dann
+Voraussetzung ist eine SIM-Karte im Schacht.
+
+Der erste Schritt ist `AT+CFUN=1`. Damit meldet sich das Handy mit dieser SIM im Netz an. Wartende SMS werden dann
 zugestellt und könnten verloren gehen, solange sie niemand abspeichert. Das geschieht nur nach Zustimmung des Nutzers.

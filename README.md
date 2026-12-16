@@ -2,6 +2,8 @@
 
 Linux instead of Android on the Google Pixel 6 (`google-oriole`, Tensor gs101), based on [Nura](https://nura.eco), formerly known as postmarketOS. The goal is a phone for daily use that behaves the way it does under Android.
 
+**It works:** The Pixel 6 boots into Linux on its own, has a touch user interface, Wi-Fi and mobile data, takes photos, plays sound, sends text messages and made its first phone call on 16 December 2026. Asleep it needs about as little power as under Android. The project started on 12 October 2026 and has reached kernel package r313. It is still too early to use it as your only phone, mostly because of telephony.
+
 > [!IMPORTANT]
 > **Please report bugs and ask questions only here: [issues of this repository](../../issues). Never at Nura or postmarketOS.**
 >
@@ -18,22 +20,32 @@ Linux instead of Android on the Google Pixel 6 (`google-oriole`, Tensor gs101), 
 > [!WARNING]
 > **Emergency calls have never been tested. Do not rely on this phone for them.** Everything is at your own risk: installing erases all data, and some of the tools access the hardware directly. Read the warnings in the [build guide](docs/building.md#warnings) before your first attempt.
 
-## Status
+## How far is it?
 
-As of 2026-12-16, kernel r313, device package r57.
+As of 17 December 2026, kernel r313, device package r57. ✅ works · 🟡 works partly or hardly tested · ❌ does not work
 
-| Area | Status |
-|---|---|
-| Display, touch, GPU | works, 90 Hz, own display driver |
-| Wi-Fi, Bluetooth, GPS | works |
-| Suspend and battery | about 12 mA while asleep, about the same as Android; not measured yet with the modem on |
-| Charging | same limits as Android, not yet tested with different chargers |
-| Cameras | all three, with autofocus |
-| Speakers, microphones, vibration, flashlight | works |
-| Sensors | rotation and automatic brightness work, the proximity sensor is not connected yet |
-| Mobile data, SMS | works, tested on a German LTE network |
-| Calls (VoLTE) | the first call worked; speakerphone too quiet, volume not adjustable, incoming calls untested |
-| Fingerprint, NFC | does not work |
+| | Area | What works today |
+|---|---|---|
+| ✅ | Booting | boots from internal storage, on the mobile network after about 48 seconds |
+| ✅ | User interface | Phosh or Plasma Mobile, touch, on-screen keyboard; Android's back gesture under Plasma Mobile |
+| ✅ | Display | 90 Hz, saves power when idle, screen rotation; automatic brightness under Plasma Mobile |
+| ✅ | Graphics | full GPU acceleration, up to 848 MHz |
+| ✅ | Wi-Fi | connects by itself, stays connected during sleep, messages wake the phone |
+| ✅ | Mobile data and SMS | LTE with an eSIM, IPv4 and IPv6, switches between Wi-Fi and mobile data by itself |
+| ✅ | Battery | deep sleep at about 12 mA as in Android (measured without the modem), correct battery level |
+| ✅ | Cameras | main, ultra-wide and front camera; the main camera focuses in about 0.4 seconds |
+| ✅ | Sound | speakers with factory calibration, all three microphones |
+| ✅ | Vibration, flashlight, thermal control | as in Android |
+| 🟡 | Calls | VoLTE calls work, so do earpiece and microphone. The speakerphone is too quiet, the volume cannot be adjusted, incoming calls are untested |
+| 🟡 | GPS | finds its position at a window in less than a minute, not tested outdoors yet |
+| 🟡 | Bluetooth | pairing works, headphones and keyboards not tested yet |
+| 🟡 | Charging | works, fast charging and different chargers not tested yet |
+| ❌ | Proximity sensor | the screen stays on during calls |
+| ❌ | Headphones and devices on the USB-C port | no power supply for connected devices yet |
+| ❌ | Fingerprint, NFC | not planned |
+| ⚠️ | **Emergency calls** | **never tested** |
+
+What comes next is in the [roadmap](#to-do), everything finished is listed with dates and references under [Done](#done).
 
 ## Where to find what
 

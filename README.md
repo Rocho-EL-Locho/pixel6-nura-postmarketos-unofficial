@@ -1,15 +1,53 @@
-# Pixel 6 mit postmarketOS
+# Pixel 6 mit postmarketOS (Nura)
 
 [Short English version](README.en.md)
 
-Ziel dieses Projekts ist ein Pixel 6 (`google-oriole`, Google Tensor gs101), das mit postmarketOS als Alltagshandy taugt und sich dabei so verhält wie unter Android. Code und Texte sind größtenteils mit KI-Hilfe (Claude) entstanden. **Deshalb bitte nichts davon bei postmarketOS einreichen**, dort sind KI-generierte Beiträge nicht erlaubt. Es ist kein offizielles Projekt von Google oder postmarketOS, und alles geschieht auf eigene Gefahr.
+Linux statt Android auf dem Google Pixel 6 (`google-oriole`, Tensor gs101). Grundlage ist [Nura](https://nura.eco), früher postmarketOS. Ziel ist ein Handy für den Alltag, das sich so verhält wie unter Android.
 
-**Stand 2026-12-16:** Kernel r313 ist geflasht, Gerätepaket r57 installiert. Display, GPU, WLAN, Bluetooth, GPS, Kameras, Lautsprecher, Mikrofon und Vibration sind nutzbar. Im Schlaf braucht das Handy etwa so viel Strom wie unter Android. Mobiles Internet und SMS laufen seit heute von selbst. Das erste echte Telefongespräch hat geklappt. Das Laden ist erneuert, aber noch nicht an verschiedenen Netzteilen getestet.
+> [!IMPORTANT]
+> **Fragen und Fehler bitte nur hier melden: [Issues in diesem Repo](../../issues). Niemals bei Nura oder postmarketOS.**
+>
+> Code und Texte sind größtenteils mit KI (Claude) entstanden. Nura [verbietet KI-generierte Beiträge](https://docs.nura.eco/policies-and-processes/development/ai-policy.html), und das ist zu respektieren:
+> - nichts von hier dort einreichen, auch nicht in Teilen oder umgeschrieben
+> - dort keine Hilfe zu diesem Projekt suchen, weder im Issue-Tracker noch im Chat
+> - Fehler zuerst hier melden, auch wenn unklar ist, woher sie kommen
+>
+> Dies ist kein offizielles Projekt von Nura, postmarketOS oder Google.
 
-- [Was zu tun ist](#was-zu-tun-ist)
-- [Was erledigt ist](#was-erledigt-ist)
-- [Dokumentation](#dokumentation)
-- [Nachbauen, fehlende Dateien und Lizenzen](docs/nachbauen.md)
+> [!WARNING]
+> **Notrufe wurden nie getestet. Verlass dich dafür nicht auf dieses Handy.** Alles geschieht auf eigene Gefahr: Beim Installieren gehen alle Daten verloren, und einige Werkzeuge greifen direkt auf die Hardware zu. Vor dem ersten Versuch die Warnungen in der [Anleitung zum Nachbauen](docs/nachbauen.md#warnungen) lesen.
+
+## Stand
+
+Stand 2026-12-16, Kernel r313, Gerätepaket r57.
+
+| Bereich | Stand |
+|---|---|
+| Display, Touch, GPU | geht, 90 Hz, eigener Displaytreiber |
+| WLAN, Bluetooth, GPS | geht |
+| Schlafen und Akku | etwa 12 mA im Schlaf, so viel wie unter Android; mit eingeschaltetem Mobilfunk noch nicht gemessen |
+| Laden | wie unter Android, an verschiedenen Netzteilen noch nicht getestet |
+| Kameras | alle drei, mit Autofokus |
+| Lautsprecher, Mikrofon, Vibration, Taschenlampe | geht |
+| Sensoren | Drehung und automatische Helligkeit gehen, Näherungssensor noch nicht angebunden |
+| Mobiles Internet, SMS | geht, getestet in einem deutschen LTE-Netz |
+| Anrufe (VoLTE) | erstes Gespräch hat geklappt; Lautsprecher zu leise, Lautstärke nicht einstellbar, ankommende Anrufe ungetestet |
+| Fingerabdruck, NFC | geht nicht |
+
+## Wo steht was?
+
+| Ich möchte … | Hier entlang |
+|---|---|
+| wissen, was als Nächstes kommt | [Roadmap: Was zu tun ist](#was-zu-tun-ist) |
+| sehen, was schon fertig ist | [Was erledigt ist](#was-erledigt-ist) |
+| es selbst bauen | [Nachbauen, fehlende Dateien und Lizenzen](docs/nachbauen.md) |
+| Details zu einem Thema lesen | [Dokumentation](#dokumentation) |
+| den Verlauf nachlesen | [docs/status.md](docs/status.md) und [logbuch.md](logbuch.md) |
+| einen Fehler melden | [Issues](../../issues) |
+
+In ein Issue gehören: Kernel- und Paketversion (`uname -v`, `apk list -I | grep oriole`), was du getan hast, was passiert ist und der passende Auszug aus `journalctl -b`. **Vorher Persönliches entfernen**, zum Beispiel Rufnummern, IMEI, Seriennummer, WLAN-Namen und Standort.
+
+# Roadmap
 
 ## Was zu tun ist
 

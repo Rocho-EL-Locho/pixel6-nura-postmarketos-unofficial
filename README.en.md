@@ -1,11 +1,17 @@
-# Pixel 6 with postmarketOS
+# Pixel 6 with postmarketOS (Nura)
 
-Personal port of postmarketOS to the Google Pixel 6 (`google-oriole`, Tensor gs101). The goal is a phone for daily use that behaves like
+Port of [Nura](https://nura.eco) (formerly postmarketOS) to the Google Pixel 6 (`google-oriole`, Tensor gs101). The goal is a phone for daily use that behaves like
 it does under Android. The documentation, commit messages and most code comments are in German; [README.md](README.md) has the full roadmap.
 
-**Most of the code and text was written with the help of AI (Claude). Please do not submit any of it to postmarketOS**, whose policy
-forbids AI-generated contributions. This is not an official project of Google or postmarketOS. Use it at your own risk: some of the
-scripts write to boot partitions or poke hardware registers.
+> [!IMPORTANT]
+> **Please report bugs and ask questions only here: [issues of this repository](../../issues). Never at Nura or postmarketOS.**
+>
+> Most of the code and text was written with AI (Claude). Nura [forbids AI-generated contributions](https://docs.nura.eco/policies-and-processes/development/ai-policy.html). Please respect that: do not submit anything from here to them, not even in part or rewritten, and do not ask for help with this project in their issue tracker or chat.
+>
+> This is not an official project of Nura, postmarketOS or Google.
+
+> [!WARNING]
+> **Emergency calls have never been tested. Do not rely on this phone for them.** Use everything at your own risk: installing erases all data, and some of the tools access the hardware directly.
 
 ## State (December 2026)
 

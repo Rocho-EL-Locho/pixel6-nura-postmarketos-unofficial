@@ -1,50 +1,53 @@
-# Nachbauen, fehlende Dateien und Lizenzen
+# Building, missing files and licences
 
-## Aufbau
+**Report bugs and ask questions only in the issues of this repository, never at Nura or postmarketOS** (reason: [README](../README.md)).
 
-- `patches/pmaports/`: alle Änderungen an [pmaports](https://gitlab.postmarketos.org/postmarketOS/pmaports) der Reihe nach, anzuwenden
-  auf Commit `ec98dddc8d525c874603a8e91ae6113d2b0c66d1` mit `git am patches/pmaports/*.patch`. Die Kernel-Patches liegen darin unter
+## Layout
+
+- `patches/pmaports/`: all changes to [pmaports](https://gitlab.postmarketos.org/postmarketOS/pmaports) in order. Apply them to commit
+  `ec98dddc8d525c874603a8e91ae6113d2b0c66d1` with `git am patches/pmaports/*.patch`. The kernel patches end up in
   `device/testing/linux-postmarketos-gs101/`.
-- `cpif/`: Googles Modemtreiber, angepasst. `tools/`, `scripts/`: Werkzeuge, Dienste und Messskripte.
-- `docs/`, `logbuch.md`: Befunde, Pläne und der Verlauf aller Versuche.
+- `cpif/`: Google's modem driver, adapted. `tools/`, `scripts/`: tools, services and measurement scripts.
+- `docs/`, `logbuch.md`: findings, plans and the history of all attempts.
 
-Nach dem Anwenden stimmen die Prüfsummen in den `APKBUILD`-Dateien nicht, weil fremde Dateien fehlen (siehe unten). Erst die Dateien
-ergänzen, dann je Paket `pmbootstrap checksum <paket>`, danach `pmbootstrap build --arch aarch64 <paket>`.
+After applying the patches the checksums in the `APKBUILD` files do not match, because files from third parties are missing (see below).
+Add those files first, then run `pmbootstrap checksum <package>` for each package, then `pmbootstrap build --arch aarch64 <package>`.
 
-## Was fehlt
+## What is missing
 
-**Dateien von Google, Broadcom und Cirrus** dürfen hier nicht stehen. Sie stammen aus dem
-[offiziellen Factory-Image](https://developers.google.com/android/images) `CP3A.261005.002.A1` für oriole, Partition `vendor`. Welche Datei
-woher kommt, steht am Anfang des jeweiligen `APKBUILD`.
+**Files from Google, Broadcom and Cirrus** may not be published here. They come from the
+[official factory image](https://developers.google.com/android/images) `CP3A.261005.002.A1` for oriole, partition `vendor`. The top of each
+`APKBUILD` says where its files come from.
 
-| Paket | Fehlt |
+| Package | Missing |
 |---|---|
-| `firmware-google-oriole-{audio,bt,haptics,sensors,wlan}` | Firmware und Einstellungen |
+| `firmware-google-oriole-{audio,bt,haptics,sensors,wlan}` | firmware and settings |
 | `gnss-google-oriole` | `android-gnss-root.tar.gz`, `dummy.pol` (`scripts/export-gnss.sh`) |
 | `gcam-google-oriole` | `gcam-oriole.tar.gz` (`scripts/export-gcam.sh`) |
 | `modem-google-oriole` | `android-modem-root.tar.gz`, `props.vorgabe` (`tools/modem/umgebung-bauen.sh`, `scripts/export-modem.sh`) |
-| `temp/libcamera` | Kameraabstimmung `imx355.yaml`, `imx386.yaml`, `s5kgn1.yaml` (`tools/lyric-tuning/`) |
+| `temp/libcamera` | camera tuning `imx355.yaml`, `imx386.yaml`, `s5kgn1.yaml` (`tools/lyric-tuning/`) |
 
-**Freie Dateien, die sich erzeugen lassen:** `cpif-oriole.tar.gz` aus `cpif/` (`scripts/export-cpif.sh`) und `bcmdhd4389-3c27c64d.tar.gz` aus
-Googles Repo `kernel/google-modules/wlan/bcmdhd/bcm4389`, Commit `3c27c64d` (`scripts/export-bcmdhd.sh`).
+**Free files that can be generated:** `cpif-oriole.tar.gz` from `cpif/` (`scripts/export-cpif.sh`) and `bcmdhd4389-3c27c64d.tar.gz` from Google's
+repository `kernel/google-modules/wlan/bcmdhd/bcm4389`, commit `3c27c64d` (`scripts/export-bcmdhd.sh`).
 
-**Rohprotokolle** (`*.log` und ähnliche) und Angaben zu einzelnen Geräten und Netzen wurden aus dem Verlauf entfernt oder ersetzt.
-Manche Verweise in den Texten führen deshalb ins Leere.
+**Raw logs** (`*.log` and similar) and details about individual devices and networks were removed from the history or replaced. Some
+references in the texts therefore lead nowhere.
 
-## Warnungen
+## Warnings
 
-- Modemdaten (`efs`, `efs_backup`, `modem_userdata`, `persist`) zuerst sichern und nie beschreiben. Darin liegen IMEI und Funkabgleich,
-  sie lassen sich nicht ersetzen.
-- Den Bootloader nie sperren, solange kein originales Android installiert ist.
-- Notrufe wurden nie getestet.
+- Unlocking the bootloader and installing erase all data on the phone.
+- Back up the modem data (`efs`, `efs_backup`, `modem_userdata`, `persist`) first and never write to it. It contains the IMEI and the radio
+  calibration and cannot be replaced.
+- Never lock the bootloader unless the original Android is installed.
+- Emergency calls have never been tested.
 
-## Lizenzen
+## Licences
 
-- Kernel-Patches, Kernelmodule und `cpif/`: GPL-2.0-only, soweit in der Datei nichts anderes steht. Vieles ist aus Googles und Samsungs
-  GPL-Quellen für Android übernommen.
-- Übrige eigene Skripte und Programme: GPL-3.0-or-later, soweit in der Datei nichts anderes steht.
-- Änderungen an bestehenden Paketen und Programmen: Lizenz des jeweiligen Projekts.
-- Die Anrufsteuerung (`tools/modem/ims.py`) und die Tonsteuerung im Gespräch bauen auf
-  [pixel6-mainline-nura](https://github.com/TheNoswad/pixel6-mainline-nura) von TheNoswad auf (GPL-3.0-or-later).
+- Kernel patches, kernel modules and `cpif/`: GPL-2.0-only unless a file says otherwise. Much of it is taken from Google's and Samsung's
+  GPL sources for Android.
+- Our other scripts and programs: GPL-3.0-or-later unless a file says otherwise.
+- Changes to existing packages and programs: licence of the respective project.
+- Call control (`tools/modem/ims.py`) and call audio build on
+  [pixel6-mainline-nura](https://github.com/TheNoswad/pixel6-mainline-nura) by TheNoswad (GPL-3.0-or-later).
 
-Die Lizenztexte liegen in [LICENSES/](../LICENSES/).
+The licence texts are in [LICENSES/](../LICENSES/).

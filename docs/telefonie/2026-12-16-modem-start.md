@@ -3,10 +3,11 @@
 Stand 2026-12-16. Vorgeschichte und Stufenplan: [Machbarkeitsprüfung](2026-12-16-machbarkeit.md).
 
 **Ergebnis: Das Modem läuft.** Googles Modemtreiber `cpif` ist portiert, Androids Startprogramm `cbd` lädt die Firmware, das
-Modem meldet sich „ONLINE“ und beantwortet AT-Befehle. Eine SIM-Karte steckt nicht im Handy. Der Funk war dabei nie eingeschaltet. Damit
+Modem meldet sich „ONLINE“ und beantwortet AT-Befehle. Eine SIM-Karte steckt nicht im Handy. Seit dem Abend ist es mit einer
+Telekom-eSIM auch im Netz angemeldet, bisher nur über 2G ([M.3](#m3--netzanmeldung)). Damit
 ist die größte Unsicherheit der Machbarkeitsprüfung erledigt.
 
-Noch nicht vorhanden: Netzanmeldung, SMS, Daten, Anrufe, ein Dienst, der das Modem beim Start hochfährt, und die Anzeige in der
+Noch nicht vorhanden: LTE-Anmeldung, SMS in der Oberfläche, Daten, Anrufe, ein Dienst, der das Modem beim Start hochfährt, und die Anzeige in der
 Oberfläche.
 
 ## M.0 – Sicherung
@@ -121,11 +122,28 @@ Was dafür nötig war:
 - `lpac` meldet bei jedem Fehler „Nutzer lehnt ab“ an den Server, das Profil könnte damit verfallen. `esim.py` hält das zurück.
 - `lpac` prüft beim Verbinden keine TLS-Zertifikate (Quelltext 2.3.0). Den Server prüft der Chip selbst.
 
-Nächster Schritt: `ESIM_SCHREIBEN=ja esim.py profile enable <ICCID>`, dann Funk ein. `notification process -a` hat auch vier alte
+19:33 eingeschaltet (`profile enable`). **Danach muss das Modem neu starten**, sonst kennt es die eSIM nicht und meldet sich ohne
+SIM an (Ablehnung, `CREG` 3).
 
-## Nächste Stufe (M.3)
+## M.3 – Netzanmeldung
 
-Voraussetzung ist eine SIM-Karte im Schacht oder ein eingeschaltetes eSIM-Profil (Telekom-Profil ist geladen).
 
-Der erste Schritt ist `AT+CFUN=1`. Damit meldet sich das Handy mit dieser SIM im Netz an. Wartende SMS werden dann
-zugestellt und könnten verloren gehen, solange sie niemand abspeichert. Das geschieht nur nach Zustimmung des Nutzers.
+| Versuch | Ergebnis |
+|---|---|
+| Funk an ohne APN | LTE-Zelle der Telekom gefunden (26201, RSRP −107 dBm), Anmeldung bleibt bei „sucht“ (`CEREG` 2) |
+| APN `internet.telekom` gesetzt, `AT+CGATT=1` | **angemeldet über 2G** (`CREG` 1, „Telekom.de“, `CGATT` 1), stabil über 45 s |
+| `AT+CEMODE=2` (Daten vor Sprache) | bleibt auf LTE, Anmeldung hängt weiter bei „sucht“ |
+
+Verbrauch des Modems (`m:VC2`): 49 mW angemeldet über 2G, 35 mW bei hängender LTE-Anmeldung.
+
+**Offen: warum LTE hängt.** Das Modem nennt keine Ursache (`AT+CEER`). Nächster Schritt ist, per REA an `libsitril` nachzusehen,
+was Android vor der Anmeldung setzt (Anmelde-APN, IMS, Netzarten, Anbieterkonfiguration). Keine weiteren Versuchsreihen im Netz.
+
+**SMS:** Das Modem speichert selbst keine (`+CPMS: "ME",0,0`). `tools/modem/at-dienst.py` ist der einzige Leser des AT-Kanals,
+sichert jede SMS nach `/var/lib/modem/sms/` und bestätigt sie erst danach. Bisher kam keine an, der Weg ist also ungeprüft.
+Solange die Oberfläche SMS nicht zeigt, bleibt der Funk im Alltag aus.
+
+```sh
+systemd-run --unit=modem-at python3 -u at-dienst.py
+python3 at-dienst.py frage 'AT+CFUN=4' 'AT+CPIN?' 'AT+CGDCONT=1,"IPV4V6","internet.telekom"' 'AT+CFUN=1' 'AT+CGATT=1'
+```

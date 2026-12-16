@@ -87,6 +87,10 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 - [ ] **Nach Suspend (s2idle)** – einmal schlafen lassen, aufwecken, dann `echo 0-001a | sudo tee /sys/bus/i2c/drivers/imx355/unbind; echo 0-001a | sudo tee /sys/bus/i2c/drivers/imx355/bind` → erwartet: bindet ohne Fehler (SLG51000 nach dem Schlaf noch ansprechbar).
 - [ ] **NFC-Schiene dauerhaft an** – Strom mit Display aus kurz vergleichen (`ldo31m` ist jetzt immer an; unter Android ebenso).
 
+## Telefonie (Kernel r313) – Stand 2026-12-16
+- [ ] **Entscheidung: Funk einschalten?** Das Handy meldet sich dann mit der eingelegten SIM im Netz an. Wartende SMS werden zugestellt und könnten verloren gehen, solange nichts sie abspeichert. Am besten mit einer SIM, auf die es nicht ankommt.
+- [ ] **Alltag mit r313:** WLAN, Schlaf und Akku wie bisher? Das Modem ist dabei aus.
+
 ## Laden (Kernel r307) – Stand 2026-12-16
 Je Netzteil etwa 1 Minute stecken lassen, dazwischen 10 Sekunden abziehen. Auswertung danach im Kernelprotokoll (Zeilen „Laden:“ und „BC1.2:“) oder mit `scripts/lade-mitschnitt.py`.
 - [ ] **Altes USB-A-Netzteil mit USB-A-auf-C-Kabel** – erwartet: lädt, nach 3 s bis 1500 mA (bis r303 gar nicht).

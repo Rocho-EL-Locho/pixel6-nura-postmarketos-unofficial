@@ -2809,3 +2809,12 @@ Format je Eintrag:
 - 13:59 **r307**: deep 4/4, WLAN verbunden. Laden 85 → 100 %, 14:30 „voll“ bei 227 mA, danach 0 mA, Modus 4.
 - `zweitrechner` war von 12:30 bis 13:33 nicht erreichbar (VPN „heim“ lief dort); ein Bau auf dem x1 wurde abgebrochen. Weckpaket (Wake-on-LAN) an `zweitrechner` gesendet, ohne Wirkung: Der Rechner war wach.
 - 17:04 **r307 geflasht** (Netzteil-Test auf Wunsch des Nutzers übersprungen), Kaltstart-Rettung mit r303 hinterlegt. Erster Kaltstart: „USB eingerichtet“, WLAN, Ton, 90 Hz und Sensordienst in Ordnung, Akku „Full“ 100 %.
+
+## 2026-12-16 17:30–19:05 (x1) – Telefonie M.0–M.2: Modem gesichert, gestartet, antwortet (r308–r313)
+- Vor dem ersten Einschalten `efs`, `efs_backup`, `modem_userdata`, `modem_a` gelesen und nach `stock/modem/` gesichert (SHA-256 gleich), später auch `persist`. Alle fünf nach den Versuchen erneut verglichen: unverändert.
+- **r308** im RAM: WLAN, USB, Ton in Ordnung, HSI1-Register lesbar. Modem von Hand eingeschaltet, dann `cpif` und `cbd`: Firmware geladen, „ONLINE“, Absturz nach jeweils 1,57 s. Ursache: `ro.boot.cdt_hwid` fehlte. Mit der Kennung stabil.
+- `AT` → OK, `ATI` g5123b-145971-260721-B-15910359, 25 von 25 Befehlen über eine Minute, `AT+CFUN=4` (Flugmodus), `AT+CPIN?` READY. `AT+CFUN=1` nie gesendet.
+- **r309** im RAM: Kanal 0 ab dem Start, Module aus dem Paket. WLAN bekam Domäne 0001 → r310 mit festen Domänen (nicht getestet).
+- 18:34 **r311** im RAM (Schienen nur bei laufendem Modem): nach deep L16M/L18M an, 44 mW. 18:41 deep mit laufendem Modem: Handy wacht auf, Modem danach nicht mehr erreichbar (PCI-Kern: „getrennt“). → 0202, 0203. r312 nur gebaut.
+- 18:51 **r313** im RAM: deep 2/2 mit Modem aus (Schienen danach aus), 2/2 mit laufendem Modem (6,6 mW, AT danach sofort), keine Oops, KUnit PCIe 23/23.
+- 18:59 **r313 geflasht**, Kaltstart-Rettung mit r307 hinterlegt. Erster Kaltstart: „USB eingerichtet“, WLAN, Ton, Sensoren in Ordnung, Modemstart danach in Ordnung. Modem wieder aus.

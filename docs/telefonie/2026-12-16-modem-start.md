@@ -1,0 +1,103 @@
+# Telefonie M.0–M.2: Modem gesichert, eingeschaltet, antwortet
+
+Stand 2026-12-16. Vorgeschichte und Stufenplan: [Machbarkeitsprüfung](2026-12-16-machbarkeit.md).
+
+**Ergebnis: Das Modem läuft.** Googles Modemtreiber `cpif` ist portiert, Androids Startprogramm `cbd` lädt die Firmware, das
+Modem meldet sich „ONLINE“ und beantwortet AT-Befehle. Die SIM-Karte wird erkannt. Der Funk war dabei nie eingeschaltet. Damit
+ist die größte Unsicherheit der Machbarkeitsprüfung erledigt.
+
+Noch nicht vorhanden: Netzanmeldung, SMS, Daten, Anrufe, ein Dienst, der das Modem beim Start hochfährt, und die Anzeige in der
+Oberfläche.
+
+## M.0 – Sicherung
+
+- `efs`, `efs_backup`, `modem_userdata`, `modem_a` und `persist` liegen als Abbilder in `stock/modem/` (nicht im Repo, nur für
+  den Nutzer lesbar, mit `SHA256SUMS`). Sie enthalten IMEI, Funkabgleich und Werkskalibrierung und **sind nicht ersetzbar**.
+- `persist` kam erst später dazu: Dort liegt `modem/cpsha`, die Signatur der IMEI, die `cbd` an das Modem gibt.
+- Nach allen Versuchen verglichen: Die Partitionen auf dem Handy sind unverändert.
+
+## M.1 – Strom und PCIe
+
+- **CMU_HSI1** (0x11800000) hat einen Takttreiber, `pinctrl_hsi1` ist dadurch versorgt.
+- **PCIe-Kanal 0** läuft über denselben Treiber wie der WLAN-Kanal, aber mit zwei Lanes, Gen3, eigener Interrupt-Verteilung und
+  kohärentem DMA. Der Link ist nur oben, solange Daten fließen. WLAN behält die PCI-Domäne `0000`, das Modem hat `0001`.
+- Das Modem meldet sich als `144d:a5a5` mit Geräteklasse 0. Solchen Geräten gibt der PCI-Kern keine Adressen, deshalb setzt der
+  Treiber eine Klasse.
+- **Schienen L16M/L18M:** Android hält sie dauernd, weil das Modem dort immer läuft. Bei uns hält sie der Treiber nur, solange
+  das Modem eingeschaltet ist. Der Gewinn ist klein: Für beide Schienen zusammen zeigt der Messer abgeschaltet 2,3 mW an
+  (Nullpunktfehler, fast alles an L16M), mit Spannung und heruntergefahrener PHY waren es 3,9 mW.
+
+## M.2 – Firmware und erste Antwort
+
+Ablauf: `cbd` schaltet das Modem über GPIOs ein, schickt 65 KB Startcode über SPI, das Modem baut den PCIe-Link auf und bekommt
+die Firmware (98 MB in 0,5 s) samt Funkabgleich über den gemeinsamen Speicher. Danach „ONLINE“.
+
+**Was es dafür brauchte**
+
+| Befund | Folge |
+|---|---|
+| `ro.boot.cdt_hwid` fehlte (gibt unter Android der Bootloader) | `cbd` meldete Nullen als Hardware-Kennung, das Modem stürzte 1,57 s nach „ONLINE“ ab. Die Werte stehen im Gerätebaum unter `/chosen/plat`, `modem-umgebung cdt` baut die Kennung daraus |
+| `cbd` und `rfsd` verständigen sich über Androids Properties | `tools/modem/libprop.c` ersetzt den Property-Dienst durch Dateien |
+| **`rfsd` löscht die EFS-Dateien**, wenn es die Modem-Partition nicht lesen kann, wenn `persist.vendor.modem.efs.clear.action` nicht `done` ist oder wenn sich die Funkversion geändert hat | Die Programme bekommen ausschließlich Kopien. Das ist mehrfach passiert und blieb folgenlos |
+| Nach dem Tiefschlaf erklärte der PCI-Kern das Modem für getrennt | Wartezeit des Root-Ports auf 0 (Patch 0203) |
+| Nach dem Tiefschlaf blieben L16M/L18M an und zogen 44 mW | `s2mps11` wertet wie Android jeden Wert ungleich 0 als „an“ (Patch 0202) |
+
+## Das Modem starten
+
+Die Modemprogramme laufen nur in einer abgeschotteten Umgebung: eigenes `/dev` ohne Blockgeräte, kein Netz, keine Rechte zum
+Einhängen oder Anlegen von Geräten, Partitionen nur als Kopie.
+
+```sh
+# einmalig, auf dem x1: Programme aus dem Stock-Abbild holen
+tools/modem/umgebung-bauen.sh vendor.img /tmp/modem-umgebung
+# einmalig, auf dem Handy als root: Umgebung und Kopien anlegen
+./umgebung-einrichten
+
+# jedes Mal, auf dem Handy als root
+modprobe cpif
+systemd-run --unit=modem-test --setenv=MIT="/vendor/bin/rfsd -d" --property=KillMode=mixed \
+    /var/lib/modem/modem-umgebung start /vendor/bin/cbd -d -t s5100sit -P by-name/modem_a -s 2
+cat /sys/devices/platform/cpif/modem_state      # ONLINE
+python3 at.py AT ATI 'AT+CPIN?'
+python3 cpctl.py aus                            # Modem stromlos
+```
+
+- `at.py` lehnt Befehle ab, die Kennungen oder PINs schreiben, und macht lange Ziffernfolgen unkenntlich.
+- `cpif` lässt sich nicht entladen. Für eine neue Fassung neu starten.
+- Beim Systemstart lädt sich nichts davon von selbst (`/usr/lib/modprobe.d/oriole-modem.conf`).
+
+**Notschalter:** `pcie_gs101.modem=0` auf der Kernel-Zeile schaltet Kanal 0 ganz ab.
+
+## Messwerte
+
+| Zustand | Leistung |
+|---|---|
+| Modem läuft, PCIe-Link dauernd oben | ~0,9 W |
+| Modem läuft, Funk aus, niemand liest seine Meldungen (`CFUN: 0`) | ~60 mW |
+| Flugmodus (`AT+CFUN=4`) | 4,3 mW |
+| Tiefschlaf (deep) mit laufendem Modem, `CFUN: 0`, 60 s | 6,6 mW im Mittel |
+
+Alle Werte mit `odpm.py`, Kanal `m:VC2` (Versorgung des Modems), ohne die PCIe-Schienen.
+
+## Schlaf und Abnahme
+
+Kernel r313, im RAM abgenommen und am 2026-12-16 um 18:59 geflasht:
+
+- Tiefschlaf mit Modem aus: 2 von 2, L16M/L18M danach wieder aus.
+- Tiefschlaf mit laufendem Modem: 2 von 2, das Modem bleibt online und antwortet danach sofort. Einmal hat es das Handy nach
+  wenigen Sekunden selbst geweckt, weil es Meldungen loswerden wollte, die noch niemand liest.
+- Modemstart nach dem ersten Kaltstart: in Ordnung, `AT+CPIN?` meldet im Flugmodus `READY`.
+- KUnit für den PCIe-Treiber: 23 von 23.
+
+Bekannt: Beim Laden des PCIe-Treibers wartet Kanal 0 eine Sekunde vergeblich auf das ausgeschaltete Modem („Device not found“).
+
+## AT-Befehle
+
+`AT+CLAC` liefert 199 Befehle ([Liste](at-befehle.txt)), darunter Wählen, Anrufliste, Makeln, SMS senden und lesen,
+Datenverbindungen, Netzwahl und USSD. Der einfache Weg über AT-Befehle reicht damit voraussichtlich; Androids `libsitril` wäre
+die Rückfallebene.
+
+## Nächste Stufe (M.3)
+
+Der erste Schritt ist `AT+CFUN=1`. Damit meldet sich das Handy mit der eingelegten SIM im Netz an. Wartende SMS werden dann
+zugestellt und könnten verloren gehen, solange sie niemand abspeichert. Das geschieht nur nach Zustimmung des Nutzers.

@@ -1,0 +1,75 @@
+#!/bin/sh
+# modem-umgebung – Androids Modemprogramme (cbd, rfsd) abgeschottet starten (Telefonie M.2, Versuchsfassung).
+#
+#   modem-umgebung kopieren          Kopien von efs, efs_backup, modem_userdata, modem_a, persist anlegen (nur lesend)
+#   modem-umgebung start <befehl…>   Befehl in der Umgebung ausführen, z. B. /vendor/bin/cbd -d -t s5100sit …
+#
+# Die Programme sehen NUR Kopien: /dev ist ein eigenes tmpfs ohne Blockgeräte, CAP_MKNOD, CAP_SYS_ADMIN
+# und CAP_SYS_RAWIO sind weg, kein Netz. Die echten Partitionen (IMEI, Funkabgleich) sind unerreichbar.
+D=/var/lib/modem
+R=$D/root
+set -e
+umask 077
+
+kopieren() {
+	mkdir -p $D
+	for p in efs efs_backup modem_userdata modem_a persist; do
+		[ -e $D/$p.img ] && continue
+		grep -q "$(readlink -f /dev/disk/by-partlabel/$p) " /proc/mounts && { echo "$p ist eingehängt, Abbruch"; exit 1; }
+		dd if=/dev/disk/by-partlabel/$p of=$D/$p.img.neu bs=1M iflag=fullblock 2>/dev/null
+		a=$(sha256sum < /dev/disk/by-partlabel/$p); b=$(sha256sum < $D/$p.img.neu)
+		[ "$a" = "$b" ] || { echo "$p: Kopie weicht ab"; exit 1; }
+		mv $D/$p.img.neu $D/$p.img; echo "$p kopiert"
+	done
+}
+
+c() {
+	setpriv --bounding-set=-sys_admin,-sys_rawio,-mknod,-sys_module,-sys_boot,-sys_ptrace,-sys_time,-mac_admin,-mac_override \
+		--inh-caps=-all chroot $R /vendor/bin/env -i PATH=/vendor/bin:/system/bin \
+		LD_PRELOAD=/vendor/lib64/libprop.so "$@"
+}
+
+# Hardware-Kennung wie der Bootloader für Android (androidboot.cdt_hwid, Format aus cbd, scan_cdt_property_data):
+# platform product stage major minor variant modem_sku modem_hw rf_sub rfid. Ohne sie meldet cbd dem Modem Nullen.
+cdt_hwid() {
+	p() { xxd -p /proc/device-tree/chosen/plat/$1 | cut -c$((9 - $2))-8; }
+	echo "0x$(p platform 4)$(p product 2)$(p stage 2)$(p major 4)$(p minor 2)$(p variant 2)$(p modem_sku 2)$(p modem_hw 2)$(p rf_sub 4)$(p rfid 8)"
+}
+
+innen() {
+	mount --make-rprivate /
+	mount -t tmpfs -o mode=755 dev $R/dev
+	for g in null zero full random urandom; do cp -a /dev/$g $R/dev/; done
+	mkdir -p $R/dev/socket $R/dev/block/by-name
+	for g in /dev/umts_* /dev/oem_ipc*; do [ -c "$g" ] && cp -a "$g" $R/dev/; done
+	mount -t proc proc $R/proc
+	mount --rbind /sys $R/sys; mount -o remount,ro,bind $R/sys
+	mount -o loop,noatime $D/efs.img $R/mnt/vendor/efs
+	mount -o loop,noatime $D/efs_backup.img $R/mnt/vendor/efs_backup
+	mount -o loop,noatime $D/modem_userdata.img $R/mnt/vendor/modem_userdata
+	mount -o loop,ro $D/modem_a.img $R/mnt/vendor/modem_img
+	mount -o loop,ro $D/persist.img $R/mnt/vendor/persist	# modem/cpsha: Signatur der IMEI
+	# rfsd löscht die EFS-Dateien, wenn es by-name/modem nicht öffnen kann („FDR case“)!
+	for n in modem modem_a modem_b; do
+		: > $R/dev/block/by-name/$n; mount --bind -o ro $D/modem_a.img $R/dev/block/by-name/$n
+	done
+	# Androids Properties: je eine Datei (libprop.so), Vorgaben aus vendor/build.prop
+	mkdir -p $R/data/props; mount -t tmpfs -o mode=755 props $R/data/props
+	while IFS= read -r z; do printf %s "${z#*=}" > "$R/data/props/${z%%=*}"; done < $D/props.vorgabe
+	printf %s "$(cdt_hwid)" > $R/data/props/ro.boot.cdt_hwid
+	python3 -I $D/logdw.py $R/dev/socket/logdw &
+	i=0; while [ ! -S $R/dev/socket/logdw ] && [ $i -lt 40 ]; do sleep 0.1; i=$((i + 1)); done
+	# MIT="/vendor/bin/rfsd -d": weiteres Programm daneben
+	[ -z "$MIT" ] || c $MIT &
+	c "$@" && RC=0 || RC=$?
+	echo "Ende: $1 rc=$RC"; sleep 0.5; kill %1 2>/dev/null || true
+	return $RC
+}
+
+case $1 in
+kopieren) kopieren ;;
+start) shift; exec unshare -m -n -i -p -f --kill-child "$0" innen "$@" ;;
+innen) shift; innen "$@" ;;
+cdt) cdt_hwid ;;
+*) sed -n 2,9p "$0"; exit 2 ;;
+esac

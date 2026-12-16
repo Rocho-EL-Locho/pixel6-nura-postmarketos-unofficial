@@ -2,7 +2,7 @@
 
 Ziel dieses Projekts ist ein Pixel 6 (`google-oriole`, Google Tensor gs101), das mit postmarketOS als Alltagshandy taugt und sich dabei so verhält wie unter Android. Es ist ein privates Projekt. Nichts davon wird bei postmarketOS eingereicht, weil dort keine KI-generierten Beiträge erlaubt sind.
 
-**Stand 2026-12-16:** Kernel r307 ist geflasht, Gerätepaket r57 installiert. Display, GPU, WLAN, Bluetooth, GPS, Kameras, Lautsprecher, Mikrofon und Vibration sind nutzbar. Im Schlaf braucht das Handy etwa so viel Strom wie unter Android. Die größte Lücke ist die Telefonie. Das Laden ist erneuert, aber noch nicht an verschiedenen Netzteilen getestet.
+**Stand 2026-12-16:** Kernel r313 ist geflasht, Gerätepaket r57 installiert. Display, GPU, WLAN, Bluetooth, GPS, Kameras, Lautsprecher, Mikrofon und Vibration sind nutzbar. Im Schlaf braucht das Handy etwa so viel Strom wie unter Android. Die größte Lücke ist die Telefonie; das Modem läuft seit heute und antwortet, telefonieren lässt sich damit noch nicht. Das Laden ist erneuert, aber noch nicht an verschiedenen Netzteilen getestet.
 
 - [Was zu tun ist](#was-zu-tun-ist)
 - [Was erledigt ist](#was-erledigt-ist)
@@ -12,7 +12,7 @@ Ziel dieses Projekts ist ein Pixel 6 (`google-oriole`, Google Tensor gs101), das
 
 ### Fehlt noch für den Alltag
 
-- [ ] **Telefonie, SMS und mobiles Internet:** Das Modem ist aus und hat keinen Treiber. Die Prüfung vom 2026-12-16 ergibt: wahrscheinlich machbar, aber das größte Einzelvorhaben. Googles Kerneltreiber ist öffentlich, und die Androidteile lassen sich wie beim GPS betreiben: [Machbarkeit, Risiken und Stufenplan](docs/telefonie/2026-12-16-machbarkeit.md).
+- [ ] **Telefonie, SMS und mobiles Internet:** Das Modem startet mit Googles Treiber, erkennt die SIM-Karte und beantwortet Befehle: [So läuft es](docs/telefonie/2026-12-16-modem-start.md). Es fehlen Netzanmeldung, SMS, Daten, Anrufe mit Ton, ein Dienst mit Anzeige in der Oberfläche und der Alltagstest: [Stufenplan und Risiken](docs/telefonie/2026-12-16-machbarkeit.md).
 - [ ] **Näherungssensor:** Er liefert Werte, es fehlt die Anbindung an die Oberfläche. Gebraucht wird er vor allem beim Telefonieren: [Protokoll, Werkzeug und Messwerte](docs/e/2026-12-15-sensoren-usf-protokoll.md), [Stufenplan](docs/vorarbeit/2026-11-24-usf-registry-sensoren.md).
 - [ ] **Laden an jedem Ladegerät:** Seit 2026-12-16 eingebaut: USB-A-Kabel, schnelles Laden mit 9 V, Grenzen nach Akkutemperatur und volle 100 % statt 85 %. Am Laptop geprüft, der Test an Netzteilen steht noch aus: [Beschreibung und Ergebnisse](docs/e/2026-12-16-laden-wie-android.md), [Testliste](docs/offene-tests.md). Drahtloses Laden ist noch nicht untersucht.
 - [ ] **Ausschalten am Kabel:** Das Handy startet nach etwa 30 Sekunden von selbst wieder. Android zeigt in diesem Fall nur eine Ladeanzeige: [Plan, Abschnitt f.1](docs/vorarbeit/2026-11-24-usb-bc12-hsi0-rest.md).
@@ -110,6 +110,7 @@ Die Kürzel in der ersten Spalte sind die Namen, unter denen die Phasen in der D
 | K.5 | Bildqualität: Androids Farben, Belichtung und Tonwerte, Entrauschen | 2026-10-25 | [Ledger](docs/kamera/2026-10-24-k5a-ledger.md), [Entrauschen](docs/kamera/k5d/2026-10-25-k5d-ledger.md) |
 | K.6 | Ultraweitwinkel und Hauptkamera, Autofokus in etwa 0,4 s | 2026-10-25 | [Ledger](docs/kamera/k6/2026-10-25-k6-ledger.md) |
 | B | Plasma Mobile neben Phosh, Zurück-Geste wie Android | 2026-12-14 | [Zurück-Geste](docs/bedienung/2026-12-14-zurueck-geste.md) |
+| M.0–M.2 | Modemdaten gesichert, Modem eingeschaltet, Firmware geladen, SIM erkannt, erste Antwort auf AT-Befehle | 2026-12-16 | [Beschreibung und Startanleitung](docs/telefonie/2026-12-16-modem-start.md) |
 
 ## Dokumentation
 

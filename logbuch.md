@@ -2819,3 +2819,4 @@ Format je Eintrag:
 - 18:51 **r313** im RAM: deep 2/2 mit Modem aus (Schienen danach aus), 2/2 mit laufendem Modem (6,6 mW, AT danach sofort), keine Oops, KUnit PCIe 23/23.
 - 18:59 **r313 geflasht**, Kaltstart-Rettung mit r307 hinterlegt. Erster Kaltstart: „USB eingerichtet“, WLAN, Ton, Sensoren in Ordnung, Modemstart danach in Ordnung. Modem wieder aus.
 - 19:10–19:20 SIM geprüft (Funk aus, Frage des Nutzers): `CPIN READY` kommt vom eingebauten, leeren eSIM-Chip (Steckplatz 1: ICCID nur Nullen, keine IMSI). Steckplatz 2 = Kartenschacht: „SIM not inserted“. Danach zurück auf 1, Modem aus. Die frühere Angabe „SIM erkannt“ war falsch.
+- 19:05–19:20 eSIM-Chip über das Modem ausgelesen (`tools/modem/esim.py` + `lpac` 2.3.0, Funk aus, nur lesend): kein Profil, rund 900 KB frei. Laden eines Profils nicht versucht. Modem danach aus.

@@ -106,9 +106,19 @@ die Rückfallebene.
 
 `READY` heißt also nicht, dass eine nutzbare SIM da ist. Für eine Karte im Schacht zuerst `AT+CSUS=2` senden.
 
+### eSIM
+
+Der eSIM-Chip lässt sich über das Modem verwalten. `tools/modem/esim.py` verbindet das freie Programm `lpac` mit dem AT-Kanal;
+Auslesen geht mit `esim.py chip info` und `esim.py profile list` (Funk aus, nur lesend). Befund vom 2026-12-16: kein Profil
+gespeichert, rund 900 KB frei, GSMA-Schlüssel für echte Anbieterprofile vorhanden.
+
+**Noch nicht versucht: ein Profil laden.** Dafür braucht es den Aktivierungscode des Anbieters (QR-Code) und WLAN, der Funk kann
+aus bleiben. Der Code gilt bei vielen Anbietern nur einmal. `esim.py` lehnt verändernde Befehle ohne `ESIM_SCHREIBEN=ja` ab. Der
+Chip ist echt, hier arbeiten wir nicht mit einer Kopie.
+
 ## Nächste Stufe (M.3)
 
-Voraussetzung ist eine SIM-Karte im Schacht.
+Voraussetzung ist eine SIM-Karte im Schacht oder ein eSIM-Profil.
 
 Der erste Schritt ist `AT+CFUN=1`. Damit meldet sich das Handy mit dieser SIM im Netz an. Wartende SMS werden dann
 zugestellt und könnten verloren gehen, solange sie niemand abspeichert. Das geschieht nur nach Zustimmung des Nutzers.

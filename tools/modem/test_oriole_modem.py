@@ -201,8 +201,13 @@ def pruefung():
         assert "successfully enabled" in mmcli("-m", "0", "-e") and bis(lambda: "registered" in mmcli("-m", "0"))
         # Anrufe: gewählt, gesprochen, aufgelegt; angenommen; abgelehnt
         assert bis(lambda: 0xD08 in log and om.D.ims_stand == "an")
+        horcher = subprocess.Popen(["gdbus", "monitor", "--session", "--dest", "org.freedesktop.ModemManager1"], stdout=subprocess.PIPE, text=True)
+        time.sleep(1)
         o = mmcli("-m", "0", "--voice-create-call=number=+491710000008")
         assert "Call/0" in o, o
+        time.sleep(0.5)
+        horcher.terminate()     # GNOME Calls wählt erst, wenn CallAdded kommt
+        assert "Voice.CallAdded (objectpath '/org/freedesktop/ModemManager1/Call/0'" in horcher.stdout.read()
         assert "successfully started" in mmcli("-o", "0", "--start") and bis(lambda: "active" in mmcli("-o", "0")), mmcli("-o", "0")
         assert antworten["gewaehlt"] == "+491710000008"
         assert bis(lambda: 0xA0A in log and 0xA05 in log)

@@ -2827,3 +2827,4 @@ Format je Eintrag:
 - 20:52 SMS über LTE gesendet und empfangen. 20:59 eigener Dienst statt ModemManager: Netz, SMS in Chatty, mobiles Internet über NetworkManager; ohne WLAN übernimmt LTE. 21:10 Paket r0: „SIM not inserted“, weil toybox-Namen fehlten (r1), Funk blieb aus (r2).
 - 21:20 Neustart des Handys: nach 48 s von selbst online. SMS beim Wechsel der Sitzung in Chatty verloren, aus dem Archiv zurückgeholt, Absicherung in r3 (21:26).
 - 21:38 Ton-Dienst mit vorgetäuschtem Gespräch geprüft: Hörer, Lautsprecher, Stumm, Zurückstellen in Ordnung. 21:40 Paket r4 installiert, IMS nach 4 s angemeldet.
+- 21:42 Nutzer wählt in „Anrufe“: nichts passiert (8 Anrufe angelegt, keiner gewählt), Signal `CallAdded` fehlte. 21:46 Paket r5 installiert, liegengebliebene Anrufe gelöscht, IMS angemeldet.

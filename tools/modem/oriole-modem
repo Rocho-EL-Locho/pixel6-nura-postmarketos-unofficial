@@ -955,7 +955,9 @@ class Dienst:
         n = re.sub(r"[\s()/.-]", "", e.get("number", ""))
         if not re.fullmatch(r"\+?[0-9*#]{1,40}", n):
             raise Fehler("Core.InvalidArgs", "Rufnummer")
-        return self.anruf_neu(n, 2)
+        p = self.anruf_neu(n, 2)
+        self.bus.signal(MODEM, "Modem.Voice", "CallAdded", "(o)", p)    # GNOME Calls wählt erst auf dieses Signal hin
+        return p
 
     def m_Voice_DeleteCall(self, pfad, p):
         if p not in self.anrufe:

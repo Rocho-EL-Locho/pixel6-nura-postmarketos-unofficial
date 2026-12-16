@@ -1,6 +1,6 @@
 # Modem im Alltag: Dienst mit der Schnittstelle von ModemManager (M.4)
 
-Stand 2026-12-16, Paket `modem-google-oriole` r4, Kernel r313. Das Modem startet mit dem Handy: 48 Sekunden nach dem
+Stand 2026-12-16, Paket `modem-google-oriole` r5, Kernel r313. Das Modem startet mit dem Handy: 48 Sekunden nach dem
 Einschalten ist es im Telekom-Netz und online.
 
 ## Was geht
@@ -58,6 +58,8 @@ Kernel-Zeile. Paket entfernen stellt ModemManager wieder her.
   inserted“. Deshalb enthält das Paket alle Namen (`tools/modem/paket-toybox.txt`).
 - Die Datenverbindung muss denselben APN haben wie die Anmeldung, sonst lehnt das Modem mit Grund 2253 ab.
 - NetworkManager verlangt für IPv6 ein Gateway; der Dienst nennt `fe80::1`.
+- „Anrufe“ (GNOME Calls) wählt erst, wenn nach `CreateCall` das Signal `CallAdded` kommt (bis r4 fehlte es: Knopf ohne Wirkung).
+  Beim Start wählt die App außerdem jeden angelegten, noch nicht begonnenen Anruf nach.
 
 ## Offen
 

@@ -185,7 +185,7 @@ von außen. Noch nicht untersucht.
 
 ## SMS und USSD
 
-Stand 2026-12-16: vorbereitet, noch keine echte SMS empfangen oder gesendet.
+Netz an (Fehler 0), aber weder Antwort noch Zustellbericht kam zurück.
 
 - `sit.py` schreibt jede eingehende SMS nach `/var/lib/modem/sms/` und bestätigt sie erst danach. `sit.py sms-liste` zeigt sie,
   `sit.py frage sms-senden DATEI` sendet. Das Format übernimmt `sms.py` (Umlaute, Emoji, lange und mehrteilige Texte,

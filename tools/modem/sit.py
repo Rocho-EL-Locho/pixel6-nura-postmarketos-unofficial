@@ -291,7 +291,7 @@ def sms_senden(s, pfad):
     with open(pfad, encoding="utf-8") as f:
         nummer, _, text = f.read().partition("\n")
     aus = []
-    for p in sms.schreiben(nummer.strip(), text.rstrip("\n"), time.time_ns() // 1000000 & 255):
+    for p in sms.schreiben(nummer.strip(), text.rstrip("\n"), time.time_ns() // 1000000 & 255, bericht=True):
         d = bytearray(0x10F)  # Versatz wie in der ganzen Nachricht
         d[12], d[13], d[14] = 0, 1, 0  # Netz wählen lassen, SMS-Zentrale aus der SIM
         d[26] = len(p)

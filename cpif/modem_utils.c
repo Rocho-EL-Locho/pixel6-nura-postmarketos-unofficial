@@ -32,7 +32,6 @@
 #include <linux/bitops.h>
 #include "exynos-modem-ctrl.h"
 
-#include <soc/google/acpm_ipc_ctrl.h>
 #include "modem_prj.h"
 #include "modem_utils.h"
 #include "cpif_version.h"
@@ -264,7 +263,7 @@ __be32 ipv4str_to_be32(const char *ipv4str, size_t count)
 	char *next = ipstr;
 	int i;
 
-	strlcpy(ipstr, ipv4str, ARRAY_SIZE(ipstr));
+	strscpy(ipstr, ipv4str, sizeof(ipstr));
 
 	for (i = 0; i < 4; i++) {
 		char *p;
@@ -513,7 +512,7 @@ void mif_init_irq(struct modem_irq *irq, unsigned int num, const char *name,
 {
 	spin_lock_init(&irq->lock);
 	irq->num = num;
-	strncpy(irq->name, name, (MAX_NAME_LEN - 1));
+	strscpy(irq->name, name, MAX_NAME_LEN);
 	irq->flags = flags;
 	mif_info("name:%s num:%d flags:%#08lX\n", name, num, flags);
 }

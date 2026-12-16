@@ -94,8 +94,13 @@ struct cpboot_spi *cpboot_spi_get_device(int bus_num)
 	struct cpboot_spi *cpboot = NULL;
 
 	for (i = 0; i < MAX_SPI_DEVICE; i++) {
-		if (_cpboot[i].spi && (bus_num == _cpboot[i].spi->controller->bus_num)) {
-			mif_info("Get bus_num:%d\n", bus_num);
+		/*
+		 * Android vergibt die Busnummer per Alias „spi9“. Hier zählt der
+		 * SPI-Kern frei; der DT-Knoten „samsung,exynos-cp-spi“ ist eindeutig.
+		 */
+		if (_cpboot[i].spi) {
+			mif_info("Get bus_num:%d (DT:%d)\n",
+				 _cpboot[i].spi->controller->bus_num, bus_num);
 			cpboot = &_cpboot[i];
 			return cpboot;
 		}
@@ -140,7 +145,6 @@ err_setup:
 	mutex_destroy(&_cpboot[_count].lock);
 
 err:
-	panic("CP SPI driver probe failed\n");
 	return ret;
 }
 

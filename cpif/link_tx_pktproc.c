@@ -337,7 +337,6 @@ static int pktproc_get_info_ul(struct pktproc_adaptor_ul *ppa_ul,
 	mif_dt_read_u32(np, "pktproc_ul_num_queue", ppa_ul->num_queue);
 	if (ppa_ul->num_queue == 1 && !IS_ENABLED(CONFIG_CP_PKTPROC_UL_SINGLE_QUEUE)) {
 		mif_err("Need to enable UL single queue config for single UL queue\n");
-		panic("Need to enable UL single queue config for single UL queue.\n");
 		return -EINVAL;
 	}
 	if (ppa_ul->num_queue > PKTPROC_UL_QUEUE_MAX)

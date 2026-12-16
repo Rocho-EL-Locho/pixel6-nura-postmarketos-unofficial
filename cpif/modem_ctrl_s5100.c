@@ -18,7 +18,6 @@
 #include <linux/clk.h>
 #include <linux/pci.h>
 #include <linux/regulator/consumer.h>
-#include <soc/google/acpm_mfd.h>
 #include <soc/google/modem_notifier.h>
 #include <linux/reboot.h>
 #include <linux/suspend.h>
@@ -394,7 +393,7 @@ static irqreturn_t cp_active_handler(int irq, void *data)
 				cp_state_str(mc->phone_state), cp_active);
 
 	if (timer_pending(&mld->crash_ack_timer))
-		del_timer(&mld->crash_ack_timer);
+		timer_delete(&mld->crash_ack_timer);
 
 	mif_stop_logging();
 
@@ -777,23 +776,9 @@ static int request_pcie_int(struct link_device *ld, struct platform_device *pdev
 	irq_offset++;
 
 #if IS_ENABLED(CONFIG_CP_PKTPROC)
-	if (mld->pktproc.use_exclusive_irq) {
-		struct pktproc_adaptor *ppa = &mld->pktproc;
-		unsigned int i;
-
-		for (i = 0; i < ppa->num_queue; i++) {
-			struct pktproc_queue *q = ppa->q[i];
-
-			ret = register_separated_msi_vector(mc->pcie_ch_num, q->irq_handler, q,
-							    &q->irq);
-			if (ret < 0) {
-				mif_err("register_separated_msi_vector for pktproc q[%u] err:%d\n",
-					i, ret);
-				q->irq = 0;
-				return -EIO;
-			}
-		}
-	}
+	/* eigene MSI-Leitungen je Warteschlange hat der gs101-RC nicht (DT: 0) */
+	if (mld->pktproc.use_exclusive_irq)
+		return -EOPNOTSUPP;
 #endif
 
 	mld->msi_irq_base = base_irq;
@@ -1202,7 +1187,7 @@ static int silent_reset_cp(struct modem_ctl *mc)
 
 	/* 2cp dump WA */
 	if (timer_pending(&mld->crash_ack_timer))
-		del_timer(&mld->crash_ack_timer);
+		timer_delete(&mld->crash_ack_timer);
 	atomic_set(&mld->forced_cp_crash, 0);
 
 	mif_info("Set link mode to LINK_MODE_BOOT.\n");
@@ -1345,7 +1330,7 @@ static int start_normal_boot(struct modem_ctl *mc)
 
 	/* 2cp dump WA */
 	if (timer_pending(&mld->crash_ack_timer))
-		del_timer(&mld->crash_ack_timer);
+		timer_delete(&mld->crash_ack_timer);
 	atomic_set(&mld->forced_cp_crash, 0);
 
 	mif_info("Set link mode to LINK_MODE_BOOT.\n");
@@ -1505,7 +1490,7 @@ static int trigger_cp_crash_internal(struct modem_ctl *mc)
 	}
 
 	print_mc_state(mc);
-	exynos_pcie_rc_print_msi_register(mc->pcie_ch_num);
+	exynos_pcie_rc_register_dump(mc->pcie_ch_num);
 
 	if (mif_gpio_get_value(&mc->cp_gpio[CP_GPIO_CP2AP_CP_ACTIVE], true) == 1) {
 #if IS_ENABLED(CONFIG_LINK_DEVICE_PCIE_GPIO_WA)
@@ -1563,7 +1548,7 @@ static int s5100_force_crash_exit_ext_reason(const char *buf)
 	struct link_device *ld = get_current_link(g_mc->bootd);
 
 	if (strlen(buf) > 0)
-		strncpy(ld->crash_reason.string, buf, CP_CRASH_INFO_SIZE);
+		strscpy(ld->crash_reason.string, buf, CP_CRASH_INFO_SIZE);
 
 	return s5100_force_crash_exit_ext(CRASH_REASON_MIF_FORCED);
 }
@@ -1821,7 +1806,8 @@ int s5100_poweron_pcie(struct modem_ctl *mc, bool boot_on)
 		exynos_pcie_set_ready_cto_recovery(mc->pcie_ch_num);
 
 	exynos_pcie_set_msi_ctrl_addr(mc->pcie_ch_num, shm_get_msi_base());
-	if (exynos_pcie_poweron(mc->pcie_ch_num, (boot_on ? 1 : 3), (boot_on ? 1 : 2)) != 0)
+	/* Breite: der gs101-RC handelt immer zwei Lanes aus (Android: dwc-whi ohne dieses Argument) */
+	if (exynos_pcie_poweron(mc->pcie_ch_num, (boot_on ? 1 : 3)) != 0)
 		goto exit;
 
 	mc->pcie_powered_on = true;
@@ -1904,6 +1890,7 @@ void s5100_set_pcie_irq_affinity(struct modem_ctl *mc)
 		irq_set_affinity_hint(mld->msi_irq_base, cpumask_of(mld->msi_irq_base_cpu));
 }
 
+#if IS_ENABLED(CONFIG_CP_BTL)
 int s5100_set_outbound_atu(struct modem_ctl *mc, struct cp_btl *btl, loff_t *pos, u32 map_size)
 {
 	int ret = 0;
@@ -1917,6 +1904,7 @@ int s5100_set_outbound_atu(struct modem_ctl *mc, struct cp_btl *btl, loff_t *pos
 
 	return ret;
 }
+#endif
 
 static int suspend_cp(struct modem_ctl *mc)
 {

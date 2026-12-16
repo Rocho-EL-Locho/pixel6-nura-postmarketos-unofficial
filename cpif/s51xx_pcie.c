@@ -38,7 +38,7 @@
 #include "modem_ctrl.h"
 #include "s51xx_pcie.h"
 
-void s51xx_pcie_chk_ep_conf(struct pci_dev *pdev)
+static void s51xx_pcie_chk_ep_conf(struct pci_dev *pdev)
 {
 	int i;
 	u32 val1, val2, val3, val4;
@@ -54,7 +54,7 @@ void s51xx_pcie_chk_ep_conf(struct pci_dev *pdev)
 	}
 }
 
-inline int s51xx_pcie_send_doorbell_int(struct pci_dev *pdev, int int_num)
+int s51xx_pcie_send_doorbell_int(struct pci_dev *pdev, int int_num)
 {
 	struct s51xx_pcie *s51xx_pcie = pci_get_drvdata(pdev);
 	struct pci_driver *driver = pdev->driver;
@@ -345,7 +345,7 @@ static void s51xx_pcie_event_cb(struct exynos_pcie_notify *noti)
 			queue_work_on(2, mc->wakeup_wq, &mc->wakeup_work);
 		} else {
 			mif_err("[%d] force crash !!!\n", mc->pcie_linkdown_retry_cnt);
-			exynos_pcie_rc_dump_all_status(mc->pcie_ch_num);
+			exynos_pcie_rc_register_dump(mc->pcie_ch_num);
 			s5100_force_crash_exit_ext(CRASH_REASON_PCIE_LINKDOWN_ERROR);
 		}
 	} else if (event & EXYNOS_PCIE_EVENT_CPL_TIMEOUT) {
@@ -357,7 +357,7 @@ static void s51xx_pcie_event_cb(struct exynos_pcie_notify *noti)
 			queue_work_on(2, mc->wakeup_wq, &mc->wakeup_work);
 		} else {
 			mif_err("[%d] force crash !!!\n", mc->pcie_cto_retry_cnt);
-			exynos_pcie_rc_dump_all_status(mc->pcie_ch_num);
+			exynos_pcie_rc_register_dump(mc->pcie_ch_num);
 			s5100_force_crash_exit_ext(CRASH_REASON_PCIE_CPL_TIMEOUT_ERROR);
 		}
 
@@ -370,60 +370,50 @@ static void s51xx_pcie_event_cb(struct exynos_pcie_notify *noti)
 static int s51xx_pcie_probe(struct pci_dev *pdev, const struct pci_device_id *ent)
 {
 	int ret;
-	int __maybe_unused i;
 	struct s51xx_pcie *s51xx_pcie;
 	struct device *dev = &pdev->dev;
 	struct pci_driver *driver = pdev->driver;
 	struct modem_ctl *mc = container_of(driver, struct modem_ctl, pci_driver);
 	struct device *mc_dev = mc->dev;
-	struct pci_bus *bus = pdev->bus;
-	struct pci_dev *bus_self = bus->self;
-	struct resource *tmp_rsc;
-	int resno = PCI_BRIDGE_MEM_WINDOW;
-	u32 val, db_addr;
+	resource_size_t bar_len;
+	u32 db_addr;
+
+	/* die Kennungstabelle passt auch auf die Root-Ports des SoC (144d:ecec/eced) */
+	if (pci_pcie_type(pdev) != PCI_EXP_TYPE_ENDPOINT)
+		return -ENODEV;
 
 	dev_info(dev, "%s EP driver Probe(%s), chNum: %d\n",
 			driver->name, __func__, mc->pcie_ch_num);
 
 	s51xx_pcie = devm_kzalloc(dev, sizeof(*s51xx_pcie), GFP_KERNEL);
+	if (!s51xx_pcie)
+		return -ENOMEM;
 	s51xx_pcie->s51xx_pdev = pdev;
 	s51xx_pcie->irq_num_base = pdev->irq;
 	s51xx_pcie->link_status = 1;
 	s51xx_pcie->pcie_channel_num = mc->pcie_ch_num;
-
-	mc->s51xx_pdev = pdev;
 
 	if (of_property_read_u32(mc_dev->of_node, "pci_db_addr", &db_addr)) {
 		dev_err(dev, "Failed to parse the EP DB base address\n");
 		return -EINVAL;
 	}
 
-	pci_write_config_dword(pdev, PCI_BASE_ADDRESS_0, db_addr);
-	pci_read_config_dword(pdev, PCI_BASE_ADDRESS_0, &val);
-	val &= PCI_BASE_ADDRESS_MEM_MASK;
-	s51xx_pcie->dbaddr_offset = db_addr - val;
-	s51xx_pcie->dbaddr_changed_base = val;
-	dev_info(dev, "db_addr : 0x%x , val : 0x%x, offset : 0x%x\n",
-			db_addr, val, (unsigned int)s51xx_pcie->dbaddr_offset);
-
-	mif_info("Disable BAR resources.\n");
-	for (i = 0; i < 6; i++) {
-		pdev->resource[i].start = 0x0;
-		pdev->resource[i].end = 0x0;
-		if (pci_assign_resource(pdev, i))
-			pr_warn("%s: failed to assign pci resource (i=%d)\n", __func__, i);
+	/*
+	 * Die Türklingel liegt in BAR0 des Modems. Android schreibt db_addr in
+	 * BAR0, liest die ausgerichtete Basis zurück und baut die Ressourcen von
+	 * Hand um. Hier vergibt der PCI-Kern BAR0 (Anfang des Fensters, also
+	 * dieselbe Basis), nur der Abstand darin kommt aus pci_db_addr.
+	 */
+	bar_len = pci_resource_len(pdev, 0);
+	if (!pci_resource_start(pdev, 0) || !is_power_of_2(bar_len)) {
+		dev_err(dev, "BAR0 nicht zugewiesen: %pR\n", &pdev->resource[0]);
+		return -ENODEV;
 	}
-
-	/* EP BAR setup: BAR0 (4kB) */
-	pdev->resource[0].start = val;
-	pdev->resource[0].end = val + SZ_4K;
-	if (pci_assign_resource(pdev, 0))
-		pr_warn("%s: failed to assign EP BAR0 pci resource\n", __func__);
-
-	/* get Doorbell base address from root bus range */
-	tmp_rsc = bus_self->resource + resno;
-	dev_info(&bus_self->dev, "[%s] BAR %d: tmp rsc : %pR\n", __func__, resno, tmp_rsc);
-	s51xx_pcie->dbaddr_base = tmp_rsc->start;
+	s51xx_pcie->dbaddr_base = pci_resource_start(pdev, 0);
+	s51xx_pcie->dbaddr_changed_base = s51xx_pcie->dbaddr_base;
+	s51xx_pcie->dbaddr_offset = db_addr & (bar_len - 1);
+	dev_info(dev, "BAR0 %pR, doorbell offset 0x%x\n", &pdev->resource[0],
+		 s51xx_pcie->dbaddr_offset);
 
 	mif_info("Set Doorbell register address.\n");
 	s51xx_pcie->doorbell_addr = devm_ioremap(&pdev->dev,
@@ -436,12 +426,8 @@ static int s51xx_pcie_probe(struct pci_dev *pdev, const struct pci_device_id *en
 	 * dev_err(dev, "PCIe doorbell setting for ABOX is failed\n");
 	 */
 
-	mif_info("s51xx_pcie.doorbell_addr = %p  (start 0x%lx offset : %lx)\n",
-		s51xx_pcie->doorbell_addr, (unsigned long)s51xx_pcie->dbaddr_base,
-					(unsigned long)s51xx_pcie->dbaddr_offset);
-
-	if (s51xx_pcie->doorbell_addr == NULL)
-		mif_err("Can't ioremap doorbell address!!!\n");
+	if (!s51xx_pcie->doorbell_addr)
+		return -ENOMEM;
 
 	mif_info("Register PCIE notification LINKDOWN, CPL_TIMEOUT and LINKDOWN_RECOVERY_FAIL events...\n");
 	s51xx_pcie->pcie_event.events =
@@ -460,6 +446,7 @@ static int s51xx_pcie_probe(struct pci_dev *pdev, const struct pci_device_id *en
 	pci_set_master(pdev);
 
 	pci_set_drvdata(pdev, s51xx_pcie);
+	mc->s51xx_pdev = pdev;
 
 	return 0;
 }

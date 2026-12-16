@@ -377,7 +377,8 @@ static int pktproc_fill_data_addr(struct pktproc_queue *q)
 					desc[fore].cp_data_paddr, desc[fore].reserved0,
 					desc[fore].control, desc[fore].status,
 					desc[fore].lro, desc[fore].clat, desc[fore].reserved1);
-			panic("memory poison\n");
+			spin_unlock_irqrestore(&q->lock, flags);
+			return -EFAULT;
 		}
 		*q->fore_ptr = circ_new_ptr(q->num_desc, *q->fore_ptr, 1);
 		fore = circ_new_ptr(q->num_desc, fore, 1);
@@ -1735,7 +1736,6 @@ static int pktproc_get_info(struct pktproc_adaptor *ppa, struct device_node *np)
 		/* Check if config and dt are consistent  */
 		if(ppa->use_netrx_mng != IS_ENABLED(CONFIG_EXYNOS_CPIF_NETRX_MGR)) {
 			mif_err("netrx mgr config and dt are inconsistent\n");
-			panic("netrx mgr config and dt are inconsistent\n");
 			return -EINVAL;
 		}
 #else
@@ -1803,7 +1803,6 @@ static int pktproc_get_info(struct pktproc_adaptor *ppa, struct device_node *np)
 	/* Check if config and dt are consistent */
 	if (ppa->use_hw_iocc != IS_ENABLED(CONFIG_LINK_DEVICE_PCIE_IOCC)) {
 		mif_err("PCIe IOCC config and dt are inconsistent\n");
-		panic("PCIe IOCC config and dt are inconsistent\n");
 		return -EINVAL;
 	}
 
@@ -1836,8 +1835,7 @@ int pktproc_create(struct platform_device *pdev, struct mem_link_device *mld,
 	mif_dt_read_u32_noerr(np, "pktproc_dl_support", ppa->support);
 	if (!ppa->support) {
 		mif_err("pktproc_support is 0.\n");
-		panic("pktproc_support is 0\n");
-		return 0;
+		return -EINVAL;
 	}
 
 	/* Get info */
@@ -2072,8 +2070,12 @@ int pktproc_create(struct platform_device *pdev, struct mem_link_device *mld,
 
 		/* NAPI */
 		if (ppa->use_exclusive_irq) {
-			init_dummy_netdev(&q->netdev);
-			netif_napi_add(&q->netdev, &q->napi, pktproc_poll);
+			q->netdev = alloc_netdev_dummy(0);
+			if (!q->netdev) {
+				ret = -ENOMEM;
+				goto create_error;
+			}
+			netif_napi_add(q->netdev, &q->napi, pktproc_poll);
 			napi_enable(&q->napi);
 			q->napi_ptr = &q->napi;
 		} else {

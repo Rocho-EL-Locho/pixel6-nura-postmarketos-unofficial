@@ -724,7 +724,7 @@ static int cpif_cdev_alloc_region(struct modem_data *pdata, struct modem_shared 
 		return ret;
 	}
 
-	msd->cdev_class = class_create(THIS_MODULE, "cpif");
+	msd->cdev_class = class_create("cpif");
 	if (IS_ERR(msd->cdev_class)) {
 		mif_err("class_create() failed:%ld\n", PTR_ERR(msd->cdev_class));
 		ret = -ENOMEM;
@@ -892,6 +892,8 @@ static int cpif_probe(struct platform_device *pdev)
 		mif_err("failed to register vendor hook\n");
 #endif
 
+	/* Googles Treiber kennt kein Entladen: Zeitgeber, Zeichengeräte und IRQs bleiben */
+	__module_get(THIS_MODULE);
 	mif_info("%s: done ---\n", pdev->name);
 	return 0;
 
@@ -922,7 +924,6 @@ free_mc:
 fail:
 	mif_err("%s: xxx\n", pdev->name);
 
-	panic("CP interface driver probe failed\n");
 	return err;
 }
 

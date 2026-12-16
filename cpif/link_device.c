@@ -23,9 +23,7 @@
 #endif
 #include <linux/shm_ipc.h>
 #include "mcu_ipc.h"
-#include <soc/google/cal-if.h>
 #include <soc/google/modem_notifier.h>
-#include <linux/soc/samsung/exynos-smc.h>
 #include <trace/events/napi.h>
 #include "modem_prj.h"
 #include "modem_utils.h"
@@ -38,7 +36,6 @@
 #if IS_ENABLED(CONFIG_EXYNOS_DIT)
 #include "dit.h"
 #endif
-#include "direct_dm.h"
 #if IS_ENABLED(CONFIG_BOOT_DEVICE_SPI)
 #include "boot_device_spi.h"
 #endif
@@ -153,7 +150,7 @@ static void shmem_handle_cp_crash(struct mem_link_device *mld,
 
 static void handle_no_cp_crash_ack(struct timer_list *t)
 {
-	struct mem_link_device *mld = from_timer(mld, t, crash_ack_timer);
+	struct mem_link_device *mld = timer_container_of(mld, t, crash_ack_timer);
 	struct link_device *ld = &mld->link_dev;
 	struct modem_ctl *mc = ld->mc;
 
@@ -230,7 +227,7 @@ static void link_trigger_cp_crash(struct mem_link_device *mld, u32 crash_type,
 	}
 
 	if (!reason_done && reason && reason[0] != '\0') {
-		strlcpy(ld->crash_reason.string, reason, CP_CRASH_INFO_SIZE);
+		strscpy(ld->crash_reason.string, reason, CP_CRASH_INFO_SIZE);
 		reason_done = true;
 	}
 
@@ -678,7 +675,7 @@ static void cmd_crash_exit_handler(struct mem_link_device *mld)
 	spin_unlock_irqrestore(&mld->state_lock, flags);
 
 	if (timer_pending(&mld->crash_ack_timer))
-		del_timer(&mld->crash_ack_timer);
+		timer_delete(&mld->crash_ack_timer);
 
 	if (atomic_read(&mld->forced_cp_crash))
 		mif_err("%s<-%s: CP_CRASH_ACK\n", ld->name, mc->name);
@@ -2194,6 +2191,7 @@ static int link_read_gnss_image(struct link_device *ld,
 	return 0;
 }
 
+#if IS_ENABLED(CONFIG_LINK_DEVICE_SHMEM)
 int shm_get_security_param2(u32 cp_num, unsigned long mode, u32 bl_size,
 		unsigned long *param)
 {
@@ -2351,6 +2349,8 @@ static int shmem_security_request(struct link_device *ld, struct io_device *iod,
 exit:
 	return err;
 }
+
+#endif /* CONFIG_LINK_DEVICE_SHMEM */
 
 #if IS_ENABLED(CONFIG_LINK_DEVICE_WITH_SBD_ARCH)
 static int sbd_link_rx_func_napi(struct sbd_link_device *sl, struct link_device *ld, int budget,
@@ -2546,7 +2546,7 @@ static void sync_net_dev(struct link_device *ld)
 	struct mem_link_device *mld = to_mem_link_device(ld);
 
 	napi_synchronize(&mld->mld_napi);
-	mif_info("%s\n", netdev_name(&mld->dummy_net));
+	mif_info("%s\n", netdev_name(mld->dummy_net));
 }
 
 static int link_start_normal_boot(struct link_device *ld, struct io_device *iod)
@@ -2625,7 +2625,7 @@ static void shmem_close_tx(struct link_device *ld)
 	spin_unlock_irqrestore(&mld->state_lock, flags);
 
 	if (timer_pending(&mld->crash_ack_timer))
-		del_timer(&mld->crash_ack_timer);
+		timer_delete(&mld->crash_ack_timer);
 
 	stop_net_ifaces(ld, 0);
 	purge_txq(mld);
@@ -2787,7 +2787,7 @@ static int shmem_ioctl(struct link_device *ld, struct io_device *iod,
 			return -EINVAL;
 		}
 
-		strncpy(str, base + SHMEM_BOOTLOG_OFFSET, size);
+		memcpy(str, base + SHMEM_BOOTLOG_OFFSET, size);
 		mif_info("CP boot log[%d] : %s\n", size, str);
 		break;
 	}
@@ -3152,7 +3152,7 @@ static int parse_ect(struct mem_link_device *mld, char *dvfs_domain_name)
 static int shmem_rx_setup(struct link_device *ld)
 {
 	ld->rx_wq = alloc_workqueue(
-			"mem_rx_work", WQ_HIGHPRI | WQ_CPU_INTENSIVE, 1);
+			"mem_rx_work", WQ_HIGHPRI | WQ_CPU_INTENSIVE | WQ_PERCPU, 1);
 	if (!ld->rx_wq) {
 		mif_err("%s: ERR! fail to create rx_wq\n", ld->name);
 		return -ENOMEM;
@@ -3282,7 +3282,7 @@ static ssize_t rx_napi_list_show(struct device *dev,
 	ssize_t count = 0;
 
 	modem = (struct modem_data *)dev->platform_data;
-	netdev = &modem->mld->dummy_net;
+	netdev = modem->mld->dummy_net;
 
 	count += scnprintf(&buf[count], PAGE_SIZE - count, "[%s's napi_list]\n",
 		netdev_name(netdev));
@@ -3342,7 +3342,7 @@ static ssize_t rx_poll_count_show(struct device *dev,
 	mld = modem->mld;
 
 	return sysfs_emit(buf, "%s: %d\n",
-			netdev_name(&mld->dummy_net), mld->rx_poll_count);
+			netdev_name(mld->dummy_net), mld->rx_poll_count);
 }
 
 static ssize_t rx_poll_count_store(struct device *dev,
@@ -3722,8 +3722,10 @@ static int set_ld_attr(struct platform_device *pdev,
 			break;
 
 		ld->link_start_normal_boot = link_start_normal_boot;
+#if IS_ENABLED(CONFIG_LINK_DEVICE_SHMEM)
 		if (link_type == LINKDEV_SHMEM)
 			ld->security_req = shmem_security_request;
+#endif
 
 		if (!(mld->attrs & LINK_ATTR_XMIT_BTDLR))
 			break;
@@ -3868,13 +3870,11 @@ static int init_shmem_maps(u32 link_type, struct modem_data *modem,
 	}
 
 	if (ld->sbd_ipc) {
-		hrtimer_init(&mld->sbd_tx_timer,
-				CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-		mld->sbd_tx_timer.function = sbd_tx_timer_func;
+		hrtimer_setup(&mld->sbd_tx_timer, sbd_tx_timer_func, CLOCK_MONOTONIC,
+			      HRTIMER_MODE_REL);
 
-		hrtimer_init(&mld->sbd_print_timer,
-				CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-		mld->sbd_print_timer.function = sbd_print;
+		hrtimer_setup(&mld->sbd_print_timer, sbd_print, CLOCK_MONOTONIC,
+			      HRTIMER_MODE_REL);
 
 		err = create_sbd_link_device(ld,
 				&mld->sbd_link_dev, mld->base, mld->size);
@@ -4165,8 +4165,10 @@ struct link_device *create_link_device(struct platform_device *pdev, u32 link_ty
 	if (err)
 		goto error;
 
-	init_dummy_netdev(&mld->dummy_net);
-	netif_napi_add(&mld->dummy_net, &mld->mld_napi, mld_rx_int_poll);
+	mld->dummy_net = alloc_netdev_dummy(0);
+	if (!mld->dummy_net)
+		goto error;
+	netif_napi_add(mld->dummy_net, &mld->mld_napi, mld_rx_int_poll);
 	napi_enable(&mld->mld_napi);
 
 	INIT_LIST_HEAD(&ld->list);
@@ -4200,8 +4202,8 @@ struct link_device *create_link_device(struct platform_device *pdev, u32 link_ty
 	msb_queue_head_init(&mld->msb_rxq);
 	msb_queue_head_init(&mld->msb_log);
 
-	hrtimer_init(&mld->tx_timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-	mld->tx_timer.function = tx_timer_func;
+	hrtimer_setup(&mld->tx_timer, tx_timer_func, CLOCK_MONOTONIC,
+		      HRTIMER_MODE_REL);
 
 	INIT_WORK(&mld->page_reclaim_work, bootdump_oom_handler_work);
 
@@ -4327,8 +4329,8 @@ struct link_device *create_link_device(struct platform_device *pdev, u32 link_ty
 		mif_err("pktproc_create_ul() error %d\n", err);
 		goto error;
 	}
-	hrtimer_init(&mld->pktproc_tx_timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
-	mld->pktproc_tx_timer.function = pktproc_tx_timer_func;
+	hrtimer_setup(&mld->pktproc_tx_timer, pktproc_tx_timer_func, CLOCK_MONOTONIC,
+		      HRTIMER_MODE_REL);
 #endif
 
 #if IS_ENABLED(CONFIG_CPIF_TP_MONITOR)

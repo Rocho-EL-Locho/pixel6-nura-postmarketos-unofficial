@@ -19,3 +19,4 @@ __pycache__/
 /tools/*/.*.cmd
 /tools/*/Module.symvers
 /tools/*/modules.order
+/linux-modem

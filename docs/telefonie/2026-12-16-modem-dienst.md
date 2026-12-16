@@ -39,7 +39,8 @@ SMS gehen auch über LTE (Test 20:52). Die frühere Vermutung „nur über 2G“
 - **Offen: Lautsprecher im Gespräch ziemlich leise** (Nutzer, 2026-12-16). `Voice Call Rx Volume` ist in Googles Treiber eine leere
   Attrappe (`aoc_alsa_ctl.c`), Android regelt also woanders. Zu prüfen: Lautstärkebefehl ans Modem über SIT, Abstimmung im AoC.
   Wirksam bei uns: Verstärkung 17 unten, wie Android.
-- **Abbruch vor dem Klingeln, Grund 178 oder 128** (drei Versuche vor dem ersten Gespräch): Die gewählte Nummer gehört laut Nutzer zu
+- **Abbruch vor dem Klingeln, Grund 178 oder 128** (drei Versuche vor dem ersten Gespräch): Das gewählte Ziel nimmt keine Anrufe an.
+  Sehr wahrscheinlich also eine Ablehnung durch das Netz, kein Fehler bei uns.
   Was die Zahlen genau bedeuten, ist nicht belegt; Androids RIL (`libsitril`) reicht sie nur weiter.
 - **Offen:** Lautstärke im Gespräch lässt sich nicht einstellen, Bildschirm bleibt am Ohr an (Nutzer, 2026-12-16; Hörer funktioniert).
 - **Noch nicht getestet:** ankommende Anrufe, Wecken aus dem Schlaf durch einen Anruf, Lautstärke am

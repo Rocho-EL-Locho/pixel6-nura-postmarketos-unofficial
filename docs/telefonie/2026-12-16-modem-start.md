@@ -113,6 +113,7 @@ Der eSIM-Chip lässt sich über das Modem verwalten. `tools/modem/esim.py` verbi
 Auslesen geht mit `esim.py chip info` und `esim.py profile list` (Funk aus, nur lesend). Befund vom 2026-12-16 vor dem Laden: kein Profil
 gespeichert, rund 900 KB frei, GSMA-Schlüssel für echte Anbieterprofile vorhanden.
 
+**Profil geladen (2026-12-16, 19:34):** Der Anbieter hatte die eSIM für diesen Chip bereitgestellt. `esim.py abholen Telekom` fand sie über
 das GSMA-Verzeichnis (`lpa.ds.gsma.com`) und lud sie über WLAN, ohne QR-Code. Sie steht im Chip als „Telekom.de“, Zustand
 `disabled` (noch nicht eingeschaltet). Die Installation ist dem Server bestätigt.
 
@@ -122,11 +123,13 @@ Was dafür nötig war:
 - `lpac` meldet bei jedem Fehler „Nutzer lehnt ab“ an den Server, das Profil könnte damit verfallen. `esim.py` hält das zurück.
 - `lpac` prüft beim Verbinden keine TLS-Zertifikate (Quelltext 2.3.0). Den Server prüft der Chip selbst.
 
+Das Profil ist seit
 19:36 eingeschaltet (`profile enable`). **Danach muss das Modem neu starten**, sonst kennt es die eSIM nicht und meldet sich ohne
 SIM an (Ablehnung, `CREG` 3).
 
 ## M.3 – Netzanmeldung
 
+Am 2026-12-16 ab 19:37, Profil „Telekom.de“, keine PIN.
 
 | Versuch | Ergebnis |
 |---|---|
@@ -188,6 +191,7 @@ von außen. Noch nicht untersucht.
 ## SMS und USSD
 
 Stand 2026-12-16, 20:49: **Senden und Empfangen gehen, über 2G.** Eine SMS an die eigene Nummer kam nach 5 Sekunden zurück, mit
+Zustellbericht (Stand 0).
 
 **Die SMS-Zentrale muss beim Senden mitgegeben werden.** Mit leerer Zentrale (so baut `libsitril` die Nachricht, wenn es keine
 bekommt) meldet das Modem „gesendet“, die SMS geht aber verloren; so zweimal passiert. `sit.py` liest die Zentrale jetzt vorher
@@ -199,4 +203,5 @@ aus der SIM (0x0108) und trägt sie ein.
 - **Klassische Dienste fehlen über LTE:** Das Handy ist dort nur für Daten angemeldet (`CREG` 0). USSD lehnt das Modem dann ab,
   SMS gehen dort trotzdem (Test 20:52, `CREG` war da 1). Android nutzt dafür IMS, das gibt es hier noch nicht. Mit `sit.py frage netzarten 206`
   wechselt das Handy in etwa 16 Sekunden auf 2G, dort ist es voll angemeldet.
+- USSD geht über 2G mit `AT+CUSD=1,"<code>",15`.
 

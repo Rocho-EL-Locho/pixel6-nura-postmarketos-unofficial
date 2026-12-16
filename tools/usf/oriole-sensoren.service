@@ -1,0 +1,34 @@
+[Unit]
+Description=Pixel 6: Sensoren am AoC (Einstellungen laden, net.hadess.SensorProxy)
+# Die Vorbereitung ist ein eigener Dienst: sie braucht modprobe und das Laufwerk persist, und erst danach steht
+# der Kanaltreiber aoc_chan in /proc/devices (sonst fände ihn DeviceAllow= unten nicht).
+Requires=oriole-sensoren-vorbereiten.service
+# multi-user.target muss hier stehen: sonst läge der Dienst davor, seine Vorbereitung dahinter (Ordnungsschleife,
+# systemd lässt ihn dann beim Start still weg).
+After=multi-user.target oriole-sensoren-vorbereiten.service dbus.socket polkit.service
+Conflicts=iio-sensor-proxy.service
+
+[Service]
+# nicht Type=dbus: systemd lässt den Busnamen nur bei einem Dienst zu, iio-sensor-proxy.service hat ihn schon
+Type=notify
+ExecStart=/usr/lib/oriole/sensoren/oriole-sensoren
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=90
+
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateNetwork=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+NoNewPrivileges=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX
+RestrictRealtime=true
+DevicePolicy=closed
+DeviceAllow=char-aoc_chan rw
+
+[Install]
+WantedBy=multi-user.target

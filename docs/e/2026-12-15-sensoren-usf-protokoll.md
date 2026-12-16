@@ -163,9 +163,30 @@ Alles wirkt nur im Arbeitsspeicher des AoC. Ein Neustart stellt den alten Zustan
 
 **Für weitere Mitschnitte:** nie Touch-Koordinaten aufzeichnen, sie verraten die PIN. Es reicht, Berührungen zu zählen.
 
-## 7. Nächste Schritte
+## 7. Ergebnis von Schritt 3: Startdienst und Bildschirmdrehung (2026-12-16, Gerät r55)
 
-1. Dienst statt `oriole-aoc-registry`: Skripte aus einem privaten Firmware-Paket, Kalibrierung aus `persist`, danach
-   `loaded=1` und Zeitabgleich.
-2. Anbindung an die Oberfläche: Bildschirmdrehung aus der Beschleunigung, danach Helligkeit und Näherung.
-3. Stromverbrauch mit laufendem Sensor bei eingeschaltetem Display und ein Nachtlauf ohne Kabel.
+- **Pakete:** `firmware-google-oriole-sensors` r0 (Skripte aus dem Stock-Image) und Gerät r55. Quelle des Dienstes ist
+  `tools/usf/`; im Gerätepaket heißen `usf.py` und `flach.py` `sensoren-usf.py` und `sensoren-flach.py`.
+- **`oriole-sensoren-vorbereiten`** wartet auf den AoC, lädt die Kanaltreiber und kopiert einmalig die Werkskalibrierung
+  aus `persist` (nur lesend eingehängt) nach `/var/lib/oriole/sensoren`.
+- **`oriole-sensoren`** lädt die Skripte wie Androids Sensor-HAL, setzt `/ loaded=1` und bedient danach
+  `net.hadess.SensorProxy`. Er ersetzt `oriole-aoc-registry`. Fehlen die Skripte, setzt er wie dieser nur die Marke. Nach
+  einem Neustart stehen alle acht Skripte 18 s nach dem Kernelstart, 0,4 s nach dem Start des Dienstes; kürzere
+  Wartezeiten als in Schritt 2 schaden nicht.
+- **Lage:** kommt aus dem AoC-Sensor „Device Orientation“ (Nummer 54), den auch Android benutzt. Linux rechnet nichts und
+  bekommt nur Änderungen.
+- **An und aus:** KWin und der Anmeldebildschirm fordern den Sensor beim Einschalten des Displays an und geben ihn beim
+  Ausschalten frei, wie Android. Im Schlaf läuft er nicht.
+- **Schlaf:** deep 600 s am Kabel, USB-Domäne aus: gültig, MIF-Aus +1. Die Schlafphase selbst brauchte 2 mAh (etwa 12 mA),
+  das ganze Messfenster mit den Wachzeiten davor und danach 4 mAh (23 mA). Ein mAh entspricht hier 6 mA.
+- **Berechtigung:** Der Dienst fragt polkit wie `iio-sensor-proxy` (`net.hadess.SensorProxy.claim-sensor`); D-Bus- und
+  polkit-Regeln stammen aus diesem Paket. Dessen Dienst startet nie, weil es keinen IIO-Sensor gibt.
+- **Abweichung:** Licht und Näherung meldet der Dienst noch als nicht vorhanden, damit sich an der Helligkeit nichts
+  ungefragt ändert.
+- **Prüfungen:** `tools/usf/abgleich/abgleich.sh` (Protokoll und Dienst gegen Googles Server in qemu).
+
+## 8. Nächste Schritte
+
+1. Drehtest mit dem Nutzer, auch kopfüber ([offene Tests](../offene-tests.md)).
+2. Automatische Helligkeit, danach Näherung.
+3. Stromverbrauch mit laufendem Lagesensor bei eingeschaltetem Display und ein Nachtlauf ohne Kabel.

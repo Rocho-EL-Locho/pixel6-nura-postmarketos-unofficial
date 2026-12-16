@@ -1,0 +1,28 @@
+#!/bin/sh
+# Pixel 6 (E.4): vor oriole-sensoren – auf den AoC warten, Kanaltreiber laden, Werkskalibrierung bereitlegen.
+# aoc_channel_dev meldet dem USF-Dienst im AoC jeden Systemschlaf (wie Androids Kernel); ohne diese Meldung stürzt
+# die ACPM-Firmware nach dem Abschalten des Speicherblocks MIF ab.
+set -u
+G=/dev/acd-com.google.usf; K=/var/lib/oriole/sensoren
+
+# auf den AoC warten (oriole-audio lädt die Firmware), höchstens 60 s
+i=0
+while [ ! -e /proc/asound/card0/id ] && [ "$i" -lt 240 ]; do sleep 0.25; i=$((i + 1)); done
+[ -e /proc/asound/card0/id ] || { echo "oriole-sensoren: AoC läuft nicht" >&2; exit 1; }
+for m in aoc_channel_dev aoc_char_dev aoc_control_dev; do modprobe "$m" || true; done
+i=0
+while { [ ! -c "$G" ] || [ ! -c "$G.non_wake_up" ]; } && [ "$i" -lt 40 ]; do sleep 0.25; i=$((i + 1)); done
+[ -c "$G" ] || { echo "oriole-sensoren: $G fehlt" >&2; exit 1; }
+
+# Werkskalibrierung (persist/sensors/registry) einmalig kopieren, persist nur lesend einhängen
+P=/dev/disk/by-partlabel/persist
+if [ ! -d "$K" ] && [ -e "$P" ]; then
+	m=$(mktemp -d)
+	if mount -o ro,noload "$P" "$m"; then
+		mkdir -p "$K.neu" && cp "$m"/sensors/registry/*.reg "$K.neu"/ && sync && mv "$K.neu" "$K" ||
+			echo "oriole-sensoren: keine Werkskalibrierung in persist" >&2
+		umount "$m"
+	fi
+	rm -rf "$K.neu"; rmdir "$m"
+fi
+exit 0

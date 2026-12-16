@@ -2,7 +2,7 @@
 
 Ziel dieses Projekts ist ein Pixel 6 (`google-oriole`, Google Tensor gs101), das mit postmarketOS als Alltagshandy taugt und sich dabei so verhält wie unter Android. Es ist ein privates Projekt. Nichts davon wird bei postmarketOS eingereicht, weil dort keine KI-generierten Beiträge erlaubt sind.
 
-**Stand 2026-12-15:** Kernel r303 und Gerätepaket r54 sind geflasht. Display, GPU, WLAN, Bluetooth, GPS, Kameras, Lautsprecher, Mikrofon und Vibration sind nutzbar. Im Schlaf braucht das Handy etwa so viel Strom wie unter Android. Die größten Lücken sind Telefonie, Sensoren und das Laden an einfachen Ladegeräten.
+**Stand 2026-12-16:** Kernel r303 ist geflasht, Gerätepaket r55 installiert. Display, GPU, WLAN, Bluetooth, GPS, Kameras, Lautsprecher, Mikrofon und Vibration sind nutzbar. Im Schlaf braucht das Handy etwa so viel Strom wie unter Android. Die größten Lücken sind Telefonie, Sensoren und das Laden an einfachen Ladegeräten.
 
 - [Was zu tun ist](#was-zu-tun-ist)
 - [Was erledigt ist](#was-erledigt-ist)
@@ -13,7 +13,7 @@ Ziel dieses Projekts ist ein Pixel 6 (`google-oriole`, Google Tensor gs101), das
 ### Fehlt noch für den Alltag
 
 - [ ] **Telefonie, SMS und mobiles Internet:** Das Modem ist aus und hat keinen Treiber. Die erste Einschätzung war „sehr wahrscheinlich nicht machbar“, untersucht wurde es aber noch nie. Der erste Schritt ist deshalb eine Machbarkeitsprüfung. Was Android dafür nutzt, steht in der [Bestandsaufnahme der Android-Treiber](docs/suspend/2026-11-21-android-kernel-bestandsaufnahme.md).
-- [ ] **Sensoren:** Bildschirmdrehung, automatische Helligkeit und Näherungssensor fehlen. Alle Sensoren hängen am Audio- und Sensorprozessor AoC, der inzwischen läuft. Seit 2026-12-16 liefern alle Sensoren mit einem eigenen Werkzeug Messwerte. Als Nächstes kommen ein Startdienst und die Anbindung an die Oberfläche: [Protokoll, Werkzeug und Messwerte](docs/e/2026-12-15-sensoren-usf-protokoll.md), [Stufenplan](docs/vorarbeit/2026-11-24-usf-registry-sensoren.md).
+- [ ] **Sensoren:** Seit 2026-12-16 lädt ein Dienst alle Sensoren beim Start, und KWin bekommt die Lage des Handys für die Bildschirmdrehung. Der Drehtest in der Hand steht noch aus. Danach fehlen automatische Helligkeit und Näherungssensor: [Protokoll, Werkzeug und Messwerte](docs/e/2026-12-15-sensoren-usf-protokoll.md), [Stufenplan](docs/vorarbeit/2026-11-24-usf-registry-sensoren.md).
 - [ ] **Laden an jedem Ladegerät:** Laut Quellcode lädt das Handy an USB-A-auf-C-Kabeln gar nicht, und das schnelle Laden mit 9 V ist abgeschaltet. Zuerst muss ein Test mit Kabel und altem Netzteil das bestätigen: [Plan](docs/vorarbeit/2026-11-24-usb-bc12-hsi0-rest.md), [Test „BC1.2 E0“](docs/offene-tests.md). Drahtloses Laden ist noch nicht untersucht.
 - [ ] **Ausschalten am Kabel:** Das Handy startet nach etwa 30 Sekunden von selbst wieder. Android zeigt in diesem Fall nur eine Ladeanzeige: [Plan, Abschnitt f.1](docs/vorarbeit/2026-11-24-usb-bc12-hsi0-rest.md).
 - [ ] **Kopfhörer und USB-Geräte am USB-C-Anschluss:** Im Gerätebaum fehlt die 5-V-Versorgung für angeschlossene Geräte: [Bericht, Abschnitt Audio](docs/e/2026-10-18-e-spike.md).

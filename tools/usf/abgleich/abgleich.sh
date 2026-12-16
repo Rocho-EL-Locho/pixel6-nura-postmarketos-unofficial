@@ -7,4 +7,5 @@ clang --target=aarch64-linux-android35 -O1 -Wall -fPIE -fno-stack-protector -mno
   -Wl,-dynamic-linker,/system/bin/linker64 -Wl,--allow-shlib-undefined -Wl,-z,max-page-size=4096 \
   -Wl,--export-dynamic-symbol=__android_log_print -Wl,--export-dynamic-symbol=_ZNSt3__15mutex4lockEv \
   -o "$B" "$H/usf-server.c" "$W/system/lib64/libusf.so" "$W/system/lib64/libc.so"
-USF_SERVER="qemu-aarch64 -L $W -E LD_LIBRARY_PATH=$W/system/lib64 $B" python3 "$H/../test_usf.py" "$@"
+export USF_SERVER="qemu-aarch64 -L $W -E LD_LIBRARY_PATH=$W/system/lib64 $B"
+for t in test_usf.py test_sensoren.py; do python3 -W ignore "$H/../$t" "$@"; done

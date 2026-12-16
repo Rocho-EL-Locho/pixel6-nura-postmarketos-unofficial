@@ -91,9 +91,12 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 - [ ] **Nach Suspend (s2idle)** – einmal schlafen lassen, aufwecken, dann `echo 0-001a | sudo tee /sys/bus/i2c/drivers/imx355/unbind; echo 0-001a | sudo tee /sys/bus/i2c/drivers/imx355/bind` → erwartet: bindet ohne Fehler (SLG51000 nach dem Schlaf noch ansprechbar).
 - [ ] **NFC-Schiene dauerhaft an** – Strom mit Display aus kurz vergleichen (`ldo31m` ist jetzt immer an; unter Android ebenso).
 
-## Sensoren am AoC (E.4) – Stand 2026-12-15
+## Sensoren am AoC (E.4) – Stand 2026-12-16 (Gerät r55)
+- [ ] **Bildschirmdrehung** – Plasma Mobile, entsperrt, automatische Drehung in den Schnelleinstellungen an. Handy aufrecht halten, dann links quer, aufrecht, rechts quer, kopfüber, je etwa 3 Sekunden.
+  - Erwartet: Das Bild dreht jedes Mal richtig herum mit, Touch trifft weiter. Dasselbe am Anmeldebildschirm und unter Phosh, falls benutzt.
+- [ ] **Nacht ohne Kabel** mit geladenen Sensoren – Schlafstrom wie vorher (`scripts/schlafbilanz.sh`, zuletzt etwa 12 mA).
 - [x] (2026-12-16: 37 Sensoren, Werte plausibel, deep 11 mA) **Erster Versuch mit `usf.py`** (zusammen mit Claude, Kabel steckt) – Ablauf in `docs/e/2026-12-15-sensoren-usf-protokoll.md`, Abschnitt 5.
-  - Erwartet: Sensorliste mit Beschleunigung, Licht und Näherung; flach auf dem Tisch zeigt eine Achse etwa 9,8. Touch, Ton und WLAN funktionieren weiter. Zurück: Dienst `oriole-aoc-registry` wieder einschalten, Neustart.
+  - Erwartet: Sensorliste mit Beschleunigung, Licht und Näherung; flach auf dem Tisch zeigt eine Achse etwa 9,8. Touch, Ton und WLAN funktionieren weiter. Der Dienst `oriole-aoc-registry` ist ab Gerät r55 durch `oriole-sensoren` ersetzt.
 
 ## Audio und Akku – Stand 2026-12-15 (Kernel r303, Gerät r54)
 - [ ] **Lautsprecher mit Werkskalibrierung und Verstärkung 17** – Musik, Video und Sprache bei mittlerer und voller Lautstärke anhören.

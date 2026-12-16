@@ -2788,3 +2788,10 @@ Format je Eintrag:
 - deep 600 s am Kabel, Lader aus, HSI0 aus: gültig, MIF-Aus +1, 2 mAh = **11 mA** (14.12. ohne Sensoren im selben Aufbau 23 mA; Auflösung 6 mA je mAh, ein Gewinn ist damit nicht belegt). Danach Sensoren, WLAN und Soundkarte in Ordnung.
 - 11:02–11:05 Handversuch mit Mitschnitt: Näherung dreimal erkannt (5 → 0 cm), Licht 0,9–28 Lux, Querlagen ±10 m/s² auf x (je ~1 s), Gerätelage-Sensor nur ein Wert. Touch, WLAN, Soundkarte in Ordnung.
 - Fehler dabei: Der Touch-Mitschnitt speicherte Koordinaten und damit auch die PIN-Eingabe; auf Handy und x1 gelöscht. Dienst `oriole-aoc-registry` wieder eingeschaltet.
+
+## 2026-12-16 11:12–11:33 (x1) – Dienst `oriole-sensoren`, Gerät r55 (E.4 Schritt 3)
+- 11:12 Dienst von Hand installiert (Registry noch vom Vormittag geladen). Zwei Fehler: `DeviceAllow=` sperrt auch `ExecStartPre=+` vom Laufwerk persist aus; `Type=dbus` mit demselben Busnamen wie `iio-sensor-proxy.service` lehnt systemd ab → zwei Dienste, `Type=notify`.
+- 11:13 Display per `kscreen-doctor` an/aus: KWin fordert den Lagesensor bei Display an an und gibt ihn bei Display aus frei.
+- 11:15 Neustart: Dienst startete nicht (Ordnungsschleife mit `multi-user.target`), behoben. 11:17 Neustart: 8 Skripte (Registry, Anhang, Werkskalibrierung) geladen, Lagesensor Nummer 54, Soundkarte da.
+- 11:19–11:30 deep 600 s am Kabel, Lader aus, HSI0 aus: gültig, MIF-Aus +1; Schlafphase 2 mAh, Messfenster 4 mAh (23 mA).
+- 11:31 Pakete `firmware-google-oriole-sensors` r0 und Gerät r55 installiert (Trockenlauf: nur die eigenen drei Pakete), Neustart: Dienst nach 18 s bereit, Soundkarte da, einziger fehlgeschlagener Dienst wie bisher `plymouth-start`. Nichts geflasht (Kernel und Kernel-Zeile unverändert).

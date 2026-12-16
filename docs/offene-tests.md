@@ -94,6 +94,8 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 ## Sensoren am AoC (E.4) – Stand 2026-12-16 (Gerät r55)
 - [x] (2026-12-16: alle vier Lagen richtig, vom Nutzer bestätigt; Phosh nicht geprüft) **Bildschirmdrehung** – Plasma Mobile, entsperrt, automatische Drehung in den Schnelleinstellungen an. Handy aufrecht halten, dann links quer, aufrecht, rechts quer, kopfüber, je etwa 3 Sekunden.
   - Erwartet: Das Bild dreht jedes Mal richtig herum mit, Touch trifft weiter. Dasselbe am Anmeldebildschirm und unter Phosh, falls benutzt.
+- [ ] **Automatische Helligkeit (Gerät r56)** – Plasma Mobile, entsperrt. Lichtsensor oben am Display etwa 10 Sekunden zuhalten, loslassen, dann mit einer Lampe anleuchten. Danach den Helligkeitsregler verstellen.
+  - Erwartet: zugehalten wird es nach etwa 4 s dunkler, angeleuchtet nach etwa 2 s heller, ohne Flackern. Der verstellte Wert bleibt. Draußen in der Sonne: volle Helligkeit, aber kein Sonnenmodus.
 - [ ] **Nacht ohne Kabel** mit geladenen Sensoren – Schlafstrom wie vorher (`scripts/schlafbilanz.sh`, zuletzt etwa 12 mA).
 - [x] (2026-12-16: 37 Sensoren, Werte plausibel, deep 11 mA) **Erster Versuch mit `usf.py`** (zusammen mit Claude, Kabel steckt) – Ablauf in `docs/e/2026-12-15-sensoren-usf-protokoll.md`, Abschnitt 5.
   - Erwartet: Sensorliste mit Beschleunigung, Licht und Näherung; flach auf dem Tisch zeigt eine Achse etwa 9,8. Touch, Ton und WLAN funktionieren weiter. Der Dienst `oriole-aoc-registry` ist ab Gerät r55 durch `oriole-sensoren` ersetzt.

@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Androids Kurve für die automatische Helligkeit als Startwert in KWins Bildschirmeinstellungen (Pixel 6).
+
+KWin beginnt mit „immer 100 %“ und lernt erst aus dem Helligkeitsregler. Dieses Skript läuft vor KWin
+(plasma-kwin_wayland.service) und trägt die Kurve des Stock-Images ein, solange dort noch KWins Vorgabe steht; dabei schaltet
+es die automatische Helligkeit wie Android ein. Eine gelernte Kurve und ein späteres Ausschalten bleiben unangetastet.
+Zurück auf den Startwert: autoBrightnessCurve in ~/.config/kwinoutputconfig.json löschen und neu anmelden.
+"""
+import json
+import os
+import sys
+
+# framework-res-Overlay: config_autoBrightnessLevels (davor 0) und config_autoBrightnessDisplayValuesNits
+LUX = (0, 1, 2, 3, 4, 8, 12, 20, 33, 55, 90, 148, 245, 403, 665, 1097, 1808, 2981, 5000, 10000, 20000)
+NITS = (5.139054775, 9.962018967, 18.34823036, 21.55068207, 24.01677895, 30.62162209, 35.09486389, 41.22496414, 47.67607117,
+        55.73002243, 66.24126434, 79.67613983, 98.04727173, 125.1222, 161.6875153, 208.4885559, 264.8221436, 327.8974304,
+        401.1676636, 750.0, 900.0)
+# displayconfig screenBrightnessMap: 2…500 Nits im Normalbereich, linear auf die Panelstufen 4…2047. Darüber beginnt der
+# Sonnenmodus (HBM), den unser Panel-Treiber nicht freigibt; dort bleibt es bei 100 %.
+NITS_MIN, NITS_MAX, STUFE_MIN, STUFE_MAX = 2.0, 500.0, 4, 2047
+
+
+def helligkeit(nits):
+    """KWins Helligkeit 0…1 zur Leuchtdichte; KWin setzt die Panelstufe 1 + Helligkeit * (STUFE_MAX - 1)."""
+    stufe = STUFE_MIN + (nits - NITS_MIN) / (NITS_MAX - NITS_MIN) * (STUFE_MAX - STUFE_MIN)
+    return round(min((stufe - 1) / (STUFE_MAX - 1), 1.0), 4)
+
+
+def kurve():
+    punkte = []
+    for i, (lux, nits) in enumerate(zip(LUX, NITS)):
+        if nits >= NITS_MAX:        # Schnittpunkt mit der oberen Grenze
+            a, b = NITS[i - 1], LUX[i - 1]
+            return punkte + [[round(b + (NITS_MAX - a) / (nits - a) * (lux - b)), 1.0]]
+        punkte.append([lux, helligkeit(nits)])
+    return punkte
+
+
+def eintragen(pfad, anschluss="DSI-1"):
+    """True, wenn die Vorgabe eingetragen wurde."""
+    with open(pfad) as f:
+        d = json.load(f)
+    treffer = [o for teil in d if teil.get("name") == "outputs" for o in teil.get("data", ())
+               if o.get("connectorName") == anschluss and o.get("autoBrightnessCurve") in (None, [], [[0, 1]])]
+    for o in treffer:
+        o["autoBrightnessCurve"], o["automaticBrightness"] = kurve(), True
+    if treffer:
+        neu = pfad + ".oriole"
+        with open(neu, "w") as f:
+            json.dump(d, f, indent=4)
+            f.flush()
+            os.fsync(f.fileno())
+        os.chmod(neu, os.stat(pfad).st_mode & 0o777)
+        os.replace(neu, pfad)
+    return bool(treffer)
+
+
+if __name__ == "__main__":
+    ziel = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "kwinoutputconfig.json")
+    try:
+        if eintragen(ziel):
+            print("Androids Helligkeitskurve eingetragen")
+    except FileNotFoundError:       # erster Start von KWin: beim nächsten Anmelden
+        pass
+    except (OSError, ValueError, AttributeError, TypeError) as e:
+        print("oriole-helligkeit-vorgabe: %s: %s" % (ziel, e), file=sys.stderr)

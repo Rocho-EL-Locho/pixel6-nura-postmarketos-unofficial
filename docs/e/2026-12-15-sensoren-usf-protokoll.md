@@ -181,8 +181,8 @@ Alles wirkt nur im Arbeitsspeicher des AoC. Ein Neustart stellt den alten Zustan
   das ganze Messfenster mit den Wachzeiten davor und danach 4 mAh (23 mA). Ein mAh entspricht hier 6 mA.
 - **Berechtigung:** Der Dienst fragt polkit wie `iio-sensor-proxy` (`net.hadess.SensorProxy.claim-sensor`); D-Bus- und
   polkit-Regeln stammen aus diesem Paket. Dessen Dienst startet nie, weil es keinen IIO-Sensor gibt.
-- **Abweichung:** Licht und Näherung meldet der Dienst noch als nicht vorhanden, damit sich an der Helligkeit nichts
-  ungefragt ändert.
+- **Licht:** ab Gerät r56 angebunden, siehe [Automatische Helligkeit](2026-12-16-automatische-helligkeit.md). Näherung meldet
+  der Dienst noch als nicht vorhanden.
 - **Drehtest des Nutzers (11:35, Plasma Mobile):** aufrecht, links quer, kopfüber, rechts quer, aufrecht; die Lage stimmt
   jedes Mal, KWin zieht das Bild in höchstens einer Sekunde nach. In Schritt 2 fehlten die Querlagen nur, weil sie zu
   kurz gehalten waren. KWin dreht auch kopfüber; Android tut das auf Telefonen in der Vorgabe nicht.
@@ -190,5 +190,5 @@ Alles wirkt nur im Arbeitsspeicher des AoC. Ein Neustart stellt den alten Zustan
 
 ## 8. Nächste Schritte
 
-1. Automatische Helligkeit, danach Näherung.
+1. Näherung anbinden (Helligkeit: [eigene Seite](2026-12-16-automatische-helligkeit.md)).
 2. Stromverbrauch mit laufendem Lagesensor bei eingeschaltetem Display und ein Nachtlauf ohne Kabel.

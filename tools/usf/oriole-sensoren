@@ -2,9 +2,10 @@
 """oriole-sensoren: Sensoren des AoC für die Oberfläche (Pixel 6).
 
 Lädt beim Start die Sensor-Einstellungen wie Androids Sensor-HAL in den AoC und bedient danach die D-Bus-Schnittstelle
-net.hadess.SensorProxy (sonst iio-sensor-proxy), die KWin und Phosh für die Bildschirmdrehung abfragen. Die Lage rechnet
-der AoC selbst („Device Orientation“, Androids WindowOrientationListener nutzt denselben Sensor) und meldet sie nur bei
-Änderung; Linux wacht dafür nicht auf. Der Sensor läuft nur, solange jemand ihn angefordert hat.
+net.hadess.SensorProxy (sonst iio-sensor-proxy), die KWin und Phosh für Bildschirmdrehung und automatische Helligkeit
+abfragen. Die Lage rechnet der AoC selbst („Device Orientation“, Androids WindowOrientationListener nutzt denselben Sensor)
+und meldet sie nur bei Änderung. Das Umgebungslicht kommt vom AoC-Sensor „Auto Brightness“ und wird wie in Android entprellt
+(licht.py). Linux wacht für beide nicht auf, und sie laufen nur, solange jemand sie angefordert hat.
 
 Skripte: /usr/lib/firmware/oriole-sensoren/registry (samt append/), Werkskalibrierung /var/lib/oriole/sensoren (von
 oriole-sensoren-vorbereiten aus persist kopiert). Fehlen die Skripte, setzt der Dienst wie früher oriole-aoc-registry nur
@@ -18,6 +19,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import usf  # noqa: E402
+from licht import Umgebungslicht  # noqa: E402
 from gi.repository import Gio, GLib, GLibUnix  # noqa: E402
 
 REGISTRY = os.environ.get("SENSOR_REGISTRY", "/usr/lib/firmware/oriole-sensoren/registry")
@@ -27,6 +29,8 @@ RECHT = "net.hadess.SensorProxy.claim-sensor"
 # Android TYPE_DEVICE_ORIENTATION: 0 aufrecht, 1 rechte Kante oben, 2 kopfüber, 3 linke Kante oben
 LAGEN = {0: "normal", 1: "right-up", 2: "bottom-up", 3: "left-up"}
 T_LAGE = 0x10
+T_HELLIGKEIT = 0x30         # com.google.sensor.auto_brightness, config_displayLightSensorType des Pixel 6
+KWIN_WARTEZEIT = 2.0        # KWin wartet nach einer Änderung 2 s und nimmt dann den aktuellen Wert (workspace.cpp)
 
 XML = """<node><interface name="net.hadess.SensorProxy">
   <property name="HasAccelerometer" type="b" access="read"/>
@@ -92,9 +96,14 @@ def sensor_finden(k, typ, frist=10.0):
 class Sensor:
     """Ein AoC-Sensor, der nur läuft, solange es Kunden gibt."""
 
-    def __init__(self, k, handle, typ, periode_ns):
-        self.k, self.handle, self.typ, self.periode_ns = k, handle, typ, periode_ns
-        self.abo = None
+    def __init__(self, k, name, typ, periode_ns):
+        self.k, self.name, self.typ, self.periode_ns = k, name, typ, periode_ns
+        self.handle = self.abo = None
+        self.kunden = {}            # {Busname: Beobachter}
+
+    def suchen(self):
+        self.handle = sensor_finden(self.k, self.typ)
+        return "%s %s" % (self.name, "Nummer %d" % self.handle if self.handle is not None else "nicht vorhanden")
 
     def laufen(self, an):
         if self.handle is None or an == (self.abo is not None):
@@ -105,12 +114,66 @@ class Sensor:
             abo, self.abo = self.abo, None
             self.k.stoppen(self.handle, abo)
 
+    def werte(self):
+        """{Eigenschaft: Wert} für D-Bus; None = noch kein Wert."""
+        raise NotImplementedError
+
+    def messwert(self, zahlen):
+        raise NotImplementedError
+
+
+class Lage(Sensor):
+    def __init__(self, k):
+        super().__init__(k, "Lagesensor", T_LAGE, 200_000_000)
+        self.lage = "undefined"
+
+    def messwert(self, zahlen):
+        self.lage = LAGEN.get(int(zahlen[0]), self.lage)
+
+    def werte(self):
+        return {"AccelerometerOrientation": GLib.Variant("s", self.lage)}
+
+
+class Licht(Sensor):
+    """Androids Sensor für die automatische Helligkeit, entprellt wie Androids AutomaticBrightnessController."""
+
+    def __init__(self, k):
+        super().__init__(k, "Lichtsensor", T_HELLIGKEIT, 1_000_000_000)
+        self.regler = self.uhr = None
+
+    def laufen(self, an):
+        if an and self.abo is None:
+            self.regler = Umgebungslicht(KWIN_WARTEZEIT)
+        super().laufen(an)
+        if not an:
+            self.regler = None
+            self.wecker(None)
+
+    def messwert(self, zahlen):
+        self.wecker(self.regler.messwert(time.monotonic(), max(zahlen[0], 0.0)))
+
+    def wecker(self, warte):
+        if self.uhr is not None:
+            GLib.source_remove(self.uhr)
+        self.uhr = GLib.timeout_add(int(warte * 1000), self.nachpruefen) if warte else None
+
+    def nachpruefen(self):
+        self.uhr = None
+        self.wecker(self.regler.pruefen(time.monotonic()))
+        self.melden()
+        return GLib.SOURCE_REMOVE
+
+    def werte(self):
+        lux = self.regler.gemeldet if self.regler else None
+        return {"LightLevel": None if lux is None else GLib.Variant("d", round(lux, 2))}
+
 
 class Dienst:
-    def __init__(self, k, lage):
-        self.k, self.sensor = k, lage
-        self.lage = "undefined"
-        self.kunden = {}            # {Busname: Beobachter} für den Lagesensor
+    def __init__(self, k, lage, licht):
+        self.k = k
+        self.sensoren = {"Accelerometer": lage, "Light": licht}
+        self.gesendet = {**lage.werte(), **licht.werte()}
+        licht.melden = self.senden
         self.bus = None
         self.schleife = GLib.MainLoop()
         self.fehler = None
@@ -128,31 +191,37 @@ class Dienst:
     def auswerten(self):
         while self.k.werte:
             _, abo, _, liste = self.k.werte.pop(0)
-            if self.sensor.abo is None or abo != self.sensor.abo or not liste or not liste[-1][2]:
-                continue
-            lage = LAGEN.get(int(liste[-1][2][0]))
-            if lage and lage != self.lage:
-                self.lage = lage
-                self.senden({"AccelerometerOrientation": GLib.Variant("s", lage)})
+            for s in self.sensoren.values():
+                if s.abo is not None and abo == s.abo and liste and liste[-1][2]:
+                    s.messwert(liste[-1][2])
+        self.senden()
 
     def ende(self, grund=None):
         self.fehler = grund
         self.schleife.quit()
 
     # --- D-Bus
-    def senden(self, werte):
-        """Wie iio-sensor-proxy nur an die Kunden, die den Sensor angefordert haben."""
-        v = GLib.Variant("(sa{sv}as)", (SCHNITTSTELLE, werte, []))
-        for kunde in self.kunden:
-            self.bus.emit_signal(kunde, PFAD, "org.freedesktop.DBus.Properties", "PropertiesChanged", v)
+    def senden(self):
+        """Änderungen melden, wie iio-sensor-proxy nur an die Kunden, die den Sensor angefordert haben."""
+        for s in self.sensoren.values():
+            neu = {n: w for n, w in s.werte().items() if self.gesendet.get(n) != w}
+            self.gesendet.update(neu)
+            neu = {n: w for n, w in neu.items() if w is not None}
+            if neu:
+                v = GLib.Variant("(sa{sv}as)", (SCHNITTSTELLE, neu, []))
+                for kunde in s.kunden:
+                    self.bus.emit_signal(kunde, PFAD, "org.freedesktop.DBus.Properties", "PropertiesChanged", v)
 
     def eigenschaft(self, _bus, _sender, _pfad, _schnittstelle, name):
-        return {"HasAccelerometer": GLib.Variant("b", self.sensor.handle is not None),
-                "AccelerometerOrientation": GLib.Variant("s", self.lage),
+        """None wird auf dem Bus zum Fehler: lieber das als 0 Lux, solange noch nichts gemessen ist."""
+        fest = {"HasAccelerometer": GLib.Variant("b", self.sensoren["Accelerometer"].handle is not None),
                 "AccelerometerTilt": GLib.Variant("s", "undefined"),
-                "HasAmbientLight": GLib.Variant("b", False), "LightLevelUnit": GLib.Variant("s", "lux"),
-                "LightLevel": GLib.Variant("d", 0.0), "HasProximity": GLib.Variant("b", False),
-                "ProximityNear": GLib.Variant("b", False)}[name]
+                "HasAmbientLight": GLib.Variant("b", self.sensoren["Light"].handle is not None),
+                "LightLevelUnit": GLib.Variant("s", "lux"),
+                "HasProximity": GLib.Variant("b", False), "ProximityNear": GLib.Variant("b", False)}
+        if name in fest:
+            return fest[name]
+        return {n: w for s in self.sensoren.values() for n, w in s.werte().items()}[name]
 
     def aufruf(self, bus, sender, _pfad, _schnittstelle, methode, _parameter, ruf):
         """Erst polkit fragen (nur die aktive Sitzung darf Sensoren lesen), dann ausführen."""
@@ -177,25 +246,29 @@ class Dienst:
                  GLib.VariantType("((bba{ss}))"), Gio.DBusCallFlags.NONE, -1, None, fertig)
 
     def ausfuehren(self, methode, sender):
-        if methode == "ClaimAccelerometer" and sender not in self.kunden:
+        an = methode.startswith("Claim")
+        s = self.sensoren.get(methode.removeprefix("Claim").removeprefix("Release"))
+        if s is None:               # Näherung: noch nicht angebunden (HasProximity = false)
+            return
+        if not an:
+            self.weg(s, sender)
+        elif sender not in s.kunden:
             # Antwort sofort, nicht erst nach dem ersten Messwert: flach liegend gibt es keine Lage zu melden
-            self.kunden[sender] = Gio.bus_watch_name_on_connection(
-                self.bus, sender, Gio.BusNameWatcherFlags.NONE, None, lambda _b, n: self.weg(n))
-        elif methode == "ReleaseAccelerometer":
-            return self.weg(sender)
-        self.umschalten()
+            s.kunden[sender] = Gio.bus_watch_name_on_connection(
+                self.bus, sender, Gio.BusNameWatcherFlags.NONE, None, lambda _b, n: self.weg(s, n))
+            self.umschalten(s)
 
-    def weg(self, kunde):
-        beobachter = self.kunden.pop(kunde, None)
+    def weg(self, s, kunde):
+        beobachter = s.kunden.pop(kunde, None)
         if beobachter is not None:
             Gio.bus_unwatch_name(beobachter)
-            self.umschalten()
+            self.umschalten(s)
 
-    def umschalten(self):
-        an = bool(self.kunden)
-        if an != (self.sensor.abo is not None) and self.sensor.handle is not None:
-            meldung("Lagesensor %s (%d Anforderungen)" % ("an" if an else "aus", len(self.kunden)))
-            self.sensor.laufen(an)
+    def umschalten(self, s):
+        an = bool(s.kunden)
+        if an != (s.abo is not None) and s.handle is not None:
+            meldung("%s %s" % (s.name, "an" if an else "aus"))
+            s.laufen(an)
             self.auswerten()
 
     def starten(self, bus):
@@ -212,12 +285,13 @@ def main():
     try:
         k = usf.Klient(usf.AocKanal())
         voll = registry_laden(k)
-        handle = sensor_finden(k, T_LAGE) if voll else None
+        lage, licht = Lage(k), Licht(k)
+        if voll:
+            meldung(", ".join(s.suchen() for s in (lage, licht)))
     except (usf.UsfFehler, OSError) as e:
         print("oriole-sensoren: %s" % e, file=sys.stderr)
         return 1
-    meldung("Lagesensor: %s" % ("Nummer %d" % handle if handle is not None else "nicht vorhanden"))
-    d = Dienst(k, Sensor(k, handle, T_LAGE, 200_000_000))
+    d = Dienst(k, lage, licht)
     d.starten(Gio.bus_get_sync(Gio.BusType.SYSTEM))
     for s in (signal.SIGTERM, signal.SIGINT):
         GLibUnix.signal_add(GLib.PRIORITY_HIGH, s, d.ende)
@@ -226,7 +300,8 @@ def main():
         print("oriole-sensoren: %s" % d.fehler, file=sys.stderr)
         return 1
     try:
-        d.sensor.laufen(False)
+        lage.laufen(False)
+        licht.laufen(False)
     except (usf.UsfFehler, OSError):
         pass
     return 0

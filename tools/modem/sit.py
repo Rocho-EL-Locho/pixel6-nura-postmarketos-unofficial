@@ -39,7 +39,8 @@ import sms  # noqa: E402
 SOCKEL = "/run/modem-sit.sock"
 ORDNER = "/var/lib/modem/sms"
 PFAD = b"/vendor/firmware/carrierconfig"  # wie das Modem ihn sieht (rfsd in der Umgebung)
-CFG = "/var/lib/modem/root%s/cfg.db" % PFAD.decode()
+_W = os.path.join(os.path.dirname(os.path.realpath(__file__)), "root")
+CFG = (_W if os.path.isdir(_W) else "/var/lib/modem/root") + PFAD.decode() + "/cfg.db"
 REG = {0: "nicht angemeldet", 1: "angemeldet (Heimnetz)", 2: "sucht", 3: "abgelehnt", 4: "unbekannt", 5: "Roaming"}
 
 
@@ -351,7 +352,9 @@ def befehl(s, a):
     elif b == "sim":
         e, d = s.anfrage(0x200)
         return "Fehler %s, %d Byte" % (e, len(d))
-    elif b == "roh":  # nur lesende Abfragen ohne Daten
+    elif b == "roh":  # nur bekannte lesende Abfragen ohne Daten
+        if int(a[0], 16) not in (0x108, 0x200, 0x602, 0x700, 0x701, 0x702, 0x703, 0x70B, 0x750, 0x801, 0x900):
+            return "nicht in der Liste lesender Abfragen"
         e, d = s.anfrage(int(a[0], 16))
         return "Fehler %s, %d Byte: %s" % (e, len(d), d[:64].hex())
     else:
@@ -391,15 +394,20 @@ def dienst():
             c.close()
 
 
-if sys.argv[1:2] == ["frage"]:
-    c = socket.socket(socket.AF_UNIX)
-    c.connect(SOCKEL)
-    c.sendall("\t".join(sys.argv[2:]).encode() + b"\n")
-    print(c.makefile().read().strip())
-elif sys.argv[1:2] == ["sms-liste"]:
-    for m in sms_liste():
-        print("%s  %s  %s\n    %s" % (m["zeit"], m["art"], m["von"], m["text"].replace("\n", "\n    ")))
-elif not sys.argv[1:]:
-    dienst()
-else:
-    sys.exit(__doc__)
+def haupt():
+    if sys.argv[1:2] == ["frage"]:
+        c = socket.socket(socket.AF_UNIX)
+        c.connect(SOCKEL)
+        c.sendall("\t".join(sys.argv[2:]).encode() + b"\n")
+        print(c.makefile().read().strip())
+    elif sys.argv[1:2] == ["sms-liste"]:
+        for m in sms_liste():
+            print("%s  %s  %s\n    %s" % (m["zeit"], m["art"], m["von"], m["text"].replace("\n", "\n    ")))
+    elif not sys.argv[1:]:
+        dienst()
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    haupt()

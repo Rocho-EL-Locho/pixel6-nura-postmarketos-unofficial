@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """SMS-PDUs lesen und schreiben (3GPP TS 23.040, 23.038), ohne Abhängigkeiten. Selbsttest: sms.py test
 
-  lesen(pdu, mit_smsc=True) → dict(art, von, zeit, text, teil)      DELIVER und STATUS-REPORT
+  lesen(pdu, mit_smsc=True) → dict(art, von, zeit, text, teil, port, daten, still)   DELIVER und STATUS-REPORT
   schreiben(nummer, text, ref, bericht=False) → [SUBMIT-PDU, …]     ohne SMSC, bei langen Texten mehrere
 """
 import datetime
@@ -88,7 +88,8 @@ def kodierung(dcs):
 
 
 def nutzdaten(b, udl, dcs, udhi):
-    teil, art = None, kodierung(dcs)
+    """→ Text, Teil (Nummer, Anzahl, laufend), Zielport, Rohdaten bei 8 Bit"""
+    teil, port, art = None, None, kodierung(dcs)
     kopf = b[0] + 1 if udhi and b else 0
     if kopf:
         i = 1
@@ -98,12 +99,16 @@ def nutzdaten(b, udl, dcs, udhi):
                 teil = (d[0], d[1], d[2])
             elif t == 8 and n == 4:
                 teil = (d[0] << 8 | d[1], d[2], d[3])
+            elif t == 4 and n == 2:
+                port = d[0]
+            elif t == 5 and n == 4:
+                port = d[0] << 8 | d[1]
             i += 2 + n
     if art == 7:
-        return gsm_text(entpacken(b, udl, (kopf * 8 + 6) // 7)), teil
+        return gsm_text(entpacken(b, udl, (kopf * 8 + 6) // 7)), teil, port, None
     if art == 16:
-        return bytes(b[kopf:udl]).decode("utf-16-be", "replace"), teil
-    return bytes(b[kopf:udl]).hex(), teil
+        return bytes(b[kopf:udl]).decode("utf-16-be", "replace"), teil, port, None
+    return "", teil, port, bytes(b[kopf:udl])
 
 
 def lesen(b, mit_smsc=True):
@@ -112,11 +117,12 @@ def lesen(b, mit_smsc=True):
     kopf, mti = b[i], b[i] & 3
     if mti == 0:
         von, i = adresse(b, i + 1)
-        dcs = b[i + 1]
+        pid, dcs = b[i], b[i + 1]
         z = zeit(b[i + 2:i + 9])
         udl = b[i + 9]
-        text, teil = nutzdaten(b[i + 10:], udl, dcs, kopf & 0x40)
-        return {"art": "sms", "von": von, "zeit": z, "text": text, "teil": teil}
+        text, teil, port, roh = nutzdaten(b[i + 10:], udl, dcs, kopf & 0x40)
+        # still: Art 0 (PID 0x40), nur bestätigen, nie anzeigen (TS 23.040 9.2.3.9)
+        return {"art": "sms", "von": von, "zeit": z, "text": text, "teil": teil, "port": port, "daten": roh, "still": pid == 0x40}
     if mti == 2:
         ref = b[i + 1]
         an, i = adresse(b, i + 2)

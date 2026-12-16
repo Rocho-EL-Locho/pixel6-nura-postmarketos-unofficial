@@ -7,7 +7,8 @@
 # Die Programme sehen NUR Kopien: /dev ist ein eigenes tmpfs ohne Blockgeräte, CAP_MKNOD, CAP_SYS_ADMIN
 # und CAP_SYS_RAWIO sind weg, kein Netz. Die echten Partitionen (IMEI, Funkabgleich) sind unerreichbar.
 D=/var/lib/modem
-R=$D/root
+P=$(dirname "$(readlink -f "$0")")	# Programme: aus dem Paket modem-google-oriole, sonst neben den Daten (Versuchsfassung)
+[ -d $P/root ] && R=$P/root || { R=$D/root; P=$D; }
 set -e
 umask 077
 
@@ -42,6 +43,8 @@ innen() {
 	for g in null zero full random urandom; do cp -a /dev/$g $R/dev/; done
 	mkdir -p $R/dev/socket $R/dev/block/by-name
 	for g in /dev/umts_* /dev/oem_ipc*; do [ -c "$g" ] && cp -a "$g" $R/dev/; done
+	mount -t tmpfs -o mode=755 data $R/data	# Protokolle und Absturzberichte nur bis zum Modemende
+	mkdir -p $R/data/props; for p in ssrdump/coredump radio/image log/cbd/err log/rfsd slog gps; do mkdir -p $R/data/vendor/$p; done
 	mount -t proc proc $R/proc
 	mount --rbind /sys $R/sys; mount -o remount,ro,bind $R/sys
 	mount -o loop,noatime $D/efs.img $R/mnt/vendor/efs
@@ -54,10 +57,9 @@ innen() {
 		: > $R/dev/block/by-name/$n; mount --bind -o ro $D/modem_a.img $R/dev/block/by-name/$n
 	done
 	# Androids Properties: je eine Datei (libprop.so), Vorgaben aus vendor/build.prop
-	mkdir -p $R/data/props; mount -t tmpfs -o mode=755 props $R/data/props
-	while IFS= read -r z; do printf %s "${z#*=}" > "$R/data/props/${z%%=*}"; done < $D/props.vorgabe
+	while IFS= read -r z; do printf %s "${z#*=}" > "$R/data/props/${z%%=*}"; done < $P/props.vorgabe
 	printf %s "$(cdt_hwid)" > $R/data/props/ro.boot.cdt_hwid
-	python3 -I $D/logdw.py $R/dev/socket/logdw &
+	python3 -I $P/logdw.py $R/dev/socket/logdw &
 	i=0; while [ ! -S $R/dev/socket/logdw ] && [ $i -lt 40 ]; do sleep 0.1; i=$((i + 1)); done
 	# MIT="/vendor/bin/rfsd -d": weiteres Programm daneben
 	[ -z "$MIT" ] || c $MIT &
@@ -66,8 +68,25 @@ innen() {
 	return $RC
 }
 
+# Vor jedem Modemstart: Vorlage anlegen (einmalig, aus den echten Partitionen, nur lesend), daraus frische Kopien.
+# Was das Modem schreibt, überlebt den Neustart also nicht; die echten Daten bleiben unberührt.
+vorbereiten() {
+	mkdir -p $D/vorlage; chmod 700 $D
+	for p in efs efs_backup modem_userdata modem_a persist; do
+		[ -s $D/vorlage/$p.img ] && continue
+		grep -q "$(readlink -f /dev/disk/by-partlabel/$p) " /proc/mounts && { echo "$p ist eingehängt, Abbruch"; exit 1; }
+		dd if=/dev/disk/by-partlabel/$p of=$D/vorlage/$p.neu bs=1M iflag=fullblock 2>/dev/null
+		[ "$(sha256sum < /dev/disk/by-partlabel/$p)" = "$(sha256sum < $D/vorlage/$p.neu)" ] || { echo "$p: Kopie weicht ab"; exit 1; }
+		chmod 400 $D/vorlage/$p.neu; sync; mv $D/vorlage/$p.neu $D/vorlage/$p.img
+	done
+	for p in efs efs_backup modem_userdata persist; do cat $D/vorlage/$p.img > $D/$p.img; done
+	cmp -s $D/vorlage/modem_a.img $D/modem_a.img || cat $D/vorlage/modem_a.img > $D/modem_a.img
+	rm -f /run/oriole-modem/sim.json
+}
+
 case $1 in
 kopieren) kopieren ;;
+vorbereiten) vorbereiten ;;
 start) shift; exec unshare -m -n -i -p -f --kill-child "$0" innen "$@" ;;
 innen) shift; innen "$@" ;;
 cdt) cdt_hwid ;;

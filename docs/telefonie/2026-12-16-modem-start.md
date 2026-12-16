@@ -183,6 +183,8 @@ gehen darüber, alles andere bleibt im WLAN. Umschalten zwischen WLAN und Mobilf
 (`cp2ap_wakeup`). Mögliche Gründe sind Meldungen des Modems (Android schaltet sie bei ausgeschaltetem Display ab) und Pakete
 von außen. Noch nicht untersucht.
 
+**Seit dem Abend läuft das alles von selbst als Dienst: [Modem im Alltag](2026-12-16-modem-dienst.md).** Die Abschnitte hier beschreiben den Weg dahin.
+
 ## SMS und USSD
 
 Stand 2026-12-16, 20:49: **Senden und Empfangen gehen, über 2G.** Eine SMS an die eigene Nummer kam nach 5 Sekunden zurück, mit
@@ -195,6 +197,6 @@ aus der SIM (0x0108) und trägt sie ein.
   `sit.py frage sms-senden DATEI` sendet. Das Format übernimmt `sms.py` (Umlaute, Emoji, lange und mehrteilige Texte,
   Zustellberichte; Selbsttest `sms.py test`).
 - **Klassische Dienste fehlen über LTE:** Das Handy ist dort nur für Daten angemeldet (`CREG` 0). USSD lehnt das Modem dann ab,
-  SMS gehen dort vermutlich auch nicht. Android nutzt dafür IMS, das gibt es hier noch nicht. Mit `sit.py frage netzarten 206`
+  SMS gehen dort trotzdem (Test 20:52, `CREG` war da 1). Android nutzt dafür IMS, das gibt es hier noch nicht. Mit `sit.py frage netzarten 206`
   wechselt das Handy in etwa 16 Sekunden auf 2G, dort ist es voll angemeldet.
 

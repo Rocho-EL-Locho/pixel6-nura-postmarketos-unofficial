@@ -91,6 +91,9 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 - [x] (2026-12-16) **eSIM geladen** (Telekom).
 - [x] (2026-12-16) **eSIM und Funk eingeschaltet** – angemeldet über LTE.
 - [x] (2026-12-16) **SMS-Test** – gesendet, empfangen, Zustellbericht.
+- [ ] **SMS von einem anderen Handy** an die eigene Nummer schicken: erscheint sie in „Unterhaltungen“ mit Hinweis?
+- [ ] **Unterwegs ohne WLAN:** mobiles Internet, Wechsel zurück zu Hause.
+- [ ] **Eine Nacht mit Funk an**, ohne Kabel: Akkuverbrauch.
 - [ ] **Alltag mit r313:** WLAN, Schlaf und Akku wie bisher? Das Modem ist dabei aus.
 
 ## Laden (Kernel r307) – Stand 2026-12-16

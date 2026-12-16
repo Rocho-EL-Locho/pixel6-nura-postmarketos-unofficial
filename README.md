@@ -2,7 +2,7 @@
 
 Ziel dieses Projekts ist ein Pixel 6 (`google-oriole`, Google Tensor gs101), das mit postmarketOS als Alltagshandy taugt und sich dabei so verhält wie unter Android. Es ist ein privates Projekt. Nichts davon wird bei postmarketOS eingereicht, weil dort keine KI-generierten Beiträge erlaubt sind.
 
-**Stand 2026-12-16:** Kernel r313 ist geflasht, Gerätepaket r57 installiert. Display, GPU, WLAN, Bluetooth, GPS, Kameras, Lautsprecher, Mikrofon und Vibration sind nutzbar. Im Schlaf braucht das Handy etwa so viel Strom wie unter Android. Mobiles Internet und SMS laufen seit heute von selbst. Anrufe lassen sich aufbauen, der Test mit echten Gesprächen steht noch aus. Das Laden ist erneuert, aber noch nicht an verschiedenen Netzteilen getestet.
+**Stand 2026-12-16:** Kernel r313 ist geflasht, Gerätepaket r57 installiert. Display, GPU, WLAN, Bluetooth, GPS, Kameras, Lautsprecher, Mikrofon und Vibration sind nutzbar. Im Schlaf braucht das Handy etwa so viel Strom wie unter Android. Mobiles Internet und SMS laufen seit heute von selbst. Das erste echte Telefongespräch hat geklappt. Das Laden ist erneuert, aber noch nicht an verschiedenen Netzteilen getestet.
 
 - [Was zu tun ist](#was-zu-tun-ist)
 - [Was erledigt ist](#was-erledigt-ist)
@@ -12,7 +12,8 @@ Ziel dieses Projekts ist ein Pixel 6 (`google-oriole`, Google Tensor gs101), das
 
 ### Fehlt noch für den Alltag
 
-- [ ] **Anrufe:** Netz, mobiles Internet und SMS laufen seit 2026-12-16 von selbst, Anrufe über VoLTE lassen sich aufbauen, und der Ton läuft in beide Richtungen (an der Mailbox gemessen). Es fehlen Tests mit echten Gesprächen, ankommende Anrufe und Notrufe: [Stand und offene Punkte](docs/telefonie/2026-12-16-modem-dienst.md). Ein anderes Projekt hat Anrufe mit diesem Modem schon geschafft: [Vergleich](docs/telefonie/2026-12-16-vergleich-pixel6-mainline-nura.md).
+- [ ] **Lautsprecher im Gespräch lauter machen:** Er ist deutlich zu leise, Androids Lautstärkeregelung für Gespräche fehlt noch: [Stand](docs/telefonie/2026-12-16-modem-dienst.md#anrufe).
+- [ ] **Anrufe:** Netz, mobiles Internet und SMS laufen seit 2026-12-16 von selbst, Anrufe über VoLTE lassen sich aufbauen, und das erste echte Gespräch hat geklappt. Es fehlen ankommende Anrufe, die Näherungserkennung am Ohr und Notrufe: [Stand und offene Punkte](docs/telefonie/2026-12-16-modem-dienst.md). Ein anderes Projekt hat Anrufe mit diesem Modem schon geschafft: [Vergleich](docs/telefonie/2026-12-16-vergleich-pixel6-mainline-nura.md).
 - [ ] **Akku mit eingeschaltetem Funk:** Verbrauch über Nacht messen, Push-Nachrichten im Schlaf ohne WLAN.
 - [ ] **Näherungssensor:** Er liefert Werte, es fehlt die Anbindung an die Oberfläche. Gebraucht wird er vor allem beim Telefonieren: [Protokoll, Werkzeug und Messwerte](docs/e/2026-12-15-sensoren-usf-protokoll.md), [Stufenplan](docs/vorarbeit/2026-11-24-usf-registry-sensoren.md).
 - [ ] **Laden an jedem Ladegerät:** Seit 2026-12-16 eingebaut: USB-A-Kabel, schnelles Laden mit 9 V, Grenzen nach Akkutemperatur und volle 100 % statt 85 %. Am Laptop geprüft, der Test an Netzteilen steht noch aus: [Beschreibung und Ergebnisse](docs/e/2026-12-16-laden-wie-android.md), [Testliste](docs/offene-tests.md). Drahtloses Laden ist noch nicht untersucht.

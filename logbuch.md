@@ -2828,3 +2828,4 @@ Format je Eintrag:
 - 21:20 Neustart des Handys: nach 48 s von selbst online. SMS beim Wechsel der Sitzung in Chatty verloren, aus dem Archiv zurückgeholt, Absicherung in r3 (21:26).
 - 21:38 Ton-Dienst mit vorgetäuschtem Gespräch geprüft: Hörer, Lautsprecher, Stumm, Zurückstellen in Ordnung. 21:40 Paket r4 installiert, IMS nach 4 s angemeldet.
 - 21:42 Nutzer wählt in „Anrufe“: nichts passiert (8 Anrufe angelegt, keiner gewählt), Signal `CallAdded` fehlte. 21:46 Paket r5 installiert, liegengebliebene Anrufe gelöscht, IMS angemeldet.
+- 21:46 **Erstes echtes Gespräch** (Nutzer, 46 s, Hörer und Lautsprecher): Verständigung gut, Lautsprecher ziemlich leise. Davor drei Versuche ohne Klingeln beendet (Grund 178, 128, 178).

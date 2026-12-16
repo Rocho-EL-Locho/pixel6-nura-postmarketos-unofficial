@@ -1000,6 +1000,7 @@ class Dienst:
         z, nr = self.bus.get(p, "Call", "State"), self.anrufe[p]["nr"]
         if z in (0, 7):
             return
+        meldung("Anruf %s: auflegen verlangt" % p.rsplit("/", 1)[1])
         e, _ = yield self.kanal.frage(ims.HANGUP, ims.auflegen(nr or 0, z in (3, 6)), 15)
         if e != 0:
             raise Fehler("Core.Failed", "Auflegen: Fehler %s" % e)

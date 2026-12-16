@@ -10,7 +10,7 @@ Einschalten ist es im Telekom-Netz und online.
 | Netz, Empfang, Netzname in der Oberfläche | `org.freedesktop.ModemManager1` |
 | Mobiles Internet (IPv4 und IPv6), Wechsel mit dem WLAN in beide Richtungen | NetworkManager, Profil „Telekom Mobilfunk“ |
 | SMS empfangen und senden, Zustellbericht, mehrteilig, Emoji | „Unterhaltungen“ (Chatty) |
-| Anrufe über VoLTE (IMS): Wählen, Auflegen und Ton vom Netz und vom Mikrofon gemessen, mit einem Menschen noch nicht getestet | „Anrufe“ (GNOME Calls) bzw. `mmcli` |
+| Anrufe über VoLTE (IMS): Wählen, Auflegen und Ton in beide Richtungen; erstes echtes Gespräch am 2026-12-16 (46 s, Hörer und Lautsprecher) | „Anrufe“ (GNOME Calls) bzw. `mmcli` |
 | Funk aus und an, Netzart (2G, 4G, beides) | Schalter „Mobile Daten“ bzw. `mmcli` |
 
 SMS gehen auch über LTE (Test 20:52). Die frühere Vermutung „nur über 2G“ war falsch.
@@ -36,7 +36,12 @@ SMS gehen auch über LTE (Test 20:52). Die frühere Vermutung „nur über 2G“
 - **Knöpfe:** `oriole-callaudio` ersetzt in der Sitzung `callaudiod` und reicht „Lautsprecher“ und „Stumm“ weiter.
 - **Messung 2026-12-16:** zwei Anrufe bei der Mailbox (3311). Vom Netz 15 s Sprache um −20 dBFS, vom Mikrofon −40 bis −70 dBFS
   (`Incall Capture Stream0/1`, Geräte 20 und 21; Puffer 160 ms, mit dem kleinen Vorgabepuffer brach die Aufnahme ab).
-- **Noch nicht getestet:** Gespräch mit einem Menschen, ankommende Anrufe, Wecken aus dem Schlaf durch einen Anruf, Lautstärke am
+- **Offen: Lautsprecher im Gespräch ziemlich leise** (Nutzer, 2026-12-16). `Voice Call Rx Volume` ist in Googles Treiber eine leere
+  Attrappe (`aoc_alsa_ctl.c`), Android regelt also woanders. Zu prüfen: Lautstärkebefehl ans Modem über SIT, Abstimmung im AoC.
+  Wirksam bei uns: Verstärkung 17 unten, wie Android.
+- **Offen: drei Versuche vor dem ersten Gespräch endeten vor dem Klingeln** (Grund 178 nach 7 und 4 s, Grund 128 nach 0,5 s).
+  Ob aufgelegt wurde, stand bis r5 nicht im Protokoll; Bedeutung der Gründe unbekannt.
+- **Noch nicht getestet:** ankommende Anrufe, Wecken aus dem Schlaf durch einen Anruf, Lautstärke am
   Hörer und Lautstärketasten, Anklopfen, Bluetooth. **Notrufe sind ungetestet, dafür nicht auf dieses Handy verlassen.**
 
 ## Wo SMS liegen

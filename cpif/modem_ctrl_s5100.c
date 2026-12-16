@@ -1012,6 +1012,9 @@ static int power_on_cp(struct modem_ctl *mc)
 	init_ctrl_msg(&mld->cp2ap_msg);
 
 	print_mc_state(mc);
+	/* Pixel 6: PHY-Schienen nur halten, solange das Modem läuft (Android: dauernd an) */
+	if (gs101_pcie_modem_schienen(mc->pcie_ch_num, true))
+		mif_err("PCIe-Schienen nicht an\n");
 	gpio_power_offon_cp(mc);
 	mif_info("GPIO status after S5100 Power on\n");
 	print_mc_state(mc);
@@ -1033,6 +1036,7 @@ static int power_off_cp(struct modem_ctl *mc)
 	pcie_clean_dislink(mc);
 
 	gpio_power_off_cp(mc);
+	gs101_pcie_modem_schienen(mc->pcie_ch_num, false);
 	print_mc_state(mc);
 
 exit:

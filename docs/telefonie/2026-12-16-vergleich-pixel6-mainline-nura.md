@@ -9,12 +9,12 @@ Gelesen am 2026-12-16 (README, HARDWARE.md, Dateiliste; nichts davon ausprobiert
 | Anrufe (VoLTE) mit Ton | **geht** (Verizon, T-Mobile US), erst 2,5–3 min nach dem Start | fehlt |
 | SMS, mobile Daten | geht, in den USA geprüft | geht, mit Telekom Deutschland geprüft |
 | MMS | geht | fehlt |
-| Tiefschlaf | **geht nicht**, etwa 600 mA im Leerlauf | **geht**, 11,9 mA im Tiefschlaf |
+| Tiefschlaf | **geht nicht**, etwa 600 mA im Leerlauf | **geht**, 11,9 mA im Tiefschlaf (gemessen ohne Modem) |
 | Hauptkamera hinten | geht nicht | geht, mit Autofokus |
 | Front- und Ultraweitkamera | ruckelige Vorschau, Farben nicht abgestimmt | Androids Abstimmung |
 | Bluetooth-Headset | Musik und Anrufe geprüft | gekoppelt, einzeln noch nicht geprüft |
 | GPS | eigener Treiber ohne Broadcom-Programme, nur Kaltstart | Broadcom-Programme in Chroot, mit SUPL |
-| Hörmuschel, Echounterdrückung | vorhanden | fehlt |
+| Hörmuschel für Anrufe, Echounterdrückung | vorhanden | nicht eingerichtet |
 | Vulkan, Waydroid, Gamepads, U-Boot | vorhanden | fehlt |
 
 ## Was davon für uns nützlich ist

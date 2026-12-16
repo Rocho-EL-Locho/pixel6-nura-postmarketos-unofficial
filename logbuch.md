@@ -2795,3 +2795,4 @@ Format je Eintrag:
 - 11:15 Neustart: Dienst startete nicht (Ordnungsschleife mit `multi-user.target`), behoben. 11:17 Neustart: 8 Skripte (Registry, Anhang, Werkskalibrierung) geladen, Lagesensor Nummer 54, Soundkarte da.
 - 11:19–11:30 deep 600 s am Kabel, Lader aus, HSI0 aus: gültig, MIF-Aus +1; Schlafphase 2 mAh, Messfenster 4 mAh (23 mA).
 - 11:31 Pakete `firmware-google-oriole-sensors` r0 und Gerät r55 installiert (Trockenlauf: nur die eigenen drei Pakete), Neustart: Dienst nach 18 s bereit, Soundkarte da, einziger fehlgeschlagener Dienst wie bisher `plymouth-start`. Nichts geflasht (Kernel und Kernel-Zeile unverändert).
+- 11:35 Drehtest durch den Nutzer (Plasma Mobile, Mitschnitt von Lage und KWin-Drehung): alle vier Lagen richtig, „funktioniert wunderbar“.

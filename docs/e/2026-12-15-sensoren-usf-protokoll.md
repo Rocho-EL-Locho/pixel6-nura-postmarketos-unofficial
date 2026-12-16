@@ -183,10 +183,12 @@ Alles wirkt nur im Arbeitsspeicher des AoC. Ein Neustart stellt den alten Zustan
   polkit-Regeln stammen aus diesem Paket. Dessen Dienst startet nie, weil es keinen IIO-Sensor gibt.
 - **Abweichung:** Licht und Näherung meldet der Dienst noch als nicht vorhanden, damit sich an der Helligkeit nichts
   ungefragt ändert.
+- **Drehtest des Nutzers (11:35, Plasma Mobile):** aufrecht, links quer, kopfüber, rechts quer, aufrecht; die Lage stimmt
+  jedes Mal, KWin zieht das Bild in höchstens einer Sekunde nach. In Schritt 2 fehlten die Querlagen nur, weil sie zu
+  kurz gehalten waren. KWin dreht auch kopfüber; Android tut das auf Telefonen in der Vorgabe nicht.
 - **Prüfungen:** `tools/usf/abgleich/abgleich.sh` (Protokoll und Dienst gegen Googles Server in qemu).
 
 ## 8. Nächste Schritte
 
-1. Drehtest mit dem Nutzer, auch kopfüber ([offene Tests](../offene-tests.md)).
-2. Automatische Helligkeit, danach Näherung.
-3. Stromverbrauch mit laufendem Lagesensor bei eingeschaltetem Display und ein Nachtlauf ohne Kabel.
+1. Automatische Helligkeit, danach Näherung.
+2. Stromverbrauch mit laufendem Lagesensor bei eingeschaltetem Display und ein Nachtlauf ohne Kabel.

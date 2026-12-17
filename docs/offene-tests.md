@@ -122,7 +122,8 @@ Je Netzteil etwa 1 Minute stecken lassen, dazwischen 10 Sekunden abziehen. Auswe
 ## Audio und Akku – Stand 2026-12-15 (Kernel r303, Gerät r54)
 - [ ] **Lautsprecher mit Waves-Abstimmung und rechtem Kanal (Gerät r58, 2026-12-17)** – Musik, Video und Sprache anhören, auch leise.
   - Erwartet: deutlich lauter und voller als bis r57, Stereo (oben links, unten rechts), kein Kratzen. Details `docs/e/2026-12-17-lautsprecher-waves.md`.
-- [ ] **Gespräch am Lautsprecher (Gerät r58)** – beim nächsten Anruf auf Lautsprecher schalten. Erwartet: lauter als am 2026-12-16.
+- [ ] **Gespräch mit Lautstärketasten (Modem r7, 2026-12-17)** – jemanden anrufen, etwa eine Minute. Am Ohr und auf Lautsprecher lauter und leiser drücken (7 Stufen), einmal die Einschalttaste.
+  - Erwartet: Balken auf dem Bildschirm, Lautstärke ändert sich, Lautsprecher deutlich lauter als am 2026-12-16, Gegenseite hört kein Echo; danach ist die Musiklautstärke unverändert. Geht etwas nicht: Rückweg in `docs/telefonie/2026-12-17-gespraechslautstaerke.md`.
 - [x] (2026-12-17: abgelöst durch den Punkt darüber) **Lautsprecher mit Werkskalibrierung und Verstärkung 17** – Musik, Video und Sprache bei mittlerer und voller Lautstärke anhören.
   - Erwartet: lauter als bis r302, kein Kratzen; im Journal von `oriole-audio` steht „Werkskalibrierung übernommen, Verstärkung 17“. Details `docs/e/2026-12-15-mikrofon-plan.md` (Nachtrag 20:03).
 - [ ] **Mikrofon aus einer App** – nach einem normalen Neustart in einer App aufnehmen (Sprachaufnahme, Video in Snapshot) und am Rechner anhören.

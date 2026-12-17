@@ -609,6 +609,13 @@ class Dienst:
             r = ims.klingelt(b[8:])
             if r:
                 self.anruf_gemeldet(r[0], 3, r[1])
+        elif mid == ims.SPRACHBAND and len(b) >= 9:
+            self.band = {0: 8000, 1: 16000, 8: 32000, 9: 48000}.get(b[8], 0)
+            meldung("Sprachband %d (Kennung %d, Art %d)" % (self.band, b[8], b[9] if len(b) > 9 else -1))
+            for p in self.anrufe if self.band else ():
+                if self.bus.get(p, "Call", "State") in (1, 2, 3, 4, 5, 6):
+                    self.bus.setzen(p, "Call", AudioFormat={"encoding": GLib.Variant("s", "pcm"), "resolution": GLib.Variant("s", "s16le"),
+                                                            "rate": GLib.Variant("u", self.band)})
         elif mid == ims.STATUS:
             r = ims.status(b[8:])
             if r and r["zustand"]:

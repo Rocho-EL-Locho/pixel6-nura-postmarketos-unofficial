@@ -1,7 +1,7 @@
 #!/bin/sh
-# bau.sh <Zielordner>: waves für bionic ohne NDK bauen (clang, lld), wie tools/modem/bau.sh
+# bau.sh <Zielordner> [Quelle.c]: waves (oder die Quelle) für bionic ohne NDK bauen (clang, lld), wie tools/modem/bau.sh
 set -e
-Z=${1:-.}; H=$(dirname "$0"); T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+Z=${1:-.}; H=$(dirname "$0"); Q=${2:-$H/waves.c}; N=$(basename "$Q" .c); T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 A="--target=aarch64-linux-android37 -nostdlib -fPIC -fuse-ld=lld -Wl,-z,max-page-size=16384"
 : > "$T/leer.c"
 for l in c dl; do clang $A -shared -Wl,-soname,lib$l.so -o "$T/lib$l.so" "$T/leer.c"; done
@@ -24,4 +24,4 @@ felder:	.space 64
 S
 clang $A -pie -O2 -Wall -Wno-incompatible-library-redeclaration -ffreestanding -fno-stack-protector \
 	-Wl,-dynamic-linker,/system/bin/linker64 -Wl,--no-as-needed -L"$T" -lc -ldl -Wl,--unresolved-symbols=ignore-all \
-	-o "$Z/waves" "$H/waves.c" "$T/start.S"
+	-o "$Z/$N" "$Q" "$T/start.S"

@@ -18,6 +18,7 @@ HIDDEN_MENU, ADD_PDN, DTMF = 0xD07, 0xD08, 0xD0A
 SMS_SENDEN, SMS_SENDEN_MEHR, SMS_OK, SMS_NEU, SMS_BERICHT = 0xD1B, 0xD1C, 0xD1D, 0xD1E, 0xD20
 DEL_PDN, STACK_START, STACK_STOP = 0xD38, 0xD39, 0xD3A
 AUDIO_TAKT, AUDIO_WEG, STUMM = 0xA0A, 0xA05, 0xA00
+SPRACHBAND = 0xA0C       # Meldung: Byte 8 = Bandbreite (0 8 kHz, 1 16 kHz, 8 32 kHz, 9 48 kHz; libsitril, libgooglerilaudio)
 # Zustand des Modems → MMCallState (1 wählt, 2 klingelt dort, 3 klingelt hier, 4 spricht, 5 gehalten, 6 klopft an, 7 Ende)
 ZUSTAND = {0: 4, 1: 5, 2: 1, 3: 2, 4: 3, 5: 6, 6: 7, 7: 5, 8: 5}
 

@@ -50,7 +50,8 @@ Nach Kaltstart und nach deep (ein voller Zyklus; ein zweiter Versuch brach wegen
 
 ## Offen
 
-- **Gespräch am Lautsprecher:** Die Gesprächsabstimmung wird jetzt gesendet, mit einem echten Anruf ist sie nicht geprüft. Befund am
+- **Gespräch am Lautsprecher:** Die Gesprächsabstimmung wird jetzt gesendet, mit einem echten Anruf ist sie nicht geprüft. Den größeren
+  Anteil bringt das [Sprachmodul](../telefonie/2026-12-17-gespraechslautstaerke.md). Befund am
   Verstärker: Der DSP mittelt seine beiden Eingänge. Liegt die Sprache nur in Slot 0, kostet das 6 dB, bei Android ebenso. Reicht die
   Lautstärke nicht, bringt `R DSP RX2 Source = ASPRX1` diese 6 dB (Abweichung von Android).
 - **Drehung:** fest 0. Im Querformat tauscht Android die Kanäle passend.

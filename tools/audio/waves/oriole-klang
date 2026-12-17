@@ -21,6 +21,9 @@ import sys
 import threading
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+from sprache import steuerkanal  # noqa: E402
+
 WURZEL = os.environ.get("KLANG_WURZEL", "/usr/lib/oriole/klang/root")
 SENKE = "alsa_output.platform-sound-aoc.lautsprecher"
 MUSIK, GESPRAECH = "pcmC0D0p", "pcmC0D4p"	# PulseAudio; Sprachkanal EP5 (gespraech.py)
@@ -48,7 +51,8 @@ def senden(daten, zaehler=[0]):
 	"""CMD_AUDIO_OUTPUT_SET_GET_PARAM_BULK: Daten in den Ring, Befehl an den Steuerkanal, Status abwarten"""
 	kanal = {}
 	try:
-		for n, m in (("output_tuning", os.O_RDWR), ("bulk_tx", os.O_WRONLY), ("bulk_rx", os.O_RDONLY)):
+		kanal["output_tuning"] = steuerkanal()
+		for n, m in (("bulk_tx", os.O_WRONLY), ("bulk_rx", os.O_RDONLY)):
 			kanal[n] = os.open("/dev/acd-audio_" + n, m | os.O_NONBLOCK | os.O_CLOEXEC)
 		steuer = kanal["output_tuning"]
 		for fd in (steuer, kanal["bulk_rx"]):		# alte Antworten verwerfen wie der HAL

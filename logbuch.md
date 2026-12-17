@@ -2841,3 +2841,9 @@ Format je Eintrag:
 - Sensorliste gelesen (`oriole-sensoren` dafür kurz gestoppt): Näherung Nummer 23, keine Sondertypen für Gespräche.
 - Eigener Wayland-Anschluss gegen ein virtuelles KWin auf dem Handy geprüft: aus nach 279 ms, an nach 9 ms. Dabei gefunden: KWin fordert den Sensor bei dunklem Bildschirm selbst an, abgeschaltet über `/etc/xdg/kwinrc`.
 - 01:38 Pakete installiert, ohne Neustart. 10:47 vorgetäuschtes Gespräch (90 s) mit dem Nutzer in Plasma Mobile: 7 von 7 Abdeckungen richtig, vom Nutzer bestätigt. Bei dunklem Bildschirm bleibt der Sensor aus.
+
+## 2026-12-17 10:50–11:05 (x1) – Lautstärketasten im Gespräch: Sprachmodul des AoC (Modem r7, Klang r1)
+- Sprachmodul lehnt in Ruhe und mit offenen Gesprächskanälen alles mit −1 ab; nach `Audio DSP Mode = Telephony` Status 0 für alle Befehle.
+- Über PCM 16 (VoIP) mit Sprache gemessen: Lautsprecher im Gesprächsweg −58,0 bis −40,2 dB in sieben Stufen, ohne Modul −48,6. VoIP-Kanäle 16 und 17 lassen sich öffnen, ohne Folgen.
+- 11:02 Pakete installiert. Vorgetäuschtes Gespräch mit simulierten Tasten bestanden: Stufen, Halten, Ausgang, 32 kHz, Musiklautstärke unverändert, DSP-Modus danach wieder 0.
+- Testanruf auf Wunsch des Nutzers verschoben.

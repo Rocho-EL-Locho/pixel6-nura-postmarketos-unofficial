@@ -3,13 +3,13 @@
 # Quelle: tools/modem/ und scripts/export-modem.sh im Pixel6-Repo.
 pkgname=modem-google-oriole
 pkgver=1
-pkgrel=6
+pkgrel=7
 pkgdesc="Modem des Pixel 6: Telefonnetz, mobiles Internet, SMS und Anrufe (privat)"
 url="https://developers.google.com/android/images"
 arch="aarch64"
 license="proprietary"
 # modemmanager bleibt installiert (D-Bus-Regeln, polkit, XML der Schnittstelle), sein Dienst ist maskiert
-depends="python3 py3-gobject3 modemmanager mobile-broadband-provider-info iproute2 nftables setpriv lpac alsa-utils callaudiod"
+depends="python3 py3-gobject3 modemmanager mobile-broadband-provider-info iproute2 nftables setpriv lpac alsa-utils callaudiod py3-evdev klang-google-oriole"
 # eigene Fassung von org.mobian_project.CallAudio.service
 replaces="callaudiod"
 options="!check !strip !archcheck !tracedeps pmb:cross-native"

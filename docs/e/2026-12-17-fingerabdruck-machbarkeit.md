@@ -1,5 +1,7 @@
 # Fingerabdruck: Machbarkeit neu bewertet (2026-12-17)
 
+> Umgesetzt am selben Tag, siehe [Fingerabdruck](2026-12-17-fingerabdruck.md).
+
 **Ergebnis: wahrscheinlich machbar, kommt als Nächstes.** Der Befund „nicht machbar“ vom [18. Oktober](2026-10-18-e-spike.md) ist überholt.
 Damals gab es weder Trusty im Kernel noch Erfahrung mit Android-Programmen in einer abgeschotteten Umgebung. Beides ist seit dem AoC, GPS
 und Modem vorhanden. Geprüft wurden nur Quellen, das Stock-Abbild und (nur lesend) das Handy. Am Sensor wurde noch nichts versucht.

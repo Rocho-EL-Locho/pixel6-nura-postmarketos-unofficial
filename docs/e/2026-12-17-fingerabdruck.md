@@ -1,17 +1,17 @@
 # Fingerabdruck: Androids Kette läuft (2026-12-17)
 
 **Stand: Sensor, Trusty-Programm und Androids Dienst laufen als Paket `finger-google-oriole` r4 mit Kernel r320 (geflasht). Die
-Werkskalibrierung ist in Trusty gespeichert (17:48, mit Zustimmung des Nutzers). Ein Daumen ist angelernt (18:13), das Entsperren steht aus.** Grundlage: [Machbarkeit](2026-12-17-fingerabdruck-machbarkeit.md). Werkzeuge: `tools/fingerabdruck/`.
+Werkskalibrierung ist in Trusty gespeichert (17:48, mit Zustimmung des Nutzers). Anlernen über die Einstellungen und Entsperren gehen, vom Nutzer bestätigt (18:32).** Grundlage: [Machbarkeit](2026-12-17-fingerabdruck-machbarkeit.md). Werkzeuge: `tools/fingerabdruck/`.
 
 | Schritt | Ergebnis |
 |---|---|
 | F.0 Sicherung | ✅ RPMB (16 MB), `mfg_data` und `persist` liegen in `stock/fingerabdruck/` und `stock/persist/` (nicht im Repo) |
-| F.1 Kernel | ✅ `goodix_fp` (Patch 0215, r319): Reset gpp4-3, Interrupt gpa9-2, L27M, Takte. Nur im RAM gestartet |
+| F.1 Kernel | ✅ `goodix_fp` (Patch 0215, r319): Reset gpp4-3, Interrupt gpa9-2, L27M, Takte; geflasht mit r320 |
 | F.2 Trusty | ✅ nimmt `g6.app` an („passed policy“), auch bei entsperrtem Bootloader |
 | F.3 Sensor | ✅ erkannt: Goodix G6 („delmar_t“), Mitte 540/1769, Radius 113, höchstens 5 Finger |
-| F.4 Licht | ✅ LHBM im Panel-Treiber (Patch 0216, r320), sysfs `lhbm`. Bild noch nicht von Auge geprüft |
-| F.5 Anlernen | Freigabe vom Gatekeeper und Kalibrierung ✅, Finger anlernen mit dem Nutzer offen |
-| F.6 Alltag | Dienst `oriole-finger` meldet sich wie `fprintd` (`fprintd-list` geht); Sperrbildschirm, Schlaf und Strom offen |
+| F.4 Licht | ✅ LHBM im Panel-Treiber (Patch 0216, r320), sysfs `lhbm` |
+| F.5 Anlernen | ✅ über die Einstellungen, 20 Schritte, bestätigt 2026-12-17 |
+| F.6 Alltag | ✅ Sperrbildschirm entsperrt rund 0,2 s nach dem Auflegen. Sensor in Ruhe 0,5 mW (L27M). Offen: Trefferquote, Nacht, Gesamtstrom im Schlaf |
 
 ## Aufbau
 

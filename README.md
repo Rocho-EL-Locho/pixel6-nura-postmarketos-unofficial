@@ -42,7 +42,7 @@ As of 17 December 2026, kernel r318, device package r65. ✅ works · 🟡 works
 | 🟡 | Charging | works, shows a charging screen while powered off like Android; fast charging and different chargers not yet tested |
 | ✅ | Proximity sensor | the screen turns off at the ear during calls and back on afterwards |
 | 🟡 | Headphones and devices on the USB-C port | the phone supplies 5 V to attached devices and can act as USB host, not yet tested with real devices |
-| ❌ | Fingerprint sensor | does not work yet, coming next |
+| ✅ | Fingerprint | enrol a finger in the settings and unlock the screen with it; matching runs in the isolated part of the processor, as on Android |
 | ❌ | NFC | not planned |
 | ⚠️ | **Emergency calls** | **never tested** |
 
@@ -67,7 +67,7 @@ An issue should contain the kernel and package versions (`uname -v`, `apk list -
 
 ### Up next
 
-- [ ] **Fingerprint sensor:** Considered infeasible until December. After a new review it probably is feasible: Android's programs are to run in an isolated environment, as they already do for GPS and the modem. Nothing has been tried on the sensor yet: [Feasibility and plan](docs/e/2026-12-17-fingerabdruck-machbarkeit.md).
+- [ ] **Fingerprint in daily use:** Unlocking has worked since 2026-12-17. Still open: hit rate, behaviour after a night, and power consumption: [status](docs/e/2026-12-17-fingerabdruck.md).
 
 ### Still missing for daily use
 
@@ -177,6 +177,7 @@ The codes in the first column are the names of the phases used throughout the do
 | M.3 | Registered on an LTE network with an eSIM, mobile data, SMS over 2G (all by hand) | 2026-12-16 | [description](docs/telefonie/2026-12-16-modem-start.md#m3--netzanmeldung), [SIT protocol](docs/telefonie/2026-12-16-sit-protokoll.md) |
 | M.4 | Modem starts with the phone, shown in the user interface, SMS in Chatty, switching between Wi-Fi and mobile data | 2026-12-16 | [description](docs/telefonie/2026-12-16-modem-dienst.md) |
 | M.4 | Push messages over mobile data wake the sleeping phone | 2026-12-17 | [Causes, measurements, implementation](docs/telefonie/2026-12-17-push-mobilfunk.md) |
+| F | In-display fingerprint sensor: Android's service and Trusty app in an isolated environment, enrolment in the settings, unlocking the screen | 2026-12-17 | [Description](docs/e/2026-12-17-fingerabdruck.md) |
 
 ## Documentation
 

@@ -6,7 +6,8 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 
 ## Fingerabdruck und Tastatur
 
-- [ ] **Entsperren mit dem Daumen** am Sperrbildschirm, auch nach längerem Schlaf und mit einem fremden Finger (darf nicht entsperren).
+- [x] **Entsperren mit dem Daumen** am Sperrbildschirm: geht (Nutzer, 2026-12-17).
+- [ ] **Entsperren am Morgen** nach einer Nacht ohne Kabel, und wie oft der erste Versuch trifft. Ein fremder Finger darf nicht entsperren.
 - [ ] **Zweiten Finger anlernen** über Einstellungen → Benutzer, diesmal ohne Fehlermeldung.
 - [ ] **Äußere Tasten** (Q, A, Ü, Ä) mit dem Finger, Zurück-Geste bei offener und geschlossener Tastatur.
 

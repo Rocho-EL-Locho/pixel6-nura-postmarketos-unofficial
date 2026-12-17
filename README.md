@@ -2,7 +2,7 @@
 
 Linux instead of Android on the Google Pixel 6 (`google-oriole`, Tensor gs101), based on [Nura](https://nura.eco), formerly known as postmarketOS. The goal is a phone for daily use that behaves the way it does under Android.
 
-**It works:** The Pixel 6 boots into Linux on its own, has a touch interface, Wi-Fi and mobile data, takes photos, plays sound, sends text messages and made its first phone call on 16 December 2026. Asleep, it uses about as little power as under Android. The project started on 12 October 2026 and has reached kernel package r315. It is still too early to use it as your only phone, mainly because of telephony.
+**It works:** The Pixel 6 boots into Linux on its own, has a touch interface, Wi-Fi and mobile data, takes photos, plays sound, sends text messages and made its first phone call on 16 December 2026. Asleep, it uses about as little power as under Android. The project started on 12 October 2026 and has reached kernel package r318. It is still too early to use it as your only phone, mainly because of telephony.
 
 > [!IMPORTANT]
 > **Please report bugs and ask questions only here: [issues of this repository](../../issues). Never at Nura or postmarketOS.**
@@ -22,7 +22,7 @@ Linux instead of Android on the Google Pixel 6 (`google-oriole`, Tensor gs101), 
 
 ## How far is it?
 
-As of 17 December 2026, kernel r315, device package r63. ✅ works · 🟡 works partly or is barely tested · ❌ does not work
+As of 17 December 2026, kernel r318, device package r65. ✅ works · 🟡 works partly or is barely tested · ❌ does not work
 
 | | Area | What works today |
 |---|---|---|
@@ -79,24 +79,20 @@ An issue should contain the kernel and package versions (`uname -v`, `apk list -
 
 ### Finishing what is there
 
-**Sound and vibration**
-- [ ] Speakers: swap the channels in landscape, boost limits like Android: [description, section “Offen”](docs/e/2026-12-17-lautsprecher-waves.md#offen)
-- [ ] Microphone: close the short gap at the start of a recording, clarify Android's tuning 62: [plan](docs/e/2026-12-15-mikrofon-plan.md)
-- [ ] Vibration: adjustable strength and factory calibration of the motor: [groundwork, section 1](docs/vorarbeit/2026-11-24-kleine-posten.md)
+**Ton**
+- [ ] Microphone: clarify Android's tuning 62: [plan](docs/e/2026-12-15-mikrofon-plan.md)
 
 **Camera**
 - [ ] Autofocus of the main camera with Android's thresholds, optical image stabilisation, noise measurement in daylight: [ledger K.6](docs/kamera/k6/2026-10-25-k6-ledger.md)
 - [ ] Remaining exposure work (Delta-Y, smoothing) and comparison with a newer Pixel: [ledger K.5](docs/kamera/2026-10-24-k5a-ledger.md)
 - [ ] Flash for photos: [groundwork, section 3](docs/vorarbeit/2026-11-24-kleine-posten.md)
-- [ ] Minor findings M1 to M7 from the review of the camera driver: [ledger K.4](docs/kamera/2026-10-20-k4-ledger.md)
 
 **Wireless**
-- [ ] Bluetooth: audio for hands-free calls, 4 Mbaud, transmit line during sleep like Android: [plan](docs/vorarbeit/2026-11-24-bluetooth-stromsparen.md)
+- [ ] MMS: the data connection can be set up, but the server accepts no connections: [status](docs/telefonie/2026-12-16-modem-dienst.md#offen)
+- [ ] Bluetooth: hands-free audio, 4 Mbaud: [plan](docs/vorarbeit/2026-11-24-bluetooth-stromsparen.md)
 - [ ] Wi-Fi: recover automatically after a driver or link error: [plan](docs/vorarbeit/2026-11-24-pcie-restpunkte.md)
 
 **Power, display and temperature**
-- [ ] Get rid of unnecessary wakeups while awake (`tuned`, `gvfs-afc`, systemd-oomd): [measurement, last addendum](docs/suspend/2026-11-25-odpm-wach-zerlegung.md)
-- [ ] Switch to 60 Hz in power-saving mode and for video: [90 Hz plan](docs/phase5/2026-12-14-5e1-90hz-portierungsplan.md)
 - [ ] Highest display brightness for sunlight: implemented, still to be tested outdoors: [groundwork, section 5](docs/vorarbeit/2026-11-24-kleine-posten.md)
 - [ ] Emergency brake when overheating (stop cores above 108 °C). The threshold has never been reached so far: [groundwork, section 4](docs/vorarbeit/2026-11-24-kleine-posten.md)
 
@@ -159,6 +155,12 @@ The codes in the first column are the names of the phases used throughout the do
 | E.1 | Vibration for notifications (feedbackd) | 2026-10-19 | [report](docs/e/2026-10-18-e-spike.md), [history](docs/status.md#haptik-und-audio-e1-e2) |
 | E.2 | Speakers with factory calibration as in Android | 2026-12-15 | [AoC plan](docs/e/2026-10-19-e2-aoc-treiber-plan.md), [calibration](docs/e/2026-12-15-mikrofon-plan.md) |
 | E.2 | Speakers: Android's sound tuning (Waves) and the missing right channel, 5 to 7 dB louder | 2026-12-17 | [Causes, measurements, implementation](docs/e/2026-12-17-lautsprecher-waves.md) |
+| E.2 | Speakers: channels follow the screen rotation, current limits like Android | 2026-12-17 | [Addendum](docs/e/2026-12-17-lautsprecher-waves.md) |
+| E.1 | Vibration with adjustable strength and factory calibration | 2026-12-17 | [Groundwork, section 1](docs/vorarbeit/2026-11-24-kleine-posten.md) |
+| K.4 | Minor bugs in the camera driver fixed (M1 to M6) | 2026-12-17 | [Ledger K.4](docs/kamera/2026-10-20-k4-ledger.md) |
+| 5e.1 | 60 Hz in power-saving mode and for videos up to 30 frames per second | 2026-12-17 | [90 Hz plan](docs/phase5/2026-12-14-5e1-90hz-portierungsplan.md) |
+| S.2 | Unnecessary wakeups while awake removed | 2026-12-17 | [Addendum](docs/suspend/2026-11-25-odpm-wach-zerlegung.md) |
+| C.3 | Bluetooth line state during sleep as on Android | 2026-12-17 | [Ledger](docs/bt/2026-10-14-c3-ledger.md) |
 | E.2b | Microphone using all three microphones as in Android | 2026-12-15 | [plan and result](docs/e/2026-12-15-mikrofon-plan.md) |
 | E.5 | Flashlight, brightness as in Android | 2026-11-13 | [report](docs/e/2026-11-13-taschenlampe-rea.md) |
 | E.4 | All 37 sensors are loaded at boot, screen rotation | 2026-12-16 | [protocol, service and measurements](docs/e/2026-12-15-sensoren-usf-protokoll.md) |

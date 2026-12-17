@@ -32,7 +32,7 @@ Je Netzteil etwa 1 Minute stecken lassen, dazwischen 10 Sekunden abziehen. Auswe
 - [ ] **Lautsprecher:** Musik, Video und Sprache, auch leise. Erwartet: voll, Stereo (oben links, unten rechts), kein Kratzen, auch nicht beim Abziehen des Kabels.
 - [ ] **Querformat:** Video quer ansehen, einmal nach links und einmal nach rechts gedreht. Erwartet: links bleibt links (ab `klang-google-oriole` r2).
 - [ ] **Aufnahme aus einer App:** Sprachaufnahme und Video in Snapshot, am Rechner anhören. Die ersten 0,08 s sind still, so lange laufen die Mikrofone an.
-- [ ] **Vibration** (ab Kernel r316, Gerät r64): Nachricht, Wecker, Tastatur. Erwartet: deutlich, abgestuft, nicht zu laut. Zu stark:
+- [ ] **Vibration** (ab Kernel r318, Gerät r65): Nachricht, Wecker, Tastatur. Erwartet: deutlich, abgestuft, nicht zu laut. Zu stark:
   `echo 80 | sudo tee /sys/class/leds/vibrator/device/dig_scale` (0 = wie Android, 80 = −10 dB) und Bescheid geben.
 
 ## Bluetooth und WLAN
@@ -46,7 +46,7 @@ Je Netzteil etwa 1 Minute stecken lassen, dazwischen 10 Sekunden abziehen. Auswe
 ## Anzeige und Kamera
 
 - [ ] **Sonnenmodus:** draußen in praller Sonne, automatische Helligkeit an. Erwartet: deutlich heller, nach spätestens 5 Minuten zurück.
-- [ ] **Energiesparmodus** (ab Kernel r317, Gerät r64) einschalten und scrollen: 60 statt 90 Hz, ohne Flackern beim Umschalten.
+- [ ] **Energiesparmodus** (ab Kernel r318, Gerät r65) einschalten und scrollen: 60 statt 90 Hz, ohne Flackern beim Umschalten.
 - [ ] **Video mit 24 bis 30 Bildern pro Sekunde:** läuft ruhig; nach etwa 2 s 60 Hz, beim Antippen sofort wieder 90 Hz.
 - [ ] **Fotos in Snapshot** mit allen drei Kameras: drinnen, Gegenlicht, dunkel, draußen. Achten auf: Farben, Rauschen, Schlieren beim Schwenken, gleich
   helle Ecken auf weißer Wand.

@@ -275,3 +275,6 @@ Die Einträge bis 2026-10-25 sind unverändert aus der früheren `CLAUDE.md` üb
 
 ## Bedienung wie Android (Nebenprojekt, Plasma Mobile)
 - **2026-12-14 – Zurück-Geste vom Nutzer abgenommen ([…]):** Plasma Mobile 6.8.4 zusätzlich zu Phosh installiert (Sitzungswahl in phrog). Randwisch links/rechts mit Pfeil-Overlay, Zustandsautomat und Federn nach Androids SystemUI, Haptik-Tick wie Pixels Vibrations-HAL (Wellenform 2/`cp_dig_scale` 69, Rücknahme 9/59, aus der Werkskalibrierung), KEY_BACK über uinput. Von Hand installiert, noch nicht im Gerätepaket. Details `docs/bedienung/2026-12-14-zurueck-geste.md`. Nebenbefund E.1: Kalibrierwerte des Vibrationsmotors und `dig_scale` 0 fehlen.
+
+- **2026-12-17 – Kernel r318, Gerät r65, Klang r2, Modem r10 geflasht bzw. installiert:** Kleinigkeiten gesammelt. Patches 0209 (Vibrationsstärke), 0210/0214 (Boost-Grenze, Plätze, 24 Bit),
+  0211 (Kamera M1–M6), 0212 (Bluetooth-RTS im Schlaf), 0213 (60 Hz beim Sparen und bei Videos). Kernel-Baum `linux-modem` bis `0214`. Verlauf im Logbuch 2026-12-17 14:55.

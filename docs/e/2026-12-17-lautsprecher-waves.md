@@ -54,8 +54,9 @@ Nach Kaltstart und nach deep (ein voller Zyklus; ein zweiter Versuch brach wegen
   Anteil bringt das [Sprachmodul](../telefonie/2026-12-17-gespraechslautstaerke.md). Befund am
   Verstärker: Der DSP mittelt seine beiden Eingänge. Liegt die Sprache nur in Slot 0, kostet das 6 dB, bei Android ebenso. Reicht die
   Lautstärke nicht, bringt `R DSP RX2 Source = ASPRX1` diese 6 dB (Abweichung von Android).
-- **Lauter als erwartet (2026-12-17 nachmittags):** Auf r317 mit Gerät r64 maß dieselbe Messung 7 dB mehr als mittags auf r315 und r316, mit und ohne
-  Waves, mit alten und neuen Einstellungen. Ob der Lautsprecher lauter ist oder das Handy anders lag, ist offen.
+- **Die Messung ist nur innerhalb desselben Starts vergleichbar:** Am selben Platz maß Kernel r314 nach drei Starts −28,6, −28,6 und −22,9 dB (A, −26 dBFS), r316
+  bis r318 lagen zwischen −25,9 und −21,6. Die Schwankung gab es also schon vorher, ihre Ursache ist offen. Unterschiede unter etwa 7 dB zwischen zwei
+  Starts nicht als Wirkung einer Änderung werten.
 
 ## Nachtrag 2026-12-17 nachmittags: Drehung und Stromgrenze
 

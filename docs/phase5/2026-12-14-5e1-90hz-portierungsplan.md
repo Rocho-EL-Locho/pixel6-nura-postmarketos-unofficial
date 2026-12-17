@@ -201,7 +201,7 @@ Drei Wege (aus der Vorarbeit):
 - Umschalten zur Laufzeit: `wlr-randr --output DSI-1 --mode 1080x2400@60Hz`, Phosh-/GNOME-Einstellungen über DisplayConfig.
 - Seit Kernel r317 (2026-12-17): Energiesparprofil → 60 Hz über `gs101_drm.hoechstens_60hz` (tuned-Profil `oriole-sparsam`, Gerät r64), Video → 60 Hz:
   nach 60 Bildern im Abstand von 28 bis 60 ms, das erste schnellere Bild hebt wieder an (`gs101_drm.video_60hz=0` schaltet es ab). Videos mit 50 oder
-  60 Bildern/s erkennt der Kernel nicht, Android senkt dort auch ab. KUnit 56/56, am Gerät noch nicht geprüft.
+  60 Bildern/s erkennt der Kernel nicht, Android senkt dort auch ab. KUnit 56/56; das Energiesparprofil setzt den Schalter (r318). Wie es aussieht und die Videoerkennung sind am Gerät noch nicht geprüft.
 
 ### 4.7 Zusammenspiel mit der Hibernation
 

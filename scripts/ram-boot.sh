@@ -10,6 +10,9 @@ su_() { timeout 240 ssh -o ServerAliveInterval=5 -o ServerAliveCountMax=3 $H "ec
 if [ "$2" != flash ]; then
   scp -q -l 48000 "$A" $H:kt/
   su_ "apk add --no-network --allow-untrusted /home/user/kt/linux-postmarketos-gs101-7.3-r$R.apk | tail -1"
+  # apk kann trotz Dateiangabe eine andere Fassung nehmen (2026-12-17: r315 verlangt, r314 installiert -> Start ohne Module)
+  ist=$(ssh $H "apk list -I 2>/dev/null" | grep -o "^linux-postmarketos-gs101-7.3-r[0-9]*")
+  [ "$ist" = "linux-postmarketos-gs101-7.3-r$R" ] || { echo "INSTALLIERT IST $ist"; exit 1; }
   mkdir -p "$D"; scp -q $H:/boot/boot.img $H:/boot/vendor_boot.img "$D/"
   a=$(su_ "sha256sum /boot/boot.img /boot/vendor_boot.img" | cut -c1-64 | tr '\n' ' ')
   b=$(sha256sum "$D/boot.img" "$D/vendor_boot.img" | cut -c1-64 | tr '\n' ' ')

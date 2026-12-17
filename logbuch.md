@@ -2858,11 +2858,15 @@ Format je Eintrag:
 - 13:24–13:30 Endprobe: Klingeltasten (vorgetäuscht) und Mobilfunkschlaf in Ordnung.
 - GPS und ankommende Anrufe vom Nutzer bestätigt.
 
-## 2026-12-17 14:55–16:15 (x1, Bau auf zweitrechner) – Kleinigkeiten: Vibration, Boost-Grenze, 60 Hz, Kamera M1–M6 (r316–r318, Gerät r64/r65, Klang r2, Modem r10)
+## 2026-12-17 14:55–16:45 (x1, Bau auf zweitrechner) – Kleinigkeiten: Vibration, Boost-Grenze, 60 Hz, Kamera M1–M6 (r316–r318, Gerät r64/r65, Klang r2, Modem r10)
 - 15:02 Drehung und Waves gemessen: Bei 270 tauschen die Kanäle. Vorher Fehlalarm „Lautsprecher stumm“: lag am direkten `aplay`.
 - 15:12 **r316** im RAM: Vibrationsstärke in Stufen, Werkskalibrierung (148 statt 153 Hz, +5 dB), Boost-Grenze, drei Kameras, Schlaf bei laufender Kamera, Bluetooth 6× deep,
   2× s2idle, 3× aus/an. Alles in Ordnung.
 - 15:28 MMS-Zugang „hos“ kurz aufgebaut und wieder abgebaut. Der Server nimmt keine Verbindung an. Nichts gesendet.
 - 15:46 **r317** mit Gerät r64 im RAM, Dienste in Ordnung. Lautsprecher misst 7 dB mehr als mittags, Ursache offen. Boost-Grenze fällt beim Aufwachen des Verstärkers zurück → r318.
 - 15:57 Für den Vergleich alte Pakete eingespielt und neu gestartet. Installiert war danach r314 statt r315 (Datei auf dem Handy vermutlich falsch benannt);
-  bemerkt erst nach dem Neustart. Geflashter Kernel r315 mit Modulen von r314: Das Handy kommt seitdem nicht zurück (kein USB, kein WLAN, kein Fastboot). Geflasht wurde nichts.
+  bemerkt erst nach dem Neustart. Geflashter Kernel r315 mit Modulen von r314: Das System lief, lehnte aber alle Module ab
+  („failed to validate module … BTF: -22“): keine Anzeige, kein USB, kein WLAN. `apk` hatte trotz Angabe der r315-Datei r314 genommen, Grund unbekannt.
+- 16:19 Nutzer bringt das Handy in den Fastboot, r314 im RAM gestartet. `ram-boot.sh` prüft ab jetzt die installierte Fassung.
+- 16:21–16:38 Lautstärke über mehrere Starts verglichen: schwankt auch mit r314 um 6 dB von Start zu Start, keine Folge der Änderungen. Das waren unnötig viele Tests (Nutzer).
+- 16:40 **r318** im RAM: Energiesparprofil setzt 60 Hz, deep, Boost-Grenze hält. 16:43 **r318 geflasht** (mit Gerät r65, Klang r2, Modem r10), Kaltstart in Ordnung.

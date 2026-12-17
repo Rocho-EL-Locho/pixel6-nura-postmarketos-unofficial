@@ -6,8 +6,8 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 
 ## Sensoren aus dem eigenen Paket (Gerät r70, `oriole-sensors` 1.0.1, installiert 2026-12-18)
 
-- [ ] **Nach dem Einspielen und einem Neustart:** Bildschirm dreht sich, automatische Helligkeit reagiert auf Licht, im Gespräch geht der Bildschirm
-  am Ohr aus. Erwartet: alles wie vorher. Geprüft am Gerät: `8 scripts loaded`, alle drei Sensoren am D-Bus; Drehen, Licht und Ohr sieht nur der Nutzer.
+- [x] **Nach dem Einspielen und einem Neustart:** Bildschirm dreht sich, automatische Helligkeit reagiert auf Licht, im Gespräch geht der Bildschirm
+  am Ohr aus. Erwartet: alles wie vorher. Geprüft am Gerät: `8 scripts loaded`, alle drei Sensoren am D-Bus; Drehen, Licht und Ohr: geht (Nutzer, 2026-12-18).
 
 ## Fingerabdruck und Tastatur
 

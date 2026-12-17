@@ -2914,3 +2914,4 @@ Format je Eintrag:
 - 00:01 Handy am x1. Trockenlauf: nur unsere 4 Pakete. Gerät r70, `oriole-sensors` 1.0.0, Firmware Sensoren r1 installiert, Neustart: Dienst läuft, aber nur 2 Skripte (keine Werkskalibrierung): `mount` von `persist` scheitert („would change RO state“), weil `oriole-finger-speicher` es in seinem Mount-Bereich schreibbar hält.
 - 00:04 `debugfs -R "rdump /sensors/registry …"` liest die 6 Kalibrierdateien ohne Einhängen, gleich der alten Kopie. → `oriole-sensors` 1.0.1 (Ausweg per `debugfs`, Abhängigkeit `e2fsprogs-extra`), gebaut auf zweitrechner.
 - 00:06 1.0.1 installiert, alte Reste gelöscht, Neustart: **8 Skripte geladen**, Lage-, Licht- und Näherungssensor am D-Bus. Releases v1.0.0 und v1.0.1 mit Änderungsliste auf GitHub (Nutzerwunsch).
+- 00:20 Nutzer: Drehung, automatische Helligkeit und Bildschirm am Ohr gehen mit `oriole-sensors` 1.0.1.

@@ -6,7 +6,7 @@ After=oriole-finger-speicher.service multi-user.target
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-Environment=FP_DATEN=/var/lib/oriole-finger STUFE=5
+Environment=FP_DATEN=/var/lib/oriole-finger STUFE=7
 # gemeinsamer Schlüssel zuerst: das Programm holt ihn sich beim Start
 ExecStart=/usr/lib/oriole/finger/freigabe.py start
 ExecStart=/usr/lib/oriole/finger/fp-umgebung laden

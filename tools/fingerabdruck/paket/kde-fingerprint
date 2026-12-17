@@ -1,0 +1,5 @@
+#%PAM-1.0
+# Pixel 6 (lokal, finger-google-oriole): ohne Frist und ohne Grenze der Versuche, sonst endet die Prüfung 30 s nach dem
+# Sperren. Nach 5 Fehlversuchen sperrt der Fingerabdruckdienst in Trusty selbst, bis die PIN eingegeben wurde.
+auth       required    pam_fprintd.so timeout=-1 max-tries=-1
+account    include     base-account

@@ -6,9 +6,10 @@ Requires=oriole-finger-trusty.service
 After=oriole-finger-trusty.service multi-user.target
 
 [Service]
+# STUFE: Meldungen der Androidprogramme ab 2=alles … 6=Fehler (viele davon belanglos), 7=nur Abstürze
 Type=dbus
 BusName=net.reactivated.Fprint
-Environment=FP_DATEN=/var/lib/oriole-finger STUFE=5
+Environment=FP_DATEN=/var/lib/oriole-finger STUFE=7
 ExecStart=/usr/lib/oriole/finger/oriole-finger
 Restart=on-failure
 RestartSec=5

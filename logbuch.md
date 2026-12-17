@@ -2883,3 +2883,5 @@ Format je Eintrag:
 - 18:01 **r320 geflasht**, Kaltstart-Rettung mit r318 hinterlegt. Anlernen wartet auf den Nutzer.
 - 18:03 Erster Anlernversuch des Nutzers: sofort „unknown-error“. Das Geheimnis des Gatekeepers stammte aus dem Trockenlauf und war nach dem Neustart unbekannt. Neu eingerichtet.
 - 18:08–18:12 Plasmas Seite „Benutzer“ kann Finger anlernen und findet den Dienst. Symbol über dem Sensor ergänzt, Berührung dort lässt den Dialog offen (simuliert). Paket r1 installiert.
+- 18:13 Nutzer lernt über die Einstellungen einen Daumen an: 20 Schritte, Trusty speichert. Plasma zeigt trotzdem einen Fehler (Zeitgrenze 25 s während der PIN-Frage), Finger ohne Besitzer gespeichert und von Hand zugeordnet. Behoben in r2.
+- 18:16 Sperrbildschirm startet die Prüfung selbst, endete aber nach 30 s (PAM). r3 ohne Frist, Symbol über dem Sensor. Tiefschlaf bei laufender Prüfung.

@@ -1,7 +1,7 @@
 # Fingerabdruck: Androids Kette läuft (2026-12-17)
 
-**Stand: Sensor, Trusty-Programm und Androids Dienst laufen als Paket `finger-google-oriole` r1 mit Kernel r320 (geflasht). Die
-Werkskalibrierung ist in Trusty gespeichert (17:48, mit Zustimmung des Nutzers). Anlernen und Erkennen mit einem Finger stehen aus.** Grundlage: [Machbarkeit](2026-12-17-fingerabdruck-machbarkeit.md). Werkzeuge: `tools/fingerabdruck/`.
+**Stand: Sensor, Trusty-Programm und Androids Dienst laufen als Paket `finger-google-oriole` r3 mit Kernel r320 (geflasht). Die
+Werkskalibrierung ist in Trusty gespeichert (17:48, mit Zustimmung des Nutzers). Ein Daumen ist angelernt (18:13), das Entsperren steht aus.** Grundlage: [Machbarkeit](2026-12-17-fingerabdruck-machbarkeit.md). Werkzeuge: `tools/fingerabdruck/`.
 
 | Schritt | Ergebnis |
 |---|---|
@@ -36,6 +36,19 @@ speicher.py ── Trustys Speicher: persist/ss (Dateien) und RPMB (UFS)
 **Einstellungen → Benutzer → eigener Name → „Fingerabdruck-Authentifizierung einrichten …“ → Hinzufügen.** Die Seite ist Plasmas `kcm_users` und
 arbeitet unverändert mit dem Dienst; vor dem Anlernen fragt polkit nach der PIN. `oriole-finger-punkt` (Nutzerdienst, r1) zeigt währenddessen ein
 Symbol genau über dem Sensor und fängt die Berührung ab. Ohne es träfe der Finger den Bereich unter dem Dialog.
+
+Plasma wartet höchstens 25 s auf die Antwort von `EnrollStart`. Die PIN-Frage dauert oft länger: Beim ersten Mal (18:13) meldete die Seite deshalb
+einen Fehler, obwohl Trusty den Finger fertig anlernte. Ab r2 antwortet der Dienst sofort und fragt danach.
+
+## Sperrbildschirm
+
+Plasma Mobile prüft Fingerabdrücke von sich aus über `/etc/pam.d/kde-fingerprint`. Das Paket ersetzt zwei Dateien anderer Pakete, **bei neuen
+Fassungen von `plasma-mobile` und `kscreenlocker` vergleichen:**
+
+- `kde-fingerprint`: `timeout=-1 max-tries=-1`. Mit der Vorgabe endet die Prüfung 30 s nach dem Sperren und beginnt nicht wieder.
+- `BottomIconIndicator.qml`: Symbol über dem Sensor statt am unteren Rand.
+
+Nach fünf Fehlversuchen sperrt der Androiddienst. Nach Eingabe der PIN hebt `oriole-finger` die Sperre auf (`LockedHint` von logind).
 
 ## Befunde
 

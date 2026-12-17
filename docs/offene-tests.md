@@ -10,7 +10,9 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 - [ ] **Entsperren am Morgen** nach einer Nacht ohne Kabel, und wie oft der erste Versuch trifft. Ein fremder Finger darf nicht entsperren.
 - [x] **Vibration beim Fingerabdruck:** vom Nutzer abgenommen (2026-12-17).
 - [ ] **Zweiten Finger anlernen** über Einstellungen → Benutzer, diesmal ohne Fehlermeldung.
-- [ ] **Äußere Tasten** (Q, A, Ü, Ä) mit dem Finger, Zurück-Geste bei offener und geschlossener Tastatur.
+- [x] **Äußere Tasten** (Q, A, Ü, Ä) mit dem Finger: geht (Nutzer, 2026-12-17).
+- [ ] **Tippen ganz am Bildschirmrand in Apps** (Gerät r67): Knöpfe und Listeneinträge am linken und rechten Rand reagieren, am Rand lässt sich blättern. Die
+  Zurück-Geste geht weiter wie gewohnt, auch bei offener Tastatur und im Querformat, und löst dabei nichts in der App aus.
 
 ## Telefonie
 

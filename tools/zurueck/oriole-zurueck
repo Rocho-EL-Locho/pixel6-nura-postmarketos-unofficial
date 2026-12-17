@@ -3,12 +3,14 @@
 #
 # Nachbau von Androids SystemUI-Rückgeste (EdgeBackGestureHandler, BackPanelController,
 # BackPanel, EdgePanelParams; AOSP main) für Plasma Mobile:
-#   - KWin reserviert über das KWin-Skript „oriole-zurueck“ einen Touch-Rand links und rechts
-#     ([ScreenEdges] TouchTarget = 30 dp); Touches, die dort beginnen, sieht die App nicht.
-#   - Dieser Dienst liest denselben Finger direkt vom Touchscreen (fts, evdev), führt Androids
-#     Zustandsautomaten (GONE → ENTRY → ACTIVE/INACTIVE → COMMITTED/FLUNG/CANCELLED) mit
-#     Androids Schwellen, zeichnet Hintergrund und Pfeil als Overlay (gtk4-layer-shell) mit
-#     Androids Federn und schickt beim Auslösen KEY_BACK (uinput).
+#   - Die KWin-Erweiterung „oriole-rand“ (kwin-rand/, EdgeBackGestureHandler) reicht Berührungen am
+#     Rand an die App durch, bricht sie dort erst bei einem erkannten Wisch ab und meldet diesen hierher.
+#   - Dieser Dienst führt Androids Zustandsautomaten (BackPanelController: GONE → ENTRY →
+#     ACTIVE/INACTIVE → COMMITTED/FLUNG/CANCELLED) mit Androids Schwellen, zeichnet Hintergrund und
+#     Pfeil als Overlay (gtk4-layer-shell) mit Androids Federn und schickt beim Auslösen KEY_BACK (uinput).
+#   - Rückfall, wenn KWin die Erweiterung nicht annimmt (sie passt nur zu genau einer KWin-Version): Das
+#     KWin-Skript „oriole-zurueck“ reserviert den Rand ([ScreenEdges] TouchTarget = 30 dp), Tippen dort
+#     kommt bei der App dann nicht an. Der Dienst liest den Finger selbst vom Touchscreen (fts, evdev).
 #   - Haptik wie Pixels Vibrations-HAL (cs40l25, aus dem Stock-Vendor-Abbild ausgewertet):
 #     ACTIVE → EFFECT_TICK (Wellenform 2, Stärke MEDIUM 0,7 × 0,5, Lautstärke aus v_click),
 #     INACTIVE → PRIMITIVE_TICK × 0,4 (Wellenform 9, Lautstärke aus v_tick); dig_scale 0
@@ -31,7 +33,7 @@ from gi.repository import Gio, GLib, Gtk, Gdk, Gtk4LayerShell as LS
 import cairo
 
 # --- Geräte- und Android-Werte -------------------------------------------------------------
-BREITE_PX, HOEHE_PX = 1080, 2400	# fts-Koordinaten = Panel-Pixel
+BREITE_PX, HOEHE_PX = 1080, 2400	# fts-Koordinaten = Panel-Pixel (Hochformat)
 DICHTE = 2.625				# Android-Dichte des Pixel 6 (420 dpi): px je dp
 def dp(x):
 	return x * DICHTE
@@ -43,7 +45,7 @@ RAND_SLOP = round(12 * DICHTE)	# ViewConfiguration EDGE_SLOP 12 dp (scaledEdgeSl
 AUSLOESE = dp(16)		# navigation_edge_action_drag_threshold
 DEAKTIV = dp(32)		# navigation_edge_action_deactivation_drag_threshold
 REAKTIV = dp(32)		# navigation_edge_action_reactivation_drag_threshold
-STRECK = min(BREITE_PX, dp(412))	# navigation_edge_action_progress_threshold
+STRECK = dp(412)		# navigation_edge_action_progress_threshold, höchstens Bildschirmbreite
 LANGDRUCK = 0.25		# gestures.back_timeout 250 ms
 MIN_AKTIV_VOR_INAKTIV = 0.3	# MIN_DURATION_ACTIVE_BEFORE_INACTIVE_ANIMATION
 FINGER_OFFSET = dp(64)		# navigation_edge_finger_offset / arrow_min_y
@@ -210,15 +212,15 @@ class Panel:
 		gen = self.gen
 		GLib.timeout_add(ms, lambda: (self.verstecke() if gen == self.gen else None) or False)
 
-	def zeige(self, y_px):
+	def zeige(self, y_px, hoehe_px):
 		mon = Gdk.Display.get_default().get_monitors().get_item(0)
-		self.skala = HOEHE_PX / mon.get_geometry().height	# Panel-px je logischem px
+		self.skala = hoehe_px / mon.get_geometry().height	# Panel-px je logischem px
 		bl, hl = PANEL_B / self.skala, PANEL_H / self.skala
 		self.fenster.set_default_size(int(bl), int(hl))
 		self.flaeche.set_size_request(int(bl), int(hl))
 		self.gen += 1
 		mitte = max(y_px - FINGER_OFFSET, FINGER_OFFSET)
-		oben = min(max(mitte - PANEL_H / 2, 0), HOEHE_PX - PANEL_H)
+		oben = min(max(mitte - PANEL_H / 2, 0), hoehe_px - PANEL_H)
 		LS.set_margin(self.fenster, LS.Edge.TOP, int(oben / self.skala))
 		if not self.sichtbar:
 			self.fenster.present()
@@ -303,9 +305,11 @@ class Geste:
 		federn = 'pre' if name == 'entry' and nach else name
 		self.panel.ziel(federn, z)
 
-	# Aufrufe aus dem Touch-Faden laufen über GLib.idle_add im Hauptfaden
-	def unten(self, x, y):
-		self.links = x <= RAND
+	# Aufrufe aus dem Touch-Faden laufen über GLib.idle_add im Hauptfaden.
+	# erkannt: Die KWin-Erweiterung hat Langdruck und Richtung schon geprüft.
+	def unten(self, links, x, y, breite=BREITE_PX, hoehe=HOEHE_PX, erkannt=False):
+		self.links, self.erkannt = links, erkannt
+		self.hoehe, self.streck = hoehe, min(breite, STRECK)
 		self.panel = self.panels[self.links]
 		self.x0, self.y0, self.t0 = x, y, time.monotonic()
 		self.zustand = 'wartet'
@@ -319,7 +323,7 @@ class Geste:
 		dy = y - self.y0
 		jetzt = time.monotonic()
 		if self.zustand == 'wartet':
-			if jetzt - self.t0 > LANGDRUCK:
+			if not self.erkannt and jetzt - self.t0 > LANGDRUCK:
 				self.zustand = 'aus'
 				return
 			if abs(dx) <= RAND_SLOP:
@@ -333,7 +337,7 @@ class Geste:
 			for k, w in ZIELE['entry'].items():
 				self.panel.f[k].setze(w, sofort=True)
 			self.panel.f['a'].setze(1.0, (2000, .6), sofort=True)
-			self.panel.zeige(self.y0)
+			self.panel.zeige(self.y0, self.hoehe)
 		tx = dx - RAND_SLOP		# Verschiebung ab Gestenbeginn
 		winkel_ok = 2 * abs(tx) >= abs(dy)
 		if self.zustand == 'entry':
@@ -342,7 +346,7 @@ class Geste:
 				self.aktiv(jetzt, tx)
 		elif self.zustand == 'active':
 			self.max_dx = max(self.max_dx, tx)
-			fort = min(max((tx - self.x_aktiv) / STRECK, 0), 1)
+			fort = min(max((tx - self.x_aktiv) / self.streck, 0), 1)
 			self.setze_ziel('active', fort, 'stretch')
 			if jetzt - self.t_entry > MIN_AKTIV_VOR_INAKTIV and (tx - self.max_dx <= -DEAKTIV or not winkel_ok):
 				self.zustand = 'inactive'
@@ -423,7 +427,7 @@ def touch_faden(geste):
 					if aktiv is None and len(finger) == 1 and (f[0] <= RAND or f[0] >= BREITE_PX - RAND) \
 							and ECKE <= f[1] < HOEHE_PX - max(UNTEN_FREI, ECKE):
 						aktiv = s
-						GLib.idle_add(geste.unten, f[0], f[1])
+						GLib.idle_add(geste.unten, f[0] <= RAND, f[0], f[1])
 					elif aktiv is not None and s != aktiv:
 						# zweiter Finger bricht ab (ACTION_POINTER_DOWN)
 						GLib.idle_add(geste.abbruch)
@@ -432,9 +436,42 @@ def touch_faden(geste):
 					GLib.idle_add(geste.bewegt, f[0], f[1])
 
 
-def kwin_einrichten():
+def erweiterung_laden(bus):
+	# KWin lädt „oriole-rand“ beim Start selbst; hier nur nachholen (frisch installiert). False: fehlt
+	# oder passt nicht zur laufenden KWin-Version.
+	PLUGINS = ('org.kde.KWin', '/Plugins')
+	try:
+		geladen = bus.call_sync(*PLUGINS, 'org.freedesktop.DBus.Properties', 'Get',
+					GLib.Variant('(ss)', ('org.kde.KWin.Plugins', 'LoadedPlugins')), None,
+					Gio.DBusCallFlags.NONE, 2000, None).unpack()[0]
+		return 'oriole-rand' in geladen or bus.call_sync(
+			*PLUGINS, 'org.kde.KWin.Plugins', 'LoadPlugin', GLib.Variant('(s)', ('oriole-rand',)), None,
+			Gio.DBusCallFlags.NONE, 2000, None).unpack()[0]
+	except GLib.Error as fehler:
+		print(f'KWin-Erweiterung: {fehler.message}', flush=True)
+		return False
+
+
+def erweiterung_hoeren(bus, geste):
+	def meldung(_bus, _von, _pfad, _schnittstelle, name, werte):
+		if name == 'Beginn':
+			geste.unten(*werte.unpack(), erkannt=True)
+		elif name == 'Bewegt':
+			geste.bewegt(*werte.unpack())
+		elif name == 'Oben':
+			geste.oben()
+		elif name == 'Abbruch':
+			geste.abbruch()
+
+	bus.signal_subscribe('org.kde.KWin', 'org.oriole.Rand', None, '/org/oriole/Rand', None,
+			     Gio.DBusSignalFlags.NONE, meldung)
+	# Erst mit diesem Namen fängt die Erweiterung Wische ab
+	Gio.bus_own_name_on_connection(bus, 'org.oriole.Zurueck', Gio.BusNameOwnerFlags.NONE, None, None)
+
+
+def kwin_einrichten(erweiterung):
 	# KWin-Randzone = Androids 30 dp bei der aktuellen Skalierung ([ScreenEdges] TouchTarget,
-	# logische px), KWin-Skript ein, KWin neu einlesen lassen. Liefert die Skalierung.
+	# logische px), KWin-Skript nur ohne die Erweiterung, KWin neu einlesen lassen. Liefert die Skalierung.
 	global ECKE
 	import subprocess
 	mon = Gdk.Display.get_default().get_monitors().get_item(0)
@@ -442,7 +479,7 @@ def kwin_einrichten():
 	ECKE = round(KWIN_ECKE * skala)
 	ziel = str(round(RAND / skala))
 	for gruppe, schluessel, wert in (('ScreenEdges', 'TouchTarget', ziel),
-					 ('Plugins', 'oriole-zurueckEnabled', 'true')):
+					 ('Plugins', 'oriole-zurueckEnabled', 'false' if erweiterung else 'true')):
 		subprocess.run(['kwriteconfig6', '--file', 'kwinrc', '--group', gruppe, '--key', schluessel, wert])
 	try:
 		bus = Gio.bus_get_sync(Gio.BusType.SESSION)
@@ -485,12 +522,19 @@ def tastatur_beachten():
 
 
 def start(app):
-	skala, ziel = kwin_einrichten()
-	print(f'Skalierung {skala:.2f}: KWin-Randzone {ziel} logische px, Ecken {ECKE} px', flush=True)
+	bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+	erweiterung = erweiterung_laden(bus)
+	skala, ziel = kwin_einrichten(erweiterung)
 	geste = Geste(app)
-	tastatur_beachten()
 	app.hold()
-	threading.Thread(target=touch_faden, args=(geste,), daemon=True).start()
+	if erweiterung:
+		erweiterung_hoeren(bus, geste)
+		print('KWin-Erweiterung oriole-rand: Tippen am Rand geht an die App', flush=True)
+	else:
+		print(f'ohne KWin-Erweiterung oriole-rand (Randzone {ziel} logische px, Ecken {ECKE} px, Skalierung '
+		      f'{skala:.2f}): Tippen am Rand geht verloren', flush=True)
+		tastatur_beachten()
+		threading.Thread(target=touch_faden, args=(geste,), daemon=True).start()
 	print(f'bereit: Rand {RAND:.0f} px, Tick {TICK}, Rücknahme {TICK_ZURUECK}', flush=True)
 
 

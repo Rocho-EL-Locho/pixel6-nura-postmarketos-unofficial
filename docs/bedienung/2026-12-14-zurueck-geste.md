@@ -15,8 +15,9 @@ zusätzlich zu Phosh installiert, Sitzungswahl in phrog).
   (Firefox, Kirigami-Apps, libadwaita-Apps), Rückmeldung beim Ziehen (Pfeil wie Android), Aufnahme ins Gerätepaket.
 
 ## Abschalten
-`systemctl --user disable --now oriole-zurueck`; Skript: `kwriteconfig6 --file kwinrc --group Plugins --key
-oriole-zurueckEnabled false` und `qdbus6 org.kde.KWin /KWin reconfigure`.
+`systemctl --user disable --now oriole-zurueck`. Die KWin-Erweiterung (ab Gerät r67) fängt ohne den Dienst nichts ab. Läuft noch das KWin-Skript
+(bis r66 oder als Rückfall): `kwriteconfig6 --file kwinrc --group Plugins --key oriole-zurueckEnabled false` und
+`busctl --user call org.kde.KWin /KWin org.kde.KWin reconfigure`.
 
 ## Entwurf 2 (2026-12-14 22:30): Pfeil-Animation und Haptik wie Android
 
@@ -66,5 +67,29 @@ Baurechner erreichbar ist.
 KWins Touch-Rand verschluckt jede Berührung, nicht nur den Wisch. Das traf die äußeren Tasten (Q, A, Ü, Ä). Solange die Tastatur offen ist
 (`org.kde.kwin.VirtualKeyboard`, `visible`), entlädt der Dienst das KWin-Skript, danach lädt er es wieder. Die Geste erkennt er weiterhin selbst.
 
-Abweichung von Android: In Apps ohne offene Tastatur kommt Tippen in den äußeren 5 mm weiter nicht an. Android reicht es durch und bricht die
-Berührung erst ab, wenn ein Wisch erkannt ist (`pilferPointers`). Dafür bräuchte es eine KWin-Erweiterung in C++.
+Seit Gerät r67 gilt das nur noch für den Rückfall ohne KWin-Erweiterung, siehe nächster Abschnitt.
+
+## Tippen am Rand wie Android (2026-12-17, Gerät r67, `kwin-rand-google-oriole` r0)
+
+Bis r66 kam Tippen in den äußeren 5 mm bei Apps nicht an. Jetzt entscheidet die KWin-Erweiterung `oriole-rand` (C++, `tools/zurueck/kwin-rand/`) wie
+Androids `EdgeBackGestureHandler.onMotionEvent()`:
+
+| Schritt | Regel (AOSP main) |
+|---|---|
+| Aufsetzen | in den äußeren 30 dp, nicht in den unteren 48 dp; die App bekommt die Berührung sofort |
+| Wisch erkannt | waagerecht mehr als senkrecht und mehr als 6 dp (Touch-Slop 8 dp × 0,75) |
+| gehört der App | senkrecht mehr als waagerecht und über 6 dp, länger als 250 ms, zweiter Finger |
+| nach dem Erkennen | App bekommt `wl_touch.cancel` (Androids `pilferPointers`), alles Weitere geht an den Dienst, bis alle Finger weg sind |
+
+- Den Abbruch macht KWin bei seinen Dreifinger-Gesten genauso (`processFilters(&InputEventFilter::touchCancel)`).
+- Die Erweiterung meldet Beginn, Bewegung und Ende per D-Bus gezielt an `org.oriole.Zurueck`. Der Dienst zeichnet, vibriert und sendet `KEY_BACK` wie
+  bisher. Läuft er nicht, fängt die Erweiterung nichts ab.
+- Nebenwirkungen: Die Geste geht jetzt auch im Querformat (Koordinaten kommen gedreht von KWin), auch in den oberen Ecken, und nicht mehr auf dem
+  Sperrbildschirm.
+- **Nach jedem KWin-Update neu bauen** (`pkgrel` erhöhen): KWin nimmt nur Erweiterungen mit genau seiner Version an. Bis dahin nimmt der Dienst das
+  KWin-Skript wie bis r66; im Journal steht dann „ohne KWin-Erweiterung oriole-rand“.
+- Prüfen ohne Finger: `tools/zurueck/rand-test.sh` startet ein eigenes, unsichtbares KWin (auf dem Handy oder am Rechner) und zeigt, was App und
+  Dienst bekommen.
+
+Abweichungen von Android: Apps können am Rand keine Ausschlusszonen anmelden (`systemGestureExclusionRects` gibt es unter Wayland nicht). Programme
+unter X11 kennen keinen Abbruch, Xwayland macht daraus ein Loslassen: Ein Wisch, der dort auf einem Knopf beginnt, kann ihn auslösen.

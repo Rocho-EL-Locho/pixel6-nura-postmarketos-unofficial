@@ -2888,4 +2888,4 @@ Format je Eintrag:
 - 18:21 Nutzer: äußere Tasten der Bildschirmtastatur nicht zu treffen. Ursache: KWin verschluckt in der Randzone der Zurück-Geste (29 logische Pixel) auch Tippen. Gerät r66 gibt die Ränder bei offener Tastatur frei, Q/A/Ü/Ä ganz außen kommen an (simuliert). Außerhalb der Tastatur bleibt es.
 - 18:25 Nutzer: Entsperren mit dem Finger geht nicht (PIN geht). Elf Versuche, alle nach wenigen Millisekunden als „zu schnell abgehoben“ verworfen. Ursache: alte Fassung der Berührungsmeldung. 18:27 mit simulierter Berührung läuft die Prüfung bis zum Vergleich und lehnt richtig ab („not live finger“). Paket r4.
 - 18:32 **Nutzer entsperrt mit dem Finger.** Protokoll: 2 Treffer, 4 Ablehnungen, 3-mal zu weit am Rand. Stromschiene des Sensors 0,5 mW bei eingeschaltetem Display.
-- 18:50 Auf Wunsch des Nutzers Vibration beim Fingerabdruck, Muster aus Androids SystemUI (MSDL). Der Treiber spielt alle drei ohne Fehler. Paket r5, Nutzerurteil offen.
+- 18:50 Auf Wunsch des Nutzers Vibration beim Fingerabdruck, Muster aus Androids SystemUI (MSDL). Der Treiber spielt alle drei ohne Fehler. Paket r5, vom Nutzer abgenommen ([…]).

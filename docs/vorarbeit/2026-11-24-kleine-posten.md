@@ -18,6 +18,10 @@ Ziel je Posten: was macht Android genau (Quelle), was haben wir, Umsetzungsplan 
 
 ## 1. Haptik CS40L25A (E.1): Stärke und Hibernation
 
+> **Umgesetzt 2026-12-17** (Kernel r316, Gerät r64): Schritte 1, 3, 4 und 5. Stärke über `cp_dig_scale`, Höchstwert `ff_staerke_max` aus `v_long`; gemessen 5 bis 6 dB je
+> Halbierung. `oriole-haptik-kal` schreibt f0, ReDC und Güte aus `persist` in den Chip und schaltet CLAB ein: Der Motor läuft seitdem auf 148 statt 153 Hz und ist
+> dadurch 5 dB kräftiger. `dig_scale` ist 0 wie unter Android. feedbackd deckelt selbst auf 75 %. Bewusst nicht: Kurzwelle 0x8003 unter 50 ms (Schritt 2).
+
 ### Was Android macht
 
 **Belegt (Vibrator-HAL, Dekompilat `vibrator-impl.cs40l25.so` + Dienst; `etc/init/android.hardware.vibrator-service.cs40l25.rc`)**

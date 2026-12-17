@@ -36,10 +36,11 @@ GESPRAECH = {"Audio DSP Mode": "Telephony", "AoC Modem Downlink ASRC Mode": "ASP
              "EP4 TX Mixer INTERNAL_MIC_TX": "1"}
 # Hörer wie voice-handset: oben an ASP (am Lautsprecher-DSP vorbei) mit Verstärkung 6 statt 17, unten stumm. Die Verstärkung
 # steht zuerst, damit es am Ohr nie laut wird. Lautsprecher wie voice-speaker: nur unten; Sprache liegt einkanalig in Slot 0.
+# Die Stromgrenze des Boost-Wandlers (ab Kernel r316) ist bei Android im Gespräch 3,5 A; unbekannte Regler übergeht mixer().
 WEGE = {"hoerer": {"L Analog PCM Volume": "6", "L PCM Source": "ASP", "L DSP RX1 Source": "ASPRX1", "L DSP RX2 Source": "ASPRX1",
-                   "R DSP RX1 Source": "Zero", "R DSP RX2 Source": "Zero"},
+                   "R DSP RX1 Source": "Zero", "R DSP RX2 Source": "Zero", "L Boost Peak Current Limit": "3.50A"},
         "lautsprecher": {"L DSP RX1 Source": "Zero", "L DSP RX2 Source": "Zero", "L PCM Source": "DSP",
-                         "R DSP RX1 Source": "ASPRX1", "R DSP RX2 Source": "ASPRX2"}}
+                         "R DSP RX1 Source": "ASPRX1", "R DSP RX2 Source": "ASPRX2", "R Boost Peak Current Limit": "3.50A"}}
 VORHER = "/run/oriole-gespraech/vorher.json"     # Mixerstand vor dem Gespräch, falls der Dienst mittendrin endet
 STUFEN_DATEI = "/var/lib/oriole-gespraech/stufen.json"
 STUFE_VORGABE = 4        # 0…6; Android: 5 von 7 (AudioService: drei Viertel von ro.config.vc_call_vol_steps)

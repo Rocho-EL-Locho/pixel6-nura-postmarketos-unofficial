@@ -54,6 +54,18 @@ Nach Kaltstart und nach deep (ein voller Zyklus; ein zweiter Versuch brach wegen
   Anteil bringt das [Sprachmodul](../telefonie/2026-12-17-gespraechslautstaerke.md). Befund am
   Verstärker: Der DSP mittelt seine beiden Eingänge. Liegt die Sprache nur in Slot 0, kostet das 6 dB, bei Android ebenso. Reicht die
   Lautstärke nicht, bringt `R DSP RX2 Source = ASPRX1` diese 6 dB (Abweichung von Android).
-- **Drehung:** fest 0. Im Querformat tauscht Android die Kanäle passend.
-- **Boost-Spitzenstrom:** Android 1,70 A oben und 1,90 A unten, bei uns 3,5 A (Androids Grundwert). Der Mainline-Treiber hat keine Steuerung
-  dafür; mit dem nächsten Kernel, zusammen mit der Platzzuordnung des rechten Verstärkers und 24 statt 32 Bit Wortlänge.
+- **Lauter als erwartet (2026-12-17 nachmittags):** Auf r317 mit Gerät r64 maß dieselbe Messung 7 dB mehr als mittags auf r315 und r316, mit und ohne
+  Waves, mit alten und neuen Einstellungen. Ob der Lautsprecher lauter ist oder das Handy anders lag, ist offen.
+
+## Nachtrag 2026-12-17 nachmittags: Drehung und Stromgrenze
+
+- **Drehung:** `oriole-klang` (Klang r2) liest die Bildschirmdrehung aus `wl_output.geometry` der laufenden Oberfläche und gibt sie wie Androids
+  AudioService weiter. Gemessen mit je einem Verstärker und einem Ton nur links bzw. rechts: Bei 270 tauschen die Koeffizienten die
+  Kanäle, bei 0, 90 und 180 nicht. `wl_output.transform` 90 (linke Kante oben) ist Androids `ROTATION_270`. Umschalten mit einem virtuellen KWin
+  geprüft, am Handy in der Hand noch nicht. Die Gesprächsabstimmung hängt nicht von der Drehung ab.
+- **Boost-Spitzenstrom, Platzwahl, 24 Bit:** Regler „Boost Peak Current Limit“ und „ASPRX1/2 Slot Position“ wie in Googles Treiber (Kernel
+  r316). `oriole-audio` setzt 1,70 A oben und 1,90 A unten, im Gespräch gelten 3,50 A. r316 und r317 verloren den Wert bei jedem Aufwachen des
+  Verstärkers (`cs35l41_init_boost()` im Runtime-Resume), behoben in r318.
+- **Messfallen:** `aplay -D hw:0,0` spielt über den AoC nicht hörbar, immer `paplay` benutzen. Das Lesen aller Register eines Verstärkers über
+  `/sys/kernel/debug/regmap/spi3.*/registers` bringt seinen DSP durcheinander („Failed to set mailbox cmd 2“), danach bleibt er bis zum Neuladen
+  stumm. Die Aufnahme ist Stereo aus zwei verschiedenen Mikrofonen (links unten, rechts hinten), beim Vergleich beide Kanäle ansehen.

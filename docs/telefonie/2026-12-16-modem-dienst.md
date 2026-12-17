@@ -77,5 +77,8 @@ Kernel-Zeile. Paket entfernen stellt ModemManager wieder her.
 - **Schlaf:** Der Dienst schaltet unwichtige Meldungen des Modems vor dem Schlaf ab, das Handy schlief danach 46 und 58
   Sekunden am Stück (geweckt vom WLAN). Verbrauch über eine Nacht mit Funk ist noch nicht gemessen.
 - Push-Nachrichten im Schlaf gehen seit 2026-12-17: [Beschreibung](2026-12-17-push-mobilfunk.md).
-- MMS: `mmsd` findet für den APN `internet.telekom` keine MMS-Angaben in der Anbieterliste.
+- MMS: Android nutzt bei der Telekom einen eigenen Zugang (`telekom_de.pb`: APN „hos“, Nutzer und Kennwort „telekom“, Server
+  `http://mms.t-mobile.de/servlets/mms`, Vermittler `mmsproxy.telekom.de:8008`). Versuch 2026-12-17: „hos“ lässt sich über `Simple.Connect` neben dem
+  Internetzugang aufbauen, der Vermittler wird dort aufgelöst, nimmt aber keine Verbindung an (auch nicht über `internet.telekom`). Ob das am Tarif liegt,
+  ist offen. `mmsd` legt zudem keinen Zugang selbst an, das müsste `oriole-modem` bei Bedarf tun.
 - SIM mit PIN, Netzwahl von Hand, 5G, Roaming: nicht umgesetzt bzw. nicht getestet.

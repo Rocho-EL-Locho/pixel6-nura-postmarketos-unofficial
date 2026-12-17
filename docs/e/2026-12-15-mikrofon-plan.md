@@ -107,6 +107,11 @@ nutzbar für Programme über PulseAudio.
   Proben klangen über denselben Lautsprecher gut; Gegenprobe = Aufnahme am x1 anhören.
 - **Zustand:** r302 läuft nur im RAM, geflasht ist r300; im Dateisystem liegen die r302-Module. Deep-Test für r302 fehlt.
 
+## Nachtrag 2026-12-17 – Startlücke geklärt, Kanäle
+- Die Lücke am Anfang sind 79 bis 83 ms digitale Stille aus dem AoC, gleich lang bei 960er und 480er Perioden, mit und ohne PulseAudio: So lange laufen
+  die Mikrofone an. Treiber und Firmware sind Googles, dieselbe Stille ist unter Android zu erwarten (dort nicht gemessen). Keine Änderung.
+- Berichtigung: Die beiden Kanäle sind **nicht** gleich. Mit der Auswahl `0,1,2` liefert links das untere (0) und rechts das hintere Mikrofon (1).
+
 ## Nachtrag 16:55 (Uhr des Handys) – Mikrofon bestätigt, r302 + Gerät r52 geflasht; Lautsprecher-DSP
 - **Mikrofon:** Nutzer hört die Aufnahme am x1 ab – Verzerrung kommt vom Handy-Lautsprecher, nicht von der Aufnahme. r302: deep 3/3, geflasht 16:51
   (`stock/haupt-r302/`, Rückweg `stock/haupt-r300/` + Paket r300). Gerät r52: Stereo-Profil. Offen: Startlücke (~0,1 s),

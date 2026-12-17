@@ -1,0 +1,15 @@
+#!/usr/bin/python3 -Es
+"""tuned-ruhig <programm> [argumente …]: tuned bzw. tuned-ppd starten, ohne dass ihre Hauptschleife jede Sekunde aufwacht.
+
+Beide warten nur auf ihr Ende und tun das in Schritten von einer Sekunde (für alte Python-Fassungen gedacht). Die Arbeit
+machen eigene Threads, ein gesetztes Ende-Ereignis weckt sofort. Darum genügt hier eine Minute.
+"""
+import runpy
+import sys
+
+from tuned.utils.commands import commands
+
+warten = commands.wait
+commands.wait = lambda self, ereignis, sek: warten(self, ereignis, 60 if sek == 1 else sek)
+sys.argv = sys.argv[1:]
+runpy.run_path(sys.argv[0], run_name="__main__")

@@ -2857,3 +2857,12 @@ Format je Eintrag:
 - 13:21 **r315** im RAM, dann **geflasht**. Ausschalten am Kabel: `androidboot.mode = "charger"`, Anzeige, Frist, Taste kurz und lang in Ordnung.
 - 13:24–13:30 Endprobe: Klingeltasten (vorgetäuscht) und Mobilfunkschlaf in Ordnung.
 - GPS und ankommende Anrufe vom Nutzer bestätigt.
+
+## 2026-12-17 14:55–16:15 (x1, Bau auf zweitrechner) – Kleinigkeiten: Vibration, Boost-Grenze, 60 Hz, Kamera M1–M6 (r316–r318, Gerät r64/r65, Klang r2, Modem r10)
+- 15:02 Drehung und Waves gemessen: Bei 270 tauschen die Kanäle. Vorher Fehlalarm „Lautsprecher stumm“: lag am direkten `aplay`.
+- 15:12 **r316** im RAM: Vibrationsstärke in Stufen, Werkskalibrierung (148 statt 153 Hz, +5 dB), Boost-Grenze, drei Kameras, Schlaf bei laufender Kamera, Bluetooth 6× deep,
+  2× s2idle, 3× aus/an. Alles in Ordnung.
+- 15:28 MMS-Zugang „hos“ kurz aufgebaut und wieder abgebaut. Der Server nimmt keine Verbindung an. Nichts gesendet.
+- 15:46 **r317** mit Gerät r64 im RAM, Dienste in Ordnung. Lautsprecher misst 7 dB mehr als mittags, Ursache offen. Boost-Grenze fällt beim Aufwachen des Verstärkers zurück → r318.
+- 15:57 Für den Vergleich alte Pakete eingespielt und neu gestartet. Installiert war danach r314 statt r315 (Datei auf dem Handy vermutlich falsch benannt);
+  bemerkt erst nach dem Neustart. Geflashter Kernel r315 mit Modulen von r314: Das Handy kommt seitdem nicht zurück (kein USB, kein WLAN, kein Fastboot). Geflasht wurde nichts.

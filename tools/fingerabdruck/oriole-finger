@@ -254,9 +254,7 @@ class Dienst:
 	def ereignis(self, art, w):
 		if art == "schluessel" and self.auftrag == "anlernen":
 			try:
-				if not os.path.exists(GEHEIM):
-					freigabe.einrichten(GEHEIM)
-				self.bruecke.sende("anlernen", freigabe.freigabe(GEHEIM, int(w[0])))
+				self.bruecke.sende("anlernen", self.freigabe_holen(int(w[0])))
 			except (freigabe.Fehler, OSError) as e:
 				log("Freigabe:", e)
 				self.melde("EnrollStatus", "enroll-unknown-error", True)
@@ -305,10 +303,26 @@ class Dienst:
 					del self.finger[i]
 				self.speichern()
 
+	def freigabe_holen(self, wert):
+		if not os.path.exists(GEHEIM):
+			freigabe.einrichten(GEHEIM)
+		try:
+			return freigabe.freigabe(GEHEIM, wert)
+		except freigabe.Unbekannt:
+			if self.finger:		# die Finger gehören zum alten Geheimnis, nicht still wegwerfen
+				raise
+			log("Geheimnis dem Gatekeeper unbekannt, neu eingerichtet")
+			freigabe.einrichten(GEHEIM)
+			return freigabe.freigabe(GEHEIM, wert)
+
 	def entsperrt(self):
 		"""Nach zu vielen Fehlversuchen gilt wie bei Android erst wieder die PIN; sie wurde gerade eingegeben."""
-		if os.path.exists(GEHEIM):
+		if not self.finger:
+			return
+		try:
 			self.bruecke.sende("entsperren", freigabe.freigabe(GEHEIM, 0))
+		except (freigabe.Fehler, OSError) as e:
+			log("Sperre bleibt:", e)
 
 	# ---- D-Bus
 	def melde(self, signal_, ergebnis, ende):

@@ -24,6 +24,10 @@ class Fehler(Exception):
 	pass
 
 
+class Unbekannt(Fehler):
+	"""der Gatekeeper kennt den Nutzer nicht (mehr), sein Vermerk im RPMB fehlt"""
+
+
 def puffer(b):
 	return struct.pack("<I", len(b)) + b
 
@@ -47,7 +51,7 @@ def anfrage(befehl, nutzer, inhalt):
 		raise Fehler(f"unerwartete Antwort {cmd:#x}")
 	if fehler:
 		frist = struct.unpack("<I", a[12:16])[0] if fehler == 2 and len(a) >= 16 else 0
-		raise Fehler(f"Gatekeeper: {FEHLER.get(fehler, fehler)}" + (f", {frist} ms" if frist else ""))
+		raise (Unbekannt if fehler == 3 else Fehler)(f"Gatekeeper: {FEHLER.get(fehler, fehler)}" + (f", {frist} ms" if frist else ""))
 	n = struct.unpack("<I", a[12:16])[0]
 	return a[16:16 + n]
 

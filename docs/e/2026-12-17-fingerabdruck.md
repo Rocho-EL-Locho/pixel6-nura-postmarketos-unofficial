@@ -1,6 +1,6 @@
 # Fingerabdruck: Androids Kette läuft (2026-12-17)
 
-**Stand: Sensor, Trusty-Programm und Androids Dienst laufen als Paket `finger-google-oriole` r0 mit Kernel r320 (nur im RAM). Die
+**Stand: Sensor, Trusty-Programm und Androids Dienst laufen als Paket `finger-google-oriole` r1 mit Kernel r320 (geflasht). Die
 Werkskalibrierung ist in Trusty gespeichert (17:48, mit Zustimmung des Nutzers). Anlernen und Erkennen mit einem Finger stehen aus.** Grundlage: [Machbarkeit](2026-12-17-fingerabdruck-machbarkeit.md). Werkzeuge: `tools/fingerabdruck/`.
 
 | Schritt | Ergebnis |
@@ -31,6 +31,12 @@ speicher.py ── Trustys Speicher: persist/ss (Dateien) und RPMB (UFS)
 - **Dienstverwalter:** Er braucht `libbinder.so` aus `system` (die Fassung aus `vendor` spricht mit `/dev/vndbinder`) und VINTF-Einträge
   für jeden Dienst. `IPower` gibt es als leeren Platzhalter, sonst wartet der Goodix-Dienst 5 s.
 
+## Finger hinzufügen
+
+**Einstellungen → Benutzer → eigener Name → „Fingerabdruck-Authentifizierung einrichten …“ → Hinzufügen.** Die Seite ist Plasmas `kcm_users` und
+arbeitet unverändert mit dem Dienst; vor dem Anlernen fragt polkit nach der PIN. `oriole-finger-punkt` (Nutzerdienst, r1) zeigt währenddessen ein
+Symbol genau über dem Sensor und fängt die Berührung ab. Ohne es träfe der Finger den Bereich unter dem Dialog.
+
 ## Befunde
 
 - **Takte:** Der Sensor hängt an USI0 von PERIC1 (0x10D10000). Der Bus gehört Trusty und arbeitet mit dem gesicherten DMA (SPDMA). Linux
@@ -43,6 +49,8 @@ speicher.py ── Trustys Speicher: persist/ss (Dateien) und RPMB (UFS)
   und will sie speichern. Das Original bleibt unverändert.
 - Der Gatekeeper führt seine Merker im RPMB (Block 90), der Fingerabdruck seine Dateien in `persist/0` (Superblock in RPMB-Block 8).
 - Den hellen Fleck schaltet der Goodix-Dienst erst auf `onUiReady`, also muss der Aufrufer das direkt nach `onPointerDown` melden.
+- **Erster Anlernversuch (18:03) gescheitert:** Das Geheimnis stammte aus dem Trockenlauf, der Gatekeeper hatte seinen Vermerk nur im RAM. Nach einem
+  Neustart meldet er „unbekannt“. Der Dienst richtet es jetzt neu ein, solange kein Finger angelernt ist.
 - RPMB-Zähler nach allen Trockenläufen unverändert 486910. Echtes Schreiben der Kalibrierung: 56 Vorgänge ohne Fehler, Zähler 486966.
 
 ## Echter Schreibzugriff

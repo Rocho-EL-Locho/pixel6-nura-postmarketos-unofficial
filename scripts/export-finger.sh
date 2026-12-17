@@ -6,7 +6,7 @@ set -eu
 R="$(cd "$(dirname "$0")/.." && pwd)"; Q=${1:-$R/quellen/fp-rea}; P="$R/pmaports/device/testing/finger-google-oriole"
 sh "$R/tools/fingerabdruck/umgebung-bauen.sh" "$Q" "$P/android-finger-root.tar.gz"
 cp "$R/pmaports/device/testing/gnss-google-oriole/dummy.pol" "$P/"
-for f in oriole-finger freigabe.py speicher.py logdw.py fp-umgebung fp-speicher; do cp "$R/tools/fingerabdruck/$f" "$P/"; done
+for f in oriole-finger oriole-finger-punkt freigabe.py speicher.py logdw.py fp-umgebung fp-speicher; do cp "$R/tools/fingerabdruck/$f" "$P/"; done
 cp "$R"/tools/fingerabdruck/paket/* "$P/"
 cd "$P"; python3 - <<'X'
 import hashlib, re

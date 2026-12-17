@@ -2881,4 +2881,5 @@ Format je Eintrag:
 - 17:47 **Mit Zustimmung des Nutzers echt geschrieben** (Original `persist/ss/0` und RPMB): 56 Schreibvorgänge ohne Fehler, Zähler 486966. Danach nimmt der Dienst Aufträge an.
 - 17:57 Als Paket installiert, startet selbst. 17:59 Tiefschlaf mit geladenem Treiber in Ordnung (1/1).
 - 18:01 **r320 geflasht**, Kaltstart-Rettung mit r318 hinterlegt. Anlernen wartet auf den Nutzer.
-
+- 18:03 Erster Anlernversuch des Nutzers: sofort „unknown-error“. Das Geheimnis des Gatekeepers stammte aus dem Trockenlauf und war nach dem Neustart unbekannt. Neu eingerichtet.
+- 18:08–18:12 Plasmas Seite „Benutzer“ kann Finger anlernen und findet den Dienst. Symbol über dem Sensor ergänzt, Berührung dort lässt den Dialog offen (simuliert). Paket r1 installiert.

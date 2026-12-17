@@ -113,6 +113,20 @@ class Ohr(unittest.TestCase):
         self.assertEqual(self.an, [True, False, True])
         self.assertFalse(self.hell())
 
+    def test_bluetooth(self):
+        def ausgang(weg):
+            self.d.emit_signal(None, ohr.GPFAD, ohr.GESPRAECH, "Ausgang", GLib.Variant("(s)", (weg,)))
+        self.gespraech(True)
+        self.naeher(True)
+        ausgang("bluetooth")
+        self.gespraech(True)                    # Ton wandert ins Headset: hell, Sensor aus
+        self.assertTrue(self.hell())
+        self.assertEqual(self.an, [True, False])
+        ausgang("hoerer")
+        self.gespraech(True)
+        self.assertEqual(self.an, [True, False, True])
+        self.assertFalse(self.hell())
+
     def test_auflegen_am_ohr(self):
         self.gespraech(True)
         self.naeher(True)

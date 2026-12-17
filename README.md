@@ -89,7 +89,8 @@ An issue should contain the kernel and package versions (`uname -v`, `apk list -
 
 **Wireless**
 - [ ] MMS: the data connection can be set up, but the server accepts no connections: [status](docs/telefonie/2026-12-16-modem-dienst.md#offen)
-- [ ] Bluetooth: hands-free audio, 4 Mbaud: [plan](docs/vorarbeit/2026-11-24-bluetooth-stromsparen.md)
+- [ ] Phone calls over a Bluetooth headset and in the car. Built on 2026-12-17, still to be tested on the phone: [description](docs/bt/2026-12-17-telefonieren-bluetooth.md)
+- [ ] Bluetooth: 4 Mbaud: [plan](docs/vorarbeit/2026-11-24-bluetooth-stromsparen.md)
 - [ ] Wi-Fi: recover automatically after a driver or connection error. Built on 2026-12-17, still to be tested on the phone: [description](docs/wlan/2026-12-17-wlan-heilung.md)
 
 **Power, display and temperature**

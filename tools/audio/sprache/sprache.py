@@ -14,7 +14,9 @@ import time
 
 ORDNER = os.path.join(os.path.dirname(os.path.realpath(__file__)), "sprache")
 HOERER, LAUTSPRECHER = 0, 32            # Gerätekennung in HANDSET.dat und HANDSFREE.dat
-MIKROFONE = {HOERER: 2, LAUTSPRECHER: 3}
+# BLUETOOTH.dat: 67, wenn das Headset Echo und Geräusche selbst unterdrückt (AT+NREC=0), sonst 68 (remap_to_fvsam_dev)
+BLUETOOTH, BLUETOOTH_NREC = 67, 68
+MIKROFONE = {HOERER: 2, LAUTSPRECHER: 3, BLUETOOTH: 1, BLUETOOTH_NREC: 1}
 STUFEN = 7
 RING, BLOCK, FORTE, MCPS = 0x4000, 19, 3, 31
 PARAMETER, MASSE = 0xD1, 0xD2           # CMD_AUDIO_OUTPUT_SET_PARAMETER(_BULK)

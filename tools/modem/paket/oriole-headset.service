@@ -1,0 +1,20 @@
+[Unit]
+Description=Pixel 6: Telefonieren über Bluetooth (Freisprechprofil)
+After=bluetooth.service dbus.socket
+
+[Service]
+Type=dbus
+BusName=org.oriole.Headset
+ExecStart=/usr/bin/python3 /usr/lib/oriole/modem/oriole-headset
+Restart=on-failure
+RestartSec=5
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+# Schalter des Kernels für den Sprachweg über PCM (mgmt)
+CapabilityBoundingSet=CAP_NET_ADMIN
+RestrictAddressFamilies=AF_UNIX AF_BLUETOOTH
+
+[Install]
+WantedBy=multi-user.target

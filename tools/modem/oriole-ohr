@@ -3,7 +3,7 @@
 """oriole-ohr: Bildschirm aus, solange das Handy im Gespräch am Ohr liegt (Plasma Mobile; Phosh kann das selbst).
 
 Ablauf wie Android (Telecom ProximitySensorManager, DisplayPowerController): Der Näherungssensor läuft nur im Gespräch über
-den Hörer, nicht bei Freisprechen. Nah = Bildschirm aus, fern = wieder an. Beim Umschalten auf den Lautsprecher geht er sofort
+den Hörer, nicht bei Freisprechen oder über Bluetooth. Nah = Bildschirm aus, fern = wieder an. Beim Umschalten auf den Lautsprecher geht er sofort
 an, nach dem Auflegen erst, wenn das Handy vom Ohr weg ist.
 
 Gespräche meldet oriole-gespraech, die Näherung oriole-sensoren (net.hadess.SensorProxy, entprellt wie Android).
@@ -100,8 +100,9 @@ class Ohr:
     def __init__(self, system, bildschirm=Bildschirm):
         self.v, self.neu = system, bildschirm
         self.schirm = self.quelle = self.uhr = self.sperre = None
-        self.hoerer = self.nah = self.dunkel = self.sensor = False
+        self.hoerer = self.nah = self.dunkel = self.sensor = self.funk = False
         # dunkel: wir haben ausgeschaltet. Schaltet jemand mit der Einschalttaste wieder an, bleibt es dabei.
+        system.signal_subscribe(GESPRAECH, GESPRAECH, "Ausgang", GPFAD, None, 0, lambda c, s, p, i, n, a: self.ausgang(*a.unpack()))
         system.signal_subscribe(GESPRAECH, GESPRAECH, "Geaendert", GPFAD, None, 0, lambda c, s, p, i, n, a: self.gespraech(*a.unpack()))
         system.signal_subscribe(SENSOR, "org.freedesktop.DBus.Properties", "PropertiesChanged", SPFAD, None, 0,
                                 lambda c, s, p, i, n, a: self.naeher(a.unpack()[1].get("ProximityNear")))
@@ -118,6 +119,7 @@ class Ohr:
         self.v.call(ziel, pfad, iface, methode, args, None, 0, 5000, None, ende)
 
     def fragen(self):
+        self.rufen(GESPRAECH, GPFAD, GESPRAECH, "Ausgang", None, self.ausgang)
         self.rufen(GESPRAECH, GPFAD, GESPRAECH, "Stand", None, self.gespraech)
 
     # --- Sensor
@@ -147,8 +149,11 @@ class Ohr:
                 self.ende()
 
     # --- Gespräch
+    def ausgang(self, weg):
+        self.funk = weg == "bluetooth"      # kommt immer vor „Geaendert“
+
     def gespraech(self, ton, laut, _stumm):
-        hoerer = ton and not laut
+        hoerer = ton and not laut and not self.funk
         if hoerer == self.hoerer and (hoerer or not ton):
             return
         self.hoerer = hoerer

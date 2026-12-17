@@ -4,7 +4,7 @@
 # Quelle: tools/audio/waves/, tools/audio/sprache/ und scripts/export-klang.sh im Pixel6-Repo.
 pkgname=klang-google-oriole
 pkgver=1
-pkgrel=1
+pkgrel=3
 pkgdesc="Klangabstimmung des Lautsprechers wie unter Android, Pixel 6 (privat)"
 url="https://developers.google.com/android/images"
 arch="aarch64"

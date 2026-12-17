@@ -3,6 +3,8 @@
 Stand 2026-11-24. Reine Quellen- und Binäranalyse am Rechner, **nichts am Handy gemessen, nichts gebaut**.
 Kennzeichnung: **[B]** = belegt (Quelle/Disassemblat mit Fundstelle), **[V]** = vermutet (Schluss, am Gerät zu prüfen).
 
+> Schritt E (Ton beim Freisprechen) ist überholt: [Telefonieren über Bluetooth](../bt/2026-12-17-telefonieren-bluetooth.md).
+
 ## 0. Ergebnis in Kürze
 
 1. **Android steuert den Chip-Schlaf strenger als unser `hci_bcm`:** Dev-Wake fällt etwa 0,9–1,7 s nach dem letzten Senden, bei uns erst nach 5 s; die Schlafparameter (0xfc27) weichen in drei Bytes ab (`idle_host`/`idle_dev` 0x18 statt 2, `pulsed_host_wake` 0 statt 1). Polaritäten und Pins stimmen überein.

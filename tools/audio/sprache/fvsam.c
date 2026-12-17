@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0
 /*
- * fvsam – Sprachabstimmung (Fortemedia) für ein Gespräch aus Androids HANDSET.dat und HANDSFREE.dat holen (Pixel 6).
+ * fvsam – Sprachabstimmung (Fortemedia) für ein Gespräch aus Androids HANDSET.dat, HANDSFREE.dat und BLUETOOTH.dat holen (Pixel 6).
  *
  * Ruft libfvsam_prm_parser.so wie Androids audio_fortemedia_aoc.so auf (forte_init, get_tuning; REA 2026-12-17) und schreibt
  *   "FVS1", u32 Länge Senden, u32 Länge Empfang, u32 Länge Lautstärketabelle, u32 Stufen, u32 Zusatz, u32 MCPS, dann die Daten
- * nach stdout.   fvsam <Gerät: 0 Hörer, 32 Lautsprecher> <Bandbreite: 8000|16000|32000|48000>
+ * nach stdout.   fvsam <Gerät: 0 Hörer, 32 Lautsprecher, 67/68 Bluetooth> <Bandbreite: 8000|16000|32000|48000>
  * Bau ohne NDK wie tools/audio/waves (bau.sh waves.c → fvsam.c), läuft mit qemu-aarch64 (scripts/export-klang.sh).
  */
 typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32; typedef unsigned long size_t;

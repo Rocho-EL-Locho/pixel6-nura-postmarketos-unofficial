@@ -20,11 +20,11 @@ install -m 644 "$V/lib64/libmahalcontroller.so" "$V/lib64/libAlgFx_HiFi3z.so" "$
 install -m 644 "$V/etc/waves_preset.mps" "$V/etc/waves_config.ini" "$T/root/vendor/etc/"
 "$R/tools/audio/waves/bau.sh" "$T/root"; chmod 755 "$T/root/waves"
 tar --sort=name --mtime='2026-01-01 00:00Z' --owner=0 --group=0 --numeric-owner -cf - -C "$T" root | gzip -n9 > "$P/android-klang-root.tar.gz"
-# Sprachabstimmung: Hörer (0) und Lautsprecher (32) je Bandbreite
+# Sprachabstimmung: Hörer (0), Lautsprecher (32) und Bluetooth (67, 68) je Bandbreite
 S="$T/s"; mkdir -p "$S" "$T/l"; cp -r "$T/root" "$S/root"; mkdir -p "$S/root/vendor/etc/aoc" "$T/l/sprache"
 install -m 644 "$V/lib64/libfvsam_prm_parser.so" "$S/root/vendor/lib64/"; install -m 644 "$V"/etc/aoc/*.dat "$S/root/vendor/etc/aoc/"
 "$R/tools/audio/waves/bau.sh" "$S/root" "$R/tools/audio/sprache/fvsam.c"
-for g in 0 32; do for r in 8000 16000 32000 48000; do
+for g in 0 32 67 68; do for r in 8000 16000 32000 48000; do
 	qemu-aarch64 -L "$S/root" -E LD_LIBRARY_PATH=/system/lib64:/vendor/lib64 "$S/root/fvsam" $g $r > "$T/l/sprache/$g-$r.bin"
 done; done
 tar --sort=name --mtime='2026-01-01 00:00Z' --owner=0 --group=0 --numeric-owner -cf - -C "$T/l" sprache | gzip -n9 > "$P/sprache.tar.gz"

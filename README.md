@@ -34,7 +34,7 @@ As of 17 December 2026, kernel r313, device package r57. ✅ works · 🟡 works
 | ✅ | Mobile data and SMS | LTE with an eSIM, IPv4 and IPv6, switches between Wi-Fi and mobile data by itself |
 | ✅ | Battery | deep sleep at about 12 mA as in Android (measured without the modem), correct battery level |
 | ✅ | Cameras | main, ultra-wide and front camera; the main camera focuses in about 0.4 seconds |
-| ✅ | Sound | speakers with factory calibration, all three microphones |
+| ✅ | Sound | stereo speakers with Android's sound tuning and factory calibration, all three microphones |
 | ✅ | Vibration, flashlight, thermal control | as in Android |
 | 🟡 | Calls | VoLTE calls work, so do earpiece and microphone. The speakerphone is too quiet, the volume cannot be adjusted, incoming calls are untested |
 | 🟡 | GPS | finds its position at a window in less than a minute, not tested outdoors yet |
@@ -66,7 +66,7 @@ An issue should contain the kernel and package versions (`uname -v`, `apk list -
 
 ### Still missing for daily use
 
-- [ ] **Louder speakerphone:** It is much too quiet, Android's volume control for calls is still missing: [status](docs/telefonie/2026-12-16-modem-dienst.md#anrufe).
+- [ ] **Make the speaker louder during calls:** It was far too quiet. Since 2026-12-17 it gets Android's sound tuning for calls, a test call is still pending. Android's volume control is still missing: [status](docs/telefonie/2026-12-16-modem-dienst.md#anrufe).
 - [ ] **Call volume:** The volume keys do not affect calls yet.
 - [ ] **Turn off the screen at the ear:** It stays on during calls because the proximity sensor is not connected yet.
 - [ ] **Calls:** Network, mobile data and SMS have been starting on their own since 2026-12-16, VoLTE calls can be placed, and the first real call worked. Still missing are incoming calls, ear detection and emergency calls: [status and open points](docs/telefonie/2026-12-16-modem-dienst.md). Another project got calls working with this modem earlier: [comparison](docs/telefonie/2026-12-16-vergleich-pixel6-mainline-nura.md).
@@ -79,7 +79,7 @@ An issue should contain the kernel and package versions (`uname -v`, `apk list -
 ### Finishing what is there
 
 **Sound and vibration**
-- [ ] Speakers: sound tuning in the AoC (Waves), sample format and boost limits as in Android: [plan, last addendum](docs/e/2026-12-15-mikrofon-plan.md)
+- [ ] Speakers: swap the channels in landscape, boost limits like Android: [description, section “Offen”](docs/e/2026-12-17-lautsprecher-waves.md#offen)
 - [ ] Microphone: close the short gap at the start of a recording, clarify Android's tuning 62: [plan](docs/e/2026-12-15-mikrofon-plan.md)
 - [ ] Secure the device node `/dev/aoc`, so far any program can open it: [groundwork, section 2](docs/vorarbeit/2026-11-24-kleine-posten.md)
 - [ ] Vibration: adjustable strength and factory calibration of the motor: [groundwork, section 1](docs/vorarbeit/2026-11-24-kleine-posten.md)
@@ -108,7 +108,7 @@ An issue should contain the kernel and package versions (`uname -v`, `apk list -
 
 These things are built but have seen little or no daily use. Only the most important ones are listed here. The full list with instructions and expected results is in [open tests](docs/offene-tests.md).
 
-- [ ] Volume and sound of the speakers with factory calibration (since r303)
+- [ ] Volume and sound of the speakers with Android's tuning (since 2026-12-17)
 - [ ] Recording audio and video with sound from within apps
 - [ ] Bluetooth with headphones, keyboard and BLE devices
 - [ ] Wi-Fi with WPA3 and 802.1X, switching it off and on in Phosh
@@ -158,6 +158,7 @@ The codes in the first column are the names of the phases used throughout the do
 | S.2 | Awake with the display off under Phosh: 54 to 58 mA instead of 109 to 119 mA | 2026-12-02 | [breakdown by consumer](docs/suspend/2026-11-25-odpm-wach-zerlegung.md) |
 | E.1 | Vibration for notifications (feedbackd) | 2026-10-19 | [report](docs/e/2026-10-18-e-spike.md), [history](docs/status.md#haptik-und-audio-e1-e2) |
 | E.2 | Speakers with factory calibration as in Android | 2026-12-15 | [AoC plan](docs/e/2026-10-19-e2-aoc-treiber-plan.md), [calibration](docs/e/2026-12-15-mikrofon-plan.md) |
+| E.2 | Speakers: Android's sound tuning (Waves) and the missing right channel, 5 to 7 dB louder | 2026-12-17 | [Causes, measurements, implementation](docs/e/2026-12-17-lautsprecher-waves.md) |
 | E.2b | Microphone using all three microphones as in Android | 2026-12-15 | [plan and result](docs/e/2026-12-15-mikrofon-plan.md) |
 | E.5 | Flashlight, brightness as in Android | 2026-11-13 | [report](docs/e/2026-11-13-taschenlampe-rea.md) |
 | E.4 | All 37 sensors are loaded at boot, screen rotation | 2026-12-16 | [protocol, service and measurements](docs/e/2026-12-15-sensoren-usf-protokoll.md) |

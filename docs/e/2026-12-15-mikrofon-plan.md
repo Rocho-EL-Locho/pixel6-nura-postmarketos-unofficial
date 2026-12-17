@@ -132,4 +132,4 @@ nutzbar für Programme über PulseAudio.
 - **Abnahme:** RAM-Start und Start aus dem Flash „Werkskalibrierung übernommen, Verstärkung 17“; deep 3/3, danach Status 2 und
   `CAL_R_SELECTED` richtig. Abbilder `stock/haupt-r303/`, Rückweg `stock/haupt-r302/` + Paket r302. Urteil des Nutzers zur Lautstärke offen.
 - **Bekannt:** `oriole-audio` von Hand neu starten, während Ton läuft → Stille-Probe bekommt das PCM nicht, Verstärkung fällt evtl. auf 10.
-- **Reste gegen Android:** TDM_0_RX S32_LE/Four, Waves-Abstimmung im AoC, Boost-Spitzenstrom 1,70/1,90 A.
+- **Reste gegen Android:** TDM_0_RX S32_LE/Four, Waves-Abstimmung im AoC (beides erledigt 2026-12-17: `2026-12-17-lautsprecher-waves.md`), Boost-Spitzenstrom 1,70/1,90 A.

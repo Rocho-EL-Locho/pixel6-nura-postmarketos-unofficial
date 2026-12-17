@@ -1,0 +1,20 @@
+[Unit]
+Description=Pixel 6: Klangabstimmung des Lautsprechers (Waves MaxxAudio im AoC)
+# After=multi-user.target muss hier selbst stehen, weil oriole-audio.service es auch hat (sonst Ordnungsschleife)
+After=multi-user.target oriole-audio.service
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/lib/oriole/klang/oriole-klang dienst
+Restart=on-failure
+RestartSec=10
+ProtectSystem=strict
+# /run/user muss erreichbar bleiben (Reglerstand von PulseAudio)
+ProtectHome=read-only
+PrivateTmp=true
+PrivateNetwork=true
+NoNewPrivileges=true
+CapabilityBoundingSet=CAP_SYS_CHROOT CAP_SETUID CAP_SETGID CAP_DAC_OVERRIDE
+RestrictAddressFamilies=AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

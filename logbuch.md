@@ -2829,3 +2829,10 @@ Format je Eintrag:
 - 21:38 Ton-Dienst mit vorgetäuschtem Gespräch geprüft: Hörer, Lautsprecher, Stumm, Zurückstellen in Ordnung. 21:40 Paket r4 installiert, IMS nach 4 s angemeldet.
 - 21:42 Nutzer wählt in „Anrufe“: nichts passiert (8 Anrufe angelegt, keiner gewählt), Signal `CallAdded` fehlte. 21:46 Paket r5 installiert, liegengebliebene Anrufe gelöscht, IMS angemeldet.
 - 21:46 **Erstes echtes Gespräch** (Nutzer, 46 s, Hörer und Lautsprecher): Verständigung gut, Lautsprecher ziemlich leise. Davor drei Versuche ohne Klingeln beendet (Grund 178, 128, 178).
+
+## 2026-12-17 00:46–01:20 (x1) – Lautsprecher zu leise: Waves-Abstimmung und rechter Kanal (Gerät r58)
+- Ausgangswert mit dem eigenen Mikrofon gemessen. `libmahalcontroller.so` in der bionic-Umgebung gestartet: rechnet auf Anhieb 11184 Byte. An den AoC gesendet (0x00d5, Block 16, Komponente 2): Status 0, Pegel steigt. Nach dem Schließen des Kanals wieder weg, vor dem Öffnen gesendet wirksam.
+- Ton nur rechts: −100 dB, also stumm. Mit `TDM_0_RX` S32_LE/Four und `R DSP RX1/RX2 Source` ASPRX2 −51 dB.
+- Aufnahme über `EP2 TX Mixer TDM_0_TX` (VMON der Verstärker) lässt sich nicht starten (`trigger FE cmd: 1 failed`, EINVAL), ohne Folgen.
+- 01:11 Neustart mit Gerät r58: Dienste laufen, Werte wie im Handversuch. deep: 1 Zyklus in Ordnung, der zweite Versuch brach beim Einfrieren ab, danach gleicher Pegel.
+- Sprache +5,7 dB, Gitarre +6,5 dB, voll ausgesteuert +3,3 und +4,8 dB. Urteil des Nutzers offen.

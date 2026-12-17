@@ -119,7 +119,10 @@ Je Netzteil etwa 1 Minute stecken lassen, dazwischen 10 Sekunden abziehen. Auswe
   - Erwartet: Sensorliste mit Beschleunigung, Licht und Näherung; flach auf dem Tisch zeigt eine Achse etwa 9,8. Touch, Ton und WLAN funktionieren weiter. Der Dienst `oriole-aoc-registry` ist ab Gerät r55 durch `oriole-sensoren` ersetzt.
 
 ## Audio und Akku – Stand 2026-12-15 (Kernel r303, Gerät r54)
-- [ ] **Lautsprecher mit Werkskalibrierung und Verstärkung 17** – Musik, Video und Sprache bei mittlerer und voller Lautstärke anhören.
+- [ ] **Lautsprecher mit Waves-Abstimmung und rechtem Kanal (Gerät r58, 2026-12-17)** – Musik, Video und Sprache anhören, auch leise.
+  - Erwartet: deutlich lauter und voller als bis r57, Stereo (oben links, unten rechts), kein Kratzen. Details `docs/e/2026-12-17-lautsprecher-waves.md`.
+- [ ] **Gespräch am Lautsprecher (Gerät r58)** – beim nächsten Anruf auf Lautsprecher schalten. Erwartet: lauter als am 2026-12-16.
+- [x] (2026-12-17: abgelöst durch den Punkt darüber) **Lautsprecher mit Werkskalibrierung und Verstärkung 17** – Musik, Video und Sprache bei mittlerer und voller Lautstärke anhören.
   - Erwartet: lauter als bis r302, kein Kratzen; im Journal von `oriole-audio` steht „Werkskalibrierung übernommen, Verstärkung 17“. Details `docs/e/2026-12-15-mikrofon-plan.md` (Nachtrag 20:03).
 - [ ] **Mikrofon aus einer App** – nach einem normalen Neustart in einer App aufnehmen (Sprachaufnahme, Video in Snapshot) und am Rechner anhören.
   - Erwartet: Stimme klar, kein Stottern. Bekannt: am Anfang fehlen etwa 0,1 s.

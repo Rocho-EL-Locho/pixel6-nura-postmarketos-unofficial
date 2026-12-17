@@ -2870,3 +2870,15 @@ Format je Eintrag:
 - 16:19 Nutzer bringt das Handy in den Fastboot, r314 im RAM gestartet. `ram-boot.sh` prüft ab jetzt die installierte Fassung.
 - 16:21–16:38 Lautstärke über mehrere Starts verglichen: schwankt auch mit r314 um 6 dB von Start zu Start, keine Folge der Änderungen. Das waren unnötig viele Tests (Nutzer).
 - 16:40 **r318** im RAM: Energiesparprofil setzt 60 Hz, deep, Boost-Grenze hält. 16:43 **r318 geflasht** (mit Gerät r65, Klang r2, Modem r10), Kaltstart in Ordnung.
+
+## 2026-12-17 16:55–18:05 (x1, Bau auf zweitrechner) – Fingerabdruck: Androids Kette läuft (r319, r320, Paket finger-google-oriole r0)
+- 16:58 RPMB nur lesend erreicht (`/dev/bsg/0:0:0:49476`, Zähler 486910), RPMB, `mfg_data` und `persist` gesichert (`stock/fingerabdruck/`).
+- 16:59 Eigener Speicherdienst für Trusty im Trockenlauf (Schreiben abgelehnt). Erster Versuch: Befehl `0x1e` falsch beantwortet, Trustys Ports danach belegt, Neustart nötig.
+- 17:03 Trusty nimmt `g6.app` an. 17:17 Gatekeeper stellt eine signierte Freigabe aus (vorher Keymaster einrichten).
+- 17:23 **r319** im RAM (`goodix_fp`). 17:27 Goodix-Dienst läuft, Sensor erkannt, Sitzung offen.
+- 17:34 **r320** im RAM (heller Fleck, LHBM), schaltet. 17:35 Prüfauftrag: „Kalibrierung nicht bereit“. Trustys Dateisystem auf `persist` ist leer.
+- 17:39 Kopie von `mfg_data` ohne Markierung: Trusty bestätigt die Signatur der Werkskalibrierung.
+- 17:47 **Mit Zustimmung des Nutzers echt geschrieben** (Original `persist/ss/0` und RPMB): 56 Schreibvorgänge ohne Fehler, Zähler 486966. Danach nimmt der Dienst Aufträge an.
+- 17:57 Als Paket installiert, startet selbst. 17:59 Tiefschlaf mit geladenem Treiber in Ordnung (1/1).
+- 18:01 **r320 geflasht**, Kaltstart-Rettung mit r318 hinterlegt. Anlernen wartet auf den Nutzer.
+

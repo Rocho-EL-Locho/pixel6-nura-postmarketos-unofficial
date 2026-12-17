@@ -2,7 +2,7 @@
 
 Linux instead of Android on the Google Pixel 6 (`google-oriole`, Tensor gs101), based on [Nura](https://nura.eco), formerly known as postmarketOS. The goal is a phone for daily use that behaves the way it does under Android.
 
-**It works:** The Pixel 6 boots into Linux on its own, has a touch interface, Wi-Fi and mobile data, takes photos, plays sound, sends text messages and made its first phone call on 16 December 2026. Asleep, it uses about as little power as under Android. The project started on 12 October 2026 and has reached kernel package r318. It is still too early to use it as your only phone, mainly because of telephony.
+**It works:** The Pixel 6 boots into Linux on its own, has a touch interface, Wi-Fi and mobile data, takes photos, plays sound, sends text messages and made its first phone call on 16 December 2026. Asleep, it uses about as little power as under Android. The project started on 12 October 2026 and has reached kernel package r320. It is still too early to use it as your only phone, mainly because of telephony.
 
 > [!IMPORTANT]
 > **Please report bugs and ask questions only here: [issues of this repository](../../issues). Never at Nura or postmarketOS.**
@@ -22,7 +22,7 @@ Linux instead of Android on the Google Pixel 6 (`google-oriole`, Tensor gs101), 
 
 ## How far is it?
 
-As of 17 December 2026, kernel r318, device package r65. ✅ works · 🟡 works partly or is barely tested · ❌ does not work
+As of 17 December 2026, kernel r320, device package r67. ✅ works · 🟡 works partly or is barely tested · ❌ does not work
 
 | | Area | What works today |
 |---|---|---|
@@ -90,7 +90,7 @@ An issue should contain the kernel and package versions (`uname -v`, `apk list -
 **Wireless**
 - [ ] MMS: the data connection can be set up, but the server accepts no connections: [status](docs/telefonie/2026-12-16-modem-dienst.md#offen)
 - [ ] Bluetooth: hands-free audio, 4 Mbaud: [plan](docs/vorarbeit/2026-11-24-bluetooth-stromsparen.md)
-- [ ] Wi-Fi: recover automatically after a driver or link error: [plan](docs/vorarbeit/2026-11-24-pcie-restpunkte.md)
+- [ ] Wi-Fi: recover automatically after a driver or connection error. Built on 2026-12-17, still to be tested on the phone: [description](docs/wlan/2026-12-17-wlan-heilung.md)
 
 **Power, display and temperature**
 - [ ] Highest display brightness for sunlight: implemented, still to be tested outdoors: [groundwork, section 5](docs/vorarbeit/2026-11-24-kleine-posten.md)

@@ -51,6 +51,7 @@ Je Netzteil etwa 1 Minute stecken lassen, dazwischen 10 Sekunden abziehen. Auswe
 - [ ] **WLAN im Schnellmenü 5× aus und an:** verbindet jedes Mal wieder.
 - [ ] **WPA3 und 802.1X**, falls ein solches Netz da ist.
 - [ ] **Router kurz aus:** das Handy verbindet sich danach von selbst.
+- [ ] **WLAN heilt sich selbst** (ab Gerät r68, noch nicht installiert; macht Claude): [Anleitung](wlan/2026-12-17-wlan-heilung.md#prüfen-am-handy).
 
 ## Anzeige und Kamera
 

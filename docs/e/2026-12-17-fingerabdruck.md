@@ -1,6 +1,6 @@
 # Fingerabdruck: Androids Kette läuft (2026-12-17)
 
-**Stand: Sensor, Trusty-Programm und Androids Dienst laufen als Paket `finger-google-oriole` r3 mit Kernel r320 (geflasht). Die
+**Stand: Sensor, Trusty-Programm und Androids Dienst laufen als Paket `finger-google-oriole` r4 mit Kernel r320 (geflasht). Die
 Werkskalibrierung ist in Trusty gespeichert (17:48, mit Zustimmung des Nutzers). Ein Daumen ist angelernt (18:13), das Entsperren steht aus.** Grundlage: [Machbarkeit](2026-12-17-fingerabdruck-machbarkeit.md). Werkzeuge: `tools/fingerabdruck/`.
 
 | Schritt | Ergebnis |
@@ -64,6 +64,8 @@ Nach fünf Fehlversuchen sperrt der Androiddienst. Nach Eingabe der PIN hebt `or
 - Den hellen Fleck schaltet der Goodix-Dienst erst auf `onUiReady`, also muss der Aufrufer das direkt nach `onPointerDown` melden.
 - **Erster Anlernversuch (18:03) gescheitert:** Das Geheimnis stammte aus dem Trockenlauf, der Gatekeeper hatte seinen Vermerk nur im RAM. Nach einem
   Neustart meldet er „unbekannt“. Der Dienst richtet es jetzt neu ein, solange kein Finger angelernt ist.
+- **Berührung nur mit `onPointerDownWithContext`/`onPointerUpWithContext` melden (r4):** Nur sie setzen den Merker „Finger liegt auf“, den der
+  Dienst beim Prüfen abfragt. Mit `onPointerDown` endete jede Prüfung nach 3–8 ms als „zu schnell abgehoben“ (`aufnahme 6`), Anlernen ging damit.
 - RPMB-Zähler nach allen Trockenläufen unverändert 486910. Echtes Schreiben der Kalibrierung: 56 Vorgänge ohne Fehler, Zähler 486966.
 
 ## Echter Schreibzugriff

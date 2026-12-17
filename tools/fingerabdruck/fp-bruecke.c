@@ -32,6 +32,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 
 typedef struct AIBinder AIBinder;
@@ -483,20 +484,37 @@ static void befehl(char *z)
 		senden(sitzung, was, 7, &p, NULL);
 	} else if (!strcmp(was, "kennung")) {
 		senden(sitzung, was, 8, &p, NULL);
-	} else if (!strcmp(was, "unten") && a) {
-		int x = 0, y = 0;
+	} else if ((!strcmp(was, "unten") && a) || !strcmp(was, "oben")) {
+		/*
+		 * Die Fassung mit PointerContext wie Androids SystemUI: Nur sie setzt den Merker „Finger liegt auf“,
+		 * den der Dienst beim Prüfen abfragt. Mit onPointerDown endet jede Prüfung nach wenigen ms als
+		 * „zu schnell abgehoben“ (Anlernen geht auch damit).
+		 */
+		bool unten = *was == 'u';
+		struct timespec t;
+		int x = 0, y = 0, anfang, ende;
 		float k1 = 0, g = 0;
 
-		sscanf(a, "%d %d %f %f", &x, &y, &k1, &g);
+		if (unten)
+			sscanf(a, "%d %d %f %f", &x, &y, &k1, &g);
+		clock_gettime(CLOCK_MONOTONIC, &t);
+		p_AParcel_writeInt32(p, 1);
+		anfang = p_AParcel_getDataPosition(p);
 		p_AParcel_writeInt32(p, 0);
-		p_AParcel_writeInt32(p, x);
-		p_AParcel_writeInt32(p, y);
-		p_AParcel_writeFloat(p, k1);
-		p_AParcel_writeFloat(p, g);
-		senden(sitzung, was, 12, &p, NULL);
-	} else if (!strcmp(was, "oben")) {
-		p_AParcel_writeInt32(p, 0);
-		senden(sitzung, was, 13, &p, NULL);
+		p_AParcel_writeInt32(p, 0);		/* pointerId */
+		p_AParcel_writeFloat(p, x);
+		p_AParcel_writeFloat(p, y);
+		p_AParcel_writeFloat(p, k1);		/* minor */
+		p_AParcel_writeFloat(p, g);		/* major */
+		p_AParcel_writeFloat(p, 0);		/* orientation */
+		p_AParcel_writeBool(p, false);		/* isAod */
+		p_AParcel_writeInt64(p, t.tv_sec * 1000LL + t.tv_nsec / 1000000);	/* time */
+		p_AParcel_writeInt64(p, t.tv_sec * 1000LL + t.tv_nsec / 1000000);	/* gestureStart */
+		ende = p_AParcel_getDataPosition(p);
+		p_AParcel_setDataPosition(p, anfang);
+		p_AParcel_writeInt32(p, ende - anfang);
+		p_AParcel_setDataPosition(p, ende);
+		senden(sitzung, was, unten ? 18 : 19, &p, NULL);
 	} else if (!strcmp(was, "hell")) {
 		senden(sitzung, was, 14, &p, NULL);
 	} else if (!strcmp(was, "ende")) {

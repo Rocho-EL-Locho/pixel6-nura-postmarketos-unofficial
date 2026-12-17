@@ -4,10 +4,10 @@ Stand 2026-12-17 (Überblick: [README](../README.md)). Erledigtes abhaken (`[x]`
 zusätzlich ins `logbuch.md`. Am 2026-12-17 neu geschrieben: Überholtes ist gestrichen, siehe [Was gestrichen wurde](#was-gestrichen-wurde). Die alte,
 ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 
-## Sensoren aus dem eigenen Paket (Gerät r70, `oriole-sensors` 1.0.0)
+## Sensoren aus dem eigenen Paket (Gerät r70, `oriole-sensors` 1.0.1, installiert 2026-12-18)
 
 - [ ] **Nach dem Einspielen und einem Neustart:** Bildschirm dreht sich, automatische Helligkeit reagiert auf Licht, im Gespräch geht der Bildschirm
-  am Ohr aus. Erwartet: alles wie vorher; im Journal `oriole-sensors: 37 … scripts loaded`.
+  am Ohr aus. Erwartet: alles wie vorher. Geprüft am Gerät: `8 scripts loaded`, alle drei Sensoren am D-Bus; Drehen, Licht und Ohr sieht nur der Nutzer.
 
 ## Fingerabdruck und Tastatur
 

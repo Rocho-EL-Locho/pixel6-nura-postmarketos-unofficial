@@ -2911,3 +2911,6 @@ Format je Eintrag:
 - Wächter für öffentliche Einzel-Repos (Hooks vor Commit und Push, privat): fängt Name, PIN, fremde E-Mail, deutschen Text und Binärdateien ab; über den ganzen veröffentlichten Verlauf ohne Fund.
 - `oriole-sensors` als eigenes Repo (englisch): Dienst, `oriole-usf`, Tests (40, auch gegen Googles `libusf.so` unter qemu) bestanden; Tag v1.0.0.
 - Pakete auf zweitrechner gebaut: `oriole-sensors` 1.0.0-r0 (aus dem GitHub-Tarball), `firmware-google-oriole-sensors` r1 (Pfad `oriole-sensors`), Gerät r70 (ohne Sensor-Dateien). **Nicht installiert:** Handy hing nicht am x1.
+- 00:01 Handy am x1. Trockenlauf: nur unsere 4 Pakete. Gerät r70, `oriole-sensors` 1.0.0, Firmware Sensoren r1 installiert, Neustart: Dienst läuft, aber nur 2 Skripte (keine Werkskalibrierung): `mount` von `persist` scheitert („would change RO state“), weil `oriole-finger-speicher` es in seinem Mount-Bereich schreibbar hält.
+- 00:04 `debugfs -R "rdump /sensors/registry …"` liest die 6 Kalibrierdateien ohne Einhängen, gleich der alten Kopie. → `oriole-sensors` 1.0.1 (Ausweg per `debugfs`, Abhängigkeit `e2fsprogs-extra`), gebaut auf zweitrechner.
+- 00:06 1.0.1 installiert, alte Reste gelöscht, Neustart: **8 Skripte geladen**, Lage-, Licht- und Näherungssensor am D-Bus. Releases v1.0.0 und v1.0.1 mit Änderungsliste auf GitHub (Nutzerwunsch).

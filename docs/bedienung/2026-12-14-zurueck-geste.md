@@ -60,3 +60,11 @@ gtk4-layer-shell.
 **Abnahme 2026-12-14 (Nutzer am Gerät): […] Offen: Aufnahme ins Gerätepaket (Dienst, udev-Regel,
 KWin-Skript, `kwinrc`-Vorgabe, Kalibrierkopie aus persist, Abhängigkeiten py3-evdev/py3-cairo/gtk4-layer-shell) – sobald der
 Baurechner erreichbar ist.
+
+## Bildschirmtastatur (2026-12-17, Gerät r66)
+
+KWins Touch-Rand verschluckt jede Berührung, nicht nur den Wisch. Das traf die äußeren Tasten (Q, A, Ü, Ä). Solange die Tastatur offen ist
+(`org.kde.kwin.VirtualKeyboard`, `visible`), entlädt der Dienst das KWin-Skript, danach lädt er es wieder. Die Geste erkennt er weiterhin selbst.
+
+Abweichung von Android: In Apps ohne offene Tastatur kommt Tippen in den äußeren 5 mm weiter nicht an. Android reicht es durch und bricht die
+Berührung erst ab, wenn ein Wisch erkannt ist (`pilferPointers`). Dafür bräuchte es eine KWin-Erweiterung in C++.

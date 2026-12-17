@@ -4,6 +4,12 @@ Stand 2026-12-17 (Überblick: [README](../README.md)). Erledigtes abhaken (`[x]`
 zusätzlich ins `logbuch.md`. Am 2026-12-17 neu geschrieben: Überholtes ist gestrichen, siehe [Was gestrichen wurde](#was-gestrichen-wurde). Die alte,
 ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 
+## Fingerabdruck und Tastatur
+
+- [ ] **Entsperren mit dem Daumen** am Sperrbildschirm, auch nach längerem Schlaf und mit einem fremden Finger (darf nicht entsperren).
+- [ ] **Zweiten Finger anlernen** über Einstellungen → Benutzer, diesmal ohne Fehlermeldung.
+- [ ] **Äußere Tasten** (Q, A, Ü, Ä) mit dem Finger, Zurück-Geste bei offener und geschlossener Tastatur.
+
 ## Telefonie
 
 - [ ] **Testanruf** (etwa eine Minute): am Ohr und auf Lautsprecher lauter und leiser drücken (7 Stufen), einmal die Einschalttaste. Erwartet: Balken auf

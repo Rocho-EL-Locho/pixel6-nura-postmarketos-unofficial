@@ -453,10 +453,42 @@ def kwin_einrichten():
 	return skala, ziel
 
 
+def tastatur_beachten():
+	# KWin verschluckt in der Randzone auch einfaches Tippen. Bei Android kommt es an, nur der Wisch wird
+	# abgefangen. Solange die Bildschirmtastatur offen ist, die Ränder deshalb freigeben (KWin-Skript
+	# entladen) – sonst treffen Finger die äußeren Tasten nicht. Die Geste erkennt der Dienst trotzdem.
+	NAME, PFAD = 'oriole-zurueck', '/usr/share/kwin/scripts/oriole-zurueck/contents/code/main.js'
+	SKRIPTE = ('org.kde.KWin', '/Scripting', 'org.kde.kwin.Scripting')
+	bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+
+	def ruf(methode, typ, *werte):
+		return bus.call_sync(*SKRIPTE, methode, GLib.Variant(typ, werte) if typ else None, None,
+				     Gio.DBusCallFlags.NONE, 2000, None)
+
+	def geaendert(*_a):
+		try:
+			offen = bus.call_sync('org.kde.KWin', '/VirtualKeyboard', 'org.freedesktop.DBus.Properties', 'Get',
+					      GLib.Variant('(ss)', ('org.kde.kwin.VirtualKeyboard', 'visible')), None,
+					      Gio.DBusCallFlags.NONE, 2000, None).unpack()[0]
+			geladen = ruf('isScriptLoaded', '(s)', NAME).unpack()[0]
+			if offen and geladen:
+				ruf('unloadScript', '(s)', NAME)
+			elif not offen and not geladen:
+				ruf('loadScript', '(ss)', PFAD, NAME)
+				ruf('start', None)
+		except GLib.Error as fehler:
+			print(f'Randzone: {fehler.message}', flush=True)
+
+	bus.signal_subscribe('org.kde.KWin', 'org.kde.kwin.VirtualKeyboard', 'visibleChanged', '/VirtualKeyboard', None,
+			     Gio.DBusSignalFlags.NONE, geaendert)
+	geaendert()
+
+
 def start(app):
 	skala, ziel = kwin_einrichten()
 	print(f'Skalierung {skala:.2f}: KWin-Randzone {ziel} logische px, Ecken {ECKE} px', flush=True)
 	geste = Geste(app)
+	tastatur_beachten()
 	app.hold()
 	threading.Thread(target=touch_faden, args=(geste,), daemon=True).start()
 	print(f'bereit: Rand {RAND:.0f} px, Tick {TICK}, Rücknahme {TICK_ZURUECK}', flush=True)

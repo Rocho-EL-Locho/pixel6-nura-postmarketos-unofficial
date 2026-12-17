@@ -1,6 +1,6 @@
 # Fingerabdruck: Androids Kette läuft (2026-12-17)
 
-**Stand: Sensor, Trusty-Programm und Androids Dienst laufen als Paket `finger-google-oriole` r4 mit Kernel r320 (geflasht). Die
+**Stand: Sensor, Trusty-Programm und Androids Dienst laufen als Paket `finger-google-oriole` r5 mit Kernel r320 (geflasht). Die
 Werkskalibrierung ist in Trusty gespeichert (17:48, mit Zustimmung des Nutzers). Anlernen über die Einstellungen und Entsperren gehen, vom Nutzer bestätigt (18:32).** Grundlage: [Machbarkeit](2026-12-17-fingerabdruck-machbarkeit.md). Werkzeuge: `tools/fingerabdruck/`.
 
 | Schritt | Ergebnis |
@@ -49,6 +49,17 @@ Fassungen von `plasma-mobile` und `kscreenlocker` vergleichen:**
 - `BottomIconIndicator.qml`: Symbol über dem Sensor statt am unteren Rand.
 
 Nach fünf Fehlversuchen sperrt der Androiddienst. Nach Eingabe der PIN hebt `oriole-finger` die Sperre auf (`LockedHint` von logind).
+
+## Vibration wie Android (r5)
+
+Aus SystemUI und Einstellungen der Stock-Firmware gelesen (jadx), Stärken wie Pixels Vibrations-HAL. `tools/fingerabdruck/haptik.py`.
+
+| Anlass | Android | Motor |
+|---|---|---|
+| Finger erkannt | `MSDLToken.UNLOCK`: Tick, 52 ms Pause, Klick | Folge `9.100,52,2.95` |
+| Finger nicht erkannt | `MSDLToken.FAILURE`: drei Klicks mit 114 ms Pause | Folge `2.95,114,2.95,114,2.95` |
+| Schritt beim Anlernen | `EFFECT_CLICK` | Wellenform 2, `cp_dig_scale` 50 |
+| nur aufgelegt | nichts (nur mit TalkBack) | – |
 
 ## Befunde
 

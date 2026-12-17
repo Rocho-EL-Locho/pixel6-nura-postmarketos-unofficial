@@ -54,9 +54,15 @@ SCHLECHT = {2: "enroll-finger-not-centered", 3: "enroll-retry-scan", 4: "enroll-
 	    6: "enroll-swipe-too-short", 9: "enroll-retry-scan", 10: "enroll-retry-scan", 11: "enroll-remove-and-retry",
 	    13: "enroll-swipe-too-short"}
 
-s = importlib.util.spec_from_file_location("freigabe", ORT + "/freigabe.py")
-freigabe = importlib.util.module_from_spec(s)
-s.loader.exec_module(freigabe)
+
+def modul(name):
+	s = importlib.util.spec_from_file_location(name, f"{ORT}/{name}.py")
+	m = importlib.util.module_from_spec(s)
+	s.loader.exec_module(m)
+	return m
+
+
+freigabe, haptik = modul("freigabe"), modul("haptik")
 
 
 def log(*a):
@@ -261,6 +267,7 @@ class Dienst:
 				self.fertig()
 		elif art == "angelernt":
 			nr, rest = int(w[0]), int(w[1])
+			self.vibrieren("schritt")
 			if rest:
 				self.melde("EnrollStatus", "enroll-stage-passed", False)
 				return
@@ -270,11 +277,14 @@ class Dienst:
 			self.fertig()
 		elif art == "erkannt":
 			f = self.finger.get(w[0], {})
-			self.melde("VerifyStatus", "verify-match" if f.get("nutzer") == self.nutzer else "verify-no-match", True)
+			treffer = f.get("nutzer") == self.nutzer
+			self.melde("VerifyStatus", "verify-match" if treffer else "verify-no-match", True)
+			self.vibrieren("entsperrt" if treffer else "fremd")
 			self.fertig()
 		elif art == "fremd":
 			# der Androiddienst sucht weiter; fprintd erwartet nach jedem Ergebnis einen neuen Start
 			self.melde("VerifyStatus", "verify-no-match", True)
+			self.vibrieren("fremd")
 		elif art.startswith("gesperrt") and art != "gesperrt-aufgehoben":
 			# zu viele Fehlversuche: PAM soll aufgeben statt sofort neu zu beginnen, jetzt gilt die PIN
 			self.melde("VerifyStatus", "verify-unknown-error", True)
@@ -311,6 +321,9 @@ class Dienst:
 			log("Geheimnis dem Gatekeeper unbekannt, neu eingerichtet")
 			freigabe.einrichten(GEHEIM)
 			return freigabe.freigabe(GEHEIM, wert)
+
+	def vibrieren(self, name):
+		haptik.spielen(name, lambda ms, f: GLib.timeout_add(ms, f))
 
 	def entsperrt(self):
 		"""Nach zu vielen Fehlversuchen gilt wie bei Android erst wieder die PIN; sie wurde gerade eingegeben."""

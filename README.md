@@ -65,56 +65,7 @@ An issue should contain the kernel and package versions (`uname -v`, `apk list -
 
 ## To do
 
-### Up next
-
-- [ ] **Fingerprint in daily use:** Unlocking has worked since 2026-12-17. Still open: hit rate, behaviour after a night, and power consumption: [status](docs/e/2026-12-17-fingerabdruck.md).
-
-### Still missing for daily use
-
-- [ ] **Volume during calls:** Volume keys, louder speakerphone and Android's voice processing have been built in since 2026-12-17, the test with a real call is still pending: [description](docs/telefonie/2026-12-17-gespraechslautstaerke.md).
-- [ ] **Calls:** Network, mobile data and SMS have worked on their own since 2026-12-16, and calls over VoLTE work in both directions (incoming calls confirmed by the user on 2026-12-17). Untested: emergency calls and waking from sleep by a call: [status and open points](docs/telefonie/2026-12-16-modem-dienst.md). Another project has already made calls with this modem: [comparison](docs/telefonie/2026-12-16-vergleich-pixel6-mainline-nura.md).
-- [ ] **Battery life with the radio on:** measure overnight consumption. Push messages during sleep without Wi-Fi have worked since 2026-12-17: [description](docs/telefonie/2026-12-17-push-mobilfunk.md).
-- [ ] **Charging on any charger:** Added on 2026-12-16: USB-A cables, fast charging at 9 V, limits by battery temperature and a full 100 % instead of 85 %. Checked on a laptop, the test with chargers is still open: [description and results](docs/e/2026-12-16-laden-wie-android.md), [test list](docs/offene-tests.md). Wireless charging has not been looked at.
-- [ ] **Headphones and USB devices on the USB-C port:** built in since 2026-12-17, still to be tested with headphones or a USB stick: [description](docs/e/2026-12-17-usb-c-geraete.md).
-
-### Finishing what is there
-
-**Ton**
-- [ ] Microphone: clarify Android's tuning 62: [plan](docs/e/2026-12-15-mikrofon-plan.md)
-
-**Camera**
-- [ ] Autofocus of the main camera with Android's thresholds, optical image stabilisation, noise measurement in daylight: [ledger K.6](docs/kamera/k6/2026-10-25-k6-ledger.md)
-- [ ] Remaining exposure work (Delta-Y, smoothing) and comparison with a newer Pixel: [ledger K.5](docs/kamera/2026-10-24-k5a-ledger.md)
-- [ ] Flash for photos: [groundwork, section 3](docs/vorarbeit/2026-11-24-kleine-posten.md)
-
-**Wireless**
-- [ ] MMS: the data connection can be set up, but the server accepts no connections: [status](docs/telefonie/2026-12-16-modem-dienst.md#offen)
-- [ ] Phone calls over a Bluetooth headset and in the car. Built in on 2026-12-17 and tested with a laptop acting as the headset, a real call is still to be done: [description](docs/bt/2026-12-17-telefonieren-bluetooth.md)
-- [ ] Bluetooth: 4 Mbaud: [plan](docs/vorarbeit/2026-11-24-bluetooth-stromsparen.md)
-
-**Power, display and temperature**
-- [ ] Highest display brightness for sunlight: implemented, still to be tested outdoors: [groundwork, section 5](docs/vorarbeit/2026-11-24-kleine-posten.md)
-- [ ] Emergency brake when overheating (stop cores above 108 °C). The threshold has never been reached so far: [groundwork, section 4](docs/vorarbeit/2026-11-24-kleine-posten.md)
-
-**User interface**
-- [ ] More gestures as in Android. The back gesture is done: [back gesture](docs/bedienung/2026-12-14-zurueck-geste.md)
-
-### To be checked on the device
-
-These things are built but have seen little or no daily use. Only the most important ones are listed here. The full list with instructions and expected results is in [open tests](docs/offene-tests.md).
-
-- [ ] Volume and sound of the speakers with Android's tuning (since 2026-12-17)
-- [ ] Recording audio and video with sound from within apps
-- [ ] Bluetooth with headphones, keyboard and BLE devices
-- [ ] Wi-Fi with WPA3 and 802.1X, switching it off and on in Phosh
-- [ ] Notifications while the display is off
-- [ ] Photos in Snapshot: dark, backlit, outdoors, all three cameras
-- [ ] Battery over a full charge and discharge cycle
-- [ ] GPU performance (glmark2) at 848 MHz
-
-### Maintenance
-
-- [ ] Update our own package forks for new Alpine versions: `libcamera`, `gst-plugins-base`, `gnome-settings-daemon`, `phosh`
+Open tasks are tracked as [issues](../../issues). The labels show the order: `status: now` is being built or tested, `status: next` comes after that, `status: later` has no date. Everything that has to be done before the Pixel 6 can be someone's only phone is collected in the milestone [Daily driver](../../milestone/1). Tests that can only be done on the device are listed with instructions in [open tests](docs/offene-tests.md) (German).
 
 ### Postponed or dropped
 
@@ -197,4 +148,4 @@ Most of the documents below were written in German.
 | [patches/pmaports/](patches/pmaports/) | All changes to postmarketOS as patches |
 | [.claude/skills/](.claude/skills/) | Guides for flashing, SSH, the user interface and going back to Android |
 
-This page is the roadmap. When something is finished, it moves from "To do" to the table under "Done", with a date and a link.
+Open tasks are tracked in the [issues](../../issues). When one is done, the issue is closed and the result goes into the table "Done" with date and link.

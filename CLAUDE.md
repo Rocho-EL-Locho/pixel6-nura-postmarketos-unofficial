@@ -154,10 +154,10 @@
 - Bootloader NIE sperren, solange nicht Stock-Android installiert ist.
 - Jeden Geräteversuch in `logbuch.md` eintragen.
 - Interaktive Befehle (sudo, Passwortabfragen, `pmbootstrap init/install`) führt der Nutzer mit `! <befehl>` selbst aus.
-- Nach jedem Arbeitsschritt den Status aktualisieren: **Verlauf und Details in `docs/status.md`**, in `README.md` die Roadmap (Erledigtes aus „Was zu tun ist“ mit Datum und Link nach „Was erledigt ist“), in `CLAUDE.md` nur die Zeile der Phase in der Tabelle und „Handy jetzt“ (eine Zeile je Phase, keine Befunde, Hashes oder Zwischenstände). Neue dauerhafte Fakten unter „Fakten“, neue Stolperfallen und Notschalter in ihre Abschnitte.
+- Nach jedem Arbeitsschritt den Status aktualisieren: **Verlauf und Details in `docs/status.md`**, offene Aufgaben als GitHub-Issues im öffentlichen Repo (englisch, Labels `status: now/next/later`, Meilenstein „Daily driver“; Text vorher mit dem Wächter prüfen), Erledigtes in `README.md` unter „Was erledigt ist“ mit Datum und Link, das Issue schließen, in `CLAUDE.md` nur die Zeile der Phase in der Tabelle und „Handy jetzt“ (eine Zeile je Phase, keine Befunde, Hashes oder Zwischenstände). Neue dauerhafte Fakten unter „Fakten“, neue Stolperfallen und Notschalter in ihre Abschnitte.
 
 ## Wegweiser
-- Roadmap: `README.md` (einzige Fassung; `docs/roadmap.md` verweist nur dorthin)
+- Roadmap: offene Aufgaben in den GitHub-Issues des öffentlichen Repos, Erledigtes in `README.md` („Was erledigt ist“); `docs/roadmap.md` verweist nur dorthin
 - **Verlauf/Status-Details: `docs/status.md`**
 - **Offene Tests (Checkliste für den Nutzer): `docs/offene-tests.md`** – neue offene Tests dort eintragen, erledigte abhaken
 - Lokale pmaports-Commits als Patches: `patches/pmaports/` – **nach jedem neuen `local:`-Commit in pmaports neu exportieren** (Befehl in `docs/laptop-setup.md`)

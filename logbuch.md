@@ -2890,3 +2890,4 @@ Format je Eintrag:
 - 18:32 **Nutzer entsperrt mit dem Finger.** Protokoll: 2 Treffer, 4 Ablehnungen, 3-mal zu weit am Rand. Stromschiene des Sensors 0,5 mW bei eingeschaltetem Display.
 - 18:50 Auf Wunsch des Nutzers Vibration beim Fingerabdruck, Muster aus Androids SystemUI (MSDL). Der Treiber spielt alle drei ohne Fehler. Paket r5, vom Nutzer abgenommen ([…]).
 - 18:52–19:08 Tippen am Bildschirmrand in Apps: KWin-Erweiterung `oriole-rand` gebaut (zweitrechner), die nur den erkannten Wisch abfängt. Im unsichtbaren KWin am x1 und auf dem Handy: Tippen außen klickt, Blättern und Langdruck bleiben bei der App, Wisch bricht dort ab und löst `KEY_BACK` aus, hoch und quer. 19:04 Gerät r67 und `kwin-rand-google-oriole` r0 installiert (Trockenlauf: nur die drei eigenen Pakete), in die laufende Sitzung geladen, ohne Neustart. Rückweg: r66-Pakete in `~/kt`. Urteil des Nutzers offen.
+- 19:17 Nutzer nimmt das Tippen am Bildschirmrand ab ([…]).

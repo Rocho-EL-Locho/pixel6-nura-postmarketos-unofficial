@@ -71,7 +71,7 @@ Seit Gerät r67 gilt das nur noch für den Rückfall ohne KWin-Erweiterung, sieh
 
 ## Tippen am Rand wie Android (2026-12-17, Gerät r67, `kwin-rand-google-oriole` r0)
 
-Bis r66 kam Tippen in den äußeren 5 mm bei Apps nicht an. Jetzt entscheidet die KWin-Erweiterung `oriole-rand` (C++, `tools/zurueck/kwin-rand/`) wie
+Vom Nutzer abgenommen am 2026-12-17. Bis r66 kam Tippen in den äußeren 5 mm bei Apps nicht an. Jetzt entscheidet die KWin-Erweiterung `oriole-rand` (C++, `tools/zurueck/kwin-rand/`) wie
 Androids `EdgeBackGestureHandler.onMotionEvent()`:
 
 | Schritt | Regel (AOSP main) |

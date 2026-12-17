@@ -19,7 +19,7 @@ import gespraech as g  # noqa: E402
 from gi.repository import Gio, GLib  # noqa: E402
 
 DAUER = int(sys.argv[1]) if len(sys.argv) > 1 else 4
-FORMAT = ["-q", "-t", "raw", "-f", "S16_LE", "-c", "2", "-r", "48000"]
+FORMAT = ["-q", "-t", "raw", "-f", "S16_LE", "-c", "1", "-r", "48000"]       # ein Kanal: Stereo liefe mit halber Geschwindigkeit
 v = Gio.bus_get_sync(Gio.BusType.SYSTEM)
 
 
@@ -46,7 +46,7 @@ try:
                  "VOIP TX Mixer BT_TX": "1"}.items():
         vorher[n] = g.mixer(n, w)
     with tempfile.TemporaryDirectory() as o:
-        ton = array.array("h", (int(8000 * math.sin(2 * math.pi * 600 * i / 48000)) for i in range(48000 * DAUER) for _ in "lr"))
+        ton = array.array("h", (int(8000 * math.sin(2 * math.pi * 600 * i / 48000)) for i in range(48000 * DAUER)))
         with open(o + "/ton", "wb") as f:
             ton.tofile(f)
         print("Ton 600 Hz ins Headset …", flush=True)

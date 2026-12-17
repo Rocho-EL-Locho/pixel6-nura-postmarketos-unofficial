@@ -3,8 +3,17 @@
 Gespräche laufen über ein verbundenes Headset oder die Freisprecheinrichtung im Auto: Ton in beide Richtungen, Annehmen, Auflegen und
 Wählen am Gerät, Anrufanzeige, Lautstärke.
 
-**Stand:** gebaut und hier am Rechner getestet (19 Tests mit nachgebautem Modem, BlueZ und Headset). **Auf dem Handy noch nicht
-installiert, noch kein Ton gehört.** Kernel r321, `modem-google-oriole` r11, `klang-google-oriole` r3, Pakete in `stock/pakete-bt/`.
+**Stand: am Gerät bestanden (2026-12-17), es fehlt nur ein echter Anruf.** Kernel r322 (geflasht), `modem-google-oriole` r11,
+`klang-google-oriole` r3. Als Headset diente der Laptop x1 (PipeWire in der Rolle Freisprecheinrichtung).
+
+| Geprüft | Ergebnis |
+|---|---|
+| Sprachverbindung | mSBC (16 kHz) über PCM, kein einziges Paket über den Hauptprozessor |
+| Ton Handy → Headset | 600 Hz kommen als 600 Hz an, −16,2 dBFS, Störungen 66 dB darunter |
+| Ton Headset → Handy | 700 Hz kommen als 700 Hz an, −16,1 dBFS |
+| Vorgetäuschtes Gespräch | Handy → Headset → Lautsprecher → Headset → aufgelegt, danach alles zurückgestellt |
+| Musik (A2DP) | geht weiter über PulseAudio |
+| Tiefschlaf | Headset bleibt verbunden (ab r322) und weckt in 90 s nicht. Meldet es sich, ist das Handy in derselben Sekunde wach |
 
 ## So macht es Android
 
@@ -29,6 +38,8 @@ Dekompilat: `quellen/bt-rea/`, AOSP-Quellen: `quellen/aosp-bt/`.
    (`bta_ag_cmd.cc`, `bta_ag_sco.cc`) und spricht mit dem Modemdienst. PulseAudio gibt das Profil ab (`oriole-headset.pa`), Musik
    bleibt dort.
 3. **Umschalten:** `oriole-gespraech` kennt den dritten Ausgang.
+4. **Schlaf:** BlueZ trennte bei jedem Einschlafen alle Verbindungen, bei einem Anruf im Schlaf wäre das Headset weg gewesen. Patch 0218
+   schaltet das ab, der Chip hält die Verbindung wie unter Android allein.
 
 ## Verhalten
 
@@ -46,20 +57,14 @@ Dekompilat: `quellen/bt-rea/`, AOSP-Quellen: `quellen/aosp-bt/`.
 - Das Mikrofon des Headsets steht Apps (Sprachnachricht, Internettelefonie) nicht zur Verfügung. Bisher bot PulseAudio das an,
   getestet war es nie.
 
-## Prüfen am Handy
+## Offen
 
-Reihenfolge, jeweils erst weiter, wenn der Schritt stimmt:
+- Echter Anruf mit Zustimmung des Nutzers: beide Richtungen, Echo, Tasten am Headset, Anruf bei schlafendem Handy.
+- Echtes Headset und Auto. Geräte ohne mSBC laufen mit 8 kHz, am Gerät noch nicht geprüft.
+- Stromverbrauch im Schlaf mit verbundenem Headset.
 
-1. Kernel r321 im RAM starten (`scripts/ram-boot.sh 321`), dann Klang r3 und Modem r11 nach Trockenlauf installieren.
-2. `journalctl -u oriole-headset`: „Freisprechprofil angemeldet“. Musik über Bluetooth geht noch.
-3. Headset verbinden: „Headset verbunden“. Es geht auch ohne eigenes Headset: Ein Rechner kann die Freisprecheinrichtung spielen.
-4. **Ohne Anruf:** `sudo python3 headset-probe.py` (`tools/modem/`): Ton ins Headset, Aufnahme vom Headset. Das klärt die eine offene
-   Frage, ob zwischen AoC und Bluetooth-Chip Ton fließt.
-5. Testanruf mit Zustimmung des Nutzers: beide Richtungen, Tasten am Headset, Lautsprecherknopf, Auflegen am Headset.
-6. Tiefschlaf mit verbundenem Headset.
-
-**Vermutung, die Schritt 4 klärt:** Die Firmware des Bluetooth-Chips stellt seine PCM-Leitungen von selbst richtig ein. Androids
-Treiber schickt dafür nichts, und auch im Gerätebaum steht dazu nichts.
+Ohne Anruf prüfen, als root auf dem Handy: `tools/modem/headset-probe.py` (Ton hin und zurück), `tools/modem/bt-gespraech-probe.py`
+(Umschalten). PCM 16 und 17 laufen einkanalig, Stereo käme mit halber Geschwindigkeit an.
 
 **Aus:** `systemctl disable --now oriole-headset`. Soll PulseAudio das Profil wieder bekommen, `/etc/pulse/default.pa.d/oriole-headset.pa`
 löschen und neu anmelden. Quelle und Tests: `tools/modem/oriole-headset`, `test_oriole_headset.py`.

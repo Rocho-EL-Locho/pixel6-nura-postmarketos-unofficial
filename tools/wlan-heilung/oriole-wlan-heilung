@@ -17,7 +17,7 @@
 # (dhd_stop) und wieder auf (dhd_open), ohne den WLAN-Schalter des Nutzers anzufassen.
 #
 # Proben am Gerät, WLAN ist danach einige Sekunden weg:
-#   oriole-wlan-heilung probe	nur die Meldung, die Firmware läuft weiter
+#   oriole-wlan-heilung probe	der Treiber hält den Bus für tot, die Firmware läuft weiter
 #   oriole-wlan-heilung absturz	die Firmware stürzt wirklich ab
 # Notschalter: systemctl disable --now oriole-wlan-heilung
 import ctypes
@@ -35,7 +35,6 @@ WARTEN = 2			# s zwischen aus und an
 STARTVERSUCHE_JE_STUNDE = 2
 FEHLERGRENZE = 7
 SPERRE_NEUES_NETZ = 2 * 3600
-FRIST_AUS = 10
 FRIST_AN = 30			# dhd_open lädt die Firmware und wiederholt selbst bis zu fünfmal
 
 # NMDeviceState, NMDeviceStateReason
@@ -173,8 +172,8 @@ def herunterfahren():
 		fcntl.ioctl(s, SIOCSIFFLAGS, struct.pack('16sH14x', name, flags & ~1))
 
 
-# Googles Testbefehle mit HANG_REASON_DONGLE_TRAP
-PROBEN = {'probe': b'TEST_FORCE_HANG 0x8002', 'absturz': b'MAKE_HANG 0x8002'}
+# Googles Testbefehl mit HANG_REASON_BUS_DOWN (wirkt beim nächsten Paket) und HANG_REASON_DONGLE_TRAP
+PROBEN = {'probe': b'MAKE_HANG 0x8004', 'absturz': b'MAKE_HANG 0x8002'}
 
 
 def privatbefehl(befehl):
@@ -183,6 +182,9 @@ def privatbefehl(befehl):
 	priv = ctypes.create_string_buffer(struct.pack('=Qii', ctypes.addressof(puffer), len(befehl) + 1, 64), 16)
 	with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
 		fcntl.ioctl(s, 0x89F1, struct.pack('16sQ16x', WLAN.encode(), ctypes.addressof(priv)))
+		s.setsockopt(socket.SOL_SOCKET, socket.SO_BINDTODEVICE, WLAN.encode())
+		s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+		s.sendto(b'', ('255.255.255.255', 9))
 
 
 # --- Androids WifiLastResortWatchdog -------------------------------------------------------------------------------
@@ -348,13 +350,13 @@ class Dienst:
 			if stromlos:
 				chip_aus_vormerken()
 			open(MARKE, 'w').close()
-			try:
-				self.verwaltet(False)
-				yield from self.warte_auf(False, FRIST_AUS)
-				if oben():
-					herunterfahren()
-			except (self.GLib.Error, OSError) as e:	# trotzdem weiter: sonst bliebe das WLAN abgegeben
-				melde(f'Ausschalten: {e}')
+			# Erst selbst herunterfahren: Beim Abgeben setzt NetworkManager die MAC-Adresse zurück und führe eine noch
+			# laufende Schnittstelle dafür wieder hoch (2026-12-17 am Gerät gesehen).
+			self.versuche(herunterfahren)
+			self.versuche(lambda: self.verwaltet(False))
+			yield 0.5
+			if oben():
+				self.versuche(herunterfahren)
 			yield WARTEN
 			self.hang = False
 			try:
@@ -362,7 +364,9 @@ class Dienst:
 			except self.GLib.Error as e:
 				melde(f'Einschalten: {e.message}')
 			os.unlink(MARKE)
-			yield from self.warte_auf(True, FRIST_AN)
+			beginn = time.monotonic()
+			while not oben() and time.monotonic() - beginn < FRIST_AN:
+				yield 0.2
 			if oben() and not self.hang:
 				melde('WLAN läuft wieder')
 				return
@@ -375,10 +379,12 @@ class Dienst:
 			melde('WLAN startet nicht, neuer Versuch')
 			stromlos = True
 
-	def warte_auf(self, soll, frist):
-		beginn = time.monotonic()
-		while oben() != soll and time.monotonic() - beginn < frist:
-			yield 0.2
+	def versuche(self, schritt):
+		"""Nach einem Fehler geht es trotzdem weiter: Sonst bliebe das WLAN abgegeben"""
+		try:
+			schritt()
+		except (self.GLib.Error, OSError) as e:
+			melde(f'Ausschalten: {e}')
 
 	def schlafsperre(self, an):
 		if self.sperre is not None:

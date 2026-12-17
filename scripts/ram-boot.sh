@@ -6,7 +6,8 @@
 set -e
 R=$1; H=user@172.16.42.1; D=$(dirname "$0")/../stock/haupt-r$R
 A=${APK_DIR:-$HOME/.local/var/pmbootstrap/packages/edge/aarch64}/linux-postmarketos-gs101-7.3-r$R.apk
-su_() { timeout 240 ssh -o ServerAliveInterval=5 -o ServerAliveCountMax=3 $H "echo $PIN | sudo -S sh -c '$1' 2>&1" | grep -v "sudo: authenticate"; }
+# PIN über stdin, damit sie in keiner Prozessliste steht
+su_() { printf '%s\n' "$PIN" | timeout 240 ssh -o ServerAliveInterval=5 -o ServerAliveCountMax=3 $H "sudo -S -p '' sh -c '$1' 2>&1"; }
 if [ "$2" != flash ]; then
   scp -q -l 48000 "$A" $H:kt/
   su_ "apk add --no-network --allow-untrusted /home/user/kt/linux-postmarketos-gs101-7.3-r$R.apk | tail -1"

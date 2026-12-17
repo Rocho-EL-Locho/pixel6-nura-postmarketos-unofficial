@@ -3,7 +3,8 @@
 Stürzt die Firmware des WLAN-Chips ab oder bricht seine PCIe-Verbindung weg, blieb das WLAN bisher tot, bis jemand den Treiber neu lud.
 Ab Gerät r68 startet der Dienst `oriole-wlan-heilung` es neu wie Androids Framework.
 
-**Stand:** gebaut und hier am Rechner gegen einen nachgebauten NetworkManager getestet (20 Tests). **Auf dem Handy noch nicht installiert.**
+**Stand: am Gerät bestanden (2026-12-17, Gerät r69).** Die Firmware absichtlich zum Absturz gebracht: nach 12,6 s war das WLAN ohne
+Eingriff wieder verbunden, danach zweimal Tiefschlaf ohne Fehler.
 
 ## Ursache
 
@@ -29,23 +30,22 @@ Bewusste Abweichungen:
 - Lehnt ein überlasteter Access Point ab, zählt Android das nicht. NetworkManager nennt diesen Grund nicht, hier zählt es mit.
 - Während des Neustarts (einige Sekunden) hält der Dienst eine Schlafsperre, unter Android erledigt das ein Wakelock.
 
-## Prüfen am Handy
+## Messung am Gerät
 
-Über USB verbunden, WLAN an. Beide Proben benutzen Googles Testbefehle im Treiber: `probe` (`TEST_FORCE_HANG`) setzt nur die Meldung ab,
-die Firmware läuft weiter. `absturz` (`MAKE_HANG`) lässt die Firmware wirklich abstürzen.
+| Auslöser (Googles Testbefehl im Treiber) | wieder verbunden nach |
+|---|---|
+| `probe` (`MAKE_HANG 0x8004`): Der Treiber hält den Bus für tot | 12,5 s |
+| `absturz` (`MAKE_HANG 0x8002`): Die Firmware stürzt wirklich ab | 12,6 s |
 
-```
-sudo apk add --simulate ./device-google-oriole-6-r68.apk ./device-google-oriole-zurueck-6-r68.apk   # nur diese zwei?
-sudo systemctl daemon-reload; sudo systemctl start oriole-wlan-heilung
-sudo /usr/lib/oriole/oriole-wlan-heilung probe      # danach dasselbe mit „absturz“
-journalctl -fu oriole-wlan-heilung      # „WLAN neu starten“ … „WLAN läuft wieder“
-```
+Davon sind 2 s Wartezeit wie bei Android und etwa 5 s die Netzsuche. Mit der ersten Fassung (r68) waren es 22,6 s: Beim Abgeben setzt
+NetworkManager die MAC-Adresse zurück und fährt eine laufende Schnittstelle dafür wieder hoch. Deshalb fährt der Dienst sie jetzt
+zuerst selbst herunter.
 
-Erwartet: nach etwa 10 s wieder verbunden, im Kernel-Protokoll `force_reg_on:1`. Danach einmal Tiefschlaf mit WLAN. Pakete: `stock/pakete-r68/`.
+Wiederholen, über USB verbunden: `sudo /usr/lib/oriole/oriole-wlan-heilung absturz`, dann `journalctl -fu oriole-wlan-heilung`.
 
 ## Offen
 
-- Abnahme am Handy wie oben.
+- Der Weg „sieben gescheiterte Verbindungen“ ist nur am Rechner getestet.
 - Ein Abbruch der PCIe-Verbindung lässt sich nicht gefahrlos nachstellen. Er führt im Treiber zur selben Meldung.
 - RC-Seite wie Android (Zustand „Abbruch“, einfrierbare Warteschlange, IRQ-Leitung bei Link aus gesperrt):
   [Plan, Abschnitte 3.5 und 5.1](../vorarbeit/2026-11-24-pcie-restpunkte.md). Für die Heilung nicht nötig.

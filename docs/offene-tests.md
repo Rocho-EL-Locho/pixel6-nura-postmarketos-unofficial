@@ -47,12 +47,11 @@ Je Netzteil etwa 1 Minute stecken lassen, dazwischen 10 Sekunden abziehen. Auswe
 ## Bluetooth und WLAN
 
 - [ ] **Bluetooth-Kopfhörer:** Musik 10 Minuten ohne Aussetzer, auch bei dunklem Display.
-- [ ] **Telefonieren über Headset oder Auto** (ab Kernel r321, Modem r11, noch nicht installiert): [Ablauf](bt/2026-12-17-telefonieren-bluetooth.md#prüfen-am-handy).
+- [ ] **Telefonieren über Headset oder Auto** (ab Kernel r322, Modem r11): Gespräch wandert ins Headset, beide hören sich, Annehmen und Auflegen am Headset, Lautsprecherknopf hin und zurück. Auch bei schlafendem Handy. [Was schon geprüft ist](bt/2026-12-17-telefonieren-bluetooth.md).
 - [ ] **Bluetooth-Tastatur oder Uhr:** verbindet, Eingaben kommen an, weckt nach dem Schlaf.
 - [ ] **WLAN im Schnellmenü 5× aus und an:** verbindet jedes Mal wieder.
 - [ ] **WPA3 und 802.1X**, falls ein solches Netz da ist.
 - [ ] **Router kurz aus:** das Handy verbindet sich danach von selbst.
-- [ ] **WLAN heilt sich selbst** (ab Gerät r68, noch nicht installiert; macht Claude): [Anleitung](wlan/2026-12-17-wlan-heilung.md#prüfen-am-handy).
 
 ## Anzeige und Kamera
 

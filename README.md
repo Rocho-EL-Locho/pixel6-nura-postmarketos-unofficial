@@ -2,7 +2,7 @@
 
 Linux instead of Android on the Google Pixel 6 (`google-oriole`, Tensor gs101), based on [Nura](https://nura.eco), formerly known as postmarketOS. The goal is a phone for daily use that behaves the way it does under Android.
 
-**It works:** The Pixel 6 boots into Linux on its own, has a touch interface, Wi-Fi and mobile data, takes photos, plays sound, sends text messages and made its first phone call on 16 December 2026. Asleep, it uses about as little power as under Android. The project started on 12 October 2026 and has reached kernel package r320. It is still too early to use it as your only phone, mainly because of telephony.
+**It works:** The Pixel 6 boots into Linux on its own, has a touch interface, Wi-Fi and mobile data, takes photos, plays sound, sends text messages and made its first phone call on 16 December 2026. Asleep, it uses about as little power as under Android. The project started on 12 October 2026 and has reached kernel package r322. It is still too early to use it as your only phone, mainly because of telephony.
 
 > [!IMPORTANT]
 > **Please report bugs and ask questions only here: [issues of this repository](../../issues). Never at Nura or postmarketOS.**
@@ -22,7 +22,7 @@ Linux instead of Android on the Google Pixel 6 (`google-oriole`, Tensor gs101), 
 
 ## How far is it?
 
-As of 17 December 2026, kernel r320, device package r67. ✅ works · 🟡 works partly or is barely tested · ❌ does not work
+As of 17 December 2026, kernel r322, device package r69. ✅ works · 🟡 works partly or is barely tested · ❌ does not work
 
 | | Area | What works today |
 |---|---|---|
@@ -30,7 +30,7 @@ As of 17 December 2026, kernel r320, device package r67. ✅ works · 🟡 works
 | ✅ | User interface | Phosh or Plasma Mobile, touch, on-screen keyboard; Android's back gesture under Plasma Mobile |
 | ✅ | Display | 90 Hz, saves power when idle, screen rotation; automatic brightness under Plasma Mobile |
 | ✅ | Graphics | full GPU acceleration, up to 848 MHz |
-| ✅ | Wi-Fi | connects by itself, stays connected during sleep, messages wake the phone |
+| ✅ | Wi-Fi | connects on its own, even after the Wi-Fi chip crashes, stays connected while asleep, messages wake the phone |
 | ✅ | Mobile data and SMS | LTE with eSIM, IPv4 and IPv6, switches between Wi-Fi and mobile data by itself, messages wake the phone even without Wi-Fi |
 | ✅ | Battery | deep sleep at about 12 mA as in Android (measured without the modem), correct battery level |
 | ✅ | Cameras | main, ultra-wide and front camera; the main camera focuses in about 0.4 seconds |
@@ -38,7 +38,7 @@ As of 17 December 2026, kernel r320, device package r67. ✅ works · 🟡 works
 | ✅ | Vibration, flashlight, thermal control | as in Android |
 | 🟡 | Calls | making and receiving calls over VoLTE works, earpiece and microphone too. Volume keys and louder speakerphone are built in but not yet tested during a call |
 | ✅ | GPS | finds your location, in under a minute at a window, with assistance data from the network |
-| 🟡 | Bluetooth | pairing works, headphones and keyboards not tested yet |
+| 🟡 | Bluetooth | pairing, music and call audio work (tested with a laptop), real headsets and keyboards not tested yet |
 | 🟡 | Charging | works, shows a charging screen while powered off like Android; fast charging and different chargers not yet tested |
 | ✅ | Proximity sensor | the screen turns off at the ear during calls and back on afterwards |
 | 🟡 | Headphones and devices on the USB-C port | the phone supplies 5 V to attached devices and can act as USB host, not yet tested with real devices |
@@ -89,9 +89,8 @@ An issue should contain the kernel and package versions (`uname -v`, `apk list -
 
 **Wireless**
 - [ ] MMS: the data connection can be set up, but the server accepts no connections: [status](docs/telefonie/2026-12-16-modem-dienst.md#offen)
-- [ ] Phone calls over a Bluetooth headset and in the car. Built on 2026-12-17, still to be tested on the phone: [description](docs/bt/2026-12-17-telefonieren-bluetooth.md)
+- [ ] Phone calls over a Bluetooth headset and in the car. Built in on 2026-12-17 and tested with a laptop acting as the headset, a real call is still to be done: [description](docs/bt/2026-12-17-telefonieren-bluetooth.md)
 - [ ] Bluetooth: 4 Mbaud: [plan](docs/vorarbeit/2026-11-24-bluetooth-stromsparen.md)
-- [ ] Wi-Fi: recover automatically after a driver or connection error. Built on 2026-12-17, still to be tested on the phone: [description](docs/wlan/2026-12-17-wlan-heilung.md)
 
 **Power, display and temperature**
 - [ ] Highest display brightness for sunlight: implemented, still to be tested outdoors: [groundwork, section 5](docs/vorarbeit/2026-11-24-kleine-posten.md)
@@ -162,6 +161,8 @@ The codes in the first column are the names of the phases used throughout the do
 | 5e.1 | 60 Hz in power-saving mode and for videos up to 30 frames per second | 2026-12-17 | [90 Hz plan](docs/phase5/2026-12-14-5e1-90hz-portierungsplan.md) |
 | S.2 | Unnecessary wakeups while awake removed | 2026-12-17 | [Addendum](docs/suspend/2026-11-25-odpm-wach-zerlegung.md) |
 | C.3 | Bluetooth line state during sleep as on Android | 2026-12-17 | [Ledger](docs/bt/2026-10-14-c3-ledger.md) |
+| C.3 | Bluetooth devices stay connected in deep sleep and can wake the phone | 2026-12-17 | [Description](docs/bt/2026-12-17-telefonieren-bluetooth.md) |
+| C.2 | Wi-Fi restarts itself within 13 seconds after a chip crash, like Android | 2026-12-17 | [Description and measurement](docs/wlan/2026-12-17-wlan-heilung.md) |
 | E.2b | Microphone using all three microphones as in Android | 2026-12-15 | [plan and result](docs/e/2026-12-15-mikrofon-plan.md) |
 | E.5 | Flashlight, brightness as in Android | 2026-11-13 | [report](docs/e/2026-11-13-taschenlampe-rea.md) |
 | E.4 | All 37 sensors are loaded at boot, screen rotation | 2026-12-16 | [protocol, service and measurements](docs/e/2026-12-15-sensoren-usf-protokoll.md) |

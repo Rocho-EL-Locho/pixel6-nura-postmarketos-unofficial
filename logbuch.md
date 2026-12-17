@@ -2891,3 +2891,17 @@ Format je Eintrag:
 - 18:50 Auf Wunsch des Nutzers Vibration beim Fingerabdruck, Muster aus Androids SystemUI (MSDL). Der Treiber spielt alle drei ohne Fehler. Paket r5, vom Nutzer abgenommen ([…]).
 - 18:52–19:08 Tippen am Bildschirmrand in Apps: KWin-Erweiterung `oriole-rand` gebaut (zweitrechner), die nur den erkannten Wisch abfängt. Im unsichtbaren KWin am x1 und auf dem Handy: Tippen außen klickt, Blättern und Langdruck bleiben bei der App, Wisch bricht dort ab und löst `KEY_BACK` aus, hoch und quer. 19:04 Gerät r67 und `kwin-rand-google-oriole` r0 installiert (Trockenlauf: nur die drei eigenen Pakete), in die laufende Sitzung geladen, ohne Neustart. Rückweg: r66-Pakete in `~/kt`. Urteil des Nutzers offen.
 - 19:17 Nutzer nimmt das Tippen am Bildschirmrand ab ([…]).
+
+## 2026-12-17 20:29–21:00 (x1, Bau auf zweitrechner) – WLAN-Neustart und Telefonieren über Bluetooth am Gerät (Gerät r69, Kernel r321/r322 im RAM, Modem r11, Klang r3)
+- 20:29 Gerät r68 installiert. `TEST_FORCE_HANG` kennt unser Treiber nicht (steckt hinter `CUSTOMER_HW4_PRIVATE_CMD`), `MAKE_HANG` schon.
+- 20:31 Bus für tot erklärt (`MAKE_HANG 0x8004`): nach 22,6 s wieder verbunden. 10 s davon unnötig: NetworkManager setzt beim Abgeben die MAC zurück und fährt `wlan0` dafür wieder hoch. Reihenfolge umgedreht: 12,5 s.
+- 20:33 **Firmware wirklich abgestürzt** (`MAKE_HANG 0x8002`, „TRAP type 0x4“): nach 12,6 s wieder verbunden, kein Kernelfehler. Als Gerät r69 installiert, danach 2× deep mit WLAN in Ordnung.
+- 20:37 **r321** im RAM, 20:39 Klang r3 und Modem r11. Das PulseAudio des Anmeldebildschirms lief noch mit alter Einstellung und hielt das Freisprechprofil fest; nach dessen Neustart angemeldet.
+- 20:42 x1 als Headset gekoppelt (PipeWire, Rolle Freisprecheinrichtung). Sprachverbindung mit „Enhanced Setup“, mSBC, kein Paket über HCI.
+- 20:44 Ton Handy → x1: 600 Hz, −16,2 dBFS, Störungen 66 dB darunter. x1 → Handy: 700 Hz, −16,1 dBFS. Erster Versuch mit 300 Hz: PCM 16 läuft einkanalig, die Probe hatte Stereo geschickt.
+- 20:46 Vorgetäuschtes Gespräch: Handy → Headset → Lautsprecher → Headset → aufgelegt, Mixer am Ende wie vorher.
+- 20:48 Musik (A2DP) über das PulseAudio des Anmeldebildschirms in Ordnung.
+- 20:49 2× deep mit Headset: schläft, aber BlueZ trennt das Headset bei jedem Einschlafen. → r322 (`HCI_UART_NO_SUSPEND_NOTIFIER`).
+- Warnung „State of device not saved by dhdpcie_pm_suspend“ beim Einschlafen: alt (65-mal bei 792 Aufwachvorgängen), ohne Folgen.
+- 20:58 **r322** im RAM: Freisprechprofil gleich beim Start angemeldet. 2× deep, Headset bleibt verbunden. 90 s Ruhe: geweckt nur von WLAN und Testwecker. x1 trennt die Verbindung, während das Handy schläft: in derselben Sekunde wach (IRQ `host_wake`).
+- 21:04 **r322 geflasht**, Rückweg r320 in `/var/lib/kaltstart`, erster Kaltstart in Ordnung. Kopplung mit dem x1 entfernt, Bluetooth wieder aus. Kein Testanruf.

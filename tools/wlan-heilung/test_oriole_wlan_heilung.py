@@ -138,7 +138,9 @@ class FalscherNM:
 
 	def schreiben(self, bus, wer, pfad, art, name, wert):
 		self.verlauf.append((wert.unpack(), time.monotonic()))
-		self.oben = wert.unpack() and self.startet
+		if wert.unpack():
+			self.oben = self.startet
+		# beim Abgeben bleibt eine laufende Schnittstelle oben (der echte setzt die MAC zurück und fährt sie wieder hoch)
 		return True
 
 	def zustand(self, neu, alt, grund):
@@ -170,12 +172,16 @@ class Ablauf(unittest.TestCase):
 		ordner = tempfile.TemporaryDirectory()
 		self.addCleanup(ordner.cleanup)
 		h.MARKE = ordner.name + '/marke'
-		h.WARTEN, h.FRIST_AN, h.FRIST_AUS = 0.3, 0.6, 0.6
+		h.WARTEN, h.FRIST_AN = 0.3, 0.6
 		h.oben = lambda: self.nm.oben
 		self.meldungen, self.ssr, self.runter = [], [], []
 		h.melde = self.meldungen.append
 		h.chip_aus_vormerken = lambda: self.ssr.append(1)
-		h.herunterfahren = lambda: self.runter.append(1)
+
+		def herunterfahren():
+			self.runter.append(len(self.werte()))
+			self.nm.oben = False
+		h.herunterfahren = herunterfahren
 		self.bus = Gio.DBusConnection.new_for_address_sync(
 			adresse, Gio.DBusConnectionFlags.AUTHENTICATION_CLIENT | Gio.DBusConnectionFlags.MESSAGE_BUS_CONNECTION,
 			None, None)
@@ -195,14 +201,15 @@ class Ablauf(unittest.TestCase):
 
 	def test_hang_startet_neu(self):
 		self.nl.melden()
-		self.drehen(1)
+		self.drehen(1.2)
 		self.assertEqual(self.werte(), [False, True])
+		self.assertEqual(self.runter, [0])
 		self.assertGreaterEqual(self.nm.verlauf[1][1] - self.nm.verlauf[0][1], 0.3)
 		self.assertIn('WLAN läuft wieder', self.meldungen)
 		self.assertFalse(os.path.exists(h.MARKE))
 		self.assertIsNone(self.dienst.ablauf)
 		self.nl.melden()	# noch einmal: bei HANG wie Android ohne Obergrenze
-		self.drehen(1)
+		self.drehen(1.3)
 		self.assertEqual(self.werte(), [False, True] * 2)
 
 	def test_hang_beim_hochfahren(self):
@@ -212,7 +219,7 @@ class Ablauf(unittest.TestCase):
 			return self.nm.oben
 		h.oben = stuerzt_einmal_ab
 		self.nl.melden()
-		self.drehen(2)
+		self.drehen(3)
 		self.assertEqual(self.werte(), [False, True] * 2)
 
 	def test_wlan_abgeschaltet(self):
@@ -224,7 +231,7 @@ class Ablauf(unittest.TestCase):
 	def test_start_misslingt(self):
 		self.nm.startet = False
 		self.nl.melden()
-		self.drehen(4)
+		self.drehen(5.5)
 		self.assertEqual(self.werte(), [False, True] * 3)
 		self.assertEqual(len(self.ssr), 2)
 		self.assertIn('aufgegeben', self.meldungen[-1])
@@ -243,7 +250,7 @@ class Ablauf(unittest.TestCase):
 		h.oben = lambda: True
 		self.nl.melden()
 		self.drehen(1.5)
-		self.assertEqual(self.runter, [1])
+		self.assertEqual(self.runter, [0, 1])	# vor dem Abgeben und noch einmal danach
 		self.assertEqual(self.werte(), [False, True])
 
 	def test_fehler_beim_herunterfahren_gibt_wlan_zurueck(self):
@@ -257,7 +264,7 @@ class Ablauf(unittest.TestCase):
 	def test_unterbrochener_neustart(self):
 		open(h.MARKE, 'w').close()
 		h.Dienst(Gio, GLib, self.bus, FalschesNetlink())
-		self.drehen(1)
+		self.drehen(1.3)
 		self.assertEqual(self.werte(), [False, True])
 		self.assertFalse(os.path.exists(h.MARKE))
 
@@ -265,7 +272,7 @@ class Ablauf(unittest.TestCase):
 		for _ in range(n):
 			self.nm.zustand(h.VORBEREITUNG, 30, 0)
 			self.nm.zustand(h.GESCHEITERT, alt, grund)
-		self.drehen(1.2)
+		self.drehen(1.4)
 
 	def test_sieben_gescheiterte_verbindungen(self):
 		self.versuche(6, 50, 11)

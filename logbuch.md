@@ -2905,3 +2905,9 @@ Format je Eintrag:
 - Warnung „State of device not saved by dhdpcie_pm_suspend“ beim Einschlafen: alt (65-mal bei 792 Aufwachvorgängen), ohne Folgen.
 - 20:58 **r322** im RAM: Freisprechprofil gleich beim Start angemeldet. 2× deep, Headset bleibt verbunden. 90 s Ruhe: geweckt nur von WLAN und Testwecker. x1 trennt die Verbindung, während das Handy schläft: in derselben Sekunde wach (IRQ `host_wake`).
 - 21:04 **r322 geflasht**, Rückweg r320 in `/var/lib/kaltstart`, erster Kaltstart in Ordnung. Kopplung mit dem x1 entfernt, Bluetooth wieder aus. Kein Testanruf.
+
+## 2026-12-17 22:30 – 2026-12-18 00:15 (x1, Bau auf zweitrechner) – Roadmap auf GitHub, erstes Einzel-Repo oriole-sensors (Gerät r70)
+- GitHub: Issues #1–#17, Labels `status: now/next/later` und Bereiche, Meilenstein „Daily driver“, Board „Pixel 6 roadmap“ (öffentlich). README verweist darauf.
+- Wächter für öffentliche Einzel-Repos (Hooks vor Commit und Push, privat): fängt Name, PIN, fremde E-Mail, deutschen Text und Binärdateien ab; über den ganzen veröffentlichten Verlauf ohne Fund.
+- `oriole-sensors` als eigenes Repo (englisch): Dienst, `oriole-usf`, Tests (40, auch gegen Googles `libusf.so` unter qemu) bestanden; Tag v1.0.0.
+- Pakete auf zweitrechner gebaut: `oriole-sensors` 1.0.0-r0 (aus dem GitHub-Tarball), `firmware-google-oriole-sensors` r1 (Pfad `oriole-sensors`), Gerät r70 (ohne Sensor-Dateien). **Nicht installiert:** Handy hing nicht am x1.

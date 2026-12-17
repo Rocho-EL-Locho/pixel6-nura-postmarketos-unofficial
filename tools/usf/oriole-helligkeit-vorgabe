@@ -11,11 +11,11 @@ import os
 import sys
 
 H = os.path.dirname(os.path.realpath(__file__))
-sys.path[:0] = [H, os.path.join(H, "sensoren")]
-from licht import LUX, NITS  # noqa: E402
+sys.path[:0] = [H, "/usr/lib/oriole-sensors"]
+from ambient_light import LUX, NITS  # noqa: E402
 
 # displayconfig screenBrightnessMap: 2…500 Nits im Normalbereich, linear auf die Panelstufen 4…2047. Darüber beginnt der
-# Sonnenmodus (HBM); den schaltet oriole-sensoren dazu, KWin steht dann auf 100 %.
+# Sonnenmodus (HBM); den schaltet oriole-sensors dazu, KWin steht dann auf 100 %.
 NITS_MIN, NITS_MAX, STUFE_MIN, STUFE_MAX = 2.0, 500.0, 4, 2047
 
 

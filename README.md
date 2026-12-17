@@ -58,6 +58,7 @@ What comes next is in the [roadmap](#to-do), everything finished is listed with 
 | read about a topic in detail | [Documentation](#documentation) |
 | follow the history | [docs/status.md](docs/status.md) and [logbuch.md](logbuch.md) |
 | report a bug | [Issues](../../issues) |
+| look at one component on its own | separate repositories, so far [oriole-sensors](https://github.com/Rocho-EL-Locho/oriole-sensors) (sensors) |
 
 An issue should contain the kernel and package versions (`uname -v`, `apk list -I | grep oriole`), what you did, what happened and the relevant part of `journalctl -b`. **Remove personal data first**, such as phone numbers, IMEI, serial number, Wi-Fi names and locations.
 
@@ -65,7 +66,7 @@ An issue should contain the kernel and package versions (`uname -v`, `apk list -
 
 ## To do
 
-Open tasks are tracked as [issues](../../issues). The labels show the order: `status: now` is being built or tested, `status: next` comes after that, `status: later` has no date. Everything that has to be done before the Pixel 6 can be someone's only phone is collected in the milestone [Daily driver](../../milestone/1). Tests that can only be done on the device are listed with instructions in [open tests](docs/offene-tests.md) (German).
+Open tasks are tracked as [issues](../../issues). The labels show the order: `status: now` is being built or tested, `status: next` comes after that, `status: later` has no date. Everything that has to be done before the Pixel 6 can be someone's only phone is collected in the milestone [Daily driver](../../milestone/1). Tests that can only be done on the device are listed with instructions in [open tests](docs/offene-tests.md) (German). As a board: [Pixel 6 roadmap](https://github.com/users/Rocho-EL-Locho/projects/2).
 
 ### Postponed or dropped
 

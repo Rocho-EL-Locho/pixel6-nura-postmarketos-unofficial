@@ -31,6 +31,15 @@ def log(*a):
 	print(time.strftime("%H:%M:%S"), *a, flush=True)
 
 
+def melde_bereit():
+	"""systemd (Type=notify)"""
+	ziel = os.environ.get("NOTIFY_SOCKET")
+	if ziel:
+		import socket
+		with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as k:
+			k.sendto(b"READY=1", "\0" + ziel[1:] if ziel[0] == "@" else ziel)
+
+
 def wach(datei):
 	try:
 		with open("/sys/power/" + datei, "w") as f:
@@ -199,7 +208,8 @@ class Dienst:
 		return n
 
 	def bearbeite(self, cmd, flags, p):
-		if cmd == 0x1E:		# Googles Erweiterung: storageproxyd antwortet ohne Inhalt mit „in Ordnung“
+		if cmd == 0x1E:		# Googles Erweiterung: Trusty ist bereit; storageproxyd antwortet ohne Inhalt mit „in Ordnung“
+			melde_bereit()
 			return OK, b""
 		if cmd not in NAMEN:	# auch 0x1a (checkpointing_get_state), das storageproxyd ohne vold ebenso ablehnt
 			log(f"unbekannter Befehl {cmd:#x}, Flags {flags:#x}, {p[:32].hex()}")

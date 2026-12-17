@@ -16,12 +16,37 @@ gi.require_version("Gio", "2.0")
 from gi.repository import Gio, GLib  # noqa: E402
 
 ORT = os.path.dirname(os.path.realpath(__file__))
-DATEN = os.environ.get("FP_DATEN", "/var/lib/fp")
+DATEN = os.environ.get("FP_DATEN", "/var/lib/oriole-finger")
 FINGER, GEHEIM = DATEN + "/finger.json", DATEN + "/geheim.json"
-XML = "/usr/share/dbus-1/interfaces/net.reactivated.Fprint.%s.xml"
 NAME, WURZEL, GERAET = "net.reactivated.Fprint", "/net/reactivated/Fprint/Manager", "/net/reactivated/Fprint/Device/0"
 FEHLER = "net.reactivated.Fprint.Error."
 RECHT = "net.reactivated.fprint.device."
+# wie /usr/share/dbus-1/interfaces/net.reactivated.Fprint.*.xml; deren Entitäten kann GLib nicht lesen
+XML = """<node>
+<interface name="net.reactivated.Fprint.Manager">
+ <method name="GetDevices"><arg type="ao" direction="out"/></method>
+ <method name="GetDefaultDevice"><arg type="o" direction="out"/></method>
+</interface>
+<interface name="net.reactivated.Fprint.Device">
+ <method name="ListEnrolledFingers"><arg type="s" direction="in"/><arg type="as" direction="out"/></method>
+ <method name="DeleteEnrolledFingers"><arg type="s" direction="in"/></method>
+ <method name="DeleteEnrolledFingers2"/>
+ <method name="DeleteEnrolledFinger"><arg type="s" direction="in"/></method>
+ <method name="Claim"><arg type="s" direction="in"/></method>
+ <method name="Release"/>
+ <method name="VerifyStart"><arg type="s" direction="in"/></method>
+ <method name="VerifyStop"/>
+ <method name="EnrollStart"><arg type="s" direction="in"/></method>
+ <method name="EnrollStop"/>
+ <signal name="VerifyFingerSelected"><arg type="s"/></signal>
+ <signal name="VerifyStatus"><arg type="s"/><arg type="b"/></signal>
+ <signal name="EnrollStatus"><arg type="s"/><arg type="b"/></signal>
+ <property name="name" type="s" access="read"/>
+ <property name="num-enroll-stages" type="i" access="read"/>
+ <property name="scan-type" type="s" access="read"/>
+ <property name="finger-present" type="b" access="read"/>
+ <property name="finger-needed" type="b" access="read"/>
+</interface></node>"""
 NAMEN = [f"{s}-{f}" for s in ("left", "right") for f in ("thumb", "index-finger", "middle-finger", "ring-finger", "little-finger")]
 MITTE, RADIUS = (540, 1769), 113	# getSensorProps
 STUFEN = 20				# Vorgabe, bis der Sensor die echte Zahl nennt
@@ -184,6 +209,7 @@ class Dienst:
 	def unten(self, x, y, klein, gross):
 		if self.auftrag in ("pruefen", "anlernen"):
 			self.bruecke.sende("unten", x, y, klein, gross)
+			self.bruecke.sende("hell")	# Android: UdfpsController meldet onUiReady, erst das schaltet den Fleck ein
 			self.eigenschaft("finger-present", True)
 
 	def oben(self):
@@ -308,8 +334,7 @@ class Dienst:
 
 	def anmelden(self, v, _n):
 		self.v = v
-		for pfad, art in ((WURZEL, "Manager"), (GERAET, "Device")):
-			info = Gio.DBusNodeInfo.new_for_xml(open(XML % art).read()).interfaces[0]
+		for pfad, info in zip((WURZEL, GERAET), Gio.DBusNodeInfo.new_for_xml(XML).interfaces):
 			v.register_object(pfad, info, self.aufruf, self.lesen, None)
 		v.signal_subscribe("org.freedesktop.login1", "org.freedesktop.DBus.Properties", "PropertiesChanged", None,
 				   "org.freedesktop.login1.Session", Gio.DBusSignalFlags.NONE, self.sitzung_geaendert)

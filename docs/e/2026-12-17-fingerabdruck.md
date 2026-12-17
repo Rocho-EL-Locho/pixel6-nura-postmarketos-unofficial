@@ -1,7 +1,7 @@
 # Fingerabdruck: Androids Kette läuft (2026-12-17)
 
-**Stand: Sensor, Trusty-Programm und Androids Dienst arbeiten auf postmarketOS zusammen. Bisher nur im Trockenlauf, es wurde nichts
-dauerhaft geschrieben.** Grundlage: [Machbarkeit](2026-12-17-fingerabdruck-machbarkeit.md). Werkzeuge: `tools/fingerabdruck/`.
+**Stand: Sensor, Trusty-Programm und Androids Dienst laufen als Paket `finger-google-oriole` r0 mit Kernel r320 (nur im RAM). Die
+Werkskalibrierung ist in Trusty gespeichert (17:48, mit Zustimmung des Nutzers). Anlernen und Erkennen mit einem Finger stehen aus.** Grundlage: [Machbarkeit](2026-12-17-fingerabdruck-machbarkeit.md). Werkzeuge: `tools/fingerabdruck/`.
 
 | Schritt | Ergebnis |
 |---|---|
@@ -10,8 +10,8 @@ dauerhaft geschrieben.** Grundlage: [Machbarkeit](2026-12-17-fingerabdruck-machb
 | F.2 Trusty | ✅ nimmt `g6.app` an („passed policy“), auch bei entsperrtem Bootloader |
 | F.3 Sensor | ✅ erkannt: Goodix G6 („delmar_t“), Mitte 540/1769, Radius 113, höchstens 5 Finger |
 | F.4 Licht | ✅ LHBM im Panel-Treiber (Patch 0216, r320), sysfs `lhbm`. Bild noch nicht von Auge geprüft |
-| F.5 Anlernen | Freigabe vom Gatekeeper geht; braucht Schreiben in Trustys Speicher und einen Finger |
-| F.6 Alltag | Dienst `oriole-finger` mit `fprintd`-Schnittstelle geschrieben, noch nicht erprobt |
+| F.5 Anlernen | Freigabe vom Gatekeeper und Kalibrierung ✅, Finger anlernen mit dem Nutzer offen |
+| F.6 Alltag | Dienst `oriole-finger` meldet sich wie `fprintd` (`fprintd-list` geht); Sperrbildschirm, Schlaf und Strom offen |
 
 ## Aufbau
 
@@ -42,10 +42,22 @@ speicher.py ── Trustys Speicher: persist/ss (Dateien) und RPMB (UFS)
   Androids Dienst überträgt sie nur ohne diese Markierung. Mit einer Kopie ohne Markierung meldet Trusty „Calibration signature matches“
   und will sie speichern. Das Original bleibt unverändert.
 - Der Gatekeeper führt seine Merker im RPMB (Block 90), der Fingerabdruck seine Dateien in `persist/0` (Superblock in RPMB-Block 8).
-- RPMB-Zähler vor und nach allen Versuchen: 486910.
+- Den hellen Fleck schaltet der Goodix-Dienst erst auf `onUiReady`, also muss der Aufrufer das direkt nach `onPointerDown` melden.
+- RPMB-Zähler nach allen Trockenläufen unverändert 486910. Echtes Schreiben der Kalibrierung: 56 Vorgänge ohne Fehler, Zähler 486966.
 
 ## Echter Schreibzugriff
 
-Trusty schützt `persist/ss/0` mit einem Zähler im RPMB, der sich nicht zurückdrehen lässt. Nach dem ersten echten Schreiben passt die
+Seit 2026-12-17 17:47. Trusty schützt `persist/ss/0` mit einem Zähler im RPMB, der sich nicht zurückdrehen lässt. Nach dem ersten echten Schreiben passt die
 Sicherung von `persist/ss` nicht mehr zum RPMB. Deshalb immer mit dem **Original** auf `persist` arbeiten, nie mit einer Kopie. Dann bleibt der
 Zustand so stimmig, als hätte Android geschrieben.
+
+Die Sicherungen von `persist` in `stock/` sind seitdem nur noch für die übrigen Dateien brauchbar, **`ss/0` nie daraus zurückspielen**.
+
+## Auf dem Handy
+
+| Was | Wo |
+|---|---|
+| Programme und Android-Umgebung | `/usr/lib/oriole/finger/` (gebaut mit `scripts/export-finger.sh`) |
+| Trustys Datei `0`, Kopie von `mfg_data`, Fingerliste, Geheimnis | `/var/lib/oriole-finger/` (nur root) |
+| Dienste | `oriole-finger-speicher` → `oriole-finger-trusty` → `fprintd` |
+| Abschalten | `systemctl disable --now fprintd oriole-finger-trusty oriole-finger-speicher` |

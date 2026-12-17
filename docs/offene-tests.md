@@ -20,7 +20,7 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
   - Erwartet: Handy kommt nach 300 s von selbst zurück (früher hing es, Power ~30 s nötig). Kommt es nicht: Power ~30 s halten, danach Bescheid geben.
   - Kommt es zurück, gleich danach einmal länger für den **Vergleich mit Android** (Googles `power_profile.xml`: `cpu.suspend` 10 mA ohne Funk): `sudo rmmod bcmdhd4389; sudo /var/tmp/hsi0-strom.sh 1800 deep-aus; sudo modprobe bcmdhd4389`, Zeile aus `/var/tmp/hsi0-strom.log` notieren (mit WLAN verbunden sind es 15–17 mA).
 - [x] (2026-12-16: entfallen, siehe Abschnitt „Laden“) **BC1.2 E0**
-- [ ] **Draußen-Test** – freier Himmel, WLAN aus, Kabel ab.
+- [x] (2026-12-17: der Nutzer bestätigt, dass GPS funktioniert) **Draußen-Test** – freier Himmel, WLAN aus, Kabel ab.
   1. Karten-App öffnen, Zeit bis zur Position stoppen.
   2. App schließen, ~1 min warten.
   - Erwartet: Position nach ≲ 30 s mit kleinem Genauigkeitskreis; danach läuft nichts mehr (`systemctl is-active gnss-oriole.service` → `inactive`).

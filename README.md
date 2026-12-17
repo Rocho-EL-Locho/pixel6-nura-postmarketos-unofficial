@@ -37,7 +37,7 @@ As of 17 December 2026, kernel r313, device package r57. ✅ works · 🟡 works
 | ✅ | Sound | stereo speakers with Android's sound tuning and factory calibration, all three microphones |
 | ✅ | Vibration, flashlight, thermal control | as in Android |
 | 🟡 | Calls | calls over VoLTE work, earpiece and microphone too. Volume keys and louder speakerphone are built in but not yet tested in a call, and neither are incoming calls |
-| 🟡 | GPS | finds its position at a window in less than a minute, not tested outdoors yet |
+| ✅ | GPS | finds your location, in under a minute at a window, with assistance data from the network |
 | 🟡 | Bluetooth | pairing works, headphones and keyboards not tested yet |
 | 🟡 | Charging | works, fast charging and different chargers not tested yet |
 | ✅ | Proximity sensor | the screen turns off at the ear during calls and back on afterwards |
@@ -109,7 +109,6 @@ These things are built but have seen little or no daily use. Only the most impor
 - [ ] Recording audio and video with sound from within apps
 - [ ] Bluetooth with headphones, keyboard and BLE devices
 - [ ] Wi-Fi with WPA3 and 802.1X, switching it off and on in Phosh
-- [ ] GPS under open sky
 - [ ] Notifications while the display is off
 - [ ] Photos in Snapshot: dark, backlit, outdoors, all three cameras
 - [ ] Battery over a full charge and discharge cycle
@@ -148,7 +147,7 @@ The codes in the first column are the names of the phases used throughout the do
 | C.1, C.2 | Wi-Fi with Google's driver, connects by itself at boot | 2026-10-14 | [ledger PCIe](docs/wlan/2026-10-14-c1-ledger.md), [ledger Wi-Fi](docs/wlan/2026-10-14-c2-ledger.md) |
 | C.2 | The link to the Wi-Fi chip rests when idle, as in Android | 2026-11-24 | [plan and result](docs/wlan/2026-11-24-pcie-l1ss-portierungsplan.md) |
 | C.3 | Bluetooth, pairing tested | 2026-10-14 | [ledger](docs/bt/2026-10-14-c3-ledger.md) |
-| G | GPS with assistance data from the network (SUPL), starts on demand | 2026-10-16 | [spec](docs/superpowers/specs/2026-10-15-pixel6-g3-gps-dauerbetrieb-design.md), [SUPL](docs/gps/2026-10-16-supl-spike.md) |
+| G | GPS with assistance data from the network (SUPL), starts on demand, confirmed by the user 2026-12-17 | 2026-10-16 | [Spec](docs/superpowers/specs/2026-10-15-pixel6-g3-gps-dauerbetrieb-design.md), [SUPL](docs/gps/2026-10-16-supl-spike.md) |
 | S.1 | Suspend and resume, Wi-Fi stays connected and wakes the phone | 2026-10-17 | [ledger S.1](docs/suspend/2026-10-16-s1-ledger.md), [ledger Wi-Fi during sleep](docs/suspend/2026-10-17-s1b-ledger.md) |
 | S.2 | Deep sleep by default, 11.9 mA in daily use (Android: 11 to 12 mA by calculation, without modem) | 2026-12-02 | [comparison with Android](docs/suspend/2026-11-25-android-bezugswert-schlafstrom.md), [history](docs/suspend/2026-11-11-s2-3-naechste-schritte.md) |
 | S.2 | USB part of the chip powered down without a cable | 2026-11-23 | [plan and result](docs/suspend/2026-11-21-hsi0-portierungsplan.md) |

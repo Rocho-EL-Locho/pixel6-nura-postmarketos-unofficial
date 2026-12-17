@@ -1,0 +1,9 @@
+#!/bin/sh
+# systemd-Generator: Hat der Bootloader das Handy nur zum Laden gestartet (androidboot.mode=charger, ab Kernel r314 in
+# /proc/bootconfig), wird oriole-laden.target statt der Oberfläche gestartet. $2 hat Vorrang vor /etc.
+# Aus: /etc/oriole-lademodus-aus. Probe: /var/lib/oriole-lademodus-probe (einmalig).
+[ -e /etc/oriole-lademodus-aus ] && exit 0
+[ -e /run/oriole-lademodus-ende ] && exit 0
+grep -qs '^androidboot\.mode = "charger"' /proc/bootconfig || [ -e /var/lib/oriole-lademodus-probe ] ||
+	[ -e /run/oriole-lademodus ] || exit 0
+ln -sf /usr/lib/systemd/system/oriole-laden.target "$2/default.target"

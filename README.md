@@ -2,7 +2,7 @@
 
 Linux instead of Android on the Google Pixel 6 (`google-oriole`, Tensor gs101), based on [Nura](https://nura.eco), formerly known as postmarketOS. The goal is a phone for daily use that behaves the way it does under Android.
 
-**It works:** The Pixel 6 boots into Linux on its own, has a touch user interface, Wi-Fi and mobile data, takes photos, plays sound, sends text messages and made its first phone call on 16 December 2026. Asleep it needs about as little power as under Android. The project started on 12 October 2026 and has reached kernel package r313. It is still too early to use it as your only phone, mostly because of telephony.
+**It works:** The Pixel 6 boots into Linux on its own, has a touch interface, Wi-Fi and mobile data, takes photos, plays sound, sends text messages and made its first phone call on 16 December 2026. Asleep, it uses about as little power as under Android. The project started on 12 October 2026 and has reached kernel package r315. It is still too early to use it as your only phone, mainly because of telephony.
 
 > [!IMPORTANT]
 > **Please report bugs and ask questions only here: [issues of this repository](../../issues). Never at Nura or postmarketOS.**
@@ -22,7 +22,7 @@ Linux instead of Android on the Google Pixel 6 (`google-oriole`, Tensor gs101), 
 
 ## How far is it?
 
-As of 17 December 2026, kernel r313, device package r57. ✅ works · 🟡 works partly or hardly tested · ❌ does not work
+As of 17 December 2026, kernel r315, device package r63. ✅ works · 🟡 works partly or is barely tested · ❌ does not work
 
 | | Area | What works today |
 |---|---|---|
@@ -31,7 +31,7 @@ As of 17 December 2026, kernel r313, device package r57. ✅ works · 🟡 works
 | ✅ | Display | 90 Hz, saves power when idle, screen rotation; automatic brightness under Plasma Mobile |
 | ✅ | Graphics | full GPU acceleration, up to 848 MHz |
 | ✅ | Wi-Fi | connects by itself, stays connected during sleep, messages wake the phone |
-| ✅ | Mobile data and SMS | LTE with an eSIM, IPv4 and IPv6, switches between Wi-Fi and mobile data by itself |
+| ✅ | Mobile data and SMS | LTE with eSIM, IPv4 and IPv6, switches between Wi-Fi and mobile data by itself, messages wake the phone even without Wi-Fi |
 | ✅ | Battery | deep sleep at about 12 mA as in Android (measured without the modem), correct battery level |
 | ✅ | Cameras | main, ultra-wide and front camera; the main camera focuses in about 0.4 seconds |
 | ✅ | Sound | stereo speakers with Android's sound tuning and factory calibration, all three microphones |
@@ -39,9 +39,9 @@ As of 17 December 2026, kernel r313, device package r57. ✅ works · 🟡 works
 | 🟡 | Calls | making and receiving calls over VoLTE works, earpiece and microphone too. Volume keys and louder speakerphone are built in but not yet tested during a call |
 | ✅ | GPS | finds your location, in under a minute at a window, with assistance data from the network |
 | 🟡 | Bluetooth | pairing works, headphones and keyboards not tested yet |
-| 🟡 | Charging | works, fast charging and different chargers not tested yet |
+| 🟡 | Charging | works, shows a charging screen while powered off like Android; fast charging and different chargers not yet tested |
 | ✅ | Proximity sensor | the screen turns off at the ear during calls and back on afterwards |
-| ❌ | Headphones and devices on the USB-C port | no power supply for connected devices yet |
+| 🟡 | Headphones and devices on the USB-C port | the phone supplies 5 V to attached devices and can act as USB host, not yet tested with real devices |
 | ❌ | Fingerprint, NFC | not planned |
 | ⚠️ | **Emergency calls** | **never tested** |
 
@@ -68,17 +68,15 @@ An issue should contain the kernel and package versions (`uname -v`, `apk list -
 
 - [ ] **Volume during calls:** Volume keys, louder speakerphone and Android's voice processing have been built in since 2026-12-17, the test with a real call is still pending: [description](docs/telefonie/2026-12-17-gespraechslautstaerke.md).
 - [ ] **Calls:** Network, mobile data and SMS have worked on their own since 2026-12-16, and calls over VoLTE work in both directions (incoming calls confirmed by the user on 2026-12-17). Untested: emergency calls and waking from sleep by a call: [status and open points](docs/telefonie/2026-12-16-modem-dienst.md). Another project has already made calls with this modem: [comparison](docs/telefonie/2026-12-16-vergleich-pixel6-mainline-nura.md).
-- [ ] **Battery life with the modem on:** Measure a whole night, push messages during sleep without Wi-Fi.
+- [ ] **Battery life with the radio on:** measure overnight consumption. Push messages during sleep without Wi-Fi have worked since 2026-12-17: [description](docs/telefonie/2026-12-17-push-mobilfunk.md).
 - [ ] **Charging on any charger:** Added on 2026-12-16: USB-A cables, fast charging at 9 V, limits by battery temperature and a full 100 % instead of 85 %. Checked on a laptop, the test with chargers is still open: [description and results](docs/e/2026-12-16-laden-wie-android.md), [test list](docs/offene-tests.md). Wireless charging has not been looked at.
-- [ ] **Powering off while plugged in:** The phone starts again by itself after about 30 seconds. Android only shows a charging screen in this case: [plan, section f.1](docs/vorarbeit/2026-11-24-usb-bc12-hsi0-rest.md).
-- [ ] **Headphones and USB devices on the USB-C port:** The device tree lacks the 5 V supply for connected devices: [report, section Audio](docs/e/2026-10-18-e-spike.md).
+- [ ] **Headphones and USB devices on the USB-C port:** built in since 2026-12-17, still to be tested with headphones or a USB stick: [description](docs/e/2026-12-17-usb-c-geraete.md).
 
 ### Finishing what is there
 
 **Sound and vibration**
 - [ ] Speakers: swap the channels in landscape, boost limits like Android: [description, section “Offen”](docs/e/2026-12-17-lautsprecher-waves.md#offen)
 - [ ] Microphone: close the short gap at the start of a recording, clarify Android's tuning 62: [plan](docs/e/2026-12-15-mikrofon-plan.md)
-- [ ] Secure the device node `/dev/aoc`, so far any program can open it: [groundwork, section 2](docs/vorarbeit/2026-11-24-kleine-posten.md)
 - [ ] Vibration: adjustable strength and factory calibration of the motor: [groundwork, section 1](docs/vorarbeit/2026-11-24-kleine-posten.md)
 
 **Camera**
@@ -88,9 +86,8 @@ An issue should contain the kernel and package versions (`uname -v`, `apk list -
 - [ ] Minor findings M1 to M7 from the review of the camera driver: [ledger K.4](docs/kamera/2026-10-20-k4-ledger.md)
 
 **Wireless**
-- [ ] Bluetooth: really power down the chip when it is off, sleep behaviour as in Android, audio for hands-free calls: [plan](docs/vorarbeit/2026-11-24-bluetooth-stromsparen.md)
+- [ ] Bluetooth: audio for hands-free calls, 4 Mbaud, transmit line during sleep like Android: [plan](docs/vorarbeit/2026-11-24-bluetooth-stromsparen.md)
 - [ ] Wi-Fi: recover automatically after a driver or link error: [plan](docs/vorarbeit/2026-11-24-pcie-restpunkte.md)
-- [ ] Wi-Fi: enable random MAC addresses. The driver has supported them since kernel r259, the setting in the device package is missing: [groundwork, section 7](docs/vorarbeit/2026-11-24-kleine-posten.md)
 
 **Power, display and temperature**
 - [ ] Get rid of unnecessary wakeups while awake (`tuned`, `gvfs-afc`, systemd-oomd): [measurement, last addendum](docs/suspend/2026-11-25-odpm-wach-zerlegung.md)
@@ -137,6 +134,7 @@ The codes in the first column are the names of the phases used throughout the do
 | 2 | Phosh user interface, touch, German keyboard | 2026-10-12 | [spec](docs/superpowers/specs/2026-10-12-pixel6-phase2-phosh-touch-design.md), [plan](docs/superpowers/plans/2026-10-12-pixel6-phase2-phosh-touch.md) |
 | 3 | Charging, battery level, clean power-off | 2026-10-12 | [spec](docs/superpowers/specs/2026-10-12-pixel6-phase3-akku-laden-design.md), [plan](docs/superpowers/plans/2026-10-12-pixel6-phase3-akku-laden.md) |
 | 3 | Battery model as in Android: correct level, ageing and charge cycles | 2026-12-14 | [plan and result](docs/e/2026-12-14-akkumodell-portierungsplan.md) |
+| 3 | Powered off while plugged in: charging screen like Android instead of a restart | 2026-12-17 | [Cause and implementation](docs/e/2026-12-17-lademodus.md) |
 | 4 | GPU acceleration (Mali-G78), up to 848 MHz since November | 2026-10-13 | [spec](docs/superpowers/specs/2026-10-12-pixel6-phase4-gpu-design.md) |
 | 5a | Own display driver with brightness control, the panel really turns off | 2026-10-13 | [spec](docs/superpowers/specs/2026-10-13-pixel6-phase5a-display-treiber-design.md), [ledger](docs/phase5/2026-10-13-phase5a-ledger.md) |
 | 5b, 5c | Display interface and display controller started and stopped by our own code | 2026-10-13 | [ledger 5b](docs/phase5/2026-10-13-phase5b-ledger.md), [ledger 5c](docs/phase5/2026-10-13-phase5c-ledger.md) |
@@ -147,6 +145,8 @@ The codes in the first column are the names of the phases used throughout the do
 | C.1, C.2 | Wi-Fi with Google's driver, connects by itself at boot | 2026-10-14 | [ledger PCIe](docs/wlan/2026-10-14-c1-ledger.md), [ledger Wi-Fi](docs/wlan/2026-10-14-c2-ledger.md) |
 | C.2 | The link to the Wi-Fi chip rests when idle, as in Android | 2026-11-24 | [plan and result](docs/wlan/2026-11-24-pcie-l1ss-portierungsplan.md) |
 | C.3 | Bluetooth, pairing tested | 2026-10-14 | [ledger](docs/bt/2026-10-14-c3-ledger.md) |
+| C.2 | Wi-Fi with a random address per network like Android (since kernel r259, verified 2026-12-17) | 2026-12-17 | [Preparation, section 7](docs/vorarbeit/2026-11-24-kleine-posten.md) |
+| C.3 | Bluetooth “off” cuts power to the chip, sleep behaviour like Android | 2026-12-17 | [Ledger](docs/bt/2026-10-14-c3-ledger.md) |
 | G | GPS with assistance data from the network (SUPL), starts on demand, confirmed by the user 2026-12-17 | 2026-10-16 | [Spec](docs/superpowers/specs/2026-10-15-pixel6-g3-gps-dauerbetrieb-design.md), [SUPL](docs/gps/2026-10-16-supl-spike.md) |
 | S.1 | Suspend and resume, Wi-Fi stays connected and wakes the phone | 2026-10-17 | [ledger S.1](docs/suspend/2026-10-16-s1-ledger.md), [ledger Wi-Fi during sleep](docs/suspend/2026-10-17-s1b-ledger.md) |
 | S.2 | Deep sleep by default, 11.9 mA in daily use (Android: 11 to 12 mA by calculation, without modem) | 2026-12-02 | [comparison with Android](docs/suspend/2026-11-25-android-bezugswert-schlafstrom.md), [history](docs/suspend/2026-11-11-s2-3-naechste-schritte.md) |
@@ -159,6 +159,7 @@ The codes in the first column are the names of the phases used throughout the do
 | E.5 | Flashlight, brightness as in Android | 2026-11-13 | [report](docs/e/2026-11-13-taschenlampe-rea.md) |
 | E.4 | All 37 sensors are loaded at boot, screen rotation | 2026-12-16 | [protocol, service and measurements](docs/e/2026-12-15-sensoren-usf-protokoll.md) |
 | E.4 | Automatic brightness with Android's curve | 2026-12-16 | [values, implementation and differences](docs/e/2026-12-16-automatische-helligkeit.md) |
+| E.2 | Device file `/dev/aoc` restricted to root, AoC audio buffer protected | 2026-12-17 | [Preparation](docs/vorarbeit/2026-11-24-kleine-posten.md) |
 | E.4 | Proximity sensor: screen off at the ear during calls like Android | 2026-12-17 | [Sequence and implementation](docs/e/2026-12-15-sensoren-usf-protokoll.md#9-näherung-bildschirm-am-ohr-aus-2026-12-17-gerät-r59) |
 | T | Thermal control as in Android | 2026-11-13 | [report](docs/e/2026-11-13-thermal-rea.md) |
 | – | Memory clock on demand | 2026-11-12 | [status](docs/mif/2026-11-11-mif-regler-stand.md) |
@@ -169,6 +170,7 @@ The codes in the first column are the names of the phases used throughout the do
 | M.0–M.2 | Modem data backed up, modem powered on, firmware loaded, first reply to AT commands | 2026-12-16 | [description and start guide](docs/telefonie/2026-12-16-modem-start.md) |
 | M.3 | Registered on an LTE network with an eSIM, mobile data, SMS over 2G (all by hand) | 2026-12-16 | [description](docs/telefonie/2026-12-16-modem-start.md#m3--netzanmeldung), [SIT protocol](docs/telefonie/2026-12-16-sit-protokoll.md) |
 | M.4 | Modem starts with the phone, shown in the user interface, SMS in Chatty, switching between Wi-Fi and mobile data | 2026-12-16 | [description](docs/telefonie/2026-12-16-modem-dienst.md) |
+| M.4 | Push messages over mobile data wake the sleeping phone | 2026-12-17 | [Causes, measurements, implementation](docs/telefonie/2026-12-17-push-mobilfunk.md) |
 
 ## Documentation
 

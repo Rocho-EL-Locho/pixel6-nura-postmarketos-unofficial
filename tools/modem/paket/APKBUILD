@@ -3,7 +3,7 @@
 # Quelle: tools/modem/ und scripts/export-modem.sh im Pixel6-Repo.
 pkgname=modem-google-oriole
 pkgver=1
-pkgrel=7
+pkgrel=9
 pkgdesc="Modem des Pixel 6: Telefonnetz, mobiles Internet, SMS und Anrufe (privat)"
 url="https://developers.google.com/android/images"
 arch="aarch64"
@@ -35,6 +35,7 @@ source="
 	org.oriole.Gespraech.conf
 	org.mobian_project.CallAudio.service
 	02_rmnet.nft
+	90-oriole-modem.conf
 "
 
 package() {
@@ -60,4 +61,5 @@ package() {
 		"$pkgdir"/usr/share/dbus-1/services/org.mobian_project.CallAudio.service
 	ln -s /dev/null "$pkgdir"/etc/systemd/system/ModemManager.service
 	install -Dm644 "$srcdir"/02_rmnet.nft "$pkgdir"/etc/nftables.d/02_rmnet.nft
+	install -Dm644 "$srcdir"/90-oriole-modem.conf "$pkgdir"/usr/lib/NetworkManager/conf.d/90-oriole-modem.conf
 }

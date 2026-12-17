@@ -1,0 +1,7 @@
+[Unit]
+Description=Pixel 6: Uhrzeit aus dem Netz nach dem Start und zweimal täglich
+
+[Timer]
+OnBootSec=60
+OnCalendar=*-*-* 05,17:00
+AccuracySec=10min

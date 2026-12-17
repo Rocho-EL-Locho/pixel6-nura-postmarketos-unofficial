@@ -1,0 +1,7 @@
+[Unit]
+Description=Pixel 6: Uhrzeit aus dem Netz stellen, danach Ruhe
+After=systemd-timesyncd.service
+
+[Service]
+Type=exec
+ExecStart=/usr/lib/oriole/oriole-zeit

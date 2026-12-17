@@ -1,0 +1,12 @@
+#!/bin/sh
+# Uhrzeit aus dem Netz nur beim Start und zweimal täglich, wie Androids NetworkTimeUpdateService (alle 18 h).
+# systemd-timesyncd fragt sonst nach jedem Aufwachen: Mit Mobilfunk weckte die Folge davon (Abbau des Funkkanals nach 10 s)
+# das Handy gleich wieder, alle 7 bis 10 s (2026-12-17). Deshalb läuft timesyncd nur, bis die Uhr einmal gestellt ist.
+S=/run/systemd/timesync/synchronized; M=/run/oriole-zeit
+touch $M; sleep 1
+systemctl start systemd-timesyncd
+i=0; while [ $i -lt 900 ]; do		# höchstens 30 min wach, sonst beim nächsten Mal
+	[ $S -nt $M ] && { echo "Uhr gestellt"; break; }
+	sleep 2; i=$((i + 1))
+done
+systemctl stop systemd-timesyncd

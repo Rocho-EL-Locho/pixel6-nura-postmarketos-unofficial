@@ -2847,3 +2847,13 @@ Format je Eintrag:
 - Über PCM 16 (VoIP) mit Sprache gemessen: Lautsprecher im Gesprächsweg −58,0 bis −40,2 dB in sieben Stufen, ohne Modul −48,6. VoIP-Kanäle 16 und 17 lassen sich öffnen, ohne Folgen.
 - 11:02 Pakete installiert. Vorgetäuschtes Gespräch mit simulierten Tasten bestanden: Stufen, Halten, Ausgang, 32 kHz, Musiklautstärke unverändert, DSP-Modus danach wieder 0.
 - Testanruf auf Wunsch des Nutzers verschoben.
+
+## 2026-12-17 11:10–13:40 (x1, Bau auf zweitrechner) – Push über Mobilfunk, USB-C-Ausgang, Lademodus, Bluetooth aus (r314, r315, Gerät r60–r63, Modem r8/r9)
+- 11:36 `networkmanager` r100 mit `keep-on-suspend`. 11:38 deep nur mit Mobilfunk: Nachricht weckt, kommt in derselben Sekunde an, Verbindung bleibt.
+- 11:41–12:51 Ruhemessungen: Aufwachen alle 7–10 s. Nacheinander gefunden: Zeitabfrage, LLMNR, zuletzt unbeantwortete Temperaturanfragen auf `oem_ipc1` (169 verworfene Meldungen). Mit Antwort 42 s je Phase.
+- 12:03 **r314** im RAM: Bluetooth aus/an 10/10, Stromtausch mit dem x1 (5 V/900 mA vom Handy), Rolle Host von Hand, deep 6/6 (Bluetooth an und aus). 12:56 **r314 geflasht**, Kaltstart in Ordnung.
+- 12:57 Lademodus mit Probe-Marke: SSH gesperrt (`pam_nologin`), der Nutzer startete per Einschalttaste. Anzeige von der Textkonsole übermalt (Foto) → Gerät r62.
+- 13:04 Ausschalten am Kabel: normaler Start statt Lademodus. Bootloader per Ghidra gelesen, COLDRST im Uhrenregister 0x03 (0x7e) → r315. 13:12 Display ging in der Probe nicht aus (fbdev und Hibernation) → Gerät r63.
+- 13:21 **r315** im RAM, dann **geflasht**. Ausschalten am Kabel: `androidboot.mode = "charger"`, Anzeige, Frist, Taste kurz und lang in Ordnung.
+- 13:24–13:30 Endprobe: Klingeltasten (vorgetäuscht) und Mobilfunkschlaf in Ordnung.
+- GPS und ankommende Anrufe vom Nutzer bestätigt.

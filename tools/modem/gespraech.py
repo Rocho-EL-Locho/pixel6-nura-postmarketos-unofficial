@@ -53,6 +53,7 @@ XML = """<node><interface name="org.oriole.Gespraech">
   <method name="Stand"><arg type="b" direction="out"/><arg type="b" direction="out"/><arg type="b" direction="out"/></method>
   <signal name="Geaendert"><arg type="b" name="gespraech"/><arg type="b" name="lautsprecher"/><arg type="b" name="stumm"/></signal>
   <signal name="Lautstaerke"><arg type="u" name="stufe"/><arg type="u" name="hoechste"/></signal>
+  <signal name="KlingelnStumm"/>
 </interface></node>"""
 A = None
 
@@ -213,7 +214,8 @@ class Gespraech:
 class Tasten:
     """Lautstärketasten im Gespräch abfangen. Am selben Gerät hängt die Einschalttaste; sie geht über uinput unverändert weiter."""
 
-    def __init__(self, gedrueckt):
+    def __init__(self, gedrueckt, einschalten=None):
+        self.einschalten = einschalten      # zusätzlich gerufen, wenn die Einschalttaste gedrückt wird
         from evdev import InputDevice, UInput, ecodes, list_devices
         self.gedrueckt, self.geraete, self.uhr = gedrueckt, [], None
         self.ersatz = UInput({ecodes.EV_KEY: [EINSCHALTTASTE]}, name="oriole-gespraech Einschalttaste")
@@ -236,6 +238,8 @@ class Tasten:
             if e.code == EINSCHALTTASTE:
                 self.ersatz.write(1, e.code, e.value)
                 self.ersatz.syn()
+                if e.value == 1 and self.einschalten:
+                    self.einschalten()
             elif e.value != 2:
                 self.halten(None)
                 if e.value:
@@ -270,7 +274,7 @@ class Dienst:
     def __init__(self, v):
         self.v, self.g, self.anrufe = v, Gespraech(), {}
         self.laut = self.still = self.ton = False
-        self.sperre = self.tasten = None
+        self.sperre = self.tasten = self.abgefangen = None
         if os.path.exists(VORHER):      # beim letzten Mal mittendrin beendet
             with open(VORHER) as f:
                 self.g.vorher = json.load(f)
@@ -310,16 +314,25 @@ class Dienst:
         n = self.g.lauter(um)
         self.v.emit_signal(None, PFAD, NAME, "Lautstaerke", GLib.Variant("(uu)", (n + 1, 7)))
 
-    def abfangen(self, an):
-        if an and not self.tasten and self.g.modul:
-            try:
-                self.tasten = Tasten(self.taste)
-            except (ImportError, OSError) as e:
-                print("Lautstärketasten:", e, flush=True)
-        elif not an and self.tasten:
+    def klingeln_stumm(self, *_):
+        """wie Androids PhoneWindowManager: jede Taste stellt das Klingeln ab, die Einschalttaste wirkt dazu wie immer"""
+        self.v.emit_signal(None, PFAD, NAME, "KlingelnStumm", None)
+
+    def abfangen(self, wofuer):
+        """None, "klingeln" oder "gespraech" """
+        if wofuer == self.abgefangen:
+            return
+        if self.tasten:
             self.tasten.zu()
             self.tasten = None
-            self.g.merken()
+            if self.abgefangen == "gespraech":
+                self.g.merken()
+        self.abgefangen = wofuer
+        if wofuer == "klingeln" or (wofuer and self.g.modul):
+            try:
+                self.tasten = Tasten(self.taste) if wofuer == "gespraech" else Tasten(self.klingeln_stumm, self.klingeln_stumm)
+            except (ImportError, OSError) as e:
+                print("Lautstärketasten:", e, flush=True)
 
     def weg(self):
         self.anrufe.clear()
@@ -354,16 +367,16 @@ class Dienst:
                 self.g.an("lautsprecher" if self.laut else "hoerer")
                 self.g.stumm(self.still)
                 self.ton = True
-                self.abfangen(True)
                 print("Ton an", flush=True)
             except OSError as e:
                 print("Ton geht nicht:", e, flush=True)
         elif self.ton and not ton:
-            self.abfangen(False)
+            self.abfangen(None)
             self.g.aus()
             self.g.rate = 16000
             self.ton = False
             print("Ton aus", flush=True)
+        self.abfangen("gespraech" if self.ton else "klingeln" if 3 in self.anrufe.values() else None)
         if not self.anrufe:
             self.laut = self.still = False      # nächstes Gespräch beginnt am Hörer mit offenem Mikrofon
         self.v.emit_signal(None, PFAD, NAME, "Geaendert", GLib.Variant("(bbb)", (self.ton, self.laut, self.still)))

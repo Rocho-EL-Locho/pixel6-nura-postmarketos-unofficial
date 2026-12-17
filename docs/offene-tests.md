@@ -53,7 +53,7 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 ## Suspend (S.1, s2idle) – Stand 2026-10-17
 
 - [ ] **Echter Kaltstart für die PMIC-Signalwahl (PCTRLSEL, Wachstrom)** – Kabel abziehen, Handy ausschalten (Power lang → Ausschalten), ein paar Sekunden warten, wieder einschalten. Danach liest Claude `dmesg | grep PCTRLSEL` (Kernel ab r273): die Werte des PMIC vor dem ersten Schreiben. Gegenprobe, ob die IO-Schienen L3M/L4M (~180 mW) ab Werk an einem anderen Signal hängen als im Port. Seit 30.11. weniger wahrscheinlich (im SICD fällt weder PWREN noch AP_ACTIVE_N ab), aber mit einem Handgriff zu klären.
-- [ ] **Ausschalten am Kabel** – nach `systemctl poweroff` mit eingestecktem USB-Kabel ging das Handy aus und startete ~30 s später **von selbst** wieder (vermutlich Lademodus des Bootloaders, den postmarketOS nicht kennt). Prüfen: ohne Kabel ausschalten → bleibt aus? Mit Kabel ohne vorherigen Schlaf → auch Selbststart?
+- [x] (2026-12-17: Ladeanzeige wie Android, Kernel r315) **Ausschalten am Kabel** – nach `systemctl poweroff` mit eingestecktem USB-Kabel ging das Handy aus und startete ~30 s später **von selbst** wieder (vermutlich Lademodus des Bootloaders, den postmarketOS nicht kennt). Prüfen: ohne Kabel ausschalten → bleibt aus? Mit Kabel ohne vorherigen Schlaf → auch Selbststart?
 - [ ] **Unklarer Weckgrund** – Test S5 (2026-10-17 08:26) wachte ohne RTC/Taste auf; Kandidat Bluetooth `host_wake`. Bei Gelegenheit mit `s1-test.sh` (IRQ-Differenz im Log) beobachten.
 - [x] **UFS beim Aufwachen** (✅ 2026-11-10: Ursache `spm_lvl` 3 statt 5 wie Android, behoben in Kernel r167, 6 Suspends ohne Fehler) – bei jedem Aufwachen `hibern8 exit failed` + Host-Reset.
 - [ ] **Kernel r167 im Alltag** (S.3, geflasht 2026-11-10 16:27, normaler Start ok) – Kamera in Snapshot (alle drei, mehrfach öffnen/schließen), Suspend über Nacht.
@@ -99,8 +99,17 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 - [x] (2026-12-16) **SMS-Test** – gesendet, empfangen, Zustellbericht.
 - [ ] **SMS von einem anderen Handy** an die eigene Nummer schicken: erscheint sie in „Unterhaltungen“ mit Hinweis?
 - [ ] **Unterwegs ohne WLAN:** mobiles Internet, Wechsel zurück zu Hause.
-- [ ] **Eine Nacht mit Funk an**, ohne Kabel: Akkuverbrauch.
+- [ ] **Eine Nacht mit Funk an** (Modem r9), ohne Kabel: Akkuverbrauch, am besten ohne WLAN.
+- [ ] **Klingeln stumm (Modem r9):** anrufen lassen, beim Klingeln eine Lautstärketaste drücken. Erwartet: Ton aus, Anruf läuft weiter; nächster Anruf klingelt wieder.
+- [ ] **Nachricht unterwegs ohne WLAN** bei dunklem Display. Erwartet: kommt in wenigen Sekunden an.
 - [ ] **Alltag mit r313:** WLAN, Schlaf und Akku wie bisher? Das Modem ist dabei aus.
+
+## USB-C-Geräte und Lademodus (Kernel r315, Gerät r63) – Stand 2026-12-17
+
+- [ ] **USB-C-Kopfhörer oder Adapter** anstecken, Musik abspielen. Erwartet: Ton im Kopfhörer. Rein analoge Adapter gehen am Pixel 6 nicht.
+- [ ] **USB-Stick oder Tastatur** (mit Adapter) anstecken. Erwartet: wird erkannt; abziehen, danach lädt das Handy normal.
+- [ ] **Ausschalten am Kabel:** Akkusymbol mit Prozent, sauber ohne Überlagerung; nach 12 s dunkel; Einschalttaste kurz = an/aus, 2 s halten = Start.
+- [ ] **Ausgeschaltet ans Netzteil stecken:** dieselbe Anzeige. Kabel ab: nach 10 s ganz aus.
 
 ## Laden (Kernel r307) – Stand 2026-12-16
 Je Netzteil etwa 1 Minute stecken lassen, dazwischen 10 Sekunden abziehen. Auswertung danach im Kernelprotokoll (Zeilen „Laden:“ und „BC1.2:“) oder mit `scripts/lade-mitschnitt.py`.

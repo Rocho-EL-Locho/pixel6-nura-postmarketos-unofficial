@@ -33,10 +33,16 @@ try:
     time.sleep(0.5)
     v = Gio.bus_get_sync(Gio.BusType.SYSTEM)
     Gio.bus_own_name_on_connection(v, g.NAME, 0, None, None)
-    gehoert = []
+    stumm = []
     d = g.Dienst(v)
-    senden = v.emit_signal
+    d.klingeln_stumm = lambda *_: stumm.append(time.monotonic())
     laufen(0.5)
+    d.stand("/probe", 3)
+    laufen(0.3)
+    for code, name in ((g.LEISER, "leiser"), (g.EINSCHALTTASTE, "Einschalttaste")):
+        n = len(stumm)
+        druecken(code)
+        print("es klingelt,", name, "→ stumm geschaltet:", len(stumm) == n + 1, "| DSP-Modus", g.mixer("Audio DSP Mode"))
     print("Musiklautstärke vorher:", g.mixer("PCM Playback Volume"), "DSP-Modus", g.mixer("Audio DSP Mode"))
     d.stand("/probe", 4)
     laufen(0.5)

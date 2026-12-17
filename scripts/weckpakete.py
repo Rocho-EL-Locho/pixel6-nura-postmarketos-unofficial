@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# weckpakete.py [stunden]: Kopfzeilen eingehender Unicast-Rahmen auf wlan0 mitschreiben (nur Kopfdaten, keine
-# Nutzdaten), um WLAN-Weckungen (bcmdhd „dhdpcie_host_wake caused by packets“ mit Src_mac) einem Pakettyp
+# weckpakete.py [stunden] [netz]: netz = wlan0 (Vorgabe) oder rmnet0 (Mobilfunk, ohne Ethernetkopf). Kopfzeilen eingehender Unicast-Rahmen auf wlan0 mitschreiben (nur Kopfdaten, keine
+# Nutzdaten; auf rmnet* auch ausgehende), um WLAN-Weckungen (bcmdhd „dhdpcie_host_wake caused by packets“ mit Src_mac) einem Pakettyp
 # zuzuordnen. Anlass: 66 Weckungen am Alltagstag 01./02.12., alle Unicast, fast immer drei in 15–20 s.
 # Aufeinanderfolgende Rahmen desselben Flusses innerhalb von 2 s werden zu einer Zeile mit Zähler zusammengefasst.
 # Als root per systemd-run (hält keinen Schlaf auf). Protokoll /var/tmp/weckpakete.log, bleibt auf dem Handy.
@@ -50,7 +50,9 @@ def beschreibe(d):
 def main():
 	stunden = float(sys.argv[1]) if len(sys.argv) > 1 else 24
 	s = socket.socket(socket.AF_PACKET, socket.SOCK_RAW, socket.htons(3))
-	s.bind(("wlan0", 0))
+	netz = sys.argv[2] if len(sys.argv) > 2 else "wlan0"
+	if netz != "rmnet":	# "rmnet" = alle Mobilfunk-Verbindungen (rmnet0 Daten, rmnet1 Anrufe)
+		s.bind((netz, 0))
 	s.settimeout(60)
 	log = open("/var/tmp/weckpakete.log", "a", buffering=1)
 	log.write(f"=== {time.strftime('%F %T')} Mitschnitt {stunden} h\n")
@@ -63,10 +65,15 @@ def main():
 		except socket.timeout:
 			continue
 		d = bytes(puffer[:min(laenge, 128)])
-		if adr[2] != socket.PACKET_HOST or len(d) < 14:
+		if netz.startswith("rmnet"):
+			d = bytes(12) + struct.pack("!H", adr[1]) + d
+		if netz == "rmnet" and not adr[0].startswith("rmnet"):
+			continue
+		raus = adr[2] == socket.PACKET_OUTGOING
+		if (adr[2] != socket.PACKET_HOST and not (raus and netz.startswith("rmnet"))) or len(d) < 14:
 			continue
 		t = time.time()
-		text = f"von ..{d[10]:02x}:{d[11]:02x} {laenge} B {beschreibe(d)}"
+		text = f"{adr[0] + ' ' if netz == 'rmnet' else ''}{'raus' if raus else 'von'} ..{d[10]:02x}:{d[11]:02x} {laenge} B {beschreibe(d)}"
 		schluessel = text.split(" [")[0]
 		if schluessel == letzt and t - t_letzt < 2:
 			n += 1

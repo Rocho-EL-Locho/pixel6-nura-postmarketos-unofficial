@@ -54,4 +54,4 @@ das ist Androids Grenze. Die Werte des Hörers sind nur grob, das Mikrofon sitzt
 
 - Echter Anruf: Ton in beide Richtungen, Echo bei der Gegenseite, Tasten, Einschalttaste, gemeldete Bandbreite (`journalctl -u oriole-modem | grep Sprachband`).
 - Vor der ersten Meldung des Modems gilt 16 kHz. Android wartet stattdessen mit der Abstimmung.
-- Lautstärketaste beim Klingeln: stellt weiter die Klingel-/Musiklautstärke, Android schaltet das Klingeln stumm.
+- Lautstärketaste beim Klingeln stellt seit Modem r9 den Klingelton ab; mit echtem Anruf noch nicht geprüft.

@@ -11,10 +11,14 @@ import sys
 import tempfile
 import threading
 import time
+import tty
 
 H = os.path.dirname(os.path.realpath(__file__))
 T = tempfile.mkdtemp()
 os.makedirs(T + "/sms")
+oem, oem_dienst = os.openpty()      # Nebenkanal (/dev/oem_ipc1)
+tty.setraw(oem_dienst)
+os.environ["MODEM_OEM"] = os.ttyname(oem_dienst)
 os.environ.update(MODEM_TESTBUS="1", MODEM_SMS=T + "/sms", MODEM_MERKER=T + "/merker", MODEM_STAND=T + "/stand", MODEM_SIMMERKER=T + "/sim", MODEM_APPS="mmcli",
                   DBUS_SYSTEM_BUS_ADDRESS=os.environ["DBUS_SESSION_BUS_ADDRESS"])
 sys.dont_write_bytecode = True
@@ -224,6 +228,29 @@ def pruefung():
         assert "successfully" in mmcli("-o", "2", "--hangup") and bis(lambda: "terminated" in mmcli("-o", "2"))
         assert antworten["aufgelegt"] == b"\2\1\2", antworten
         assert "successfully" in mmcli("-m", "0", "--voice-delete-call=2")
+        # Signalmeldung: übernommen, ohne nachzufragen
+        w = [0x7FFFFFFF] * 49
+        w[16], w[17] = 120, 9
+        n = len(log)
+        ind(0x906, struct.pack("<H49i", 4, *w))
+        assert bis(lambda: om.D.bus.get(om.MODEM, "Modem.Signal", "Lte")["rsrp"].unpack() == -120)
+        time.sleep(0.6)
+        assert log[n:] == [], log[n:]
+        # Temperatur des Modems: Anfrage beantworten, sonst wiederholt es sie
+        os.write(oem, bytes.fromhex("0801150a0000001dab000000520c0a0a0a080800108094021801"))
+        assert os.read(oem, 100) == bytes.fromhex("0802150a0000001dab00000052021200")
+        # Aufwachen mit dunklem Display: erst filtern lassen, wenn es angeht
+        dunkel = [True]
+        om.display_aus, om.D.sperren = lambda: dunkel[0], lambda: None
+        n = len(log)
+        om.GLib.idle_add(lambda: (om.D.schlaf(True), False)[1])
+        assert bis(lambda: 0x928 in log[n:])
+        n = len(log)
+        om.GLib.idle_add(lambda: (om.D.schlaf(False), False)[1])
+        time.sleep(1.5)
+        assert 0x928 not in log[n:], log[n:]
+        dunkel[0] = False
+        assert bis(lambda: 0x928 in log[n:])
         # Modem verschwindet
         b.shutdown(socket.SHUT_RDWR)
         assert bis(lambda: "No modems" in mmcli("-L")), mmcli("-L")

@@ -52,11 +52,29 @@ def lautstaerke(stufe, hoechste):
         sitzung.call(ziel, pfad, iface, methode, args, None, Gio.DBusCallFlags.NO_AUTO_START, 1000, None, None)
 
 
+def klingeln_stumm():
+    """Klingelton von „Anrufe“ abstellen, der Anruf läuft weiter"""
+    ziel, schnitt = "org.gnome.Calls", "org.gnome.Calls.Call"
+
+    def da(q, erg):
+        try:
+            alle = q.call_finish(erg).unpack()[0]
+        except GLib.Error as e:
+            print("Klingeln:", e.message, flush=True)
+            return
+        for p, o in alle.items():
+            if schnitt in o:
+                sitzung.call(ziel, p, schnitt, "Silence", None, None, Gio.DBusCallFlags.NO_AUTO_START, 2000, None, None)
+    sitzung.call(ziel, "/org/gnome/Calls", "org.freedesktop.DBus.ObjectManager", "GetManagedObjects", None, None,
+                 Gio.DBusCallFlags.NO_AUTO_START, 2000, None, da)
+
+
 sitzung, system = Gio.bus_get_sync(Gio.BusType.SESSION), Gio.bus_get_sync(Gio.BusType.SYSTEM)
 schleife = GLib.MainLoop()
 sitzung.register_object(PFAD, INFO, aufruf, lambda v, s, p, i, n: GLib.Variant("u", W[n]), None)
 system.signal_subscribe(ZIEL, ZIEL, "Geaendert", ZIELPFAD, None, 0, lambda c, s, p, i, n, a: setzen(
     SpeakerState=int(a.unpack()[1]), MicState=int(not a.unpack()[2])))
 system.signal_subscribe(ZIEL, ZIEL, "Lautstaerke", ZIELPFAD, None, 0, lambda c, s, p, i, n, a: lautstaerke(*a.unpack()))
+system.signal_subscribe(ZIEL, ZIEL, "KlingelnStumm", ZIELPFAD, None, 0, lambda *_: klingeln_stumm())
 Gio.bus_own_name_on_connection(sitzung, NAME, 0, None, lambda *_: schleife.quit())
 schleife.run()

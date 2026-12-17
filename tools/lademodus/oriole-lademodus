@@ -1,0 +1,215 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Ladeanzeige des ausgeschalteten Handys wie Androids „charger“ (healthd_mode_charger.cpp).
+
+Steckt beim Ausschalten oder danach ein Kabel, startet der Bootloader das Handy mit androidboot.mode=charger. Statt der
+Oberfläche läuft dann nur oriole-laden.target mit diesem Programm:
+  - Akkusymbol mit Ladestand, nach kurzer Zeit geht das Display aus, Einschalttaste kurz = Anzeige an/aus
+  - Einschalttaste 2 s halten = Handy normal starten
+  - Kabel ab = nach 10 s ausschalten
+Kerne 1-3 und 5-7 sind dabei aus (init.gs101.rc, „on charger“).
+
+Abweichungen: Der normale Start läuft ohne Neustart weiter (graphical.target). Das Handy schläft nicht, es hängt ja am Kabel.
+Aus: /etc/oriole-lademodus-aus anlegen. Probe ohne Ausschalten: touch /var/lib/oriole-lademodus-probe, Neustart.
+Ansicht als Bild: oriole-lademodus bild <Datei.png> <Prozent> [laedt]"""
+import fcntl
+import glob
+import math
+import os
+import select
+import struct
+import subprocess
+import sys
+import time
+
+import cairo
+
+AKKU = "/sys/class/power_supply/max170xx_battery/"
+LADER = "/sys/class/power_supply/max77759-charger/online"
+LICHT = "/sys/class/backlight/s6e3fc3/brightness"
+FB = "/sys/class/graphics/fb0/"
+KERNE = (1, 2, 3, 5, 6, 7)
+EINSCHALTTASTE, EVIOCGRAB = 116, 0x40044590
+KDSETMODE, KD_GRAPHICS = 0x4B3A, 1
+ANZEIGE, HALTEN, KABEL_AB, KABEL_AB_ANZEIGE, HELL = 12, 2, 10, 3, 250
+PROBE, ENDE = "/var/lib/oriole-lademodus-probe", "/run/oriole-lademodus-ende"
+
+
+def lesen(p, vorgabe=""):
+    try:
+        with open(p) as f:
+            return f.read().strip()
+    except OSError:
+        return vorgabe
+
+
+def schreiben(p, w):
+    try:
+        with open(p, "w") as f:
+            f.write(str(w))
+    except OSError as e:
+        print(p, e, flush=True)
+
+
+def bild(b, h, prozent, laedt, text=""):
+    s = cairo.ImageSurface(cairo.FORMAT_RGB24, b, h)
+    c = cairo.Context(s)
+    x, y, br, ho, r = b / 2 - 130, h / 2 - 330, 260, 460, 44
+
+    def kasten(x, y, br, ho, r):
+        c.new_sub_path()
+        for wx, wy, a in ((x + br - r, y + r, -90), (x + br - r, y + ho - r, 0), (x + r, y + ho - r, 90), (x + r, y + r, 180)):
+            c.arc(wx, wy, r, math.radians(a), math.radians(a + 90))
+        c.close_path()
+    c.set_source_rgb(0.85, 0.85, 0.85)
+    kasten(b / 2 - 50, y - 34, 100, 50, 14)
+    c.fill()
+    c.set_line_width(14)
+    kasten(x, y, br, ho, r)
+    c.stroke()
+    if prozent is not None:
+        kasten(x + 20, y + 20, br - 40, ho - 40, r - 18)
+        c.save()
+        c.clip()
+        c.set_source_rgb(*((0.9, 0.25, 0.2) if prozent < 15 else (0.3, 0.75, 0.4)))
+        voll = (ho - 40) * prozent / 100
+        c.rectangle(x + 20, y + ho - 20 - voll, br - 40, voll)
+        c.fill()
+        c.restore()
+    if laedt:
+        c.set_source_rgb(1, 1, 1)
+        for i, (dx, dy) in enumerate(((20, -110), (-60, 20), (-5, 20), (-20, 110), (60, -20), (5, -20))):
+            (c.move_to if not i else c.line_to)(b / 2 + dx, y + ho / 2 + dy)
+        c.close_path()
+        c.fill()
+    c.set_source_rgb(1, 1, 1)
+    c.select_font_face("sans")
+
+    def zeile(t, gr, yy):
+        c.set_font_size(gr)
+        e = c.text_extents(t)
+        c.move_to(b / 2 - e.width / 2 - e.x_bearing, yy)
+        c.show_text(t)
+    zeile("–" if prozent is None else "%d %%" % prozent, 110, y + ho + 190)
+    if text:
+        zeile(text, 46, y + ho + 290)
+    s.flush()
+    return s
+
+
+class Anzeige:
+    def __init__(self):
+        for _ in range(60):     # der Anzeigetreiber ist ein Modul
+            if os.path.exists("/dev/fb0") and os.path.exists(LICHT):
+                break
+            time.sleep(0.5)
+        self.b, self.h = (int(x) for x in lesen(FB + "virtual_size", "1080,2400").split(","))
+        self.zeile = int(lesen(FB + "stride", str(self.b * 4)))
+        self.an, self.zuletzt = None, None
+        # Die Textkonsole malt sonst beim Einschalten über das Bild und schiebt es beim Scrollen mit (Nutzer 2026-12-17).
+        # Bleibt so bis zur Oberfläche, damit „Das Handy startet …“ stehen bleibt.
+        try:
+            fd = os.open("/dev/tty0", os.O_RDWR | os.O_NOCTTY)
+            fcntl.ioctl(fd, KDSETMODE, KD_GRAPHICS)
+            os.close(fd)
+        except OSError as e:
+            print("Textkonsole:", e, flush=True)
+
+    def zeigen(self, *was):
+        if was != self.zuletzt or not self.an:
+            s = bild(self.b, self.h, *was)
+            d, n = bytes(s.get_data()), s.get_stride()
+            with open("/dev/fb0", "wb", buffering=0) as f:
+                f.write(d if n == self.zeile else b"".join(d[i * n:i * n + self.b * 4].ljust(self.zeile, b"\0") for i in range(self.h)))
+            self.zuletzt = was
+        if not self.an:
+            schreiben(FB + "blank", 0)
+            schreiben(LICHT, HELL)
+            self.an = True
+
+    def aus(self):
+        if self.an is not False:
+            # Steht das Bild, ruht die Anzeige schon in der Hibernation, und „aus“ bliebe ohne Wirkung: erst kurz wecken
+            schreiben(FB + "blank", 0)
+            schreiben(FB + "blank", 4)
+            self.an = False
+
+
+def akku():
+    try:
+        p = int(lesen(AKKU + "capacity"))
+    except ValueError:
+        p = None
+    return p, lesen(AKKU + "status") == "Charging"
+
+
+def tasten():
+    for _ in range(60):
+        for p in glob.glob("/sys/class/input/event*"):
+            if lesen(p + "/device/name") == "gpio-keys":
+                fd = os.open("/dev/input/" + os.path.basename(p), os.O_RDONLY | os.O_NONBLOCK)
+                fcntl.ioctl(fd, EVIOCGRAB, 1)       # sonst schaltet logind das Handy bei einem Tastendruck aus
+                return fd
+        time.sleep(0.5)
+    return None
+
+
+def kerne(an):
+    for k in KERNE:
+        schreiben("/sys/devices/system/cpu/cpu%d/online" % k, int(an))
+
+
+def main():
+    if os.path.exists(PROBE):
+        os.unlink(PROBE)
+    print("Lademodus: Anzeige statt Oberfläche", flush=True)
+    anzeige, fd = Anzeige(), tasten()
+    kerne(False)
+    format_ = "llHHi"
+    n = struct.calcsize(format_)
+    bis, gedrueckt, ab = time.monotonic() + ANZEIGE, None, None
+    while True:
+        jetzt = time.monotonic()
+        if lesen(LADER, "0") == "1":
+            ab = None
+        elif ab is None:
+            ab, bis = jetzt, jetzt + KABEL_AB_ANZEIGE
+        elif jetzt - ab >= KABEL_AB:
+            print("Kabel ab, ausschalten", flush=True)
+            anzeige.aus()
+            subprocess.run(["systemctl", "poweroff"])
+            return
+        if gedrueckt is not None and jetzt - gedrueckt >= HALTEN:
+            print("Einschalttaste gehalten, normal starten", flush=True)
+            kerne(True)
+            anzeige.zeigen(*akku(), "Das Handy startet …")
+            schreiben(ENDE, "")
+            subprocess.run(["systemctl", "isolate", "--no-block", "graphical.target"])
+            return
+        if jetzt < bis:
+            anzeige.zeigen(*akku())
+        else:
+            anzeige.aus()
+        warten = 1.0 if gedrueckt is None else max(0.05, HALTEN - (jetzt - gedrueckt))
+        if fd is None:
+            time.sleep(warten)
+            continue
+        if select.select([fd], [], [], warten)[0]:
+            d = os.read(fd, n * 64)
+            for i in range(0, len(d), n):
+                _, _, art, taste, wert = struct.unpack_from(format_, d, i)
+                if art == 1 and taste == EINSCHALTTASTE:
+                    if wert == 1:
+                        gedrueckt = time.monotonic()
+                        war_an = bool(anzeige.an)
+                        bis = gedrueckt + ANZEIGE
+                    elif wert == 0 and gedrueckt is not None:
+                        gedrueckt = None
+                        bis = 0 if war_an else time.monotonic() + ANZEIGE
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["bild"]:
+        bild(1080, 2400, int(sys.argv[3]), len(sys.argv) > 4).write_to_png(sys.argv[2])
+    else:
+        main()

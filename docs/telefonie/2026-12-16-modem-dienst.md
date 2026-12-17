@@ -76,6 +76,6 @@ Kernel-Zeile. Paket entfernen stellt ModemManager wieder her.
 - **Anrufe:** Tests mit dem Nutzer (siehe oben), Bluetooth
 - **Schlaf:** Der Dienst schaltet unwichtige Meldungen des Modems vor dem Schlaf ab, das Handy schlief danach 46 und 58
   Sekunden am Stück (geweckt vom WLAN). Verbrauch über eine Nacht mit Funk ist noch nicht gemessen.
-- NetworkManager trennt mobile Daten vor jedem Schlaf. Push-Nachrichten kommen unterwegs also erst nach dem Aufwachen.
+- Push-Nachrichten im Schlaf gehen seit 2026-12-17: [Beschreibung](2026-12-17-push-mobilfunk.md).
 - MMS: `mmsd` findet für den APN `internet.telekom` keine MMS-Angaben in der Anbieterliste.
 - SIM mit PIN, Netzwahl von Hand, 5G, Roaming: nicht umgesetzt bzw. nicht getestet.

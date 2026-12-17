@@ -42,7 +42,8 @@ As of 17 December 2026, kernel r315, device package r63. ✅ works · 🟡 works
 | 🟡 | Charging | works, shows a charging screen while powered off like Android; fast charging and different chargers not yet tested |
 | ✅ | Proximity sensor | the screen turns off at the ear during calls and back on afterwards |
 | 🟡 | Headphones and devices on the USB-C port | the phone supplies 5 V to attached devices and can act as USB host, not yet tested with real devices |
-| ❌ | Fingerprint, NFC | not planned |
+| ❌ | Fingerprint sensor | does not work yet, coming next |
+| ❌ | NFC | not planned |
 | ⚠️ | **Emergency calls** | **never tested** |
 
 What comes next is in the [roadmap](#to-do), everything finished is listed with dates and references under [Done](#done).
@@ -63,6 +64,10 @@ An issue should contain the kernel and package versions (`uname -v`, `apk list -
 # Roadmap
 
 ## To do
+
+### Up next
+
+- [ ] **Fingerprint sensor:** Considered infeasible until December. After a new review it probably is feasible: Android's programs are to run in an isolated environment, as they already do for GPS and the modem. Nothing has been tried on the sensor yet: [Feasibility and plan](docs/e/2026-12-17-fingerabdruck-machbarkeit.md).
 
 ### Still missing for daily use
 
@@ -119,7 +124,6 @@ These things are built but have seen little or no daily use. Only the most impor
 
 | Topic | Reason |
 |---|---|
-| Fingerprint sensor | Not feasible, the sensor belongs to the isolated Trusty environment ([report](docs/e/2026-10-18-e-spike.md)) |
 | NFC | Little use on Linux, driver situation unclear ([report](docs/e/2026-10-18-e-spike.md)) |
 | Always-on display | A lot of work, and Phosh has no suitable screen for it ([groundwork, section 5](docs/vorarbeit/2026-11-24-kleine-posten.md)) |
 | Image processor of the Tensor chip (ISP) | How to program it is not documented anywhere. The cameras use libcamera and the GPU instead ([investigation](docs/kamera/2026-10-20-isp-spike.md)) |

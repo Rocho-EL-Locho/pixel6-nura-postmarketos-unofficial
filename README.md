@@ -36,7 +36,7 @@ As of 17 December 2026, kernel r313, device package r57. ✅ works · 🟡 works
 | ✅ | Cameras | main, ultra-wide and front camera; the main camera focuses in about 0.4 seconds |
 | ✅ | Sound | stereo speakers with Android's sound tuning and factory calibration, all three microphones |
 | ✅ | Vibration, flashlight, thermal control | as in Android |
-| 🟡 | Calls | calls over VoLTE work, earpiece and microphone too. Volume keys and louder speakerphone are built in but not yet tested in a call, and neither are incoming calls |
+| 🟡 | Calls | making and receiving calls over VoLTE works, earpiece and microphone too. Volume keys and louder speakerphone are built in but not yet tested during a call |
 | ✅ | GPS | finds your location, in under a minute at a window, with assistance data from the network |
 | 🟡 | Bluetooth | pairing works, headphones and keyboards not tested yet |
 | 🟡 | Charging | works, fast charging and different chargers not tested yet |
@@ -67,7 +67,7 @@ An issue should contain the kernel and package versions (`uname -v`, `apk list -
 ### Still missing for daily use
 
 - [ ] **Volume during calls:** Volume keys, louder speakerphone and Android's voice processing have been built in since 2026-12-17, the test with a real call is still pending: [description](docs/telefonie/2026-12-17-gespraechslautstaerke.md).
-- [ ] **Calls:** Network, mobile data and SMS have been starting on their own since 2026-12-16, VoLTE calls can be placed, and the first real call worked. Still missing are incoming calls and emergency calls: [status and open points](docs/telefonie/2026-12-16-modem-dienst.md). Another project got calls working with this modem earlier: [comparison](docs/telefonie/2026-12-16-vergleich-pixel6-mainline-nura.md).
+- [ ] **Calls:** Network, mobile data and SMS have worked on their own since 2026-12-16, and calls over VoLTE work in both directions (incoming calls confirmed by the user on 2026-12-17). Untested: emergency calls and waking from sleep by a call: [status and open points](docs/telefonie/2026-12-16-modem-dienst.md). Another project has already made calls with this modem: [comparison](docs/telefonie/2026-12-16-vergleich-pixel6-mainline-nura.md).
 - [ ] **Battery life with the modem on:** Measure a whole night, push messages during sleep without Wi-Fi.
 - [ ] **Charging on any charger:** Added on 2026-12-16: USB-A cables, fast charging at 9 V, limits by battery temperature and a full 100 % instead of 85 %. Checked on a laptop, the test with chargers is still open: [description and results](docs/e/2026-12-16-laden-wie-android.md), [test list](docs/offene-tests.md). Wireless charging has not been looked at.
 - [ ] **Powering off while plugged in:** The phone starts again by itself after about 30 seconds. Android only shows a charging screen in this case: [plan, section f.1](docs/vorarbeit/2026-11-24-usb-bc12-hsi0-rest.md).

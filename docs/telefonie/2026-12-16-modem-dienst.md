@@ -42,7 +42,8 @@ SMS gehen auch über LTE (Test 20:52). Die frühere Vermutung „nur über 2G“
   Sehr wahrscheinlich also eine Ablehnung durch das Netz, kein Fehler bei uns.
   Was die Zahlen genau bedeuten, ist nicht belegt; Androids RIL (`libsitril`) reicht sie nur weiter.
 - **Bildschirm am Ohr:** geht seit 2026-12-17 im Gespräch am Hörer aus, bei Freisprechen nicht (`oriole-ohr`, Paket r6): [Ablauf](../e/2026-12-15-sensoren-usf-protokoll.md#9-näherung-bildschirm-am-ohr-aus-2026-12-17-gerät-r59). Prüfen ohne Anruf: `tools/modem/ohr-probe.py`.
-- **Noch nicht getestet:** ankommende Anrufe, Wecken aus dem Schlaf durch einen Anruf, Lautstärke am
+- **Ankommende Anrufe** gehen (Nutzer, 2026-12-17).
+- **Noch nicht getestet:** Wecken aus dem Schlaf durch einen Anruf, Lautstärke am
   Hörer und Lautstärketasten, Anklopfen, Bluetooth. **Notrufe sind ungetestet, dafür nicht auf dieses Handy verlassen.**
 
 ## Wo SMS liegen

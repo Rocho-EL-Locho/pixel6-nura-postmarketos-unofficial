@@ -40,7 +40,7 @@ As of 17 December 2026, kernel r313, device package r57. ✅ works · 🟡 works
 | 🟡 | GPS | finds its position at a window in less than a minute, not tested outdoors yet |
 | 🟡 | Bluetooth | pairing works, headphones and keyboards not tested yet |
 | 🟡 | Charging | works, fast charging and different chargers not tested yet |
-| ❌ | Proximity sensor | the screen stays on during calls |
+| ✅ | Proximity sensor | the screen turns off at the ear during calls and back on afterwards |
 | ❌ | Headphones and devices on the USB-C port | no power supply for connected devices yet |
 | ❌ | Fingerprint, NFC | not planned |
 | ⚠️ | **Emergency calls** | **never tested** |
@@ -68,10 +68,8 @@ An issue should contain the kernel and package versions (`uname -v`, `apk list -
 
 - [ ] **Make the speaker louder during calls:** It was far too quiet. Since 2026-12-17 it gets Android's sound tuning for calls, a test call is still pending. Android's volume control is still missing: [status](docs/telefonie/2026-12-16-modem-dienst.md#anrufe).
 - [ ] **Call volume:** The volume keys do not affect calls yet.
-- [ ] **Turn off the screen at the ear:** It stays on during calls because the proximity sensor is not connected yet.
-- [ ] **Calls:** Network, mobile data and SMS have been starting on their own since 2026-12-16, VoLTE calls can be placed, and the first real call worked. Still missing are incoming calls, ear detection and emergency calls: [status and open points](docs/telefonie/2026-12-16-modem-dienst.md). Another project got calls working with this modem earlier: [comparison](docs/telefonie/2026-12-16-vergleich-pixel6-mainline-nura.md).
+- [ ] **Calls:** Network, mobile data and SMS have been starting on their own since 2026-12-16, VoLTE calls can be placed, and the first real call worked. Still missing are incoming calls and emergency calls: [status and open points](docs/telefonie/2026-12-16-modem-dienst.md). Another project got calls working with this modem earlier: [comparison](docs/telefonie/2026-12-16-vergleich-pixel6-mainline-nura.md).
 - [ ] **Battery life with the modem on:** Measure a whole night, push messages during sleep without Wi-Fi.
-- [ ] **Proximity sensor:** It delivers values but is not connected to the user interface. It is mostly needed for calls: [protocol, tool and measurements](docs/e/2026-12-15-sensoren-usf-protokoll.md), [step-by-step plan](docs/vorarbeit/2026-11-24-usf-registry-sensoren.md).
 - [ ] **Charging on any charger:** Added on 2026-12-16: USB-A cables, fast charging at 9 V, limits by battery temperature and a full 100 % instead of 85 %. Checked on a laptop, the test with chargers is still open: [description and results](docs/e/2026-12-16-laden-wie-android.md), [test list](docs/offene-tests.md). Wireless charging has not been looked at.
 - [ ] **Powering off while plugged in:** The phone starts again by itself after about 30 seconds. Android only shows a charging screen in this case: [plan, section f.1](docs/vorarbeit/2026-11-24-usb-bc12-hsi0-rest.md).
 - [ ] **Headphones and USB devices on the USB-C port:** The device tree lacks the 5 V supply for connected devices: [report, section Audio](docs/e/2026-10-18-e-spike.md).
@@ -163,6 +161,7 @@ The codes in the first column are the names of the phases used throughout the do
 | E.5 | Flashlight, brightness as in Android | 2026-11-13 | [report](docs/e/2026-11-13-taschenlampe-rea.md) |
 | E.4 | All 37 sensors are loaded at boot, screen rotation | 2026-12-16 | [protocol, service and measurements](docs/e/2026-12-15-sensoren-usf-protokoll.md) |
 | E.4 | Automatic brightness with Android's curve | 2026-12-16 | [values, implementation and differences](docs/e/2026-12-16-automatische-helligkeit.md) |
+| E.4 | Proximity sensor: screen off at the ear during calls like Android | 2026-12-17 | [Sequence and implementation](docs/e/2026-12-15-sensoren-usf-protokoll.md#9-näherung-bildschirm-am-ohr-aus-2026-12-17-gerät-r59) |
 | T | Thermal control as in Android | 2026-11-13 | [report](docs/e/2026-11-13-thermal-rea.md) |
 | – | Memory clock on demand | 2026-11-12 | [status](docs/mif/2026-11-11-mif-regler-stand.md) |
 | K.1 to K.4 | Front camera in the Snapshot camera app | 2026-10-20 | [ledger K.2](docs/kamera/2026-10-20-k2-ledger.md), [ledger K.4](docs/kamera/2026-10-20-k4-ledger.md) |

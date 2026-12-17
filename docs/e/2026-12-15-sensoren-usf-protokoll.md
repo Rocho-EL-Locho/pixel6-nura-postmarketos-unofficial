@@ -181,8 +181,8 @@ Alles wirkt nur im Arbeitsspeicher des AoC. Ein Neustart stellt den alten Zustan
   das ganze Messfenster mit den Wachzeiten davor und danach 4 mAh (23 mA). Ein mAh entspricht hier 6 mA.
 - **Berechtigung:** Der Dienst fragt polkit wie `iio-sensor-proxy` (`net.hadess.SensorProxy.claim-sensor`); D-Bus- und
   polkit-Regeln stammen aus diesem Paket. Dessen Dienst startet nie, weil es keinen IIO-Sensor gibt.
-- **Licht:** ab Gerät r56 angebunden, siehe [Automatische Helligkeit](2026-12-16-automatische-helligkeit.md). Näherung meldet
-  der Dienst noch als nicht vorhanden.
+- **Licht:** ab Gerät r56 angebunden, siehe [Automatische Helligkeit](2026-12-16-automatische-helligkeit.md). Näherung
+  ab Gerät r59, siehe Abschnitt 9.
 - **Drehtest des Nutzers (11:35, Plasma Mobile):** aufrecht, links quer, kopfüber, rechts quer, aufrecht; die Lage stimmt
   jedes Mal, KWin zieht das Bild in höchstens einer Sekunde nach. In Schritt 2 fehlten die Querlagen nur, weil sie zu
   kurz gehalten waren. KWin dreht auch kopfüber; Android tut das auf Telefonen in der Vorgabe nicht.
@@ -190,5 +190,23 @@ Alles wirkt nur im Arbeitsspeicher des AoC. Ein Neustart stellt den alten Zustan
 
 ## 8. Nächste Schritte
 
-1. Näherung anbinden (Helligkeit: [eigene Seite](2026-12-16-automatische-helligkeit.md)).
+1. Näherung: erledigt, siehe Abschnitt 9. Helligkeit: [eigene Seite](2026-12-16-automatische-helligkeit.md).
 2. Stromverbrauch mit laufendem Lagesensor bei eingeschaltetem Display und ein Nachtlauf ohne Kabel.
+
+## 9. Näherung: Bildschirm am Ohr aus (2026-12-17, Gerät r59)
+
+- **Wie Android:** Der Sensor läuft nur im Gespräch über den Hörer. Nah (unter 5 cm) schaltet den Bildschirm sofort aus, fern nach
+  250 ms wieder an (`DisplayPowerProximityStateController`). Beim Umschalten auf den Lautsprecher geht er sofort an, nach dem
+  Auflegen erst, wenn das Handy vom Ohr weg ist. Quelle: Androids Verhalten aus dem AOSP-Quelltext bekannt, am Stock-Image nicht
+  nachgeprüft.
+- **Sensor:** TMD3719, Nummer 23, Typ 3. Die Sondertypen für Gespräche (0x45) und AOD (0x44) gibt es auf dem Pixel 6 nicht.
+- **`oriole-sensoren`** bietet ihn als `ProximityNear` an, schon entprellt. Phosh wertet ihn im Gespräch selbst aus (dort nicht geprüft).
+- **`oriole-ohr`** (Paket `modem-google-oriole` r6, nur unter Plasma): verfolgt `oriole-gespraech` und schaltet über KWins
+  `org_kde_kwin_dpms`. Die Einschalttaste am Ohr hat Vorrang.
+- **KWin 6.8** fordert den Sensor selbst an, aber nur bei dunklem Bildschirm, um Doppeltippen in der Tasche zu ignorieren. Er liefe dann
+  auch im Schlaf. `/etc/xdg/kwinrc` schaltet das ab (`DoubleTapWakeup=false`); Doppeltippen weckt hier ohnehin nicht. Geprüft: Bei
+  dunklem Bildschirm bleibt der Sensor aus.
+- **Abweichung:** Androids Sensor weckt das Handy, unserer nicht. Nach dem Auflegen bleibt es deshalb bis zu 15 s wach und wartet auf
+  „fern“. Danach schaltet die Einschalttaste ein.
+- **Test mit dem Nutzer (vorgetäuschtes Gespräch, Plasma Mobile):** siebenmal abgedeckt, siebenmal aus und wieder an. Mit einem echten
+  Anruf noch nicht geprüft.

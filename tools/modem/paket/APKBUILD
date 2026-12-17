@@ -3,7 +3,7 @@
 # Quelle: tools/modem/ und scripts/export-modem.sh im Pixel6-Repo.
 pkgname=modem-google-oriole
 pkgver=1
-pkgrel=5
+pkgrel=6
 pkgdesc="Modem des Pixel 6: Telefonnetz, mobiles Internet, SMS und Anrufe (privat)"
 url="https://developers.google.com/android/images"
 arch="aarch64"
@@ -18,6 +18,7 @@ source="
 	props.vorgabe
 	oriole-modem
 	oriole-callaudio
+	oriole-ohr
 	gespraech.py
 	ims.py
 	sit.py
@@ -30,6 +31,7 @@ source="
 	oriole-modem-firmware.service
 	oriole-modem.service
 	oriole-gespraech.service
+	oriole-ohr.service
 	org.oriole.Gespraech.conf
 	org.mobian_project.CallAudio.service
 	02_rmnet.nft
@@ -42,6 +44,10 @@ package() {
 	install -Dm755 "$srcdir"/oriole-modem "$l"/oriole-modem
 	install -Dm755 "$srcdir"/modem-umgebung "$l"/modem-umgebung
 	install -Dm755 "$srcdir"/oriole-callaudio "$l"/oriole-callaudio
+	install -Dm755 "$srcdir"/oriole-ohr "$l"/oriole-ohr
+	install -Dm644 "$srcdir"/oriole-ohr.service "$pkgdir"/usr/lib/systemd/user/oriole-ohr.service
+	mkdir -p "$pkgdir"/usr/lib/systemd/user/graphical-session.target.wants
+	ln -s ../oriole-ohr.service "$pkgdir"/usr/lib/systemd/user/graphical-session.target.wants/oriole-ohr.service
 	for f in gespraech.py ims.py sit.py sms.py esim.py cpctl.py at.py logdw.py props.vorgabe; do
 		install -Dm644 "$srcdir"/$f "$l"/$f
 	done

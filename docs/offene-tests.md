@@ -90,6 +90,7 @@ Befehle auf dem Handy: per SSH (`ssh user@172.16.42.1`) oder im Phosh-Terminal; 
 ## Telefonie (Kernel r313) – Stand 2026-12-16
 
 - [x] 2026-12-16 **Gespräch führen** (Paket r5; geht, Lautsprecher zu leise): mit „Anrufe“ eine bekannte Nummer wählen. Hört ihr euch beide? Lautstärke am Ohr angenehm? Dann Lautsprecher und Stumm ausprobieren.
+- [ ] **Bildschirm am Ohr im echten Gespräch (Gerät r59):** geht er am Ohr aus und danach wieder an, auch nach dem Auflegen durch die Gegenseite? (2026-12-17 mit vorgetäuschtem Gespräch: 7 von 7.)
 - [ ] **Angerufen werden:** einmal bei wachem, einmal bei schlafendem Handy. Klingelt es, lässt es sich annehmen, geht der Ton?
 - [ ] **Keine Notrufe zum Testen wählen.** Notrufe sind ungetestet.
 - [x] (2026-12-16) **eSIM geladen** (Telekom).

@@ -22,6 +22,6 @@ ln -sfn vendor/bin bin; ln -sf /vendor/bin/sh system/bin/sh; ln -sf /vendor/bin/
 while read -r l; do ln -sf toybox_vendor "vendor/bin/$l"; done < "$R/tools/modem/paket-toybox.txt"
 tar --sort=name --mtime='2026-01-01 00:00Z' --owner=0 --group=0 --numeric-owner -cf - -C "$T" root | gzip -n9 > "$P/android-modem-root.tar.gz"
 cp "$U/props.vorgabe" "$P/"
-for f in oriole-modem oriole-callaudio gespraech.py ims.py sit.py sms.py esim.py cpctl.py at.py modem-umgebung logdw.py; do cp "$R/tools/modem/$f" "$P/"; done
+for f in oriole-modem oriole-callaudio oriole-ohr gespraech.py ims.py sit.py sms.py esim.py cpctl.py at.py modem-umgebung logdw.py; do cp "$R/tools/modem/$f" "$P/"; done
 cp "$R"/tools/modem/paket/* "$P/"
 ls -la "$P"

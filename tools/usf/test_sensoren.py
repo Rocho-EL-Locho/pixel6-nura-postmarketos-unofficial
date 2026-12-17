@@ -66,16 +66,16 @@ class LageAoc(test_usf.FalscherAoc):
             self.skripte.append(t.text(0))
             self.antwort(typ, nr)
         elif typ == usf.SENSOR_LISTE:
-            v = b.u32s([39, 54])
+            v = b.u32s([23, 39, 54])
             self.antwort(typ, nr, b.fertig(b.tabelle([(0, "o", v)])))
         elif typ == usf.SENSOR_INFO:
             v = b.text("Sensor")
-            self.antwort(typ, nr, b.fertig(b.tabelle([(0, "o", v), (1, "i", {54: 0x10, 39: 0x30}[a.zahl(2, "i")])])))
+            self.antwort(typ, nr, b.fertig(b.tabelle([(0, "o", v), (1, "i", {54: 0x10, 39: 0x30, 23: 3}[a.zahl(2, "i")])])))
         elif typ == usf.START:
             h = a.zahl(2, "i")
             self.an.add(h)
             self.gestartet = (h, nicht_wecken, t.zahl(0, "i"))
-            self.antwort(typ, nr, usf.mit_zahl({54: 7, 39: 8}[h]))
+            self.antwort(typ, nr, usf.mit_zahl({54: 7, 39: 8, 23: 9}[h]))
         elif typ == usf.STOPP:
             self.an.discard(a.zahl(2, "i"))
             self.antwort(typ, nr)
@@ -88,6 +88,9 @@ class LageAoc(test_usf.FalscherAoc):
 
     def leuchten(self, lux):
         self.drehen(lux, abo=8, typ=0x30)
+
+    def naehern(self, cm):
+        self.drehen(cm, abo=9, typ=3)
 
     def lies(self, frist):
         aus = super().lies(frist)
@@ -127,9 +130,10 @@ class AmBus(unittest.TestCase):
         self.addCleanup(lambda: (p.kill(), p.communicate()))
         self.assertEqual(p.stdout.readline(), b"da\n")
         k = usf.Klient(aoc)
-        lage, licht = os_.Lage(k), os_.Licht(k)
-        self.assertEqual((lage.suchen(), licht.suchen()), ("Lagesensor Nummer 54", "Lichtsensor Nummer 39"))
-        d = os_.Dienst(k, lage, licht)
+        lage, licht, naehe = os_.Lage(k), os_.Licht(k), os_.Naehe(k)
+        self.assertEqual((lage.suchen(), licht.suchen(), naehe.suchen()),
+                         ("Lagesensor Nummer 54", "Lichtsensor Nummer 39", "Näherungssensor Nummer 23"))
+        d = os_.Dienst(k, lage, licht, naehe)
         d.starten(self.verbindung())
         f = threading.Thread(target=d.schleife.run, daemon=True)
         f.start()
@@ -236,8 +240,37 @@ class AmBus(unittest.TestCase):
             self.ruf(b, "ClaimLight")                       # neu eingeschaltet: alter Wert gilt nicht weiter
             with self.assertRaises(GLib.Error):
                 self.lage(b, "LightLevel")
-            self.ruf(b, "ClaimProximity")                   # angekündigt als nicht vorhanden, stört aber nicht
         self.assertIn("Lichtsensor an", aus.getvalue())
+
+    def test_naeherung(self):
+        import time
+        aoc = LageAoc()
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.dienst(aoc)
+            b = self.verbindung()
+
+            def nah():
+                return self.lage(b, "ProximityNear")
+            self.assertTrue(self.lage(b, "HasProximity"))
+            self.assertFalse(nah())
+            self.ruf(b, "ClaimProximity")
+            self.assertEqual(aoc.gestartet, (23, True, usf.BEI_AENDERUNG))
+            aoc.naehern(0)
+            self.warten(nah)
+            aoc.naehern(5)                                  # kurz weg: gilt noch nicht
+            time.sleep(0.1)
+            aoc.naehern(0)
+            time.sleep(0.3)
+            self.assertTrue(nah())
+            start = time.monotonic()
+            aoc.naehern(5)
+            self.warten(lambda: not nah())
+            self.assertGreater(time.monotonic() - start, 0.2)
+            aoc.naehern(0)
+            self.warten(nah)
+            self.ruf(b, "ReleaseProximity")                 # aus: nächstes Gespräch beginnt mit „fern“
+            self.assertFalse(aoc.an)
+            self.assertFalse(nah())
 
     def test_sonnenmodus(self):
         aoc, aus = LageAoc(), io.StringIO()

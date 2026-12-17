@@ -2836,3 +2836,8 @@ Format je Eintrag:
 - Aufnahme über `EP2 TX Mixer TDM_0_TX` (VMON der Verstärker) lässt sich nicht starten (`trigger FE cmd: 1 failed`, EINVAL), ohne Folgen.
 - 01:11 Neustart mit Gerät r58: Dienste laufen, Werte wie im Handversuch. deep: 1 Zyklus in Ordnung, der zweite Versuch brach beim Einfrieren ab, danach gleicher Pegel.
 - Sprache +5,7 dB, Gitarre +6,5 dB, voll ausgesteuert +3,3 und +4,8 dB. Urteil des Nutzers offen.
+
+## 2026-12-17 01:25–10:50 (x1) – Näherungssensor: Bildschirm am Ohr aus (Gerät r59, Modem r6)
+- Sensorliste gelesen (`oriole-sensoren` dafür kurz gestoppt): Näherung Nummer 23, keine Sondertypen für Gespräche.
+- Eigener Wayland-Anschluss gegen ein virtuelles KWin auf dem Handy geprüft: aus nach 279 ms, an nach 9 ms. Dabei gefunden: KWin fordert den Sensor bei dunklem Bildschirm selbst an, abgeschaltet über `/etc/xdg/kwinrc`.
+- 01:38 Pakete installiert, ohne Neustart. 10:47 vorgetäuschtes Gespräch (90 s) mit dem Nutzer in Plasma Mobile: 7 von 7 Abdeckungen richtig, vom Nutzer bestätigt. Bei dunklem Bildschirm bleibt der Sensor aus.

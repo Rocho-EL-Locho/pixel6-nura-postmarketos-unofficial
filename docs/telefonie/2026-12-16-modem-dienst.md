@@ -43,7 +43,8 @@ SMS gehen auch über LTE (Test 20:52). Die frühere Vermutung „nur über 2G“
 - **Abbruch vor dem Klingeln, Grund 178 oder 128** (drei Versuche vor dem ersten Gespräch): Das gewählte Ziel nimmt keine Anrufe an.
   Sehr wahrscheinlich also eine Ablehnung durch das Netz, kein Fehler bei uns.
   Was die Zahlen genau bedeuten, ist nicht belegt; Androids RIL (`libsitril`) reicht sie nur weiter.
-- **Offen:** Lautstärke im Gespräch lässt sich nicht einstellen, Bildschirm bleibt am Ohr an (Nutzer, 2026-12-16; Hörer funktioniert).
+- **Bildschirm am Ohr:** geht seit 2026-12-17 im Gespräch am Hörer aus, bei Freisprechen nicht (`oriole-ohr`, Paket r6): [Ablauf](../e/2026-12-15-sensoren-usf-protokoll.md#9-näherung-bildschirm-am-ohr-aus-2026-12-17-gerät-r59). Prüfen ohne Anruf: `tools/modem/ohr-probe.py`.
+- **Offen:** Lautstärke im Gespräch lässt sich nicht einstellen (Nutzer, 2026-12-16; Hörer funktioniert).
 - **Noch nicht getestet:** ankommende Anrufe, Wecken aus dem Schlaf durch einen Anruf, Lautstärke am
   Hörer und Lautstärketasten, Anklopfen, Bluetooth. **Notrufe sind ungetestet, dafür nicht auf dieses Handy verlassen.**
 
@@ -71,7 +72,7 @@ Kernel-Zeile. Paket entfernen stellt ModemManager wieder her.
 
 ## Offen
 
-- **Anrufe:** Tests mit dem Nutzer (siehe oben), Näherungssensor am Ohr, Bluetooth
+- **Anrufe:** Tests mit dem Nutzer (siehe oben), Bluetooth
 - **Schlaf:** Der Dienst schaltet unwichtige Meldungen des Modems vor dem Schlaf ab, das Handy schlief danach 46 und 58
   Sekunden am Stück (geweckt vom WLAN). Verbrauch über eine Nacht mit Funk ist noch nicht gemessen.
 - NetworkManager trennt mobile Daten vor jedem Schlaf. Push-Nachrichten kommen unterwegs also erst nach dem Aufwachen.

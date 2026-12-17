@@ -3,9 +3,9 @@
 
 Lädt beim Start die Sensor-Einstellungen wie Androids Sensor-HAL in den AoC und bedient danach die D-Bus-Schnittstelle
 net.hadess.SensorProxy (sonst iio-sensor-proxy), die KWin und Phosh für Bildschirmdrehung und automatische Helligkeit
-abfragen. Die Lage rechnet der AoC selbst („Device Orientation“, Androids WindowOrientationListener nutzt denselben Sensor)
+abfragen, dazu die Näherung (Bildschirm am Ohr aus). Die Lage rechnet der AoC selbst („Device Orientation“, Androids WindowOrientationListener nutzt denselben Sensor)
 und meldet sie nur bei Änderung. Das Umgebungslicht kommt vom AoC-Sensor „Auto Brightness“ und wird wie in Android entprellt
-(licht.py). Linux wacht für beide nicht auf, und sie laufen nur, solange jemand sie angefordert hat.
+(licht.py). Linux wacht für keinen Sensor auf, und sie laufen nur, solange jemand sie angefordert hat.
 
 Skripte: /usr/lib/firmware/oriole-sensoren/registry (samt append/), Werkskalibrierung /var/lib/oriole/sensoren (von
 oriole-sensoren-vorbereiten aus persist kopiert). Fehlen die Skripte, setzt der Dienst wie früher oriole-aoc-registry nur
@@ -30,7 +30,10 @@ RECHT = "net.hadess.SensorProxy.claim-sensor"
 # Android TYPE_DEVICE_ORIENTATION: 0 aufrecht, 1 rechte Kante oben, 2 kopfüber, 3 linke Kante oben
 LAGEN = {0: "normal", 1: "right-up", 2: "bottom-up", 3: "left-up"}
 T_LAGE = 0x10
+T_NAEHE = 3                 # TMD3719, meldet in cm: 0 = nah, 5 = frei
 T_HELLIGKEIT = 0x30         # com.google.sensor.auto_brightness, config_displayLightSensorType des Pixel 6
+NAH_UNTER = 5.0             # cm, Androids TYPICAL_PROXIMITY_THRESHOLD (DisplayPowerProximityStateController)
+FERN_WARTE = 0.25           # s, PROXIMITY_SENSOR_NEGATIVE_DEBOUNCE_DELAY; „nah“ gilt sofort (POSITIVE = 0)
 SONNE = "/sys/bus/mipi-dsi/devices/*/sonne"     # Sonnenmodus des Panels, Kernel ab r304
 SONNE_ERNEUT = 30.0         # s
 KWIN_WARTEZEIT = 2.0        # KWin wartet nach einer Änderung 2 s und nimmt dann den aktuellen Wert (workspace.cpp)
@@ -203,12 +206,45 @@ class Licht(Sensor):
         return {"LightLevel": None if lux is None else GLib.Variant("d", round(lux, 2))}
 
 
+class Naehe(Sensor):
+    """Näherung wie Androids DisplayPowerProximityStateController: nah sofort, fern erst nach 250 ms."""
+
+    def __init__(self, k):
+        super().__init__(k, "Näherungssensor", T_NAEHE, 200_000_000)    # SENSOR_DELAY_NORMAL
+        self.nah, self.uhr = False, None
+
+    def laufen(self, an):
+        super().laufen(an)
+        self.wecker(False)
+        self.nah = False
+
+    def wecker(self, an):
+        if self.uhr is not None:
+            GLib.source_remove(self.uhr)
+        self.uhr = GLib.timeout_add(int(FERN_WARTE * 1000), self.fern) if an else None
+
+    def messwert(self, zahlen):
+        if 0.0 <= zahlen[0] < NAH_UNTER:
+            self.wecker(False)
+            self.nah = True
+        elif self.nah and self.uhr is None:
+            self.wecker(True)
+
+    def fern(self):
+        self.uhr, self.nah = None, False
+        self.melden()
+        return GLib.SOURCE_REMOVE
+
+    def werte(self):
+        return {"ProximityNear": GLib.Variant("b", self.nah)}
+
+
 class Dienst:
-    def __init__(self, k, lage, licht):
+    def __init__(self, k, lage, licht, naehe):
         self.k = k
-        self.sensoren = {"Accelerometer": lage, "Light": licht}
-        self.gesendet = {**lage.werte(), **licht.werte()}
-        licht.melden = self.senden
+        self.sensoren = {"Accelerometer": lage, "Light": licht, "Proximity": naehe}
+        self.gesendet = {**lage.werte(), **licht.werte(), **naehe.werte()}
+        licht.melden = naehe.melden = self.senden
         self.bus = None
         self.schleife = GLib.MainLoop()
         self.fehler = None
@@ -253,7 +289,7 @@ class Dienst:
                 "AccelerometerTilt": GLib.Variant("s", "undefined"),
                 "HasAmbientLight": GLib.Variant("b", self.sensoren["Light"].handle is not None),
                 "LightLevelUnit": GLib.Variant("s", "lux"),
-                "HasProximity": GLib.Variant("b", False), "ProximityNear": GLib.Variant("b", False)}
+                "HasProximity": GLib.Variant("b", self.sensoren["Proximity"].handle is not None)}
         if name in fest:
             return fest[name]
         return {n: w for s in self.sensoren.values() for n, w in s.werte().items()}[name]
@@ -282,9 +318,7 @@ class Dienst:
 
     def ausfuehren(self, methode, sender):
         an = methode.startswith("Claim")
-        s = self.sensoren.get(methode.removeprefix("Claim").removeprefix("Release"))
-        if s is None:               # Näherung: noch nicht angebunden (HasProximity = false)
-            return
+        s = self.sensoren[methode.removeprefix("Claim").removeprefix("Release")]
         if not an:
             self.weg(s, sender)
         elif sender not in s.kunden:
@@ -320,13 +354,13 @@ def main():
     try:
         k = usf.Klient(usf.AocKanal())
         voll = registry_laden(k)
-        lage, licht = Lage(k), Licht(k)
+        sensoren = Lage(k), Licht(k), Naehe(k)
         if voll:
-            meldung(", ".join(s.suchen() for s in (lage, licht)))
+            meldung(", ".join(s.suchen() for s in sensoren))
     except (usf.UsfFehler, OSError) as e:
         print("oriole-sensoren: %s" % e, file=sys.stderr)
         return 1
-    d = Dienst(k, lage, licht)
+    d = Dienst(k, *sensoren)
     d.starten(Gio.bus_get_sync(Gio.BusType.SYSTEM))
     for s in (signal.SIGTERM, signal.SIGINT):
         GLibUnix.signal_add(GLib.PRIORITY_HIGH, s, d.ende)
@@ -335,8 +369,8 @@ def main():
         print("oriole-sensoren: %s" % d.fehler, file=sys.stderr)
         return 1
     try:
-        lage.laufen(False)
-        licht.laufen(False)
+        for s in sensoren:
+            s.laufen(False)
     except (usf.UsfFehler, OSError):
         pass
     return 0

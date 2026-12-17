@@ -1,0 +1,4 @@
+# Pixel 6: KWin ließe sonst den Näherungssensor bei jedem dunklen Bildschirm laufen (Schutz vor Doppeltippen in der Tasche).
+# Doppeltippen weckt hier ohnehin nicht, der Touch ist bei dunklem Bildschirm aus.
+[Wayland]
+DoubleTapWakeup=false

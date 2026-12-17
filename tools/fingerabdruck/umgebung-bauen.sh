@@ -20,13 +20,19 @@ done
 install -m644 "$Q/vendor/firmware/g6.app" vendor/firmware/
 $CC -O2 -Wall -o vendor/bin/fp-bruecke "$H/fp-bruecke.c" -ldl
 $CC -O2 -Wall -shared -fPIC -Wl,-soname,libfpprop.so -o vendor/lib64/libfpprop.so "$H/libfpprop.c"
-# Dienste, die der Dienstverwalter annehmen soll: nur diese drei
+# servicemanager nennt diesen Pfad als Lader
+mkdir -p system/bin/bootstrap; ln -sf /system/bin/linker64 system/bin/bootstrap/linker64
+# Dienste, die der Dienstverwalter annehmen soll: nur diese
 cat > vendor/etc/vintf/manifest.xml <<'X'
 <manifest version="9.0" type="device" target-level="7">
     <hal format="aidl">
         <name>android.hardware.biometrics.fingerprint</name>
         <version>3</version>
         <fqname>IFingerprint/default</fqname>
+    </hal>
+    <hal format="aidl">
+        <name>android.hardware.power</name>
+        <fqname>IPower/default</fqname>
     </hal>
     <hal format="aidl">
         <name>com.google.hardware.pixel.display</name>
@@ -43,6 +49,8 @@ cat > system/etc/vintf/manifest.xml <<'X'
     </hal>
 </manifest>
 X
+# libbinder_ndk gehört zu system: die Fassung aus vendor spräche mit /dev/vndbinder
+rm -f vendor/lib64/libbinder.so; install -m644 "$Q/system/system/lib64/libbinder.so" system/lib64/
 # Bibliotheken: alles nachziehen, was gebraucht wird; erst aus vendor, sonst aus system (LLNDK)
 neu=1
 while [ $neu = 1 ]; do

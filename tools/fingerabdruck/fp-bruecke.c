@@ -16,9 +16,9 @@
  *   unten <x> <y> <klein> <groß> | oben | hell
  *   ende                      Sitzung schließen
  *
- * Außerdem stellt sie zwei Dienste bereit, auf die Goodix' Dienst sich stützt:
+ * Außerdem stellt sie die Dienste bereit, auf die Goodix' Dienst sich stützt:
  * Googles IDisplay (nur der helle Fleck unter dem Finger, Datei in $FP_LHBM)
- * und einen leeren ISensorManager.
+ * sowie leer ISensorManager und IPower (ohne diesen wartet er 5 s).
  *
  * Bau: aarch64-linux-android30-clang -O2 -Wall -o fp-bruecke fp-bruecke.c -ldl
  */
@@ -272,8 +272,13 @@ static binder_status_t anzeige(AIBinder *b, transaction_code_t c, const AParcel 
 
 static binder_status_t leer(AIBinder *b, transaction_code_t c, const AParcel *ein, AParcel *aus)
 {
-	(void)b; (void)c; (void)ein;
-	nicht_unterstuetzt(aus);
+	(void)b; (void)ein;
+	if (c == CODE_VERSION) {
+		gut(aus);
+		p_AParcel_writeInt32(aus, 1);
+	} else {
+		nicht_unterstuetzt(aus);
+	}
 	return 0;
 }
 
@@ -407,7 +412,7 @@ static void befehl(char *z)
 {
 	const AIBinder_Class *k;
 	char *was = strtok(z, " \n"), *a = strtok(NULL, "\n");
-	AParcel *p, *aus;
+	AParcel *p, *aus = NULL;
 	int32_t ids[32], n = 0;
 	static const AIBinder_Class *k_rueckruf;
 	static AIBinder *rr;
@@ -441,8 +446,13 @@ static void befehl(char *z)
 		return;
 	}
 	if (!strcmp(was, "abbrechen")) {
-		if (vorbereiten(abbruch, was, &p))
-			senden(abbruch, was, 1, &p, NULL);
+		/* ICancellationSignal.cancel ist oneway: keine Antwort, das Ende meldet onError(CANCELED) */
+		if (vorbereiten(abbruch, was, &p)) {
+			p_AIBinder_transact(abbruch, 1, &p, &aus, 1);
+			if (aus)
+				p_AParcel_delete(aus);
+			melden("ok %s", was);
+		}
 		return;
 	}
 	if (!vorbereiten(sitzung, was, &p))
@@ -519,6 +529,8 @@ int main(void)
 		 "com.google.hardware.pixel.display.IDisplay", anzeige);
 	anbieten("android.frameworks.sensorservice.ISensorManager/default",
 		 "android.frameworks.sensorservice.ISensorManager", leer);
+
+	anbieten("android.hardware.power.IPower/default", "android.hardware.power.IPower", leer);
 
 	melden("wartet");
 	dienst = p_AServiceManager_waitForService("android.hardware.biometrics.fingerprint.IFingerprint/default");

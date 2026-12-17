@@ -31,6 +31,14 @@ def log(*a):
 	print(time.strftime("%H:%M:%S"), *a, flush=True)
 
 
+def wach(datei):
+	try:
+		with open("/sys/power/" + datei, "w") as f:
+			f.write("fp_rpmb")
+	except OSError:
+		pass
+
+
 class SgIoV4(ctypes.Structure):
 	_fields_ = [(n, ctypes.c_int32 if n == "guard" else ctypes.c_uint32) for n in ("guard", "protocol", "subprotocol", "request_len")] + [
 		("request", ctypes.c_uint64), ("request_tag", ctypes.c_uint64),
@@ -131,7 +139,12 @@ class Datei:
 		self.pfad, self.echt, self.neu = pfad, echt, {}
 		self.fd = None
 		if echt:
+			neu = anlegen and not os.path.exists(pfad)
 			self.fd = os.open(pfad, os.O_RDWR | (os.O_CREAT if anlegen else 0), 0o600)
+			if neu:
+				v = os.open(os.path.dirname(pfad), os.O_RDONLY)
+				os.fsync(v)
+				os.close(v)
 		elif os.path.exists(pfad):
 			self.fd = os.open(pfad, os.O_RDONLY)
 		elif not anlegen:
@@ -170,10 +183,10 @@ class Datei:
 
 
 class Dienst:
-	def __init__(self, daten, echt):
+	def __init__(self, daten, echt, rpmb=None):
 		self.daten, self.echt, self.dateien, self.naechste, self.offen = daten, echt, {}, 1, {}
-		self.rpmb = Rpmb()
-		self.gesamt = {}
+		self.rpmb = rpmb or Rpmb()
+		self.gesamt, self.lesezeilen = {}, bool(os.environ.get("LESEN"))
 
 	def zaehle(self, was):
 		self.gesamt[was] = self.gesamt.get(was, 0) + 1
@@ -186,16 +199,16 @@ class Dienst:
 		return n
 
 	def bearbeite(self, cmd, flags, p):
-		if cmd == RPMB:
-			return self.rpmb_anfrage(p)
 		if cmd == 0x1E:		# Googles Erweiterung: storageproxyd antwortet ohne Inhalt mit „in Ordnung“
 			return OK, b""
 		if cmd not in NAMEN:	# auch 0x1a (checkpointing_get_state), das storageproxyd ohne vold ebenso ablehnt
 			log(f"unbekannter Befehl {cmd:#x}, Flags {flags:#x}, {p[:32].hex()}")
 			return UNIMPL, b""
-		if flags & 2:		# PRE_COMMIT: alles Bisherige muss auf der Platte sein
+		if flags & 2:		# PRE_COMMIT: alles Bisherige muss auf der Platte sein, auch und gerade vor dem RPMB
 			for d in self.dateien.values():
 				d.sichern()
+		if cmd == RPMB:
+			return self.rpmb_anfrage(p)
 		if cmd == OPEN:
 			art, n = struct.unpack("<I", p[:4])[0], self.name(p[4:])
 			pfad = os.path.join(self.daten, n)
@@ -223,6 +236,8 @@ class Dienst:
 			if n > 4096:
 				return NOT_VALID, b""
 			self.zaehle(f"lesen {self.offen[h].pfad}")
+			if self.lesezeilen:
+				log(f"lesen {self.offen[h].pfad} ab {pos}, {n} Byte")
 			return OK, self.offen[h].lies(pos, n)
 		if cmd == WRITE:
 			pos, h, _r = struct.unpack("<QII", p[:16])
@@ -263,7 +278,12 @@ class Dienst:
 				return GENERIC, b""
 		elif self.zaehle("rpmb lesen") <= 40:
 			log("rpmb lesen:", arten)
-		r = self.rpmb.sende(p[:sicher], p[sicher:], lesen)
+		# wie Android nicht zwischen Befehl und Antwort einschlafen
+		wach("wake_lock")
+		try:
+			r = self.rpmb.sende(p[:sicher], p[sicher:], lesen)
+		finally:
+			wach("wake_unlock")
 		return (GENERIC, b"") if r is None else (OK, r)
 
 	def lauf(self):

@@ -1,0 +1,465 @@
+#!/usr/bin/python3 -I
+"""oriole-finger – Fingerabdrucksensor des Pixel 6 unter der Schnittstelle von fprintd.
+
+Nach außen: net.reactivated.Fprint (Sperrbildschirm, PAM, fprintd-enroll …).
+Nach innen: Androids Fingerabdruckdienst über fp-bruecke, die Freigabe zum Anlernen vom Gatekeeper in
+Trusty (freigabe.py) und der Touchscreen: Er meldet, ob ein Finger über dem Sensor liegt (bei Android macht
+das der UdfpsController). Den hellen Fleck schaltet der Androiddienst selbst.
+
+Bilder und Muster bleiben in Trusty. Hier stehen nur Nummern, Namen und Nutzer (finger.json).
+"""
+import importlib.util, json, math, os, pwd, signal, subprocess, sys
+
+import evdev
+import gi
+gi.require_version("Gio", "2.0")
+from gi.repository import Gio, GLib  # noqa: E402
+
+ORT = os.path.dirname(os.path.realpath(__file__))
+DATEN = os.environ.get("FP_DATEN", "/var/lib/fp")
+FINGER, GEHEIM = DATEN + "/finger.json", DATEN + "/geheim.json"
+XML = "/usr/share/dbus-1/interfaces/net.reactivated.Fprint.%s.xml"
+NAME, WURZEL, GERAET = "net.reactivated.Fprint", "/net/reactivated/Fprint/Manager", "/net/reactivated/Fprint/Device/0"
+FEHLER = "net.reactivated.Fprint.Error."
+RECHT = "net.reactivated.fprint.device."
+NAMEN = [f"{s}-{f}" for s in ("left", "right") for f in ("thumb", "index-finger", "middle-finger", "ring-finger", "little-finger")]
+MITTE, RADIUS = (540, 1769), 113	# getSensorProps
+STUFEN = 20				# Vorgabe, bis der Sensor die echte Zahl nennt
+SCHLECHT = {2: "enroll-finger-not-centered", 3: "enroll-retry-scan", 4: "enroll-retry-scan", 5: "enroll-swipe-too-short",
+	    6: "enroll-swipe-too-short", 9: "enroll-retry-scan", 10: "enroll-retry-scan", 11: "enroll-remove-and-retry",
+	    13: "enroll-swipe-too-short"}
+
+s = importlib.util.spec_from_file_location("freigabe", ORT + "/freigabe.py")
+freigabe = importlib.util.module_from_spec(s)
+s.loader.exec_module(freigabe)
+
+
+def log(*a):
+	print(*a, file=sys.stderr, flush=True)
+
+
+class Fehler(Exception):
+	def __init__(self, art, text):
+		super().__init__(text)
+		self.art = art
+
+
+class Bruecke:
+	"""fp-bruecke als Unterprozess; Ereignisse gehen an hoerer(art, [werte])"""
+
+	def __init__(self, hoerer, weg):
+		self.hoerer, self.weg, self.bereit, self.wartend, self.rest = hoerer, weg, False, [], b""
+		self.p = subprocess.Popen([ORT + "/fp-umgebung", "dienst"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+		os.set_blocking(self.p.stdout.fileno(), False)
+		GLib.io_add_watch(self.p.stdout.fileno(), GLib.PRIORITY_HIGH, GLib.IOCondition.IN | GLib.IOCondition.HUP, self.lesen)
+
+	def sende(self, *teile):
+		z = " ".join(str(t) for t in teile)
+		if not self.bereit and teile[0] != "sitzung":
+			self.wartend.append(z)
+			return
+		self.p.stdin.write(z.encode() + b"\n")
+		self.p.stdin.flush()
+
+	def lesen(self, _fd, bed):
+		d = None
+		try:
+			d = self.p.stdout.read()
+		except BlockingIOError:
+			return True
+		if not d:
+			if bed & GLib.IOCondition.HUP or d == b"":
+				log("Brücke beendet:", self.p.wait())
+				self.weg()
+				return False
+			return True
+		*zeilen, self.rest = (self.rest + d).split(b"\n")
+		for z in zeilen:
+			self.zeile(z.decode("utf-8", "replace"))
+		return True
+
+	def zeile(self, z):
+		w = z.split()
+		if not w:
+			return
+		if w[0] not in ("ok",) and w[:2] != ["ereignis", "schluessel"]:
+			log(z)
+		if z == "bereit":
+			self.sende("sitzung", 0)
+		elif z == "ok sitzung":
+			self.bereit = True
+			for b in self.wartend:
+				self.sende(b)
+			self.wartend = []
+		elif w[0] == "ereignis":
+			self.hoerer(w[1], w[2:])
+		elif w[0] == "misslungen":
+			self.hoerer("misslungen", w[1:2])
+
+
+class Beruehrung:
+	"""Finger über dem Sensor, direkt vom Touchscreen; nur offen, solange gelesen wird"""
+
+	def __init__(self, unten, oben):
+		self.unten, self.oben, self.g, self.quelle = unten, oben, None, 0
+
+	def an(self):
+		if self.g:
+			return
+		for p in evdev.list_devices():
+			g = evdev.InputDevice(p)
+			if g.name == "fts":
+				break
+			g.close()
+		else:
+			raise Fehler("Internal", "kein Touchscreen")
+		self.g, self.platz, self.finger, self.drauf = g, 0, {}, None
+		self.quelle = GLib.io_add_watch(g.fd, GLib.PRIORITY_HIGH, GLib.IOCondition.IN, self.lesen)
+
+	def aus(self):
+		if not self.g:
+			return
+		GLib.source_remove(self.quelle)
+		self.g.close()
+		self.g = None
+		if self.drauf is not None:
+			self.drauf = None
+			self.oben()
+
+	def lesen(self, *_a):
+		e = evdev.ecodes
+		for x in self.g.read():
+			if x.type == e.EV_SYN and x.code == e.SYN_REPORT:
+				self.bild()
+				if not self.g:
+					return False
+			elif x.type != e.EV_ABS:
+				continue
+			elif x.code == e.ABS_MT_SLOT:
+				self.platz = x.value
+			elif x.code == e.ABS_MT_TRACKING_ID and x.value < 0:
+				self.finger.pop(self.platz, None)
+			else:
+				self.finger.setdefault(self.platz, {})[x.code] = x.value
+		return True
+
+	def bild(self):
+		e = evdev.ecodes
+		if self.drauf is not None and self.drauf not in self.finger:
+			self.drauf = None
+			self.oben()
+		if self.drauf is None:
+			for n, f in self.finger.items():
+				x, y = f.get(e.ABS_MT_POSITION_X), f.get(e.ABS_MT_POSITION_Y)
+				if x is None or y is None or math.hypot(x - MITTE[0], y - MITTE[1]) > RADIUS:
+					continue
+				self.drauf = n
+				self.unten(x, y, f.get(e.ABS_MT_TOUCH_MINOR, 0), f.get(e.ABS_MT_TOUCH_MAJOR, 0))
+				break
+
+
+class Dienst:
+	def __init__(self, schleife):
+		self.schleife, self.auftrag, self.naechster = schleife, None, None
+		self.nutzer = self.besitzer = self.wache = None
+		self.stufen, self.name_neu, self.fehlgriffe = STUFEN, None, 0
+		self.finger = json.load(open(FINGER)) if os.path.exists(FINGER) else {}
+		self.beruehrung = Beruehrung(self.unten, self.oben)
+		self.v = None
+		self.bruecke = Bruecke(self.ereignis, schleife.quit)
+		self.bruecke.sende("auflisten")
+
+	# ---- Finger
+	def speichern(self):
+		with open(os.open(FINGER + ".neu", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
+			json.dump(self.finger, f)
+			f.flush()
+			os.fsync(f.fileno())
+		os.rename(FINGER + ".neu", FINGER)
+
+	def von(self, nutzer):
+		return {i: f["finger"] for i, f in self.finger.items() if f["nutzer"] == nutzer}
+
+	# ---- Touch
+	def unten(self, x, y, klein, gross):
+		if self.auftrag in ("pruefen", "anlernen"):
+			self.bruecke.sende("unten", x, y, klein, gross)
+			self.eigenschaft("finger-present", True)
+
+	def oben(self):
+		self.bruecke.sende("oben")
+		self.eigenschaft("finger-present", False)
+
+	# ---- Aufträge an den Androiddienst: immer nur einer
+	def starte(self, art):
+		if self.auftrag:			# der alte wird gerade abgebrochen
+			self.naechster = art
+			return
+		self.auftrag = art
+		if art == "pruefen":
+			self.bruecke.sende("pruefen", 0)
+		elif art == "anlernen":
+			self.bruecke.sende("schluessel")
+		self.beruehrung.an()
+		self.eigenschaft("finger-needed", True)
+
+	def stopp(self):
+		self.naechster = None
+		self.beruehrung.aus()
+		self.eigenschaft("finger-needed", False)
+		if self.auftrag in ("pruefen", "anlernen"):
+			self.auftrag = "abbruch"
+			self.bruecke.sende("abbrechen")
+			GLib.timeout_add_seconds(3, self.abbruch_frist)
+
+	def abbruch_frist(self):
+		if self.auftrag == "abbruch":
+			self.fertig()
+		return False
+
+	def fertig(self):
+		self.auftrag = None
+		self.beruehrung.aus()
+		self.eigenschaft("finger-needed", False)
+		n, self.naechster = self.naechster, None
+		if n:
+			self.starte(n)
+
+	def ereignis(self, art, w):
+		if art == "schluessel" and self.auftrag == "anlernen":
+			try:
+				if not os.path.exists(GEHEIM):
+					freigabe.einrichten(GEHEIM)
+				self.bruecke.sende("anlernen", freigabe.freigabe(GEHEIM, int(w[0])))
+			except (freigabe.Fehler, OSError) as e:
+				log("Freigabe:", e)
+				self.melde("EnrollStatus", "enroll-unknown-error", True)
+				self.fertig()
+		elif art == "angelernt":
+			nr, rest = int(w[0]), int(w[1])
+			if rest + 1 > self.stufen or self.stufen == STUFEN:
+				self.stufen = rest + 1
+				self.eigenschaft("num-enroll-stages", self.stufen)
+			if rest:
+				self.melde("EnrollStatus", "enroll-stage-passed", False)
+				return
+			self.finger[str(nr)] = {"nutzer": self.nutzer, "finger": self.name_neu}
+			self.speichern()
+			self.melde("EnrollStatus", "enroll-completed", True)
+			self.fertig()
+		elif art == "erkannt":
+			self.fehlgriffe = 0
+			f = self.finger.get(w[0], {})
+			self.melde("VerifyStatus", "verify-match" if f.get("nutzer") == self.nutzer else "verify-no-match", True)
+			self.fertig()
+		elif art == "fremd":
+			# der Androiddienst sucht weiter; fprintd erwartet nach jedem Ergebnis einen neuen Start
+			self.melde("VerifyStatus", "verify-no-match", True)
+		elif art.startswith("gesperrt") and art != "gesperrt-aufgehoben":
+			self.melde("VerifyStatus", "verify-no-match", True)
+			self.fertig()
+		elif art == "aufnahme" and self.auftrag == "anlernen" and int(w[0]) in SCHLECHT:
+			self.melde("EnrollStatus", SCHLECHT[int(w[0])], False)
+		elif art == "aufnahme" and self.auftrag == "pruefen" and int(w[0]) in SCHLECHT:
+			self.melde("VerifyStatus", "verify-retry-scan", False)
+		elif art in ("fehler", "misslungen"):
+			if self.auftrag == "anlernen":
+				voll = art == "fehler" and w[0] == "4"
+				self.melde("EnrollStatus", "enroll-data-full" if voll else "enroll-failed", True)
+			elif self.auftrag == "pruefen":
+				self.melde("VerifyStatus", "verify-unknown-error", True)
+			if self.auftrag:
+				self.fertig()
+		elif art == "liste":
+			# was Trusty nicht mehr kennt, gibt es nicht; Unbekanntes dort bleibt ungenutzt
+			weg = set(self.finger) - set(w)
+			if weg:
+				log("nicht mehr in Trusty:", sorted(weg))
+				for i in weg:
+					del self.finger[i]
+				self.speichern()
+
+	def entsperrt(self):
+		"""Nach zu vielen Fehlversuchen gilt wie bei Android erst wieder die PIN; sie wurde gerade eingegeben."""
+		if os.path.exists(GEHEIM):
+			self.bruecke.sende("entsperren", freigabe.freigabe(GEHEIM, 0))
+
+	# ---- D-Bus
+	def melde(self, signal_, ergebnis, ende):
+		log(signal_, ergebnis, ende)
+		if self.v and self.besitzer:
+			self.v.emit_signal(self.besitzer, GERAET, NAME + ".Device", signal_, GLib.Variant("(sb)", (ergebnis, ende)))
+
+	def eigenschaft(self, name, wert):
+		self.werte = getattr(self, "werte", {"finger-present": False, "finger-needed": False})
+		if name != "num-enroll-stages":
+			if self.werte[name] == wert:
+				return
+			self.werte[name] = wert
+		if self.v:
+			self.v.emit_signal(None, GERAET, "org.freedesktop.DBus.Properties", "PropertiesChanged", GLib.Variant(
+				"(sa{sv}as)", (NAME + ".Device", {name: GLib.Variant("i" if name == "num-enroll-stages" else "b", wert)}, [])))
+
+	def lesen(self, _v, _s, _p, _i, name):
+		return {"name": lambda: GLib.Variant("s", "Goodix G6 (Pixel 6)"),
+			"num-enroll-stages": lambda: GLib.Variant("i", self.stufen),
+			"scan-type": lambda: GLib.Variant("s", "press")}.get(
+			name, lambda: GLib.Variant("b", getattr(self, "werte", {}).get(name, False)))()
+
+	def anmelden(self, v, _n):
+		self.v = v
+		for pfad, art in ((WURZEL, "Manager"), (GERAET, "Device")):
+			info = Gio.DBusNodeInfo.new_for_xml(open(XML % art).read()).interfaces[0]
+			v.register_object(pfad, info, self.aufruf, self.lesen, None)
+		v.signal_subscribe("org.freedesktop.login1", "org.freedesktop.DBus.Properties", "PropertiesChanged", None,
+				   "org.freedesktop.login1.Session", Gio.DBusSignalFlags.NONE, self.sitzung_geaendert)
+
+	def sitzung_geaendert(self, _v, _s, _p, _i, _n, w):
+		if w.unpack()[1].get("LockedHint") is False:
+			self.entsperrt()
+
+	def erlaubt(self, v, sender, rechte, weiter, fehler):
+		"""polkit fragen; rechte nacheinander, alle müssen gelten"""
+		if not rechte:
+			weiter()
+			return
+
+		def antwort(q, r):
+			try:
+				ja = q.call_finish(r).unpack()[0][0]
+			except GLib.Error as e:
+				ja = False
+				log("polkit:", e.message)
+			if ja:
+				self.erlaubt(v, sender, rechte[1:], weiter, fehler)
+			else:
+				fehler(Fehler("PermissionDenied", "nicht erlaubt: " + rechte[0]))
+		v.call("org.freedesktop.PolicyKit1", "/org/freedesktop/PolicyKit1/Authority", "org.freedesktop.PolicyKit1.Authority",
+		       "CheckAuthorization", GLib.Variant("((sa{sv})sa{ss}us)", (("system-bus-name", {"name": GLib.Variant("s", sender)}),
+									       RECHT + rechte[0], {}, 1, "")),
+		       None, Gio.DBusCallFlags.NONE, 120000, None, antwort)
+
+	def aufruf(self, v, sender, _pfad, iface, methode, args, auftrag):
+		def fehler(e):
+			if not isinstance(e, Fehler):
+				log(methode, repr(e))
+			auftrag.return_dbus_error(FEHLER + getattr(e, "art", "Internal"), str(e))
+
+		def los():
+			try:
+				r = getattr(self, "m_" + methode)(sender, *args.unpack())
+				auftrag.return_value(r)
+			except Exception as e:  # noqa: BLE001
+				fehler(e)
+		rechte = []
+		try:
+			if methode in ("ListEnrolledFingers", "DeleteEnrolledFingers", "Claim"):
+				uid = v.call_sync("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "GetConnectionUnixUser",
+						  GLib.Variant("(s)", (sender,)), None, Gio.DBusCallFlags.NONE, 3000, None).unpack()[0]
+				ich, name = pwd.getpwuid(uid).pw_name, args.unpack()[0]
+				if name and name != ich:
+					pwd.getpwnam(name)
+					rechte = ["setusername"]
+				args = GLib.Variant("(s)", (name or ich,))
+			elif iface.endswith(".Device") and methode != "Release" and sender != self.besitzer:
+				raise Fehler("ClaimDevice", "erst Claim aufrufen")
+		except KeyError:
+			fehler(Fehler("NoEnrolledPrints", "unbekannter Nutzer"))
+			return
+		except (Fehler, GLib.Error) as e:
+			fehler(e)
+			return
+		rechte += {"EnrollStart": ["enroll"], "DeleteEnrolledFingers": ["enroll"], "DeleteEnrolledFingers2": ["enroll"],
+			   "DeleteEnrolledFinger": ["enroll"], "VerifyStart": ["verify"], "ListEnrolledFingers": ["verify"],
+			   "Claim": ["verify"]}.get(methode, [])
+		self.erlaubt(v, sender, rechte, los, fehler)
+
+	def m_GetDevices(self, _s):
+		return GLib.Variant("(ao)", ([GERAET],))
+
+	def m_GetDefaultDevice(self, _s):
+		return GLib.Variant("(o)", (GERAET,))
+
+	def m_ListEnrolledFingers(self, _s, nutzer):
+		f = sorted(self.von(nutzer).values())
+		if not f:
+			raise Fehler("NoEnrolledPrints", "kein Finger angelernt")
+		return GLib.Variant("(as)", (f,))
+
+	def loesche(self, nummern):
+		if not nummern:
+			raise Fehler("NoEnrolledPrints", "kein Finger angelernt")
+		self.bruecke.sende("entfernen", *nummern)
+		for i in nummern:
+			del self.finger[i]
+		self.speichern()
+
+	def m_DeleteEnrolledFingers(self, _s, nutzer):
+		self.loesche(list(self.von(nutzer)))
+
+	def m_DeleteEnrolledFingers2(self, _s):
+		self.loesche(list(self.von(self.nutzer)))
+
+	def m_DeleteEnrolledFinger(self, _s, name):
+		self.loesche([i for i, f in self.von(self.nutzer).items() if f == name])
+
+	def m_Claim(self, sender, nutzer):
+		if self.besitzer:
+			raise Fehler("AlreadyInUse", "belegt")
+		self.besitzer, self.nutzer = sender, nutzer
+		self.wache = Gio.bus_watch_name_on_connection(self.v, sender, Gio.BusNameWatcherFlags.NONE, None,
+							     lambda *_a: self.freigeben())
+
+	def freigeben(self):
+		if self.wache:
+			Gio.bus_unwatch_name(self.wache)
+		self.wache = self.besitzer = self.nutzer = None
+		self.stopp()
+
+	def m_Release(self, sender):
+		if sender != self.besitzer:
+			raise Fehler("ClaimDevice", "nicht belegt")
+		self.freigeben()
+
+	def m_VerifyStart(self, _s, name):
+		f = self.von(self.nutzer)
+		if not f:
+			raise Fehler("NoEnrolledPrints", "kein Finger angelernt")
+		if self.auftrag in ("pruefen", "anlernen"):
+			raise Fehler("AlreadyInUse", "läuft schon")
+		self.starte("pruefen")
+		GLib.idle_add(lambda: self.v.emit_signal(self.besitzer, GERAET, NAME + ".Device", "VerifyFingerSelected", GLib.Variant(
+			"(s)", (name if name in f.values() else "any",))) and False)
+
+	def m_VerifyStop(self, _s):
+		self.stopp()
+
+	def m_EnrollStart(self, _s, name):
+		if name not in NAMEN:
+			raise Fehler("InvalidFingername", "unbekannter Finger")
+		if self.auftrag in ("pruefen", "anlernen"):
+			raise Fehler("AlreadyInUse", "läuft schon")
+		if name in self.von(self.nutzer).values():
+			self.loesche([i for i, f in self.von(self.nutzer).items() if f == name])
+		self.name_neu, self.stufen = name, STUFEN
+		self.starte("anlernen")
+
+	def m_EnrollStop(self, _s):
+		self.stopp()
+
+
+def main():
+	schleife = GLib.MainLoop()
+	d = Dienst(schleife)
+	Gio.bus_own_name(Gio.BusType.SYSTEM, NAME, Gio.BusNameOwnerFlags.REPLACE, d.anmelden, None, lambda *_a: schleife.quit())
+	for n in (signal.SIGTERM, signal.SIGINT):
+		GLib.unix_signal_add(GLib.PRIORITY_HIGH, n, schleife.quit)
+	schleife.run()
+	d.bruecke.p.stdin.close()
+	try:
+		d.bruecke.p.wait(5)
+	except subprocess.TimeoutExpired:
+		d.bruecke.p.kill()
+
+
+main()

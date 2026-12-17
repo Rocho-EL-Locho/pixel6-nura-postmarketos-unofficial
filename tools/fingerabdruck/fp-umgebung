@@ -4,7 +4,7 @@
 #   fp-umgebung start <befehl…>   ein Programm, z. B. /vendor/bin/trusty_apploader /vendor/firmware/g6.app
 #   fp-umgebung dienst            Dienstverwalter, Goodix-Dienst und fp-bruecke (Befehle auf stdin, s. fp-bruecke.c)
 #
-# Eigenes /dev ohne Blockgeräte (mfg_data nur als schreibgeschützte Kopie), keine Rechte zum Einhängen, für
+# Eigenes /dev ohne Blockgeräte (mfg_data nur als Kopie), keine Rechte zum Einhängen, für
 # Rohzugriffe oder neue Geräteknoten. Das Netz bleibt sichtbar: Der Treiber meldet Interrupts über Netlink.
 # Protokolle der Androidprogramme gehen auf stderr. $FP_LHBM: Datei des Treibers für den hellen Fleck.
 D=${FP_DATEN:-/var/lib/fp}; P=$(dirname "$(readlink -f "$0")"); [ -d $P/root ] || P=$D; R=$P/root
@@ -23,7 +23,7 @@ innen() {
 	for g in null zero full random urandom trusty-ipc-dev0 binder goodix_fp; do [ -c /dev/$g ] && cp -a /dev/$g $R/dev/; done
 	mkdir -p $R/dev/socket $R/dev/block/by-name $R/dev/dma_heap
 	cp -a /dev/dma_heap/system $R/dev/dma_heap/
-	: > $R/dev/block/by-name/mfg_data; mount --bind -o ro $D/mfg_data.img $R/dev/block/by-name/mfg_data
+	cp $D/mfg_data.img $R/dev/block/by-name/mfg_data	# der Dienst öffnet sie auch zum Schreiben
 	mkdir -p $D/daten; mount --bind $D/daten $R/data
 	mkdir -p $R/data/props $R/data/vendor/fingerprint $R/data/vendor/tombstones/fingerprint
 	while read -r k w; do printf %s "$w" > "$R/data/props/$k"; done <<'X'
@@ -31,6 +31,8 @@ persist.vendor.udfps.lhbm_controlled_in_hal_supported true
 persist.vendor.udfps.als_feed_forward_supported true
 persist.fingerprint.ghbm true
 ro.vendor.build.version.sdk 37
+servicemanager.installed true
+servicemanager.ready true
 X
 	mount -t proc proc $R/proc
 	mount --rbind /sys $R/sys; mount -o remount,ro,bind $R/sys

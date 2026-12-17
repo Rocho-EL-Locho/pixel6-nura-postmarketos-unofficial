@@ -1,0 +1,63 @@
+#!/bin/sh
+# fp-umgebung – Androids Programme für den Fingerabdruck abgeschottet starten.
+#
+#   fp-umgebung start <befehl…>   ein Programm, z. B. /vendor/bin/trusty_apploader /vendor/firmware/g6.app
+#   fp-umgebung dienst            Dienstverwalter, Goodix-Dienst und fp-bruecke (Befehle auf stdin, s. fp-bruecke.c)
+#
+# Eigenes /dev ohne Blockgeräte (mfg_data nur als schreibgeschützte Kopie), keine Rechte zum Einhängen, für
+# Rohzugriffe oder neue Geräteknoten. Das Netz bleibt sichtbar: Der Treiber meldet Interrupts über Netlink.
+# Protokolle der Androidprogramme gehen auf stderr. $FP_LHBM: Datei des Treibers für den hellen Fleck.
+D=${FP_DATEN:-/var/lib/fp}; P=$(dirname "$(readlink -f "$0")"); [ -d $P/root ] || P=$D; R=$P/root
+set -e
+umask 077
+
+c() {
+	exec setpriv --bounding-set=-sys_admin,-sys_rawio,-mknod,-sys_module,-sys_boot,-sys_ptrace,-sys_time,-net_admin,-net_raw,-mac_admin,-mac_override \
+		--inh-caps=-all chroot $R /vendor/bin/toybox_vendor env -i PATH=/vendor/bin:/system/bin LD_PRELOAD=/vendor/lib64/libfpprop.so \
+		${FP_LHBM:+FP_LHBM=$FP_LHBM} "$@"
+}
+
+innen() {
+	mount --make-rprivate /
+	mount -t tmpfs -o mode=755 dev $R/dev
+	for g in null zero full random urandom trusty-ipc-dev0 binder goodix_fp; do [ -c /dev/$g ] && cp -a /dev/$g $R/dev/; done
+	mkdir -p $R/dev/socket $R/dev/block/by-name $R/dev/dma_heap
+	cp -a /dev/dma_heap/system $R/dev/dma_heap/
+	: > $R/dev/block/by-name/mfg_data; mount --bind -o ro $D/mfg_data.img $R/dev/block/by-name/mfg_data
+	mkdir -p $D/daten; mount --bind $D/daten $R/data
+	mkdir -p $R/data/props $R/data/vendor/fingerprint $R/data/vendor/tombstones/fingerprint
+	while read -r k w; do printf %s "$w" > "$R/data/props/$k"; done <<'X'
+persist.vendor.udfps.lhbm_controlled_in_hal_supported true
+persist.vendor.udfps.als_feed_forward_supported true
+persist.fingerprint.ghbm true
+ro.vendor.build.version.sdk 37
+X
+	mount -t proc proc $R/proc
+	mount --rbind /sys $R/sys; mount -o remount,ro,bind $R/sys
+	[ -z "$FP_LHBM" ] || mount --bind $FP_LHBM $R$FP_LHBM
+	python3 -I $P/logdw.py $R/dev/socket/logdw >&2 &
+	i=0; while [ ! -S $R/dev/socket/logdw ] && [ $i -lt 40 ]; do sleep 0.1; i=$((i + 1)); done
+}
+
+dienst() {
+	(c /system/bin/servicemanager) >&2 & A=$!
+	sleep 0.5
+	(c /vendor/bin/hw/android.hardware.biometrics.fingerprint-service.goodix) >&2 & B=$!
+	(c /vendor/bin/fp-bruecke) && RC=0 || RC=$?
+	kill $B $A 2>/dev/null || true; sleep 0.3
+	return $RC
+}
+
+# Der Dienstverwalter fragt SELinux; ohne geladene Richtlinie lehnt der Kernel dort alles ab (wie bei gnss-oriole)
+selinux() {
+	mountpoint -q /sys/fs/selinux || mount -t selinuxfs selinuxfs /sys/fs/selinux
+	[ "$(cat /sys/fs/selinux/deny_unknown)" = 0 ] || cat ${FP_POL:-/usr/lib/gnss-oriole/dummy.pol} > /sys/fs/selinux/load
+}
+
+case $1 in
+start) shift; exec unshare -m -i -p -f --kill-child "$0" innen "$@" ;;
+dienst) selinux; exec unshare -m -i -p -f --kill-child "$0" dienst-innen ;;
+innen) shift; innen; (c "$@") && RC=0 || RC=$?; echo "Ende: $1 rc=$RC" >&2; sleep 0.3; exit $RC ;;
+dienst-innen) innen; dienst ;;
+*) sed -n 2,10p "$0"; exit 2 ;;
+esac

@@ -2920,3 +2920,4 @@ Format je Eintrag:
 - Sonnet-Agent setzt die 216 Patchdateien auf v7.3.9 neu auf (Baum `/mnt/daten/pixel6/linux-gs101`); vom SoC-Baum nur die gs101-Teile übernommen, zwei Zusammenführungen (0126, 0151) von mir geprüft. Probebau mit dem Clang des Zweitrechners ohne Fehler.
 - Paket r323 (7.3.9-r323) gebaut, `prepare()` mit `olddefconfig`. 01:01 im RAM: Dienste wie unter r322, keine neuen Kernelfehler, 2× deep in Ordnung (WLAN vom Nutzer aus).
 - 01:06 Kaltstart-Rettung mit r322 hinterlegt, 01:07 **r323 geflasht**, erster Kaltstart in Ordnung („USB eingerichtet“), 8 Sensor-Skripte geladen.
+- 01:30 Nutzer: r323 passt (Durchprobieren inkl. WLAN).

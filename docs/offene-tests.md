@@ -6,8 +6,8 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 
 ## Kernel 7.3.9 (r323, geflasht 2026-12-18)
 
-- [ ] **Kurz durchprobieren:** Bildschirm und Touch, Ton, eine Kamera, Taschenlampe. **WLAN einschalten:** verbindet es sich, und bleibt es nach einer
-  Weile mit dunklem Bildschirm verbunden? (Im RAM-Test war WLAN aus.) Rückweg bei Problemen: `stock/haupt-r322/` + Paket r322.
+- [x] **Kurz durchprobieren:** Bildschirm und Touch, Ton, eine Kamera, Taschenlampe. **WLAN einschalten:** verbindet es sich, und bleibt es nach einer
+  Weile mit dunklem Bildschirm verbunden? (Im RAM-Test war WLAN aus.) Rückweg bei Problemen: `stock/haupt-r322/` + Paket r322. Ergebnis: passt (Nutzer, 2026-12-18).
 
 ## Sensoren aus dem eigenen Paket (Gerät r70, `oriole-sensors` 1.0.1, installiert 2026-12-18)
 

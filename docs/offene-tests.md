@@ -4,6 +4,10 @@ Stand 2026-12-18 (Überblick: [README](../README.md)). Erledigtes abhaken (`[x]`
 zusätzlich ins `logbuch.md`. Am 2026-12-17 neu geschrieben: Überholtes ist gestrichen, siehe [Was gestrichen wurde](#was-gestrichen-wurde). Die alte,
 ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 
+## Phosh und Anmeldebildschirm ohne eigene Forks (2026-12-18)
+
+- [ ] **Anmeldebildschirm** (phrog, jetzt mit phosh 0.59): erscheint, Anmelden in Plasma Mobile und in Phosh geht. Rückweg: `~/kt/vor-forks/`.
+
 ## Kamera, Telefonie und Fingerabdruck aus den eigenen Paketen (`oriole-camera`, `oriole-modem`, `oriole-fingerprint`, 2026-12-18)
 
 - [ ] **Fingerabdruck:** Bildschirm mit dem Daumen entsperren (Vibration wie vorher), Symbol am Sperrbildschirm sichtbar.

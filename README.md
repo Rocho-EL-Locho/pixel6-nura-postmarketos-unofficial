@@ -54,6 +54,7 @@ What comes next is in the [roadmap](#to-do), everything finished is listed with 
 |---|---|
 | see what comes next | [Roadmap: to do](#to-do) |
 | see what is finished | [Done](#done) |
+| install it on my own Pixel 6 | [guide](docs/install.md) |
 | build it myself | [Building, missing files and licences](docs/building.md) |
 | read about a topic in detail | [Documentation](#documentation) |
 | follow the history | [docs/status.md](docs/status.md) and [logbuch.md](logbuch.md) |

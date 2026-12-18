@@ -1,6 +1,6 @@
 # Offene Tests – Pixel 6 (postmarketOS)
 
-Stand 2026-12-17 (Überblick: [README](../README.md)). Erledigtes abhaken (`[x]`) und das Ergebnis mit Datum dahinterschreiben; Geräteversuche
+Stand 2026-12-18 (Überblick: [README](../README.md)). Erledigtes abhaken (`[x]`) und das Ergebnis mit Datum dahinterschreiben; Geräteversuche
 zusätzlich ins `logbuch.md`. Am 2026-12-17 neu geschrieben: Überholtes ist gestrichen, siehe [Was gestrichen wurde](#was-gestrichen-wurde). Die alte,
 ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 

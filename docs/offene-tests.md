@@ -4,6 +4,11 @@ Stand 2026-12-17 (Überblick: [README](../README.md)). Erledigtes abhaken (`[x]`
 zusätzlich ins `logbuch.md`. Am 2026-12-17 neu geschrieben: Überholtes ist gestrichen, siehe [Was gestrichen wurde](#was-gestrichen-wurde). Die alte,
 ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 
+## Kernel 7.3.9 (r323, geflasht 2026-12-18)
+
+- [ ] **Kurz durchprobieren:** Bildschirm und Touch, Ton, eine Kamera, Taschenlampe. **WLAN einschalten:** verbindet es sich, und bleibt es nach einer
+  Weile mit dunklem Bildschirm verbunden? (Im RAM-Test war WLAN aus.) Rückweg bei Problemen: `stock/haupt-r322/` + Paket r322.
+
 ## Sensoren aus dem eigenen Paket (Gerät r70, `oriole-sensors` 1.0.1, installiert 2026-12-18)
 
 - [x] **Nach dem Einspielen und einem Neustart:** Bildschirm dreht sich, automatische Helligkeit reagiert auf Licht, im Gespräch geht der Bildschirm

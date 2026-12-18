@@ -150,7 +150,7 @@ def look_abschnitt(look, clut_bereich):
 
 def belichtung_gcam():
     o = []
-    # K.5c: Googles Belichtung (gcam AE über den Dienst gcam-google-oriole); ohne Dienst die Agc aus K.5b
+    # K.5c: Googles Belichtung (gcam AE über den Dienst gcam-ae aus oriole-camera, bis 2026-12-17 Paket gcam-google-oriole); ohne Dienst die Agc aus K.5b
     # (eigene Werte: Lichter schützen, im Dunkeln bis 15 fps wie Androids Front-Sucher „15fps_viewfinder“)
     o.append('  - GcamAe:')
     o.append('      socket: /run/gcam-ae.sock')
@@ -163,7 +163,7 @@ def belichtung_gcam():
     o.append('        highlightMinMsv: 1.5')
     o.append('        maxFrameDuration: 66667')
     o.append('        longFrameGain: 4.0')
-    # K.5c: lokale Tonwertanpassung mit Googles HDRnet (Gewichte im Paket gcam-google-oriole)
+    # K.5c: lokale Tonwertanpassung mit Googles HDRnet (Gewichte im privaten Paket oriole-camera-android, früher gcam-google-oriole)
     o.append('  - Ltm:')
     o.append('      model: /usr/lib/gcam-oriole/hdrnet0.hdrw')
     o.append('      gridFilter: 0.75')

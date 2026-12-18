@@ -4,6 +4,10 @@ Stand 2026-12-17 (Überblick: [README](../README.md)). Erledigtes abhaken (`[x]`
 zusätzlich ins `logbuch.md`. Am 2026-12-17 neu geschrieben: Überholtes ist gestrichen, siehe [Was gestrichen wurde](#was-gestrichen-wurde). Die alte,
 ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 
+## Oberfläche aus den eigenen Paketen (Gerät r73, `oriole-plasma`, `plasma-mobile-back-gesture`)
+
+- [ ] **Nach dem Anmelden in Plasma Mobile:** Zurück-Geste vom linken und rechten Rand (Pfeil, Tick), Tippen am Rand geht an die App, automatische Helligkeit wie gewohnt. Rückweg: `~/kt/r72/` (Gerät r72 + `device-google-oriole-zurueck` + `kwin-rand-google-oriole`).
+
 ## Ton und GPS aus den eigenen Paketen (Gerät r72, `oriole-audio`, `oriole-gnss`, Modem r12)
 
 - [ ] **Musik über den Lautsprecher:** klingt wie vorher (voll, Stereo)? In den Toneinstellungen heißt das Gerät jetzt „Speaker“.

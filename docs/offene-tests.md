@@ -4,6 +4,11 @@ Stand 2026-12-17 (Überblick: [README](../README.md)). Erledigtes abhaken (`[x]`
 zusätzlich ins `logbuch.md`. Am 2026-12-17 neu geschrieben: Überholtes ist gestrichen, siehe [Was gestrichen wurde](#was-gestrichen-wurde). Die alte,
 ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 
+## Ton und GPS aus den eigenen Paketen (Gerät r72, `oriole-audio`, `oriole-gnss`, Modem r12)
+
+- [ ] **Musik über den Lautsprecher:** klingt wie vorher (voll, Stereo)? In den Toneinstellungen heißt das Gerät jetzt „Speaker“.
+- [ ] **Beim nächsten Anruf:** Ton am Ohr und auf Lautsprecher wie vorher, Lautstärketasten wirken (Sprachaufbereitung jetzt aus `oriole-audio`).
+
 ## Kernel 7.3.9 (r323, geflasht 2026-12-18)
 
 - [x] **Kurz durchprobieren:** Bildschirm und Touch, Ton, eine Kamera, Taschenlampe. **WLAN einschalten:** verbindet es sich, und bleibt es nach einer

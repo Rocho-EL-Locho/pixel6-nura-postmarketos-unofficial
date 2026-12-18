@@ -9,7 +9,7 @@ Der Ton läuft nicht über Linux: Modem ↔ AoC ↔ Verstärker und Mikrofone. O
 (Wiedergabe, Gerät 4) und EP4 (Aufnahme, Gerät 11) vorbereitet und gestartet sind; Daten fließen dort keine. Das macht unter
 Android der Audio-HAL, hier diese Datei (Vorbild: aoc-voiced von TheNoswad, GPL-3.0-or-later). Schalterstellungen aus Androids
 mixer_paths.xml: voice-callP/C, voice-handset(-mic), voice-speaker(-mic). Das Sprachmodul im AoC (Aufbereitung, Lautstärke) lädt
-„Audio DSP Mode = Telephony“; Abstimmung und Lautstärkestufe schickt sprache.py aus klang-google-oriole.
+„Audio DSP Mode = Telephony“; Abstimmung und Lautstärkestufe schickt voice_tuning.py aus oriole-audio.
 
 Lautstärketasten: im Gespräch abgefangen, sieben Stufen wie unter Android, je Ausgang gemerkt. Die Musiklautstärke bleibt, wie sie ist.
 
@@ -25,10 +25,10 @@ import subprocess
 import sys
 import time
 
-sys.path.append("/usr/lib/oriole/klang")
+sys.path.append("/usr/lib/oriole-audio")
 try:
-    import sprache
-except ImportError:     # ohne klang-google-oriole: Gespräche wie früher, unbearbeitet und ohne Lautstärkestufen
+    import voice_tuning as sprache
+except ImportError:     # ohne oriole-audio: Gespräche wie früher, unbearbeitet und ohne Lautstärkestufen
     sprache = None
 
 KARTE = "0"
@@ -134,7 +134,7 @@ class Gespraech:
     def __init__(self):
         self.vorher, self.kanaele, self.weg = {}, [], "hoerer"
         self.funk = None            # am Headset: (Abtastrate, Geräuschunterdrückung am Telefon)
-        self.rate, self.modul = 16000, sprache and sprache.Sprachmodul()
+        self.rate, self.modul = 16000, sprache and sprache.VoiceModule()
         self.stufen = {"hoerer": STUFE_VORGABE, "lautsprecher": STUFE_VORGABE}
         try:
             with open(STUFEN_DATEI) as f:
@@ -192,7 +192,7 @@ class Gespraech:
     def geraet(self):
         if self.weg == "bluetooth":
             return sprache.BLUETOOTH_NREC if self.funk[1] else sprache.BLUETOOTH
-        return sprache.LAUTSPRECHER if self.weg == "lautsprecher" else sprache.HOERER
+        return sprache.SPEAKER if self.weg == "lautsprecher" else sprache.EARPIECE
 
     def abstimmen(self):
         """Androids Sprachabstimmung für Ausgang und Bandbreite; solange bleibt der Ton aus"""
@@ -203,7 +203,7 @@ class Gespraech:
             for versuch in range(10):       # das Sprachmodul braucht nach „Telephony“ einen Augenblick
                 try:
                     stufe = self.stufen.get(self.weg, 6)        # Bluetooth: voll, das Headset regelt
-                    self.modul.einstellen(self.geraet(), self.rate, stufe)
+                    self.modul.configure(self.geraet(), self.rate, stufe)
                     print("Sprachabstimmung %s, %d Hz, Stufe %d" % (self.weg, self.rate, stufe + 1), flush=True)
                     break
                 except OSError as e:
@@ -223,7 +223,7 @@ class Gespraech:
         n = min(max(self.stufen[self.weg] + um, 0), 6)
         if n != self.stufen[self.weg] and self.modul:
             try:
-                self.modul.stufe(n)
+                self.modul.set_level(n)
             except OSError as e:
                 print("Lautstärke:", e, flush=True)
                 return self.stufen[self.weg]

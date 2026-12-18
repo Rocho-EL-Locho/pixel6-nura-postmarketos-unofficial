@@ -2,18 +2,18 @@
 # ram-boot.sh <pkgrel> [flash]: Kernelpaket r<pkgrel> aufs Handy spielen, dort erzeugte Abbilder nach
 # stock/haupt-r<pkgrel>/ holen (Hashvergleich), in den Bootloader neu starten und im RAM booten.
 # Mit "flash": statt RAM-Boot boot_a/vendor_boot_a schreiben (nur nach bestandener RAM-Abnahme) und neu starten.
-# Handy-sudo-PIN in $PIN (nicht im Repo). Außerhalb der Sandbox ausführen (fastboot).
+# Handy-sudo-PIN in $PIN (nicht im Repo). Kernelversion in $KVER (Vorgabe 7.3.9; bis r322 7.3). Außerhalb der Sandbox ausführen (fastboot).
 set -e
-R=$1; H=user@172.16.42.1; D=$(dirname "$0")/../stock/haupt-r$R
-A=${APK_DIR:-$HOME/.local/var/pmbootstrap/packages/edge/aarch64}/linux-postmarketos-gs101-7.3-r$R.apk
+R=$1; V=${KVER:-7.3.9}; H=user@172.16.42.1; D=$(dirname "$0")/../stock/haupt-r$R
+A=${APK_DIR:-$HOME/.local/var/pmbootstrap/packages/edge/aarch64}/linux-postmarketos-gs101-$V-r$R.apk
 # PIN über stdin, damit sie in keiner Prozessliste steht
 su_() { printf '%s\n' "$PIN" | timeout 240 ssh -o ServerAliveInterval=5 -o ServerAliveCountMax=3 $H "sudo -S -p '' sh -c '$1' 2>&1"; }
 if [ "$2" != flash ]; then
   scp -q -l 48000 "$A" $H:kt/
-  su_ "apk add --no-network --allow-untrusted /home/user/kt/linux-postmarketos-gs101-7.3-r$R.apk | tail -1"
+  su_ "apk add --no-network --allow-untrusted /home/user/kt/linux-postmarketos-gs101-$V-r$R.apk | tail -1"
   # apk kann trotz Dateiangabe eine andere Fassung nehmen (2026-12-17: r315 verlangt, r314 installiert -> Start ohne Module)
-  ist=$(ssh $H "apk list -I 2>/dev/null" | grep -o "^linux-postmarketos-gs101-7.3-r[0-9]*")
-  [ "$ist" = "linux-postmarketos-gs101-7.3-r$R" ] || { echo "INSTALLIERT IST $ist"; exit 1; }
+  ist=$(ssh $H "apk list -I 2>/dev/null" | grep -o "^linux-postmarketos-gs101-[0-9.]*-r[0-9]*")
+  [ "$ist" = "linux-postmarketos-gs101-$V-r$R" ] || { echo "INSTALLIERT IST $ist"; exit 1; }
   mkdir -p "$D"; scp -q $H:/boot/boot.img $H:/boot/vendor_boot.img "$D/"
   a=$(su_ "sha256sum /boot/boot.img /boot/vendor_boot.img" | cut -c1-64 | tr '\n' ' ')
   b=$(sha256sum "$D/boot.img" "$D/vendor_boot.img" | cut -c1-64 | tr '\n' ' ')

@@ -2915,3 +2915,8 @@ Format je Eintrag:
 - 00:04 `debugfs -R "rdump /sensors/registry …"` liest die 6 Kalibrierdateien ohne Einhängen, gleich der alten Kopie. → `oriole-sensors` 1.0.1 (Ausweg per `debugfs`, Abhängigkeit `e2fsprogs-extra`), gebaut auf zweitrechner.
 - 00:06 1.0.1 installiert, alte Reste gelöscht, Neustart: **8 Skripte geladen**, Lage-, Licht- und Näherungssensor am D-Bus. Releases v1.0.0 und v1.0.1 mit Änderungsliste auf GitHub (Nutzerwunsch).
 - 00:20 Nutzer: Drehung, automatische Helligkeit und Bildschirm am Ohr gehen mit `oriole-sensors` 1.0.1.
+
+## 2026-12-18 00:25–01:15 (x1, Bau auf zweitrechner) – Kernel auf 7.3.9 (r323)
+- Sonnet-Agent setzt die 216 Patchdateien auf v7.3.9 neu auf (Baum `/mnt/daten/pixel6/linux-gs101`); vom SoC-Baum nur die gs101-Teile übernommen, zwei Zusammenführungen (0126, 0151) von mir geprüft. Probebau mit dem Clang des Zweitrechners ohne Fehler.
+- Paket r323 (7.3.9-r323) gebaut, `prepare()` mit `olddefconfig`. 01:01 im RAM: Dienste wie unter r322, keine neuen Kernelfehler, 2× deep in Ordnung (WLAN vom Nutzer aus).
+- 01:06 Kaltstart-Rettung mit r322 hinterlegt, 01:07 **r323 geflasht**, erster Kaltstart in Ordnung („USB eingerichtet“), 8 Sensor-Skripte geladen.

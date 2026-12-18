@@ -2921,3 +2921,4 @@ Format je Eintrag:
 - Paket r323 (7.3.9-r323) gebaut, `prepare()` mit `olddefconfig`. 01:01 im RAM: Dienste wie unter r322, keine neuen Kernelfehler, 2× deep in Ordnung (WLAN vom Nutzer aus).
 - 01:06 Kaltstart-Rettung mit r322 hinterlegt, 01:07 **r323 geflasht**, erster Kaltstart in Ordnung („USB eingerichtet“), 8 Sensor-Skripte geladen.
 - 01:30 Nutzer: r323 passt (Durchprobieren inkl. WLAN).
+- 01:35–02:10 Kernel-Repo: Sonnet übersetzt die 242 Commit-Nachrichten (Inhalt je Commit gleich). Wächter fand die echte Bluetooth-Adresse in `hci_bcm.c` → Zweig bereinigt, erneut ohne Fund. `linux-gs101` auf Forgejo und GitHub, Release v7.3.9-r323.

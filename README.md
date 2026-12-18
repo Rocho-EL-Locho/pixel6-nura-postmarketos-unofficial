@@ -58,7 +58,7 @@ What comes next is in the [roadmap](#to-do), everything finished is listed with 
 | read about a topic in detail | [Documentation](#documentation) |
 | follow the history | [docs/status.md](docs/status.md) and [logbuch.md](logbuch.md) |
 | report a bug | [Issues](../../issues) |
-| look at one component on its own | separate repositories, so far [oriole-sensors](https://github.com/Rocho-EL-Locho/oriole-sensors) (sensors) |
+| look at one component on its own | separate repositories: [linux-gs101](https://github.com/Rocho-EL-Locho/linux-gs101) (kernel), [oriole-sensors](https://github.com/Rocho-EL-Locho/oriole-sensors) (sensors) |
 
 An issue should contain the kernel and package versions (`uname -v`, `apk list -I | grep oriole`), what you did, what happened and the relevant part of `journalctl -b`. **Remove personal data first**, such as phone numbers, IMEI, serial number, Wi-Fi names and locations.
 

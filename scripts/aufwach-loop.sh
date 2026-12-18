@@ -1,5 +1,5 @@
 #!/bin/sh
-# Schlafschleife über systemctl suspend (mit Hook oriole-s2idle), misst die Schlafdauer je Zyklus
+# Schlafschleife über systemctl suspend (mit Hook oriole-sleep), misst die Schlafdauer je Zyklus
 N=${1:-8}; L=/var/tmp/aufwach-loop.log
 ws() { awk -v n="$1" "\$1==n{print \$2}" /sys/kernel/debug/wakeup_sources; }
 echo "== start $(date +%T) $(uname -v | cut -d" " -f1)" > $L

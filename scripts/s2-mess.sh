@@ -4,15 +4,15 @@
 # USB/SSH bleiben. Verbrauch aus dem Coulomb-Zähler (charge_counter, 1 mAh Auflösung).
 # Aufruf: s2-mess.sh "<varianten>" [schlaf-s]   Varianten: wach A B C (Reihenfolge frei)
 #   wach = 60 s wach, Display aus (wach5 = 300 s)      A = Schlaf wie im Alltag
-#   B = Schlaf mit WLAN_IM_SCHLAF=aus  C = Schlaf mit Bluetooth per rfkill aus
-#   D = Schlaf mit C2_IM_SCHLAF=an (CPU-Leerlauf C2 im Schlaf; selten Hänger, S.1)
+#   B = Schlaf mit WIFI_IN_SLEEP=off  C = Schlaf mit Bluetooth per rfkill aus
+#   D = Schlaf mit C2_IN_SLEEP=on (CPU-Leerlauf C2 im Schlaf; selten Hänger, S.1)
 #   E = Schlaf mit allen CPU-Clustern auf dem kleinsten Takt (scaling_max_freq = min)
 #   D1/D2 = wie D, dazu exynos_pmu.gs101_tief=1 (CPD Cluster 1/2) bzw. 2 (+ SICD) (S.2.2)
 # Schläft per systemctl suspend (Hook läuft) mit RTC-Wecker; Ende = Marke des post-Hooks.
 L=/var/tmp/s2-mess.log
 B=/sys/class/power_supply/max170xx_battery
 S=${2:-360}
-K=/etc/oriole-s2idle.conf
+K=/etc/oriole-suspend.conf
 
 takt_klein() {	# $1 = an|aus
 	for p in /sys/devices/system/cpu/cpufreq/policy*; do
@@ -35,7 +35,7 @@ zaehler() {
 }
 
 # Konfiguration sichern und nach jeder Variante unverändert zurückschreiben (früher
-# setzte das Skript C2_IM_SCHLAF fest auf „aus“ zurück und hob so den Standard ab r21 auf)
+# setzte das Skript C2_IN_SLEEP fest auf „aus“ zurück und hob so den Standard ab r21 auf)
 cp $K /run/s2-mess-konf
 konf_zurueck() {
 	cp /run/s2-mess-konf $K
@@ -63,15 +63,15 @@ messen_wach() {	# $1 = Sekunden (Standard 60)
 
 messen_schlaf() {	# $1 = Name
 	z0=$(zaehler)
-	m0=$(stat -c %Y /run/oriole-aufgewacht 2>/dev/null)
+	m0=$(stat -c %Y /run/oriole-woke 2>/dev/null)
 	n0=$(cat /sys/power/suspend_stats/success)
 	c0=$(cat $B/charge_counter); t0=$(date +%s)
 	rtcwake -m no -s "$S" >/dev/null 2>&1
 	# Eine kurze SSH-Sitzung hält eine logind-Sperre („Active PAM session“) – dann
 	# lehnt logind ab; alle 10 s erneut versuchen, bis der Hook läuft
 	v=0
-	while [ "$(stat -c %Y /run/oriole-aufgewacht 2>/dev/null)" = "$m0" ] && [ $(($(date +%s) - t0)) -lt $((S + 120)) ]; do
-		if [ ! -e /run/oriole-schlaeft ] && [ $(( ($(date +%s) - t0) % 10 )) -eq 0 ]; then
+	while [ "$(stat -c %Y /run/oriole-woke 2>/dev/null)" = "$m0" ] && [ $(($(date +%s) - t0)) -lt $((S + 120)) ]; do
+		if [ ! -e /run/oriole-suspending ] && [ $(( ($(date +%s) - t0) % 10 )) -eq 0 ]; then
 			systemctl suspend 2>/dev/null; v=$((v + 1))
 		fi
 		sleep 1
@@ -89,12 +89,12 @@ for v in $1; do
 	wach) messen_wach ;;
 	wach5) messen_wach 300 ;;
 	A) messen_schlaf "A Alltag" ;;
-	B)	sed -i 's/^WLAN_IM_SCHLAF=an/WLAN_IM_SCHLAF=aus/' $K
+	B)	sed -i 's/^WIFI_IN_SLEEP=on/WIFI_IN_SLEEP=off/' $K
 		messen_schlaf "B WLAN aus"
 		konf_zurueck
 		sleep 20 ;;
 	D|D1|D2)
-		sed -i 's/^C2_IM_SCHLAF=aus/C2_IM_SCHLAF=an/' $K
+		sed -i 's/^C2_IN_SLEEP=off/C2_IN_SLEEP=on/' $K
 		case $v in D1) tief 1 ;; D2) tief 2 ;; esac
 		messen_schlaf "$v C2 im Schlaf, gs101_tief=$(cat $T/gs101_tief 2>/dev/null)"
 		tief 0

@@ -2922,3 +2922,6 @@ Format je Eintrag:
 - 01:06 Kaltstart-Rettung mit r322 hinterlegt, 01:07 **r323 geflasht**, erster Kaltstart in Ordnung („USB eingerichtet“), 8 Sensor-Skripte geladen.
 - 01:30 Nutzer: r323 passt (Durchprobieren inkl. WLAN).
 - 01:35–02:10 Kernel-Repo: Sonnet übersetzt die 242 Commit-Nachrichten (Inhalt je Commit gleich). Wächter fand die echte Bluetooth-Adresse in `hci_bcm.c` → Zweig bereinigt, erneut ohne Fund. `linux-gs101` auf Forgejo und GitHub, Release v7.3.9-r323.
+- 02:20 `bcmdhd-gs101` und `cpif-gs101` veröffentlicht (je v1.0). Kernel-Kommentare englisch nach `linux-gs101` (Präprozessor-Vergleich: 133 Dateien gleich).
+- 02:24 `oriole-system` 1.0.0 + Gerät r71 installiert (Trockenlauf: nur die drei Pakete), alte Dienste vorher gestoppt, Neustart: alle Dienste aktiv, Boot-Merker „slot a already successful“, Haptik-Kalibrierung übernommen (alte Kopie umbenannt; `debugfs` liest dieselbe Datei aus persist).
+- 02:27 2× deep mit WLAN: in Ordnung, Ping danach ok, Schlafbilanz im neuen Format. Messskripte (`schlafbilanz.sh`, `weck-takt.sh`, `s2-mess.sh`, `alltag-kabel.sh`, `nach-haenger.sh`) auf die neuen Namen umgestellt.

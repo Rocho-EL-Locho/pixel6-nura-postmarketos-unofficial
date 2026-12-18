@@ -1,6 +1,6 @@
 #!/bin/sh
 # schlafbilanz.sh [seit] [bis]: Schlaf- und Wachbilanz im Akkubetrieb aus dem Journal des
-# Einschlafdienstes (ab Gerät r41: die Zeile „aufgewacht“ trägt „[Bilanz t0 q0 k0 t1 q1 k1]“ =
+# Einschlafdienstes (ab Gerät r41: die Zeile „aufgewacht“ trägt „[balance t0 q0 k0 t1 q1 k1]“ =
 # Zeit seit Start in s, Coulomb-Zähler in mAh und Kabel 0/1 bei pre und post des Schlaf-Hooks).
 # seit/bis wie journalctl --since/--until (Vorgabe: letzte 24 h). Läuft auf dem Rechner, liest
 # per SSH (HANDY=… überschreibt das Ziel). Wachzeit = Spanne zwischen zwei Schlafphasen
@@ -8,12 +8,12 @@
 # je Phasengrenze; Phasen unter 10 min zählen mit, tragen aber kaum zur Genauigkeit bei.
 HANDY=${HANDY:-user@172.16.42.1}
 SEIT=${1:--24h}
-ssh -o ConnectTimeout=5 "$HANDY" journalctl -u oriole-einschlafen --since "\"$SEIT\"" \
+ssh -o ConnectTimeout=5 "$HANDY" journalctl -u oriole-suspend --since "\"$SEIT\"" \
 	${2:+--until "\"$2\""} -o short-iso --no-pager | python3 -c '
 import re, sys
 phasen = []
 for zeile in sys.stdin:
-	m = re.search(r"\[Bilanz (\S+) (\S+) (\S+) (\S+) (\S+) (\S+)\]", zeile)
+	m = re.search(r"\[balance (\S+) (\S+) (\S+) (\S+) (\S+) (\S+)\]", zeile)
 	if m:
 		t0, q0, k0, t1, q1, k1 = m.groups()
 		phasen.append((zeile[:19], float(t0), int(q0), k0, float(t1), int(q1), k1))

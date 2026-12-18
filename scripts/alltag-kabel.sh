@@ -1,5 +1,5 @@
 #!/bin/sh
-# alltag-kabel.sh "<modi>" [s] [ab]: Alltagsweg (Dienst oriole-einschlafen, Display aus, WLAN an) am Kabel mit
+# alltag-kabel.sh "<modi>" [s] [ab]: Alltagsweg (Dienst oriole-suspend, Display aus, WLAN an) am Kabel mit
 # abgeschaltetem Lader, je Modus (deep|s2idle) <s> Sekunden. Misst Strom (Coulomb-Zähler), Zahl und Dauer der
 # Schlafphasen, gescheiterte Versuche, Weckgründe. Start als root per systemd-run, danach abmelden (SSH sperrt
 # den Schlaf). Das Ende jeder Phase kommt über einen Zeitgeber mit WakeSystem (RTC). Ergebnis: /var/tmp/alltag-kabel.log
@@ -17,7 +17,7 @@ if [ -z "$ALLTAG_SPERRE" ]; then
 fi
 [ -z "$ALLTAG_SPERRE" ] && ALLTAG_SPERRE=1 exec systemd-inhibit --what=sleep --mode=block --who=alltag-kabel \
 	--why="Einrichtung/Auswertung" sh "$0" "$@"
-L=/var/tmp/alltag-kabel.log; K=/etc/oriole-s2idle.conf; B=/sys/class/power_supply/max170xx_battery
+L=/var/tmp/alltag-kabel.log; K=/etc/oriole-suspend.conf; B=/sys/class/power_supply/max170xx_battery
 Z=/run/alltag-kabel; D=/run/systemd/sleep.conf.d/99-deep-test.conf; P=/sys/module/exynos_pmu/parameters/gs101_deep
 U=/sys/kernel/config/usb_gadget/g1/UDC; R=$(ls -d /sys/class/usb_role/*/ | head -1)role
 usb_an() {	# Rolle device, Gadget binden, bis zu 30 s auf "configured" warten; sonst Notschalter, notfalls Neustart
@@ -42,12 +42,12 @@ if [ "$1" = ende ]; then
 	schlaf=$(journalctl -k -o short-unix --since @$t0 --no-pager 2>/dev/null | awk '/PM: suspend entry/{e=$1} /PM: suspend exit/{if(e){s+=$1-e; n++; e=0}} END{printf "%d s in %d Phasen", s, n}')
 	{ echo "$(date +%T) $m: $((t1-t0)) s, $(( (c0-c1)/1000 )) mAh, $(awk -v q=$((c0-c1)) -v t=$((t1-t0)) 'BEGIN{printf "%.0f", q*3.6/t}') mA, Schlaf ok +$(($3-ok0)) gescheitert +$(($4-f0)), geschlafen $schlaf, Wecken WLAN +$(($5-w0)) RTC +$(($6-r0)), Akku $(cat $B/capacity) %"
 	  journalctl -k --since @$t0 --no-pager 2>/dev/null | grep -oE "WAKEUP_STAT 0x[0-9a-f]+" | sort | uniq -c | tr '\n' ' '; echo
-	  journalctl -u oriole-einschlafen --since @$t0 --no-pager -o cat 2>/dev/null | sort | uniq -c | sort -rn | head -5; } >> $L
+	  journalctl -u oriole-suspend --since @$t0 --no-pager -o cat 2>/dev/null | sort | uniq -c | sort -rn | head -5; } >> $L
 	if [ -n "$rest" ]; then beginn ${rest%% *} "$(echo $rest | cut -s -d' ' -f2-)" $s; exit 0; fi
 	if [ -f /run/alltag-ab ]; then usb_an; systemctl stop alltag-usb-notfall.timer 2>/dev/null; rm -f /run/alltag-ab; fi
 	cp /run/alltag-konf $K; rm -f $D $Z; cat /run/alltag-p > $P; python3 /var/tmp/lader.py an >> $L; echo "ende $(date +%T)" >> $L; sync; exit 0
 fi
-S=${2:-900}; cp $K /run/alltag-konf; cat $P > /run/alltag-p; sed -i 's/^SCHLAF_AM_KABEL=.*/SCHLAF_AM_KABEL=ja/' $K
+S=${2:-900}; cp $K /run/alltag-konf; cat $P > /run/alltag-p; sed -i 's/^SUSPEND_ON_CABLE=.*/SUSPEND_ON_CABLE=yes/' $K
 echo "== $(date '+%F %T') $(uname -v | cut -d' ' -f1) Alltag am Kabel: $1, je $S s${3:+, Kabel ab nachgestellt}" >> $L
 python3 /var/tmp/lader.py aus >> $L
 grep -q Off /sys/class/drm/card*-DSI-1/dpms || python3 /home/user/kt/power-taste.py >> $L 2>&1

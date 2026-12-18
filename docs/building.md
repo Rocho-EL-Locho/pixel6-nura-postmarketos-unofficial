@@ -4,31 +4,32 @@
 
 ## Layout
 
-- `patches/pmaports/`: all changes to [pmaports](https://gitlab.postmarketos.org/postmarketOS/pmaports) in order. Apply them to commit
-  `ec98dddc8d525c874603a8e91ae6113d2b0c66d1` with `git am patches/pmaports/*.patch`. The kernel patches end up in
-  `device/testing/linux-postmarketos-gs101/`.
-- `cpif/`: Google's modem driver, adapted. `tools/`, `scripts/`: tools, services and measurement scripts.
-- `docs/`, `logbuch.md`: findings, plans and the history of all attempts.
+- Everything is built from separate repositories: recipes in [pmaports-oriole](https://github.com/Rocho-EL-Locho/pmaports-oriole), the kernel in
+  [linux-gs101](https://github.com/Rocho-EL-Locho/linux-gs101) with [bcmdhd-gs101](https://github.com/Rocho-EL-Locho/bcmdhd-gs101) and [cpif-gs101](https://github.com/Rocho-EL-Locho/cpif-gs101), the services in
+  the `oriole-*` repositories (list in the [README](../README.md)). `tools/install-into-pmaports.sh` from pmaports-oriole copies
+  the recipes into a pmaports checkout.
+- `patches/pmaports/`: the history of all changes to [pmaports](https://gitlab.postmarketos.org/postmarketOS/pmaports) in order,
+  starting at commit `ec98dddc8d525c874603a8e91ae6113d2b0c66d1`. For a new build, pmaports-oriole is enough.
+- `tools/`, `scripts/`: measuring and bring-up tools. `docs/`, `logbuch.md`: findings, plans and the history of all attempts.
 
-After applying the patches the checksums in the `APKBUILD` files do not match, because files from third parties are missing (see below).
-Add those files first, then run `pmbootstrap checksum <package>` for each package, then `pmbootstrap build --arch aarch64 <package>`.
+The packages with Google's files (`firmware-google-oriole-*`, `oriole-*-android`) are not published, and `device-google-oriole`
+depends on them. Assemble them yourself first (next section), then run `pmbootstrap build --arch aarch64 <package>` for each package.
 
 ## What is missing
 
-**Files from Google, Broadcom and Cirrus** may not be published here. They come from the
-[official factory image](https://developers.google.com/android/images) `CP3A.261005.002.A1` for oriole, partition `vendor`. The top of each
-`APKBUILD` says where its files come from.
+**Files from Google, Samsung, Broadcom and Cirrus** must not be here. They come from the
+[official factory image](https://developers.google.com/android/images) `CP3A.261005.002.A1` for oriole, mostly from the `vendor`
+partition. The README of each service repository lists the files it needs.
 
-| Package | Missing |
-|---|---|
-| `firmware-google-oriole-{audio,bt,haptics,sensors,wlan}` | firmware and settings |
-| `gnss-google-oriole` | `android-gnss-root.tar.gz`, `dummy.pol` (`scripts/export-gnss.sh`) |
-| `gcam-google-oriole` | `gcam-oriole.tar.gz` (`scripts/export-gcam.sh`) |
-| `modem-google-oriole` | `android-modem-root.tar.gz`, `props.vorgabe` (`tools/modem/umgebung-bauen.sh`, `scripts/export-modem.sh`) |
-| `temp/libcamera` | camera tuning `imx355.yaml`, `imx386.yaml`, `s5kgn1.yaml` (`tools/lyric-tuning/`) |
-
-**Free files that can be generated:** `cpif-oriole.tar.gz` from `cpif/` (`scripts/export-cpif.sh`) and `bcmdhd4389-3c27c64d.tar.gz` from Google's
-repository `kernel/google-modules/wlan/bcmdhd/bcm4389`, commit `3c27c64d` (`scripts/export-bcmdhd.sh`).
+| Package | Content | Description |
+|---|---|---|
+| `firmware-google-oriole-{audio,bt,haptics,sensors,wlan}` | firmware and settings | – |
+| `oriole-audio-android` | tuning and libraries for sound | [oriole-audio](https://github.com/Rocho-EL-Locho/oriole-audio) |
+| `oriole-gnss-android` | Broadcom's GPS chain | [oriole-gnss](https://github.com/Rocho-EL-Locho/oriole-gnss) |
+| `oriole-camera-android` | Google's exposure and autofocus | [oriole-camera](https://github.com/Rocho-EL-Locho/oriole-camera) |
+| `oriole-modem-android` | Samsung's `cbd` and `rfsd` | [oriole-modem](https://github.com/Rocho-EL-Locho/oriole-modem) |
+| `oriole-fingerprint-android` | Goodix service and Trusty app | [oriole-fingerprint](https://github.com/Rocho-EL-Locho/oriole-fingerprint) |
+| `libcamera` | camera tuning `imx355.yaml`, `imx386.yaml`, `s5kgn1.yaml` | `tools/lyric-tuning/` |
 
 **Raw logs** (`*.log` and similar) and details about individual devices and networks were removed from the history or replaced. Some
 references in the texts therefore lead nowhere.
@@ -43,11 +44,12 @@ references in the texts therefore lead nowhere.
 
 ## Licences
 
-- Kernel patches, kernel modules and `cpif/`: GPL-2.0-only unless a file says otherwise. Much of it is taken from Google's and Samsung's
+- Kernel and kernel modules ([linux-gs101](https://github.com/Rocho-EL-Locho/linux-gs101), [bcmdhd-gs101](https://github.com/Rocho-EL-Locho/bcmdhd-gs101),
+  [cpif-gs101](https://github.com/Rocho-EL-Locho/cpif-gs101)): GPL-2.0-only unless a file says otherwise. Much of it is taken from Google's and Samsung's
   GPL sources for Android.
 - Our other scripts and programs: GPL-3.0-or-later unless a file says otherwise.
 - Changes to existing packages and programs: licence of the respective project.
-- Call control (`tools/modem/ims.py`) and call audio build on
+- Call control (`ims.py` in [oriole-modem](https://github.com/Rocho-EL-Locho/oriole-modem)) and call audio build on
   [pixel6-mainline-nura](https://github.com/TheNoswad/pixel6-mainline-nura) by TheNoswad (GPL-3.0-or-later).
 
 The licence texts are in [LICENSES/](../LICENSES/).

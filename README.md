@@ -85,6 +85,7 @@ The codes in the first column are the names of the phases used throughout the do
 |---|---|---|---|
 | – | Every component in its own English repository with releases; the kernel and libcamera are built straight from their tags, all build recipes in [pmaports-oriole](https://github.com/Rocho-EL-Locho/pmaports-oriole) | 2026-12-18 | [history](docs/status.md) (German) |
 | – | Kernel on the stable 7.3.9 release instead of a pre-release from October | 2026-12-18 | [history](docs/status.md) (German) |
+| B | Only one PIN prompt after boot: Plasma no longer locks again right after login ([oriole-plasma](https://github.com/Rocho-EL-Locho/oriole-plasma) 1.1.0) | 2026-12-18 | [history](docs/status.md) (German) |
 | 1 | Boots from internal storage, SSH over USB | 2026-10-12 | [spec](docs/superpowers/specs/2026-10-12-pixel6-pmos-phase1-design.md), [plan](docs/superpowers/plans/2026-10-12-pixel6-pmos-phase1.md) |
 | 2 | Phosh user interface, touch, German keyboard | 2026-10-12 | [spec](docs/superpowers/specs/2026-10-12-pixel6-phase2-phosh-touch-design.md), [plan](docs/superpowers/plans/2026-10-12-pixel6-phase2-phosh-touch.md) |
 | 3 | Charging, battery level, clean power-off | 2026-10-12 | [spec](docs/superpowers/specs/2026-10-12-pixel6-phase3-akku-laden-design.md), [plan](docs/superpowers/plans/2026-10-12-pixel6-phase3-akku-laden.md) |

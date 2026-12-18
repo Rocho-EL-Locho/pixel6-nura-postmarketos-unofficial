@@ -17,7 +17,7 @@
   | Kamera | `oriole-camera` (+ `-android`), `libcamera` mit `pipewire-spa-libcamera` | 1.0.0, libcamera r53 (Tag von libcamera-gs101, mit PipeWire-Kameramodul, ohne Googles Abstimmungen), `oriole-camera-android` r1 (bringt die drei Abstimmungen) | über `@oriole`; r52 in `~/kt/lc52/`, r51 in `~/kt/lc51/` |
   | Telefonie | `oriole-modem` (+ `-android`) | 1.0.0 | `~/kt/r74/` (Modem r12), `/etc/apk/world.vor-r74` |
   | Fingerabdruck | `oriole-fingerprint` (+ `-android`) | 1.0.0 | `~/kt/r74/` (Finger r5) |
-  | Oberfläche | `oriole-plasma`, `oriole-phosh`, `plasma-mobile-back-gesture` | je 1.0.0 | `~/kt/r72/` |
+  | Oberfläche | `oriole-plasma`, `oriole-phosh`, `plasma-mobile-back-gesture` | 1.1.0 (nur eine PIN-Abfrage, 2026-12-18 17:45), 1.0.0, 1.0.0 | `~/kt/r72/`; nur die Sperre nach der Anmeldung: `kwriteconfig6 --file kscreenlockerrc --group Daemon --key LockOnStart --type bool true` |
   | Forks | mesa, networkmanager, gst-plugins-base (aus `refresh-fork.py`, folgen Upstream) | 26.3.2-r100, 1.58.0-r102, 1.28.9-r100 (2026-12-18 11:50) | `~/kt/forks-vor/` (mesa r101, NM r100, gst r100), `/etc/apk/world.vor-forks2` |
   | Phosh-Rückfall | phosh, gnome-settings-daemon ohne Fork (postmarketOS bzw. Alpine) | 0.59, 51.1 (seit 2026-12-18 10:37) | `~/kt/vor-forks/` (phosh r100, gsd r102), `/etc/apk/world.vor-forks` |
   | Firmware | `firmware-google-oriole-{audio,bt,haptics,sensors,wlan}` | r2, r1, r1, r1, r0 | – |

@@ -1,5 +1,0 @@
-# Pixel 6: Das Freisprechprofil gehört oriole-headset, Sprache läuft nicht über PulseAudio. Musik (A2DP) bleibt hier.
-.nofail
-unload-module module-bluetooth-discover
-load-module module-bluetooth-discover enable_native_hsp_hs=no enable_native_hfp_hf=no
-.fail

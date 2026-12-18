@@ -4,6 +4,12 @@ Stand 2026-12-17 (Überblick: [README](../README.md)). Erledigtes abhaken (`[x]`
 zusätzlich ins `logbuch.md`. Am 2026-12-17 neu geschrieben: Überholtes ist gestrichen, siehe [Was gestrichen wurde](#was-gestrichen-wurde). Die alte,
 ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 
+## Kamera, Telefonie und Fingerabdruck aus den eigenen Paketen (`oriole-camera`, `oriole-modem`, `oriole-fingerprint`, 2026-12-18)
+
+- [ ] **Fingerabdruck:** Bildschirm mit dem Daumen entsperren (Vibration wie vorher), Symbol am Sperrbildschirm sichtbar.
+- [ ] **Telefonie:** SMS empfangen und senden; beim nächsten Anruf, den du sowieso führst, Lautstärketasten im Gespräch (gingen bis Modem r12 wegen eines Fehlers nicht) und Bildschirm am Ohr.
+- [ ] **Kamera:** ein Foto mit jeder der drei Kameras in Snapshot. Rückweg für alle drei: `~/kt/r74/` (Modem r12, Fingerabdruck r5), `gcam-google-oriole` r3 im apk-Cache.
+
 ## Oberfläche aus den eigenen Paketen (Gerät r73, `oriole-plasma`, `plasma-mobile-back-gesture`)
 
 - [ ] **Nach dem Anmelden in Plasma Mobile:** Zurück-Geste vom linken und rechten Rand (Pfeil, Tick), Tippen am Rand geht an die App, automatische Helligkeit wie gewohnt. Rückweg: `~/kt/r72/` (Gerät r72 + `device-google-oriole-zurueck` + `kwin-rand-google-oriole`).

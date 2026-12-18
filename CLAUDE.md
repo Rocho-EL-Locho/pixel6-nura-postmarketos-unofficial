@@ -4,11 +4,12 @@
 - Langfristziel: Alltagshandy in einigen Monaten bis ~1 Jahr – siehe **`README.md`** (Roadmap: offene Aufgaben und Erledigtes mit Links)
 - **Verlauf mit allen Details (Befunde, Ursachen, Patches, Abbilder, Zwischenstände): `docs/status.md`.** Hier steht nur der aktuelle Stand, eine Zeile je Phase.
 - **Offene Aufgaben:** GitHub-Issues des öffentlichen Repos (Board „Pixel 6 roadmap“); offene Prüfungen am Handy: `docs/offene-tests.md`. Frühere Stände und Rückwege bis 2026-12-18: `docs/stand-archiv.md`.
-- **Handy jetzt (2026-12-18 04:48)** – jede Komponente mit Release und CHANGELOG im eigenen Repo:
+- **Handy jetzt (2026-12-18 13:05)** – jede Komponente mit Release und CHANGELOG im eigenen Repo:
 
   | Teil | Paket | Stand | Rückweg |
   |---|---|---|---|
-  | Kernel | `linux-postmarketos-gs101` | **r324** (linux-gs101 `v7.3.9-r324`, bcmdhd-gs101/cpif-gs101 v1.0), geflasht | `stock/haupt-r323/` + Paket r323, auch in `/var/lib/kaltstart` |
+  | Kernel | `linux-postmarketos-gs101` | **r324** (linux-gs101 `v7.3.9-r324`, bcmdhd-gs101/cpif-gs101 v1.0) in **Slot b (aktiv)** und Slot a | `fastboot set_active a`; `stock/haupt-r323/` + Paket r323, auch in `/var/lib/kaltstart` |
+  | System-Pakete | Alpine/postmarketOS edge, systemd 263 | 153 Updates mit `oriole-upgrade` (2026-12-18 13:00) | `oriole-upgrade --rollback` (Stand in `/var/lib/oriole-upgrade/20261218-125716`) |
   | Gerät | `device-google-oriole` | r73 (nur deviceinfo, Kernel-Zeile, Initramfs-Module) | `~/kt/r72/`, `/etc/apk/world.vor-r73` |
   | System | `oriole-system` (mit `oriole-upgrade`) | 1.1.0 (über `@oriole`, 12:45) | 1.0.0: `~/kt/r70/` bzw. apk-Cache |
   | Ton, GPS | `oriole-audio`, `oriole-gnss` (+ `-android`) | je 1.0.0 | `~/kt/r71-rueck/`, `/etc/apk/world.vor-r72` |
@@ -63,9 +64,9 @@
 - Kernel bauen dauert auf zweitrechner ~25 min (aus dem Tag, ohne ccache-Treffer); Fortschritt in `pixel6-build:0.0` sichtbar.
 - USB-Netz: Gerät 172.16.42.1, Host 172.16.42.2
 - Handy: Seriennummer `SERIENNUMMER`, Bootloader **entsperrt**, Stock-Firmware Android 17 `CP3A.261005.002.A1` (Okt. 2026), Bootloader `slider-17.0-15681480`, Baseband `g5123b-145971-260721-B-15910359`, aktiver Slot `a`
-- **Pflicht für jeden Boot von pmOS (auch RAM-Boot): `vbmeta_a` mit flags=3** – gilt nur, solange kein `flash-all.sh` lief; danach neu flashen (Skill `oriole-recovery` Schritt 4). Erzeugung/Prüfung: Skill `oriole-flash`. (Verifikation aus). Geflasht: `stock/vbmeta-noverify.img` (= Original-vbmeta, Byte an Offset 120–123 auf 3). Ohne das springt der Bootloader mit `enter-reason: reboot bootloader` zurück. `fastboot flash --disable-verification` ist in fastboot 37 kaputt („Failed to find AVB_MAGIC“).
-- Slot a enthält jetzt: `boot_a` + `vendor_boot_a` = postmarketOS, `vbmeta_a` = vbmeta-noverify, `userdata` = pmOS-Rootfs. Android in Slot a ist damit überschrieben (Rückweg: flash-all.sh).
-- `dtbo_a` ist gelöscht (`fastboot erase dtbo`); Android braucht es zurück: `fastboot flash dtbo stock/oriole-cp3a.261005.002.a1/dtbo.img`
+- **Pflicht für jeden Boot von pmOS (auch RAM-Boot): `vbmeta` des aktiven Slots mit flags=3** (`vbmeta_a` und `vbmeta_b` sind es) – gilt nur, solange kein `flash-all.sh` lief; danach neu flashen (Skill `oriole-recovery` Schritt 4). Erzeugung/Prüfung: Skill `oriole-flash`. (Verifikation aus). Geflasht: `stock/vbmeta-noverify.img` (= Original-vbmeta, Byte an Offset 120–123 auf 3). Ohne das springt der Bootloader mit `enter-reason: reboot bootloader` zurück. `fastboot flash --disable-verification` ist in fastboot 37 kaputt („Failed to find AVB_MAGIC“).
+- **Beide Slots tragen postmarketOS (seit 2026-12-18, #26):** Slot b bekam den Firmware-Stand von Slot a aus dem Factory-Image (`bootloader`, `radio`, `pvmfw`, `vbmeta_system`, `vbmeta_vendor` jeweils `--slot=b`), dazu Kernel r324 (`boot_b`, `vendor_boot_b`), `vbmeta_b` = vbmeta-noverify, `dtbo_b` gelöscht. **Aktiv ist Slot b** (getestet: startet, `oriole-mark-boot-successful` markiert ihn). Slot a ist unverändert (r324) und Rückweg: `fastboot set_active a`. Der Bootloader fällt nach 3 gescheiterten Starts selbst auf den anderen erfolgreichen Slot zurück. `scripts/ram-boot.sh … flash` und die Kaltstart-Rettung schreiben in den aktiven Slot (Slot-Endung aus `/proc/bootconfig`). `userdata` = pmOS-Rootfs, Android ist in beiden Slots überschrieben (Rückweg: flash-all.sh).
+- `dtbo_a` und `dtbo_b` sind gelöscht (`fastboot erase dtbo`); Android braucht es zurück: `fastboot flash dtbo stock/oriole-cp3a.261005.002.a1/dtbo.img`
 - Rückweg: `stock/oriole-cp3a.261005.002.a1/flash-all.sh` (geprüft, einmal erfolgreich ausgeführt am 2026-10-12)
 - Locale im Image: `en_US.UTF-8` (pmbootstrap 3.12.0 bricht bei `de_DE` mit console-UI ab – fehlende `/etc/profile.d/10locale-pmos.sh`)
 - Debug-Shell: aktuell AUS (pmaports `928140b044` Revert + `f56eefd93e` pkgrel=2). Erneut einschalten NICHT per cherry-pick (Konflikt), sondern wie im Skill `oriole-flash` beschrieben.

@@ -1,7 +1,7 @@
 #!/bin/sh
 # ram-boot.sh <pkgrel> [flash]: Kernelpaket r<pkgrel> aufs Handy spielen, dort erzeugte Abbilder nach
 # stock/haupt-r<pkgrel>/ holen (Hashvergleich), in den Bootloader neu starten und im RAM booten.
-# Mit "flash": statt RAM-Boot boot_a/vendor_boot_a schreiben (nur nach bestandener RAM-Abnahme) und neu starten.
+# Mit "flash": statt RAM-Boot boot/vendor_boot des aktiven Slots (a oder b, seit 2026-12-18 beide eingerichtet) schreiben (nur nach bestandener RAM-Abnahme) und neu starten.
 # Handy-sudo-PIN in $PIN (nicht im Repo). Kernelversion in $KVER (Vorgabe 7.3.9; bis r322 7.3). Außerhalb der Sandbox ausführen (fastboot).
 set -e
 R=$1; V=${KVER:-7.3.9}; H=user@172.16.42.1; D=$(dirname "$0")/../stock/haupt-r$R
@@ -23,10 +23,12 @@ fi
 pgrep -a fastboot && { echo "fastboot läuft noch"; exit 1; }
 su_ "systemctl reboot --reboot-argument=bootloader" || true
 until timeout 5 fastboot devices 2>/dev/null | grep -q SERIENNUMMER; do sleep 2; done
-[ "$(timeout 30 fastboot getvar current-slot 2>&1 | head -1)" = "current-slot: a" ] || { echo "Slot nicht a"; exit 1; }
+S=$(timeout 30 fastboot getvar current-slot 2>&1 | head -1 | sed -n "s/^current-slot: \([ab]\)$/\1/p")
+[ -n "$S" ] || { echo "aktiver Slot unbekannt"; exit 1; }
+echo "aktiver Slot: $S"
 if [ "$2" = flash ]; then
-  timeout 120 fastboot flash boot_a "$D/boot.img" 2>&1 | grep -E "OKAY|FAIL"
-  timeout 120 fastboot flash vendor_boot_a "$D/vendor_boot.img" 2>&1 | grep -E "OKAY|FAIL"
+  timeout 120 fastboot flash boot_$S "$D/boot.img" 2>&1 | grep -E "OKAY|FAIL"
+  timeout 120 fastboot flash vendor_boot_$S "$D/vendor_boot.img" 2>&1 | grep -E "OKAY|FAIL"
   timeout 30 fastboot reboot 2>&1 | tail -1
 else
   timeout 60 fastboot stage "$D/vendor_boot.img" 2>&1 | tail -1

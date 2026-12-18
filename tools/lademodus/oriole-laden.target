@@ -1,8 +1,0 @@
-[Unit]
-Description=Pixel 6: ausgeschaltet am Kabel, nur Ladeanzeige
-Requires=basic.target
-After=basic.target
-# SSH über USB und die Rettungsdienste wie beim normalen Start; den Start als gelungen melden (A/B-Merker)
-Wants=oriole-laden.service systemd-user-sessions.service sshd.service unudhcpd@usb0.service oriole-mark-boot-successful.service oriole-testboot.service kaltstart-rettung.service
-Conflicts=rescue.service rescue.target
-AllowIsolate=yes

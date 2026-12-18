@@ -1,5 +1,0 @@
-# Zurück-Geste (device-google-oriole-zurueck): uinput (KEY_BACK) und Touchscreen fts für den Nutzer am Sitz
-KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"
-SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="fts", TAG+="uaccess"
-# Haptik-Tick wie Pixels Vibrations-HAL: Tabellenplatz und Stärke für die Gruppe feedbackd
-SUBSYSTEM=="leds", KERNEL=="vibrator", ACTION=="add", RUN+="/bin/sh -c 'cd /sys/class/leds/vibrator && chgrp feedbackd brightness device/dig_scale device/cp_dig_scale device/cp_trigger_index && chmod g+w brightness device/dig_scale device/cp_dig_scale device/cp_trigger_index'"

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """aoc-debug.py: einen Befehl an die Debug-Shell der AoC-Firmware schicken (Dienst "debug",
-/dev/acd-debug aus Androids aoc_char_dev.ko, tools/aocchar) und die Antwort ausgeben.
+/dev/acd-debug aus Androids aoc_char_dev.ko, linux-gs101 (drivers/soc/google/aoc/aoc_char_dev.c, früher tools/aocchar)) und die Antwort ausgeben.
   sudo python3 aoc-debug.py help
   sudo python3 aoc-debug.py -t 3 "<befehl>"      (-t Sekunden auf Antwort warten, Vorgabe 1.5)
 """

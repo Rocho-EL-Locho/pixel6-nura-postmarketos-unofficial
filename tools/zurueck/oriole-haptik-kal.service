@@ -1,6 +1,0 @@
-[Unit]
-Description=Pixel 6: Vibrationsmotor mit Werkskalibrierung wie Android
-
-[Service]
-Type=oneshot
-ExecStart=/usr/libexec/oriole-haptik-kal

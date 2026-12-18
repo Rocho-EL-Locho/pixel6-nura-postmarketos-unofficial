@@ -5,6 +5,6 @@ seit 2026-12-17 ein eigenes Repo: [oriole-sensors](https://github.com/Rocho-EL-L
 `~/Projekte/oriole/oriole-sensors`, als Paket `oriole-sensors` ab Gerät r70. Den Abgleich startet dort
 `conformance/check.sh` mit `USF_ROOT=quellen/usf-rea/root USF_STOCK_REGISTRY=quellen/usf-rea/registry/sensors/registry`.
 
-Hier liegen nur noch die Plasma-Teile, bis sie nach `oriole-plasma` umziehen (Kopien aus dem Gerätepaket):
-`oriole-helligkeit-vorgabe` (Androids Helligkeitskurve für KWin, Test `test_vorgabe.py`), `plasma-kwin_wayland-oriole.conf`
-und `kwinrc`.
+Die Plasma-Teile, die bis Gerät r72 hier lagen (`oriole-helligkeit-vorgabe`, `plasma-kwin_wayland-oriole.conf`, `kwinrc`, Test
+`test_vorgabe.py`), sind seit 2026-12-18 im Repo [oriole-plasma](https://github.com/Rocho-EL-Locho/oriole-plasma)
+(`oriole-brightness-default`, Test `test_brightness_default.py`).

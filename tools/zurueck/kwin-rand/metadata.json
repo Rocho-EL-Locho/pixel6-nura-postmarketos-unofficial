@@ -1,8 +1,0 @@
-{
-    "KPlugin": {
-        "Name": "Zurück-Geste: Randberührungen",
-        "Description": "Reicht Berührungen am Bildschirmrand durch und fängt nur den Wisch zur Mitte ab (wie Android)",
-        "EnabledByDefault": true,
-        "License": "GPL-2.0-or-later"
-    }
-}

@@ -22,7 +22,7 @@
   | Phosh-Rückfall | phosh, gnome-settings-daemon ohne Fork (postmarketOS bzw. Alpine) | 0.59, 51.1 (seit 2026-12-18 10:37) | `~/kt/vor-forks/` (phosh r100, gsd r102), `/etc/apk/world.vor-forks` |
   | Firmware | `firmware-google-oriole-{audio,bt,haptics,sensors,wlan}` | r2, r1, r1, r1, r0 | – |
 
-  Nächste freie Paketnummern: Kernel r327, Gerät r74, libcamera r52.
+  Nächste freie Paketnummern: Kernel r327, Gerät r74, libcamera r54.
 
 | Phase | Stand | Offen | Details |
 |---|---|---|---|

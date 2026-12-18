@@ -6,6 +6,7 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 
 ## Phosh und Anmeldebildschirm ohne eigene Forks (2026-12-18)
 
+- [ ] **Snapshot** (seit libcamera r52, 12:15): findet die Kameras wieder, Umschalten zwischen Haupt-, Ultraweit- und Frontkamera, zwei Fotos hintereinander. Rückweg: `~/kt/lc51/`.
 - [ ] **Nach dem nächsten Neustart** (mesa 26.3.2, networkmanager r102, gst-plugins-base 1.28.9 seit 11:50): Anmeldebildschirm und Plasma sehen normal aus, Bildschirm flüssig; mobile Daten bleiben über eine Nacht im Schlaf verbunden (Push-Nachrichten kommen an); in Snapshot zwei Fotos hintereinander. Rückweg: `~/kt/forks-vor/`.
 - [ ] **Anmeldebildschirm** (phrog, jetzt mit phosh 0.59): erscheint, Anmelden in Plasma Mobile und in Phosh geht. Rückweg: `~/kt/vor-forks/`.
 

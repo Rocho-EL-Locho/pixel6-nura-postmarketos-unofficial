@@ -13,7 +13,7 @@
   | System | `oriole-system` | 1.0.0 | `~/kt/r70/` |
   | Ton, GPS | `oriole-audio`, `oriole-gnss` (+ `-android`) | je 1.0.0 | `~/kt/r71-rueck/`, `/etc/apk/world.vor-r72` |
   | Sensoren | `oriole-sensors` | 1.0.1 | `~/kt/r69/` |
-  | Kamera | `oriole-camera` (+ `-android`), `libcamera` | 1.0.0, libcamera r51 (Tag von libcamera-gs101) | gcam r3 und libcamera r50 im apk-Cache, `/etc/apk/world.vor-cam` |
+  | Kamera | `oriole-camera` (+ `-android`), `libcamera` mit `pipewire-spa-libcamera` | 1.0.0, libcamera r52 (Tag von libcamera-gs101, PipeWire-Kameramodul seit 2026-12-18 12:15) | libcamera r51 in `~/kt/lc51/`, `/etc/apk/world.vor-lc52`; gcam r3 im apk-Cache |
   | Telefonie | `oriole-modem` (+ `-android`) | 1.0.0 | `~/kt/r74/` (Modem r12), `/etc/apk/world.vor-r74` |
   | Fingerabdruck | `oriole-fingerprint` (+ `-android`) | 1.0.0 | `~/kt/r74/` (Finger r5) |
   | Oberfläche | `oriole-plasma`, `oriole-phosh`, `plasma-mobile-back-gesture` | je 1.0.0 | `~/kt/r72/` |
@@ -86,6 +86,7 @@
 
 ## Stolperfallen (aus dem Verlauf)
 - **Aus Googles Daten Gewonnenes nie in öffentliche Repos (2026-12-18):** Die libcamera-Abstimmungen `imx355.yaml`, `imx386.yaml`, `s5kgn1.yaml` stammen aus Googles Kamera-Tuning; im Hauptrepo filtert sie `regeln.FREMD`, beim Anlegen von `pmaports-oriole` gingen sie trotzdem kurz mit (Repo auf GitHub privat gestellt und als `pmaports-oriole-alt-privat` umbenannt, neu angelegt). Der Wächter weist solche Pfade und Inhalte jetzt ab (`FREMD` in `waechter.py`); neue Ausschlüsse in `regeln.py` **und** `waechter.py` eintragen. Ein Force-Push löscht auf GitHub nichts: alte Commits bleiben über ihre Kennung abrufbar.
+- **PipeWire-Kameramodul (2026-12-18):** postmarketOS liefert `pipewire-spa-libcamera` nur als leeren Platzhalter (`pipewire-dummy-subpackages`), Alpines Paket ist gegen Alpines libcamera 0.8 gebaut. Die Aktualisierung vom 14.12. hat das echte Modul so still entfernt; seitdem fand Snapshot (Kamera-Portal → PipeWire) keine Kamera, während `cam` lief. Ab libcamera r52 baut unser libcamera-Rezept das Modul als Unterpaket. Prüfen: `wpctl status` muss unter „Video“ `s5kgn1`, `imx386`, `imx355` mit `[libcamera]` zeigen; Kameratests künftig auch über PipeWire/Snapshot, nicht nur `cam`.
 - **Trustys Speicher (Fingerabdruck, ab 2026-12-17):** `persist/ss/0` gehört zu einem Zähler im RPMB, der sich nicht zurückdrehen lässt. Nie aus einer Sicherung zurückspielen und nie `storage.py service --real` (bis Fingerabdruck r5 `speicher.py dienst --echt`) mit einer Kopie starten. Ohne `--real` ist es ein Trockenlauf. Das Goodix-Programm nur mit geöffnetem `/dev/goodix_fp` benutzen (hält die Takte von USI0 und SPDMA, die Trusty braucht).
 - **APM-SRAM (0x02039000) nie beschreiben:** jeder Schreibzugriff des AP (auch gleicher Wert, auch vom Kernel aus) setzt das Handy sofort zurück (2026-11-13). Lesen nur oberhalb 0x5250 (`scripts/acpm-sram.py`).
 - **USF-Registry (Sensoren am AoC):** nur als ganzes Skript laden (`oriole-usf load`, bis Gerät r69 `tools/usf/usf.py laden`), nie zeilenweise per `usf_reg_edit set` – sonst legt der AoC Sensoren ohne ihre Werte an. `/dev/ftm5` und `/tbn` weglassen, solange der Kernel keine Touch-Bus-Übergabe hat (2026-12-15, Quellenbefund).

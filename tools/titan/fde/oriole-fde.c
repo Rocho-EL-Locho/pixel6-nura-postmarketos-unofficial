@@ -232,13 +232,15 @@ static struct crypt_device *laden(const char *dev)
 }
 
 /* Geheimnis (PIN oder Passwort) → Datenträgerschlüssel; 0 ok, 2 falsch, 3 Wartezeit, <0 Fehler */
-static int entsperren(struct crypt_device *cd, const char *geheimnis, char *vk, size_t *vkl, int still)
+static int entsperren(struct crypt_device *cd, const char *geheimnis, char *vk, size_t *vkl, int still, uint32_t *warte)
 {
 	struct kette k;
 	char p[65];
 	uint32_t ms = 0;
 	int ret;
 
+	if (warte)
+		*warte = 0;
 	if (kette_lesen(cd, &k) == 0) {
 		ret = pin_zu_passwort(&k, geheimnis, p, &ms);
 		if (ret == 0) {
@@ -252,6 +254,8 @@ static int entsperren(struct crypt_device *cd, const char *geheimnis, char *vk, 
 		if (ret == 2) {
 			if (!still)
 				meldung("Wartezeit: noch %u s", (ms + 999) / 1000);
+			if (warte)
+				*warte = (ms + 999) / 1000;
 			return 3;
 		}
 		if (ret < 0)
@@ -263,7 +267,9 @@ static int entsperren(struct crypt_device *cd, const char *geheimnis, char *vk, 
 	ret = crypt_volume_key_get(cd, NOTFALL_SLOT, vk, vkl, geheimnis, strlen(geheimnis));
 	if (ret >= 0)
 		return 0;
-	return ms ? 3 : 2;
+	if (warte)
+		*warte = (ms + 999) / 1000;
+	return 2;
 }
 
 /* DEV → Gerät hinter einem Loop + Startsektor (512 B); sonst DEV selbst, Start 0 */
@@ -455,7 +461,7 @@ static int b_enroll(const char *dev, uint32_t wslot)
 		meldung("Eingabe: Zeile 1 vorhandenes Geheimnis, Zeile 2 neue PIN (mindestens 4 Zeichen)");
 		return 1;
 	}
-	ret = entsperren(cd, geheim, vk, &vkl, 0);
+	ret = entsperren(cd, geheim, vk, &vkl, 0, NULL);
 	sauber(geheim, sizeof(geheim));
 	if (ret) {
 		meldung("vorhandenes Geheimnis passt nicht");
@@ -532,7 +538,7 @@ static int b_add_keyfile(const char *dev, const char *datei)
 		crypt_free(cd);
 		return 1;
 	}
-	ret = entsperren(cd, geheim, vk, &vkl, 0);
+	ret = entsperren(cd, geheim, vk, &vkl, 0, NULL);
 	sauber(geheim, sizeof(geheim));
 	if (!ret) {
 		crypt_set_pbkdf_type(cd, &pb);
@@ -546,11 +552,23 @@ static int b_add_keyfile(const char *dev, const char *datei)
 	return ret ? 1 : 0;
 }
 
+/* Wartezeit des Titan M2 für den Initramfs-Hook (Meldung in unl0kr): Sekunden, 0 = keine */
+static void warte_merken(uint32_t s)
+{
+	FILE *f = fopen("/run/oriole-fde.wait", "w");
+
+	if (f) {
+		fprintf(f, "%u\n", s);
+		fclose(f);
+	}
+}
+
 static int b_open(const char *dev, const char *name, const char *keyfile)
 {
 	struct crypt_device *cd = laden(dev);
 	char geheim[SECRET_MAX], vk[VK_SIZE];
 	size_t vkl = sizeof(vk);
+	uint32_t warte = 0;
 	int ret, kl;
 
 	if (!cd)
@@ -559,7 +577,9 @@ static int b_open(const char *dev, const char *name, const char *keyfile)
 		kl = keyfile_lesen(keyfile, geheim, sizeof(geheim));
 		ret = kl < 0 ? 2 : (crypt_volume_key_get(cd, CRYPT_ANY_SLOT, vk, &vkl, geheim, kl) < 0 ? 2 : 0);
 	} else {
-		ret = zeile(geheim, sizeof(geheim)) <= 0 ? 2 : entsperren(cd, geheim, vk, &vkl, 0);
+		ret = zeile(geheim, sizeof(geheim)) <= 0 ? 2 : entsperren(cd, geheim, vk, &vkl, 0, &warte);
+		if (ret == 2 || ret == 3)
+			warte_merken(warte);
 	}
 	sauber(geheim, sizeof(geheim));
 	if (ret == 0 && vkl == VK_SIZE)

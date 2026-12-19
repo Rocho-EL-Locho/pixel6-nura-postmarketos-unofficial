@@ -37,17 +37,25 @@ if [ -r /oriole-fde-test.key ] && [ -e /oriole-fde-test.rueckfall ]; then
 		oriole-fde open "$dev" root --keyfile /oriole-fde-test.key </dev/null; killall unl0kr 2>/dev/null; }) &
 fi
 n=0
+msg="Enter the PIN"
 while [ ! -e /dev/mapper/root ]; do
 	if [ -r /oriole-fde-test.key ] && [ ! -e /oriole-fde-test.rueckfall ] && [ $n -eq 0 ]; then
 		oriole-fde open "$dev" root --keyfile /oriole-fde-test.key </dev/null && break
 		log "Testschlüssel passt nicht"
 	fi
-	CRYPTTAB_SOURCE="$dev" CRYPTTAB_TRIED="$n" unl0kr | oriole-fde open "$dev" root
+	CRYPTTAB_SOURCE="$dev" CRYPTTAB_TRIED="$n" unl0kr -m "$msg" | oriole-fde open "$dev" root
 	rc=$?
 	[ -e /dev/mapper/root ] && break
 	log "Versuch $n: Ergebnis $rc"
 	n=$((n + 1))
-	[ "$rc" = 3 ] && sleep 5
+	# Meldung für den nächsten Versuch; die Wartezeit des Titan M2 legt oriole-fde in /run/oriole-fde.wait ab
+	w=$(cat /run/oriole-fde.wait 2>/dev/null); w=${w:-0}
+	case "$rc:$w" in
+	3:*) msg="Too many attempts. Wait ${w} s, then enter the PIN." ;;
+	2:0) msg="Wrong PIN." ;;
+	2:*) msg="Wrong PIN. Next attempt in ${w} s." ;;
+	*) msg="Could not unlock (error $rc). Enter the PIN or the recovery password." ;;
+	esac
 done
 log "Wurzel offen"
 exit 0

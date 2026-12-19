@@ -3,6 +3,8 @@
 # stock/haupt-r<pkgrel>/ holen (Hashvergleich), in den Bootloader neu starten und im RAM booten.
 # Mit "flash": statt RAM-Boot boot/vendor_boot des aktiven Slots (a oder b, seit 2026-12-18 beide eingerichtet) schreiben (nur nach bestandener RAM-Abnahme) und neu starten.
 # Handy-sudo-PIN in $PIN (nicht im Repo). Kernelversion in $KVER (Vorgabe 7.3.9; bis r322 7.3). Außerhalb der Sandbox ausführen (fastboot).
+# Verschlüsselte Wurzel (oriole-fde): FDE_TESTKEY=<Schlüsseldatei> hängt nur ans RAM-Abbild den Testschlüssel an
+# (scripts/fde-testschluessel.py), damit der Start ohne PIN durchläuft; beim Flashen nie.
 set -e
 R=$1; V=${KVER:-7.3.9}; H=user@172.16.42.1; D=$(dirname "$0")/../stock/haupt-r$R
 A=${APK_DIR:-$HOME/.local/var/pmbootstrap/packages/edge/aarch64}/linux-postmarketos-gs101-$V-r$R.apk
@@ -31,7 +33,12 @@ if [ "$2" = flash ]; then
   timeout 120 fastboot flash vendor_boot_$S "$D/vendor_boot.img" 2>&1 | grep -E "OKAY|FAIL"
   timeout 30 fastboot reboot 2>&1 | tail -1
 else
-  timeout 60 fastboot stage "$D/vendor_boot.img" 2>&1 | tail -1
+  VB="$D/vendor_boot.img"
+  if [ -n "$FDE_TESTKEY" ]; then
+    VB="$D/vendor_boot-testschluessel.img"
+    python3 "$(dirname "$0")/fde-testschluessel.py" "$D/vendor_boot.img" "$FDE_TESTKEY" "$VB" || exit 1
+  fi
+  timeout 60 fastboot stage "$VB" 2>&1 | tail -1
   timeout 60 fastboot boot "$D/boot.img" 2>&1 | tail -1
 fi
 until timeout 6 ssh -o ConnectTimeout=4 $H true 2>/dev/null; do sleep 4; done

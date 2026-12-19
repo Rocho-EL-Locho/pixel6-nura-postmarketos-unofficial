@@ -82,6 +82,7 @@ einem langen Notfall-Passwort, das der Nutzer aufschreibt (Android hat stattdess
 | V2 | ✅ 2026-12-19 13:49: Kernel r327 in Slot a (`/dev/gsc0`, FMP), Kaltstart in Ordnung |
 | V3 | ✅ `tools/titan/oriole-weaver`: schreiben, lesen, falscher Schlüssel abgewiesen (Testplatz 63) |
 | V4 | ✅ FMP = dm-crypt in beiden Richtungen, auch über 5 deep-Zyklen; FMP etwa doppelt so schnell |
+| V8 | ✅ 2026-12-19 18:00: neu aufgesetzt, Wurzel verschlüsselt, Start mit PIN <PIN> über Weaver und FMP; keine `crypttab` (siehe Status) |
 | V5 | weitgehend: Testpaket `oriole-fde` 0.1.0-r3 (Hook `hooks-extra/50-oriole-fde.sh`). Im echten Initramfs (RAM-Start, Probe-Container) geprüft: PIN-Eingabe mit unl0kr → Weaver → FMP, Notfall-Passwort und Testschlüssel; normaler Start ohne Container unverändert. Lehren: Module im Initramfs nie von udev laden lassen (`00-enable-fb.sh` schreibt per devmem in DECON → Hänger, wenn `gs101_drm` schon geladen ist), `exynos_mailbox` mitnehmen (sonst keine PMIC-Regler → weder Anzeige noch Touch), vor unl0kr `udevadm settle` (sonst doppelte Tipps). Offen: Anzeige von Wartezeiten, eigenes Repo |
 
 ## Schritte

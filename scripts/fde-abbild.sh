@@ -9,8 +9,11 @@
 # - p2: LUKS2 (aes-xts-plain64, 512-Bit-Schlüssel, 4096-Byte-Sektoren, Label pmOS_root, Subsystem oriole-inline)
 #   mit der UUID der bisherigen ext4-Wurzel – die Boot-Abbilder suchen genau diese (pmos_root_uuid). Platz 0 =
 #   vorläufiges Notfall-Passwort (der Nutzer ersetzt es am Handy), weiterer Platz = Testschlüssel (nur RAM-Starts).
-#   Die ext4 bekommt eine neue UUID; /etc/fstab zeigt darauf, /etc/crypttab nennt den Container (boot-deploy schreibt
-#   daraus künftig die Kernel-Zeile). Dazu authorized_keys für user.
+#   Die ext4 bekommt eine neue UUID; /etc/fstab nennt /dev/mapper/root (wie pmbootstraps eigene Verschlüsselung), damit
+#   boot-deploy keine Root-UUID auf die Kernel-Zeile schreibt und das Initramfs über das Label pmOS_root sucht.
+#   KEINE /etc/crypttab: systemd hängt sonst systemd-cryptsetup für root an /dev/mapper/root, das unsere
+#   inlinecrypt-Abbildung nicht erkennt, über Plymouth nach einem Passwort fragt und den Start ewig aufhält (2026-12-19).
+#   Dazu authorized_keys für user.
 # - Daten über `oriole-fde open` (hier ohne FMP: dm-crypt, gleiches Format) hineinkopiert; die ext4 wächst beim ersten
 #   Start (resize_root_filesystem des Initramfs) auf die volle Größe.
 # - Am Ende ZIEL.img als Sparse-Abbild ZIEL.simg für fastboot.
@@ -63,13 +66,13 @@ mkdir -p /tmp/fde-wurzel
 mount "$QR" /tmp/fde-wurzel
 W=/tmp/fde-wurzel
 grep -q "$U" "$W/etc/fstab" || { echo "fstab nennt $U nicht:"; cat "$W/etc/fstab"; exit 1; }
-sed -i "s/$U/$UN/" "$W/etc/fstab"
-echo "root UUID=$U none noauto" > "$W/etc/crypttab"
+sed -i "s|^UUID=$U |/dev/mapper/root |" "$W/etc/fstab"
+rm -f "$W/etc/crypttab"
 install -d -m 700 -o 10000 -g 10000 "$W/home/user/.ssh" 2>/dev/null || install -d -m 700 "$W/home/user/.ssh"
 cat "$AK" >> "$W/home/user/.ssh/authorized_keys"
 OWN=$(stat -c %u:%g "$W/home/user")
 chown -R "$OWN" "$W/home/user/.ssh"; chmod 600 "$W/home/user/.ssh/authorized_keys"
-cat "$W/etc/fstab" "$W/etc/crypttab"
+cat "$W/etc/fstab"
 umount "$W"
 e2fsck -fy "$QR" >/dev/null || [ $? -le 1 ]
 

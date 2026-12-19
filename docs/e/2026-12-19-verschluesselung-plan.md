@@ -74,6 +74,16 @@ einem langen Notfall-Passwort, das der Nutzer aufschreibt (Android hat stattdess
 - **Lademodus** (`oriole-charging-mode`, Python + cairo) läuft aus der Wurzel; mit Verschlüsselung muss er vor dem Entsperren laufen.
 - **Rettung bei Tests:** `oriole-test-boot` und `kaltstart-rettung` laufen aus der Wurzel; der Testschlüssel (V6) hält sie nutzbar.
 
+## Stand
+
+| Schritt | Ergebnis |
+|---|---|
+| V1 | ✅ 2026-12-19 13:00: Titan M2 „Dauntless D2“, Nugget 0.3.2; Weaver 64 Plätze, 16/16 Bytes |
+| V2 | ✅ 2026-12-19 13:49: Kernel r327 in Slot a (`/dev/gsc0`, FMP), Kaltstart in Ordnung |
+| V3 | ✅ `tools/titan/oriole-weaver`: schreiben, lesen, falscher Schlüssel abgewiesen (Testplatz 63) |
+| V4 | ✅ FMP = dm-crypt in beiden Richtungen, auch über 5 deep-Zyklen; FMP etwa doppelt so schnell |
+| V5 | teilweise: `tools/titan/fde/oriole-fde` öffnet einen Probe-Container mit PIN (Weaver-Testplatz 62), Notfall-Passwort und Schlüsseldatei über FMP; Initramfs (unl0kr, Module für Anzeige/Touch/GSA) fehlt |
+
 ## Schritte
 
 Reihenfolge nach Risiko: zuerst klären, ob Titan M2 und FMP überhaupt antworten.

@@ -48,7 +48,7 @@ def main():
     bc = d[p:p + bcsize]
     zusatz = newc("oriole-fde-test.key", open(schluessel, "rb").read())
     if "--rueckfall" in sys.argv:
-        zusatz += newc("oriole-fde-test.rueckfall", b"")
+        zusatz += newc("oriole-fde-test.fallback", b"")
     zusatz += newc("TRAILER!!!", b"", 0)
     neu = rd + b"\0" * (al(len(rd), 4) - len(rd)) + zusatz
     tab[0:4] = struct.pack("<I", len(neu))

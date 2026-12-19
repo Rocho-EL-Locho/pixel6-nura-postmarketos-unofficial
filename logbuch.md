@@ -2979,3 +2979,15 @@ Format je Eintrag:
 - 12:45 Nur lesend am Handy: `lsblk`, `df`, Kernelprotokoll (simpledrm bei 15,0 s, Touch `fts` bei 16,5 s, Initramfs fertig bei 13,7 s), Partitionsnamen (`sda26` = `super`, `sda27` = `userdata`).
 - 12:58 Probemodul `tools/titan/gsc_probe.ko` (Out-of-tree gegen Tag `v7.3.9-r326` mit Paket-Config, `/mnt/daten/pixel6/kout-r326`) geladen: GSA-Mailbox 65 an Nugget-App 0, Parameter VERSION und LONG_VERSION → Titan M2 „Google Dauntless D2 (evt)“, Nugget 0.3.2 vom 2026-04-14. Modul entladen, kein Fehler im Kernelprotokoll.
 - 13:00 Dasselbe Modul mit Weaver `GetConfig` (App 3, Methode 0): 64 Plätze, Schlüssel 16 Bytes, Wert 16 Bytes. Nichts geschrieben, kein Weaver-Platz angefasst.
+
+## 2026-12-19 13:05–14:10 (x1, Bau auf zweitrechner) – Verschlüsselung (#10) V2–V4: Kernel r327, Weaver, FMP
+
+- 13:05 Testbau Kernel r327 aus lokalem Tarball (linux-gs101 Zweig `fde`, Commit `c9ca71430`: `/dev/gsc0`; Config: `BLK_INLINE_ENCRYPTION` + Fallback, `SCSI_UFS_CRYPTO`, `DM_INLINECRYPT`), fertig 13:30.
+- 13:31 Rettungsmarke gesetzt, `ram-boot.sh 327` (installiert r327, RAM-Start aus Slot b). Läuft: FMP aktiv (`/sys/block/sda/queue/crypto/modes/AES-256-XTS`, `max_dun_bits` 128, Schlüssel per PRDT), kein SMC-Fehler, `/dev/gsc0` da, AoC/Sensoren/Modem aktiv. `cpif: rmnet1 is not opened` kam schon unter r326 (8×).
+- 13:33 `oriole-weaver` (statisch, `tools/titan/oriole-weaver.c`): `config` 64/16/16; Testplatz 63: schreiben, lesen (Wert gleich), einmal falscher Schlüssel → `wrong-key 0`, danach richtiger Schlüssel geht, Platz neu geschrieben. Andere Plätze nicht angefasst.
+- 13:34 `fmp-probe.sh` (Datei 256 MiB in `/var/tmp`, 10 Bereiche per dm-linear direkt auf `sda27` ab Sektor 999424, Abbildung vorher gegen den Dateiinhalt geprüft): crypt→inlinecrypt und inlinecrypt→crypt gleich, Rohdaten ≠ Klartext, kein „falling back“ im Kernelprotokoll. Durchsatz (256 MiB, direkt): dm-crypt 332–350 MB/s schreiben, 521–638 lesen; FMP 671–850 schreiben, 1213–1340 lesen.
+- 13:35–13:41 `fmp-deep.sh` als Dienst: 5× deep (`suspend_stats/success` 1…5), vor und nach jedem Schlaf eine Runde FMP schreiben/lesen und Software lesen – alles gleich, keine UFS-/SMC-Fehler. Testbereich abgebaut, Datei gelöscht.
+- 13:50 linux-gs101 `v7.3.9-r327` und pmaports-oriole 1.14.0 veröffentlicht (Tag = Testbau + CHANGELOG), pmaports-Patch 0339; Nachbau aus dem Tag auf zweitrechner gestartet.
+- 13:55 Auf dem Handy Paket r326 aus dem apk-Cache zurück (Trockenlauf: nur dieses Paket), `world` wieder `linux-postmarketos-gs101@oriole`; RAM-Kernel r327 läuft weiter, Slot b = r326.
+- 13:46 Nachbau r327 aus dem Tag fertig, nach `@oriole` hochgeladen (zurückgelesen gleich). `oriole-upgrade --check`: nur der Kernel; `oriole-upgrade --yes`: r327 nach Slot a, Boot-LU A. Dabei verschwanden die r326-Module (pre-upgrade hob die des laufenden RAM-Kernels r327 auf) – aus dem apk-Cache nach `/usr/lib/modules/7.3.9-gs101-r326` zurück, `depmod`.
+- 13:48 Kaltstart-Rettung mit r326 vorbereitet (`boot_b`/`vendor_boot_b` als gute Abbilder, r326-Paket), Neustart: r327 aus Slot a, „USB eingerichtet“, Slot a erfolgreich markiert, `/dev/gsc0` und FMP da, Dienste aktiv.

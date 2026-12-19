@@ -36,6 +36,18 @@ Android. Abweichungen stehen unten begründet.
 | Umfang | Metadaten + Dateien | ganze Wurzel-Partition | entspricht Schicht 1; mit Weaver-Bindung am Datenträgerschlüssel ist der Schutz gegen Auslesen derselbe |
 | Entsperren | nach dem Start im System | im Initramfs vor dem Einhängen | Anders geht es mit einer verschlüsselten Wurzel nicht |
 
+**Schlüsselkette (Entwurf, nach Androids `SyntheticPasswordManager`):**
+
+1. `t = scrypt(PIN, salt)` mit Androids Werten (`scryptLogN 11, LogR 3, LogP 1`); `salt` (16 Bytes, zufällig) steht im LUKS2-Kopf (Token
+   `oriole-weaver`, zusammen mit der Platznummer).
+2. Weaver-Schlüssel `k = HMAC-SHA256(t, "oriole weaver key")[0..16]`; der Titan M2 gibt den beim Einrichten zufällig erzeugten Weaver-Wert
+   `w` (16 Bytes) nur gegen `k` heraus und bremst Fehlversuche (`ReadResponse.throttle_msec`).
+3. LUKS2-Passwort `p = hex(HMAC-SHA256(t, "oriole luks" ‖ w))`. Weil `w` 128 Bit Zufall trägt, braucht der Schlüsselplatz keine teure
+   Streckung mehr (Android streckt dort ebenfalls nur einmal, mit scrypt).
+
+Ohne den Titan M2 hilft also weder ein ausgelesener Speicher noch beliebig viel Rechenzeit; am Chip selbst ist die Zahl der Versuche begrenzt.
+Gerechnet wird mit OpenSSL (`EVP_KDF` scrypt, HMAC), das cryptsetup ohnehin ins Initramfs bringt.
+
 **Notfall-Schlüssel:** Fällt der Titan M2 aus oder wird sein Weaver-Platz gelöscht, ist die PIN wertlos. Darum ein zweiter LUKS2-Platz mit
 einem langen Notfall-Passwort, das der Nutzer aufschreibt (Android hat stattdessen keinen Rückweg: Daten weg).
 

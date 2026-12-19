@@ -1,4 +1,5 @@
 /usr/bin/oriole-fde
+/usr/bin/oriole-fde-charging
 /usr/share/oriole-fde/initramfs-modprobe.conf:/etc/modprobe.d/oriole-fde-initramfs.conf
 /bin/udevadm
 /etc/unl0kr.conf.d!optional

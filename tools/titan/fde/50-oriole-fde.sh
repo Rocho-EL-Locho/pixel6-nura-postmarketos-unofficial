@@ -29,6 +29,19 @@ log "nach $((i / 10)) s: gsc0 $([ -e /dev/gsc0 ] && echo ja || echo nein), Anzei
 udevadm settle -t 10 2>/dev/null
 
 plymouth --ping 2>/dev/null && plymouth hide-splash
+# Ausgeschaltet am Kabel (androidboot.mode=charger): Ladeanzeige wie Android, vor dem Entsperren. Endet sie mit
+# „normal starten“ (Einschalttaste 2 s), merkt /run/oriole-charging-mode-end das für den Generator von oriole-system
+# (sonst käme die Ladeanzeige nach dem Entsperren noch einmal); Kabel ab = sie schaltet selbst aus.
+# /oriole-fde-test.lademodus erzwingt sie (nur RAM-Testabbilder).
+if grep -qs '^androidboot\.mode = "charger"' /proc/bootconfig || [ -e /oriole-fde-test.lademodus ]; then
+	log "Lademodus"
+	# Plymouth (Startbild) hält sonst die Anzeige: das Bild im Bildspeicher erschiene erst nach Aus/An (2026-12-19)
+	plymouth quit 2>/dev/null
+	oriole-fde-charging start 2>>/run/oriole-fde-charging.log
+	rc=$?
+	echo "Ende $rc" >> /run/oriole-fde-charging.log
+	[ "$rc" = 0 ] && touch /run/oriole-charging-mode-end
+fi
 # Testschlüssel nur in RAM-Abbildern, nie im geflashten Initramfs. Mit /oriole-fde-test.rueckfall erst nach 120 s
 # ohne gültige Eingabe (PIN-Tests mit Rückweg), sonst sofort.
 if [ -r /oriole-fde-test.key ] && [ -e /oriole-fde-test.rueckfall ]; then

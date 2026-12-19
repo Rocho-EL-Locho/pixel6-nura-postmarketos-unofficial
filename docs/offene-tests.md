@@ -8,7 +8,7 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 
 - [ ] Strom im Schlaf mit verschlüsselter Wurzel ohne Bedienung messen (Vergleich mit ~12 mA deep)
 - [ ] Abbruch beim ersten Start aus Slot b (2026-12-19 20:26, 1–2 s nach der Umschaltung) – tritt er wieder auf?
-- [ ] Titan drosselt falsche PINs nicht (Issue #31) – nach der REA erneut mit `scripts/fde-pin-probe.sh` (Testplatz 62)
+- [ ] Titan-Drosselung (Issue #31) mit der neuen `scripts/fde-pin-probe.sh` bestätigen (Testplatz 62, ~2 min): erwartet „Next attempt in 60 s“ nach dem 5. verschiedenen Fehlversuch, danach „Too many attempts“, nach dem Warten öffnet die PIN (REA: `docs/e/2026-12-19-titan-weaver-drosselung.md`)
 - [ ] Testschlüssel (LUKS-Platz 1) vor dem Alltag entfernen; eigene PIN statt der Test-PIN
 
 ## libcamera 0.8.0 (r54, 2026-12-19)

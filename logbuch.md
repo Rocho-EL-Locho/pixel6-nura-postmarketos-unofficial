@@ -2956,3 +2956,14 @@ Format je Eintrag:
 - 14:26 Aus Linux auf Slot a umgeschaltet (devinfo + Boot-LU): Start aus Slot a mit r325 ohne fastboot, alle Dienste mit aufgehobenen Modulen. 14:30 per fastboot zurück auf Slot b (r326).
 - 16:10 Test der portierten GN1-Kalibrierung: PipeWire/WirePlumber von `greetd` und Sitzung kurz angehalten, `oriole-gn1-calibrate --values-only` aus `/tmp` (Helfer aus dem selbst gebauten Paket): 416/3443 vorwärts, DCC 2×48; kalibrierte Testdatei gleich der installierten bis auf den Kommentar. Testdateien gelöscht, PipeWire wieder gestartet (drei Kameras).
 - 17:42 `oriole-plasma` 1.1.0 aus `@oriole` (Trockenlauf: nur dieses Paket). 17:45 Anmeldung in phrog: `oriole-lock-on-login: LockOnStart=false`, Plasma ohne zweite PIN-Abfrage, vom Nutzer bestätigt.
+
+## 2026-12-19 11:00–12:20 (x1, Bau auf zweitrechner) – libcamera 0.8.0 (r54, #28)
+
+- 11:36 Testbau libcamera r54 aus einem lokalen Tarball (noch nicht veröffentlicht) und `oriole-camera-android` r2 auf zweitrechner.
+- 11:38 Rückweg aufs Handy: libcamera r53 (4 Pakete) und `oriole-camera-android` r1 nach `~/kt/lc53/`. Basis mit r53: `cam` je 40 Bilder, alle drei Kameras.
+- 11:44 r54 + r2 aus Dateien installiert (Trockenlauf: nur diese 5 Pakete); `/usr/share/libcamera/ipa/simple` ist weg, `softisp` da. Alle drei Kameras liefern Bilder, AE/AWB/AF wie vorher. Ultraweit erst 15 statt 30 fps – Gegenprobe mit r53 bei gleichem Licht: genauso, Debayer-Zeiten gleich (Rauschminderung hängt von der Verstärkung ab, die Basis lief bei hellerem Licht).
+- 11:49 Abstimmungen bereinigt (`Auto`, CCM-`offsets`), r2 neu gebaut und eingespielt: keine Warnungen mehr. `gst-launch-1.0 pipewiresrc` meldet „target not found“ – mit r53 genauso, also kein Test für den Kameraweg.
+- 11:55 Bildvergleich je Kamera r54/r53/r54: Front gleich (Decke), Rückkameras schwarz (Handy liegt auf dem Rücken).
+- 12:03 libcamera-gs101 `v0.8.0-r54`, pmaports-oriole 1.12.0, oriole-android-parts 1.2.0 veröffentlicht; Nachbau mit dem veröffentlichten Rezept auf zweitrechner, Inhalt des GitHub-Tarballs gleich dem Testbau.
+- 12:10 Hochgeladen nach `@oriole`. apk: „v2 package integrity error“ für libcamera – Forgejo lieferte die Datei von `pipewire-spa-libcamera` aus; libcamera gelöscht und neu hochgeladen, alle fünf zurückgelesen gleich. Testbau-Dateien aus `/var/cache/apk` entfernt, `world` (Sicherung `/etc/apk/world.vor-lc54`) wieder auf `@oriole`, Pakete aus der Quelle eingespielt (Trockenlauf: nur die 5, gleiche Fassung). `cam` je 15 Bilder auf allen drei Kameras, WirePlumber sieht drei.
+- 12:15 Öffentliche Quelle `oriole-packages`: die 10 libcamera-Pakete auf r54.

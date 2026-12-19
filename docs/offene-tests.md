@@ -1,8 +1,12 @@
 # Offene Tests – Pixel 6 (postmarketOS)
 
-Stand 2026-12-18 (Überblick: [README](../README.md)). Erledigtes abhaken (`[x]`) und das Ergebnis mit Datum dahinterschreiben; Geräteversuche
+Stand 2026-12-19 (Überblick: [README](../README.md)). Erledigtes abhaken (`[x]`) und das Ergebnis mit Datum dahinterschreiben; Geräteversuche
 zusätzlich ins `logbuch.md`. Am 2026-12-17 neu geschrieben: Überholtes ist gestrichen, siehe [Was gestrichen wurde](#was-gestrichen-wurde). Die alte,
 ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
+
+## libcamera 0.8.0 (r54, 2026-12-19)
+
+- [ ] **Snapshot mit allen drei Kameras:** Vorschau, Umschalten Haupt-/Ultraweit-/Frontkamera, je ein Foto; bei der Hauptkamera scharfstellen auf etwas Nahes und etwas Fernes. Farben und Helligkeit wie bisher? Rückweg: `sudo apk add ~/kt/lc53/*.apk` (libcamera r53 und `oriole-camera-android` r1 gehören zusammen), `world` aus `/etc/apk/world.vor-lc54`.
 
 ## Phosh und Anmeldebildschirm ohne eigene Forks (2026-12-18)
 

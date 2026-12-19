@@ -83,6 +83,7 @@ The codes in the first column are the names of the phases used throughout the do
 
 | Phase | Result | Done | Documentation |
 |---|---|---|---|
+| K | libcamera on the current release 0.8.0 ([libcamera-gs101](https://github.com/Rocho-EL-Locho/libcamera-gs101) v0.8.0-r54): all three cameras work as before, the tuning files now live in `ipa/softisp/` | 2026-12-19 | [History](docs/status.md) |
 | – | Every component in its own English repository with releases; the kernel and libcamera are built straight from their tags, all build recipes in [pmaports-oriole](https://github.com/Rocho-EL-Locho/pmaports-oriole) | 2026-12-18 | [history](docs/status.md) (German) |
 | – | Kernel on the stable 7.3.9 release instead of a pre-release from October | 2026-12-18 | [history](docs/status.md) (German) |
 | B | Only one PIN prompt after boot: Plasma no longer locks again right after login ([oriole-plasma](https://github.com/Rocho-EL-Locho/oriole-plasma) 1.1.0) | 2026-12-18 | [history](docs/status.md) (German) |

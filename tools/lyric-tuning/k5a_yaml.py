@@ -204,7 +204,7 @@ def main(cc_pfad, basis_pfad, lsc_pfad, ausgabe, look_pfad=None, sensor='imx355'
         o.append(f'        - ct: {ct}')
         o.append(f'          gains: [ {gr:.4f}, {gb:.4f} ]')
     o.append('      AwbMode:')
-    o.append('        AwbAuto:')
+    o.append('        Auto:')
     o.append('          lo: 2000')
     o.append('          hi: 7500')
     o.append('      priors:')
@@ -221,6 +221,7 @@ def main(cc_pfad, basis_pfad, lsc_pfad, ausgabe, look_pfad=None, sensor='imx355'
         o.append(f'        - ct: {ct}')
         o.append('          ccm: [ ' + ',\n                 '.join(
             ', '.join(f'{x:8.4f}' for x in m[r * 3:r * 3 + 3]) for r in range(3)) + ' ]')
+        o.append('          offsets: [ 0, 0, 0 ]')
     breite, hoehe, stuetzen = lsc_stuetzen(lsc)
     o.append('  - Lsc:')
     o.append('      # gains over the full pixel array, outer nodes on its edges')

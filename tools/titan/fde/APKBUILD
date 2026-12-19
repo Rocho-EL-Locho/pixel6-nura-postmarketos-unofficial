@@ -1,0 +1,35 @@
+# Testpaket (privat, noch kein eigenes Repo): Quellen aus pixel6/tools/titan/fde
+pkgname=oriole-fde
+pkgver=0.1.0
+pkgrel=2
+pkgdesc="Pixel 6: disk encryption like Android (UFS inline crypto, PIN protected by the Titan M2)"
+url="https://github.com/Rocho-EL-Locho/pixel6-nura-postmarketos-unofficial"
+arch="aarch64"
+license="GPL-3.0-or-later"
+depends="unl0kr cryptsetup blkid"
+makedepends="cryptsetup-dev lvm2-dev openssl-dev"
+source="oriole-fde.c weaver.h 50-oriole-fde.sh 50-oriole-fde.files 50-oriole-fde.modules initramfs-modprobe.conf"
+options="!check"
+builddir="$srcdir"
+
+build() {
+	${CC:-gcc} $CFLAGS -Wall -Wextra -o oriole-fde oriole-fde.c $LDFLAGS -lcryptsetup -ldevmapper -lcrypto
+}
+
+package() {
+	install -Dm755 oriole-fde -t "$pkgdir"/usr/bin/
+	install -Dm755 50-oriole-fde.sh -t "$pkgdir"/usr/share/mkinitfs/hooks-extra/
+	install -Dm644 50-oriole-fde.files -t "$pkgdir"/usr/share/mkinitfs/files-extra/
+	install -Dm644 50-oriole-fde.modules -t "$pkgdir"/usr/share/mkinitfs/modules-extra/
+	install -Dm644 initramfs-modprobe.conf -t "$pkgdir"/usr/share/oriole-fde/
+	mkdir -p "$pkgdir"/usr/share/mkinitfs-triggers
+	touch "$pkgdir"/usr/share/mkinitfs-triggers/oriole-fde
+}
+sha512sums="
+1b6686fc4819c325ee3a6dea6aa89a62a901ac77ffa1dd2d9cf6946f1fd52069fb03049a894482ec4a5d145740cdd2ec62f3281b1a366643669471672f235b4d  oriole-fde.c
+87056f5ff18fd4054e49bf4b152d96d9d7319e32d0821341afe67a3d49ade486ee42fd327efd0eefde816e23e054fa2cd749b181d8566268128de186c4de0241  weaver.h
+7e1887db32bda2653fd56d1d5726f6a0f7da56dc9d51dd9041c7077cde9a0aebd308115ce829fef964675a7bec2a7ca243493c42880e914e32af99ebe5f54e67  50-oriole-fde.sh
+ceeaeb6d70f7a591ea5e7821524f97d62e025fa3f7791712aea84c55a3ad9153693431da54f412fb117565c94c92a884ff3f7324e4d671e19294f0f53f3bcc2e  50-oriole-fde.files
+f41a6ca908d3a95705d629ffc305692657e452c51582713d59666ab9fdbe4c8a41f1c643ac1072af02cbef8260b36ee5e55f03bf123d551fc748c2a7491949b8  50-oriole-fde.modules
+3258e2050a969b2e0be40c89175089b26ad81d66ea62c65cbd39de81b6c12b208ed285acffbd0447f73cb881d5463991fa30eb764876f6a7fef6aecf8630f86a  initramfs-modprobe.conf
+"

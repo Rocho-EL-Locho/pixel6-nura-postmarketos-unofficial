@@ -3,7 +3,7 @@
  * oriole-fde: Wurzel-Verschlüsselung des Pixel 6 wie Android – Daten im UFS-Controller (FMP, dm-inlinecrypt),
  * PIN geschützt durch Weaver im Titan M2. Plan: docs/e/2026-12-19-verschluesselung-plan.md.
  *
- *   oriole-fde format DEV                 stdin: Notfall-Passwort        LUKS2-Kopf (Label oriole-inline), Platz 0
+ *   oriole-fde format DEV                 stdin: Notfall-Passwort        LUKS2-Kopf (Subsystem oriole-inline), Platz 0
  *   oriole-fde enroll DEV WSLOT           stdin: Zeile 1 vorhandenes Geheimnis (Notfall-Passwort oder PIN),
  *                                                Zeile 2 neue PIN        PIN an Weaver-Platz WSLOT binden
  *   oriole-fde add-keyfile DEV FILE       stdin: vorhandenes Geheimnis   Schlüsselplatz für eine Schlüsseldatei (Test)
@@ -50,7 +50,8 @@
 
 #include "weaver.h"
 
-#define LABEL		"oriole-inline"
+#define LABEL		"pmOS_root"	/* so findet das postmarketOS-Initramfs die Wurzel */
+#define SUBSYSTEM	"oriole-inline"	/* Kennzeichen unseres Formats (iv_large_sectors) */
 #define TOKEN_TYPE	"oriole-weaver"
 #define VK_SIZE		64	/* AES-256-XTS */
 #define SALT_SIZE	16
@@ -221,9 +222,9 @@ static struct crypt_device *laden(const char *dev)
 		crypt_free(cd);
 		return NULL;
 	}
-	l = crypt_get_label(cd);
-	if (!l || strcmp(l, LABEL)) {
-		meldung("%s ist kein oriole-fde-Container (Label „%s“)", dev, l ? l : "");
+	l = crypt_get_subsystem(cd);
+	if (!l || strcmp(l, SUBSYSTEM)) {
+		meldung("%s ist kein oriole-fde-Container (Subsystem „%s“)", dev, l ? l : "");
 		crypt_free(cd);
 		return NULL;
 	}
@@ -414,7 +415,7 @@ static int abbilden(struct crypt_device *cd, const char *dev, const char *name, 
 static int b_format(const char *dev)
 {
 	struct crypt_device *cd;
-	struct crypt_params_luks2 lp = { .sector_size = 4096, .label = LABEL };
+	struct crypt_params_luks2 lp = { .sector_size = 4096, .label = LABEL, .subsystem = SUBSYSTEM };
 	char pw[SECRET_MAX];
 	int ret;
 
@@ -579,7 +580,8 @@ static int b_status(const char *dev)
 
 	if (!cd)
 		return 1;
-	printf("Label %s, Sektor %d, Daten ab %llu\n", crypt_get_label(cd), crypt_get_sector_size(cd),
+	printf("Label %s, Subsystem %s, UUID %s, Sektor %d, Daten ab %llu\n", crypt_get_label(cd),
+	       crypt_get_subsystem(cd), crypt_get_uuid(cd), crypt_get_sector_size(cd),
 	       (unsigned long long)crypt_get_data_offset(cd));
 	if (kette_lesen(cd, &k) == 0)
 		printf("PIN: Weaver-Platz %u, LUKS-Platz %d\n", k.wslot, k.keyslot);

@@ -102,7 +102,7 @@ done
 ```
 
 The autofocus calibration of the main camera reads the values from your phone's OIS chip once at the first boot
-(`oriole-gn1-calibrate.service`); afterwards it is in `/etc/libcamera/ipa/simple/s5kgn1.yaml`.
+(`oriole-gn1-calibrate.service`); afterwards it is in `/etc/libcamera/ipa/softisp/s5kgn1.yaml`.
 
 ## 6. Updates
 

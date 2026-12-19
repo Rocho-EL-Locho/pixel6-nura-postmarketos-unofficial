@@ -2967,3 +2967,9 @@ Format je Eintrag:
 - 12:03 libcamera-gs101 `v0.8.0-r54`, pmaports-oriole 1.12.0, oriole-android-parts 1.2.0 veröffentlicht; Nachbau mit dem veröffentlichten Rezept auf zweitrechner, Inhalt des GitHub-Tarballs gleich dem Testbau.
 - 12:10 Hochgeladen nach `@oriole`. apk: „v2 package integrity error“ für libcamera – Forgejo lieferte die Datei von `pipewire-spa-libcamera` aus; libcamera gelöscht und neu hochgeladen, alle fünf zurückgelesen gleich. Testbau-Dateien aus `/var/cache/apk` entfernt, `world` (Sicherung `/etc/apk/world.vor-lc54`) wieder auf `@oriole`, Pakete aus der Quelle eingespielt (Trockenlauf: nur die 5, gleiche Fassung). `cam` je 15 Bilder auf allen drei Kameras, WirePlumber sieht drei.
 - 12:15 Öffentliche Quelle `oriole-packages`: die 10 libcamera-Pakete auf r54.
+
+## 2026-12-19 12:10–12:35 (x1, Bau auf zweitrechner) – Schwarze Kästen hinter GNOME-Symbolen (Fork qt6-qtsvg r100)
+
+- 12:13 `spectacle` installiert (Trockenlauf: 7 neue Pakete, kein Upgrade), Bildschirmfoto der App-Übersicht: Kamera, Bildbetrachter, Audioplayer, Mobile Einstellungen mit schwarzem Kasten.
+- 12:20 Ursache auf dem x1 nachgestellt (QtSvg zeichnet den Inhalt von `<clipPath>` außerhalb von `<defs>`), Patch, Probebau auf zweitrechner, 3007 Symbole verglichen.
+- 12:31 `qt6-qtsvg` 6.12.1-r100 (mit `qt6-qtbase~6.12.1`) über `@oriole` eingespielt (Trockenlauf: nur dieses Paket; `world` gesichert als `/etc/apk/world.vor-qtsvg`, altes Paket in `~/kt/qtsvg-vor/`), `~/.cache/icon-cache.kcache` gelöscht, `plasma-plasmashell` neu gestartet. Nutzer: passt.

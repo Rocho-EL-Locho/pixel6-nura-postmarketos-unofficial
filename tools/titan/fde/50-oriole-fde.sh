@@ -13,22 +13,39 @@ done
 [ -n "$dev" ] || exit 0
 log "Container $dev"
 
-# Titan M2 (/dev/gsc0) und Anzeige/Touch für die PIN-Eingabe
-modprobe -a gsa_aoc gs101_drm 2>/dev/null
+# ACPM-Mailbox zuerst: ohne sie wartet ACPM, und mit ihm alle PMIC-Regler (Panel bucka, Touch ldo26m) – 2026-12-19.
+# Dann Titan M2 (/dev/gsc0) und Anzeige; der Touch (fts, eingebaut) kommt, sobald das Panel da ist.
+modprobe -a exynos_mailbox gsa_aoc gs101_drm 2>/dev/null
 i=0
-while [ ! -e /dev/gsc0 ] && [ $i -lt 50 ]; do sleep 0.1; i=$((i + 1)); done
+while [ $i -lt 150 ]; do
+	[ -e /dev/gsc0 ] && ls /sys/class/drm/card*-DSI-1 >/dev/null 2>&1 &&
+		grep -qs fts /sys/class/input/*/name && break
+	sleep 0.1; i=$((i + 1))
+done
+log "nach $((i / 10)) s: gsc0 $([ -e /dev/gsc0 ] && echo ja || echo nein), Anzeige $(ls -d /sys/class/drm/card*-DSI-1 2>/dev/null | wc -l), Touch $(grep -ls fts /sys/class/input/*/name | wc -l)"
 [ -e /dev/gsc0 ] || log "/dev/gsc0 fehlt – nur das Notfall-Passwort geht"
+# udev erst fertig werden lassen: startet unl0kr, während udev den neuen Touch noch meldet, sieht libinput das Gerät
+# zweimal (Aufzählung + Meldung) und jeder Tipp kommt doppelt an (2026-12-19).
+udevadm settle -t 10 2>/dev/null
 
 plymouth --ping 2>/dev/null && plymouth hide-splash
+# Testschlüssel nur in RAM-Abbildern, nie im geflashten Initramfs. Mit /oriole-fde-test.rueckfall erst nach 120 s
+# ohne gültige Eingabe (PIN-Tests mit Rückweg), sonst sofort.
+if [ -r /oriole-fde-test.key ] && [ -e /oriole-fde-test.rueckfall ]; then
+	(sleep 120
+	 [ -e /dev/mapper/root ] || { log "120 s ohne Eingabe: Testschlüssel"
+		oriole-fde open "$dev" root --keyfile /oriole-fde-test.key </dev/null; killall unl0kr 2>/dev/null; }) &
+fi
 n=0
 while [ ! -e /dev/mapper/root ]; do
-	# Testschlüssel nur in RAM-Abbildern (scripts/ram-boot.sh), nie im geflashten Initramfs
-	if [ -r /oriole-fde-test.key ] && [ $n -eq 0 ]; then
+	if [ -r /oriole-fde-test.key ] && [ ! -e /oriole-fde-test.rueckfall ] && [ $n -eq 0 ]; then
 		oriole-fde open "$dev" root --keyfile /oriole-fde-test.key </dev/null && break
 		log "Testschlüssel passt nicht"
 	fi
 	CRYPTTAB_SOURCE="$dev" CRYPTTAB_TRIED="$n" unl0kr | oriole-fde open "$dev" root
 	rc=$?
+	[ -e /dev/mapper/root ] && break
+	log "Versuch $n: Ergebnis $rc"
 	n=$((n + 1))
 	[ "$rc" = 3 ] && sleep 5
 done

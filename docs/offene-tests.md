@@ -4,6 +4,13 @@ Stand 2026-12-19 (Überblick: [README](../README.md)). Erledigtes abhaken (`[x]`
 zusätzlich ins `logbuch.md`. Am 2026-12-17 neu geschrieben: Überholtes ist gestrichen, siehe [Was gestrichen wurde](#was-gestrichen-wurde). Die alte,
 ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 
+## Verschlüsselung (#10, V9 am 2026-12-19)
+
+- [ ] Strom im Schlaf mit verschlüsselter Wurzel ohne Bedienung messen (Vergleich mit ~12 mA deep)
+- [ ] Abbruch beim ersten Start aus Slot b (2026-12-19 20:26, 1–2 s nach der Umschaltung) – tritt er wieder auf?
+- [ ] Titan drosselt falsche PINs nicht (Issue #31) – nach der REA erneut mit `scripts/fde-pin-probe.sh` (Testplatz 62)
+- [ ] Testschlüssel (LUKS-Platz 1) vor dem Alltag entfernen; eigene PIN statt der Test-PIN
+
 ## libcamera 0.8.0 (r54, 2026-12-19)
 
 - [ ] **Snapshot mit allen drei Kameras:** Vorschau, Umschalten Haupt-/Ultraweit-/Frontkamera, je ein Foto; bei der Hauptkamera scharfstellen auf etwas Nahes und etwas Fernes. Farben und Helligkeit wie bisher? Rückweg: `sudo apk add ~/kt/lc53/*.apk` (libcamera r53 und `oriole-camera-android` r1 gehören zusammen), `world` aus `/etc/apk/world.vor-lc54`.

@@ -3014,3 +3014,4 @@ Format je Eintrag:
 - 15:58 r5: Hook beendet Plymouth vor der Ladeanzeige und schreibt Rückgabewert nach `/run/oriole-fde-charging.log`.
 - 16:05 Repo [oriole-fde](https://github.com/Rocho-EL-Locho/oriole-fde) angelegt, Quellen ins Englische übersetzt (Sonnet-Helfer; Format-Konstanten unverändert, Ladebild byteweise gleich). Englische Fassung am Probe-Container geprüft: `status`, `open` mit PIN, Notfall-Passwort und Schlüsseldatei. Release 0.1.0, pmaports-oriole 1.15.0, pmaports-Patch 0340.
 - 16:11 `oriole-fde` 0.1.0-r0 aus `@oriole` statt Testbau r5 (Trockenlauf: Downgrade nur dieses Pakets), `world` = `oriole-fde@oriole`, Testbauten aus `/var/cache/apk` gelöscht.
+- 16:20 Nutzer: Ladeanzeige war im Test von 15:47 zu sehen. Marke `/run/oriole-charging-mode-end` wird beim ersten echten Lademodus nach dem Neuaufsetzen geprüft (r5 schreibt `/run/oriole-fde-charging.log`).

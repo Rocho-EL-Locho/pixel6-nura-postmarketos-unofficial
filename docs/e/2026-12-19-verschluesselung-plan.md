@@ -100,6 +100,29 @@ Reihenfolge nach Risiko: zuerst klären, ob Titan M2 und FMP überhaupt antworte
 | V8 Neu aufsetzen | `pmbootstrap install` mit unserem Paketstand, Wurzel verschlüsselt (Format, Abbild über USB in den Container), PIN und Notfall-Passwort einrichten | Handy startet mit PIN, alle Dienste laufen, Einstellungen von Hand in Pakete übernommen |
 | V9 Abnahme | Kaltstart, deep 20 Zyklen, Strom, Kernel-Update über die Slots, Lademodus, Notfall-Passwort, Rückweg | Nutzer bestätigt |
 
+## V8 Neuaufsetzen – Ablauf (Entwurf 2026-12-19)
+
+Grundsatz: Das verschlüsselte Abbild entsteht vollständig auf zweitrechner. Dort rechnet `oriole-fde open` mangels FMP über
+`dm-crypt` (gleiches Datenformat wie FMP, am Gerät geprüft). Das Handy bekommt es wie bisher per `fastboot flash userdata`.
+
+1. **Abbild bauen (Nutzer, interaktiv):** `pmbootstrap install` mit unserem Paketstand (alle `@oriole`-Pakete samt `oriole-fde`),
+   unverschlüsselt. Ergebnis: `userdata`-Abbild mit p1 `/boot` und p2 Wurzel (ext4).
+2. **Verschlüsseln (Skript, sudo auf zweitrechner):** neues Abbild mit derselben Partitionstabelle, aber p2 über die ganze Größe
+   von `userdata` (110 GB, dünn belegt). `oriole-fde format` mit dem **Notfall-Passwort** (Platz 0) und der **UUID der bisherigen
+   Wurzel**; ext4 der Wurzel bekommt eine neue UUID; ext4 per `dm-crypt` hineinschreiben und auf volle Größe bringen;
+   Testschlüssel (Platz 2, Datei nur auf x1/zweitrechner). In der Wurzel `/etc/crypttab` (`root UUID=… none noauto`), damit
+   boot-deploy die UUID des Containers auf die Kernel-Zeile schreibt, `/etc/fstab` auf die neue ext4-UUID. Grund für die
+   gleiche UUID: die geflashten Boot-Abbilder suchen genau diese.
+3. **Vorher am Handy sichern:** `~/kt`-Rückwege werden mit gelöscht; Modem-/EFS-Partitionen und `persist` liegen außerhalb von
+   `userdata` und bleiben unberührt. Fingerabdrücke müssen neu angelernt werden.
+4. **Flashen (mit ausdrücklicher Zustimmung):** `fastboot flash userdata` (Sparse-Abbild) und die zum Abbild gehörenden
+   `boot`/`vendor_boot` in den aktiven Slot.
+5. **Erster Start:** Notfall-Passwort in unl0kr; danach am Handy `oriole-fde enroll` → **PIN** an einen Weaver-Platz (nicht die
+   Testplätze 62/63). Nächster Start mit PIN.
+6. **Abnahme:** V9.
+
+Rückweg: unverschlüsseltes Abbild aus Schritt 1 flashen (löscht ebenfalls `userdata`).
+
 ## Vorsicht beim Titan M2
 
 - Nur die Weaver-App und die Versionsabfrage benutzen. Nie Firmware-Aktualisierung, Reset, `oemlock`/AVB (Bootloader-Sperre!) oder

@@ -3059,3 +3059,12 @@ Format je Eintrag:
 
 - Nutzer: richtiges WLAN-Passwort, nach ein paar Sekunden „Passwort falsch“. Befund: Auf dem neu aufgesetzten System war das WLAN **nie** verbunden (auch nicht um 18:31). Jeder Versuch: `WLC_E_AUTH … Open System, SUCCESS`, dann `WLC_E_ASSOC … TIMEOUT` (3×), wpa_supplicant `ASSOC-REJECT status_code=1`; danach fragt NetworkManager nach neuen Zugangsdaten, die Oberfläche zeigt das als falsches Passwort. Ursache: Der Router bietet WPA2/WPA3 gemischt; NetworkManager 1.58 schreibt auch bei `wpa-psk` (mit PMF) `key_mgmt WPA-PSK WPA-PSK-SHA256 SAE`, wpa_supplicant wählt SAE – und unser `bcmdhd` macht kein SAE (Firmware authentifiziert „Open System“, der Router wartet auf SAE). Gegenprobe ohne Erfolg: echte statt „stable“-MAC.
 - Abhilfe: Profil „Heimnetz“ `key-mgmt wpa-psk`, `pmf disable` → `key_mgmt WPA-PSK WPA-PSK-SHA256`, verbunden, Ping 17 ms. „Heimnetz 5G“ (vom Nutzer gelöscht) mit demselben Passwort und denselben Einstellungen neu angelegt (Priorität 10): verbunden auf 5180 MHz. WPA3 (SAE) wie Android bleibt offen (Issue #32).
+
+## 2026-12-19 22:21–22:39 (x1) – Titan-Drosselung (#31) am Handy, oriole-fde 0.1.3
+
+- REA vorher (`docs/e/2026-12-19-titan-weaver-drosselung.md`): Der Titan zählt einen falschen Schlüssel, den er noch kennt, nicht erneut; der Test von 20:55 wiederholte `1111`.
+- 22:21 `scripts/fde-pin-probe.sh` (neu) mit installiertem 0.1.2, Testplatz 62: `1111` zweimal ohne Folgen, `1112`–`1114` „Wrong PIN.“, `1115` „Wrong PIN. Next attempt in 60 s.“, `1116` „Too many attempts. Wait 58 s“, nach 58 s öffnet 2468, Notfall-Passwort öffnet. **Bestanden.**
+- 22:23 dasselbe mit der Hook-Schleife aus oriole-fde `bb1c0ef` und `oriole-weaver` (NDK, statisch, `/var/tmp/neu/`): gleiche Meldungen, `oriole-weaver timeout 62` = 0 ms nach der richtigen PIN. **Bestanden.**
+- Releases oriole-fde 0.1.3, pmaports-oriole 1.16.1; pmaports `local:`-Commit, Patch 0347, auf zweitrechner `git am` + `pmbootstrap build --force oriole-fde` (22:26), hochgeladen (zurückgelesen gleich). Trockenlauf: nur oriole-fde 0.1.2 → 0.1.3.
+- 22:27 **Versehen:** `oriole-upgrade --help` (Option unbekannt) führte das Update aus – nur dieses eine Paket, wie im Trockenlauf; Stand in `/var/lib/oriole-upgrade/20261219-222753`; neues Initramfs (Hook mit lesbarer Wartezeit geprüft) in Slot b, Slot b aktiv.
+- 22:28 Neustart, Nutzer gab die PIN um ~22:39 ein (bis dahin Initramfs ohne SSH, erwartet). Slot b läuft, `successful`, Wurzel `/dev/mapper/root`, oriole-fde 0.1.3.

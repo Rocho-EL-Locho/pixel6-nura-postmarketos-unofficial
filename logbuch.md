@@ -3008,3 +3008,4 @@ Format je Eintrag:
 - 14:47 Hook lädt `exynos_mailbox` zuerst (im Initramfs ebenfalls fürs automatische Laden gesperrt): Anzeige `card1-DSI-1`, Touch `fts` und `/dev/gsc0` sofort da, Öffnen mit Testschlüssel, normaler Weiterstart.
 - 14:49 PIN-Test mit dem Nutzer (Testschlüssel nur als Rückfall nach 120 s): unl0kr zeigt die Maske; 1. Versuch jeder Tipp doppelt (udev meldete den Touch noch, libinput sah ihn zweimal), 2. vertippt, 3. PIN 2468 → Weaver-Testplatz 62 → FMP, Container offen, normaler Weiterstart. Rückfall nicht gebraucht.
 - 14:52 `oriole-fde` r3 (`udevadm settle` vor unl0kr) installiert (Trockenlauf: nur dieses Paket), `/boot`-Initramfs neu; geflashte Slots unverändert.
+- 14:55 PIN-Test mit r3-Initramfs (`udevadm settle`): erster Versuch mit PIN 2468 öffnet (Weaver-Testplatz 62, FMP), Wurzel nach ~22 s offen, normaler Weiterstart; Rückfall nicht gebraucht.

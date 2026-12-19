@@ -2973,3 +2973,9 @@ Format je Eintrag:
 - 12:13 `spectacle` installiert (Trockenlauf: 7 neue Pakete, kein Upgrade), Bildschirmfoto der App-Übersicht: Kamera, Bildbetrachter, Audioplayer, Mobile Einstellungen mit schwarzem Kasten.
 - 12:20 Ursache auf dem x1 nachgestellt (QtSvg zeichnet den Inhalt von `<clipPath>` außerhalb von `<defs>`), Patch, Probebau auf zweitrechner, 3007 Symbole verglichen.
 - 12:31 `qt6-qtsvg` 6.12.1-r100 (mit `qt6-qtbase~6.12.1`) über `@oriole` eingespielt (Trockenlauf: nur dieses Paket; `world` gesichert als `/etc/apk/world.vor-qtsvg`, altes Paket in `~/kt/qtsvg-vor/`), `~/.cache/icon-cache.kcache` gelöscht, `plasma-plasmashell` neu gestartet. Nutzer: passt.
+
+## 2026-12-19 12:40–13:05 (x1, Bau auf zweitrechner) – Verschlüsselung (#10): Titan M2 über den GSA
+
+- 12:45 Nur lesend am Handy: `lsblk`, `df`, Kernelprotokoll (simpledrm bei 15,0 s, Touch `fts` bei 16,5 s, Initramfs fertig bei 13,7 s), Partitionsnamen (`sda26` = `super`, `sda27` = `userdata`).
+- 12:58 Probemodul `tools/titan/gsc_probe.ko` (Out-of-tree gegen Tag `v7.3.9-r326` mit Paket-Config, `/mnt/daten/pixel6/kout-r326`) geladen: GSA-Mailbox 65 an Nugget-App 0, Parameter VERSION und LONG_VERSION → Titan M2 „Google Dauntless D2 (evt)“, Nugget 0.3.2 vom 2026-04-14. Modul entladen, kein Fehler im Kernelprotokoll.
+- 13:00 Dasselbe Modul mit Weaver `GetConfig` (App 3, Methode 0): 64 Plätze, Schlüssel 16 Bytes, Wert 16 Bytes. Nichts geschrieben, kein Weaver-Platz angefasst.

@@ -11,6 +11,11 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 - [x] Titan-Drosselung (Issue #31) mit der neuen `scripts/fde-pin-probe.sh` bestätigen – **2026-12-19 22:23 bestanden** (zweimal, auch mit der Hook-Schleife von 0.1.3) (Testplatz 62, ~2 min): erwartet „Next attempt in 60 s“ nach dem 5. verschiedenen Fehlversuch, danach „Too many attempts“, nach dem Warten öffnet die PIN (REA: `docs/e/2026-12-19-titan-weaver-drosselung.md`)
 - [ ] Testschlüssel (LUKS-Platz 1) vor dem Alltag entfernen; eigene PIN statt der Test-PIN
 
+## WLAN im Schlaf und KDE Connect (#34 geschlossen 2026-12-20)
+
+- [ ] Eine Nacht ohne Kabel mit WLAN im Schlaf an (Vorgabe) im Heimnetz: Schlafbilanz mit `scripts/schlafbilanz.sh`, Ziel nahe den 14 mA mit WLAN im Schlaf aus.
+- [ ] KDE Connect mit einem gekoppelten Gerät (z. B. dem x1): Benachrichtigungen und Dateiversand gehen, auch nachdem das Handy geschlafen hat; ein noch nicht gekoppeltes Gerät erscheint nach „Aktualisieren“.
+
 ## libcamera 0.8.0 (r54, 2026-12-19)
 
 - [ ] **Snapshot mit allen drei Kameras:** Vorschau, Umschalten Haupt-/Ultraweit-/Frontkamera, je ein Foto; bei der Hauptkamera scharfstellen auf etwas Nahes und etwas Fernes. Farben und Helligkeit wie bisher? Rückweg: `sudo apk add ~/kt/lc53/*.apk` (libcamera r53 und `oriole-camera-android` r1 gehören zusammen), `world` aus `/etc/apk/world.vor-lc54`.

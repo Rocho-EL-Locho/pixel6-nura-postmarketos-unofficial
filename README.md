@@ -83,6 +83,7 @@ The codes in the first column are the names of the phases used throughout the do
 
 | Phase | Result | Done | Documentation |
 |---|---|---|---|
+| S.1 | With Wi-Fi kept on in sleep the phone sleeps through on the home network too: the display stays off after background wakeups, Wi-Fi stays connected across sleep, KDE Connect no longer wakes it (36 instead of 174 mA) | 2026-12-20 | [Causes and fix](docs/suspend/2026-12-20-wlan-weckt-im-heimnetz.md) |
 | V | Encryption like Android: the whole root encrypted, data through the encryption in the UFS controller (FMP), PIN protection through Weaver in the Titan M2, unlocking at boot with unl0kr, charging display and recovery passphrase ([oriole-fde](https://github.com/Rocho-EL-Locho/oriole-fde)); sleep, kernel updates through the A/B slots and charging mode checked, sleep current as before (14 mA) | 2026-12-20 | [Plan and acceptance](docs/e/2026-12-19-verschluesselung-plan.md) |
 | V | The Titan M2 throttles wrong PINs as on Android: 1 minute after the 5th failed attempt, then 5, 15, 30 minutes and ever longer (found in the Titan firmware, checked on the phone); [oriole-fde](https://github.com/Rocho-EL-Locho/oriole-fde) 0.1.3 shows the wait | 2026-12-19 | [Report](docs/e/2026-12-19-titan-weaver-drosselung.md) |
 | B | GNOME app icons (camera, image viewer, audio player …) without a black square in Plasma: fork `qt6-qtsvg` with a patch for Qt's SVG reader | 2026-12-19 | [history](docs/status.md) (German) |

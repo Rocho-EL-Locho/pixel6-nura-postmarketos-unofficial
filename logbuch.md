@@ -3083,3 +3083,7 @@ Format je Eintrag:
 - Ursache: `gs101-mif: ACPM-Takt MIF nicht gefunden (-517)` – der fest eingebaute Speichertakt-Regler wartet höchstens 60 s auf `clk_acpm` (Modul in der Wurzel); mit verschlüsselter Wurzel lädt es erst nach der PIN (heute Nacht 11 min an der Abfrage). Ohne Regler bleibt der DRAM auf dem Starttakt (LPDDR5 auf VDD2H statt VDD2L) – auch im deep. `stand`: „Takt fehlt“, alle Zähler 0.
 - Nebenbefund: `WARNING: drivers/pci/pci-driver.c:889 at pci_pm_suspend` (Gerätezustand beim Einschlafen nicht gesichert), 3× in 30 Tagen – nicht verfolgt.
 - Behebung: linux-gs101 `ddd42fe4f` (nach 60 s alle 10 s weiter suchen, ohne Grenze), Release `v7.3.9-r329`, pmaports-oriole 1.16.2, Patch 0348; Einzeldatei mit `W=1` gegen `kout-fde` übersetzt. 11:24 Bau r329 auf zweitrechner gestartet.
+
+## 2026-12-20 13:15 (x1) – Signierschlüssel von zweitrechner auf den Baurechner
+
+- Nutzer: künftig wieder auf dem Baurechner bauen, mit dem Signierschlüssel von zweitrechner. Schlüsselpaar `pmos@local-6adce73b` per `sudo tar | ssh | sudo tar` direkt übertragen (nichts auf dem x1 abgelegt), Besitzer 12345 wie dort, `abuild.conf` auf den neuen Schlüssel, öffentlicher Teil zusätzlich in `config_apk_keys`. Sicherungen `config_abuild.vor-6adce73b`, `config_apk_keys.vor-6adce73b`. sha256 von privatem und öffentlichem Teil auf beiden Rechnern gleich. Offen: pmaports-Klon des Baurechners (`local/e2-aoc`, 13.12.) auf den Stand bis Patch 0348 bringen.

@@ -4,7 +4,7 @@ Stand 2026-12-19 (Überblick: [README](../README.md)). Erledigtes abhaken (`[x]`
 zusätzlich ins `logbuch.md`. Am 2026-12-17 neu geschrieben: Überholtes ist gestrichen, siehe [Was gestrichen wurde](#was-gestrichen-wurde). Die alte,
 ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 
-## Verschlüsselung (#10, V9 am 2026-12-19)
+## Verschlüsselung (#10 geschlossen 2026-12-20, V9 am 2026-12-19)
 
 - [x] Strom im Schlaf mit verschlüsselter Wurzel ohne Bedienung messen – **2026-12-20 bestanden mit Kernel r329: 14 mA** in einer Stunde (WLAN im Schlaf aus, Mobilfunk an); vorher 44 mA, weil `gs101-mif` beim PIN-Warten aufgab (DRAM auf VDD2H). Mit WLAN im Heimnetz 174 mA → Issue #34; Modem ≈ 30 mW im Schlaf → #3
 - [ ] Abbruch beim ersten Start aus Slot b (2026-12-19 20:26, 1–2 s nach der Umschaltung) – tritt er wieder auf?

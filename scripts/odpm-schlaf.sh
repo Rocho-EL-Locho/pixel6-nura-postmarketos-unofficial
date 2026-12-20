@@ -26,11 +26,13 @@ for satz in $SAETZE; do
     echo "odpm-schlaf: Satz $satz Dauer $s" > /dev/kmsg
     python3 $O start >> $L 2>&1; t0=$(date +%s)
     rtcwake -m no -s $s >/dev/null 2>&1; systemctl suspend; sleep 12
+    # Scheitert der Schlaf (z. B. weckt das Modem sofort) oder endet er vor dem Wecker, erneut schlafen bis zum Wecker
+    n=1; while [ $(( $(date +%s) - t0 )) -lt $((s - 5)) ] && [ $n -lt 8 ]; do systemctl suspend; sleep 12; n=$((n + 1)); done
     t1=$(date +%s); m1=$(mif); c1=$(cat $B/charge_counter)
     k=$(dmesg | sed -n "/odpm-schlaf: Satz $satz Dauer $s\$/,\$p")
     war=$(echo "$k" | grep -o 'PM: suspend entry ([a-z0-9]*)' | tail -1 | grep -o '([a-z0-9]*)')
     wlan=ok; echo "$k" | grep -q "kein Link nach" && wlan=LINK-AUS
-    echo "--- Satz $satz Dauer $s: $(date +%T) Fenster $((t1 - t0)) s, geschlafen als $war, MIF-Aus +$((m1 - m0)), hsi0 $h, Akku $(( (c0 - c1) / 1000 )) mAh, WLAN $wlan" >> $L
+    echo "--- Satz $satz Dauer $s: $(date +%T) Fenster $((t1 - t0)) s, geschlafen als $war, MIF-Aus +$((m1 - m0)), hsi0 $h, Akku $(( (c0 - c1) / 1000 )) mAh, WLAN $wlan, Schlafversuche $n" >> $L
     python3 $O lies >> $L 2>&1; sync
     if [ $wlan != ok ]; then rmmod bcmdhd4389; sleep 2; modprobe bcmdhd4389; sleep 15; fi
   done

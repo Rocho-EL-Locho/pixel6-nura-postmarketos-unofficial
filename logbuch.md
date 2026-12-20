@@ -3068,3 +3068,9 @@ Format je Eintrag:
 - Releases oriole-fde 0.1.3, pmaports-oriole 1.16.1; pmaports `local:`-Commit, Patch 0347, auf zweitrechner `git am` + `pmbootstrap build --force oriole-fde` (22:26), hochgeladen (zurückgelesen gleich). Trockenlauf: nur oriole-fde 0.1.2 → 0.1.3.
 - 22:27 **Versehen:** `oriole-upgrade --help` (Option unbekannt) führte das Update aus – nur dieses eine Paket, wie im Trockenlauf; Stand in `/var/lib/oriole-upgrade/20261219-222753`; neues Initramfs (Hook mit lesbarer Wartezeit geprüft) in Slot b, Slot b aktiv.
 - 22:28 Neustart, Nutzer gab die PIN um ~22:39 ein (bis dahin Initramfs ohne SSH, erwartet). Slot b läuft, `successful`, Wurzel `/dev/mapper/root`, oriole-fde 0.1.3.
+
+## 2026-12-19 22:45 – 2026-12-20 10:35 (x1) – Schlafstrom mit verschlüsselter Wurzel (#10)
+
+- 22:45 `alltag-kabel.sh "deep deep" 3600 ab` (Lader aus, USB nachgestellt ab, WLAN „Heimnetz 5G“ und Mobilfunk verbunden, Akku 98 %): Stunde 1 **174 mA**, nur 781 von 3603 s geschlafen (45 Phasen, je ~17 s), Wecken WLAN +927; Stunde 2 gleiches Muster (828 s in 41 Phasen), Zähler 2 mAh – unplausibel (Akku-Messchip korrigiert, ungültig). DHCP-Erneuerung alle 5 min. Das Handy kommt im WLAN „Heimnetz 5G“ kaum zum Schlafen.
+- 00:47 dasselbe eine Stunde mit `WIFI_IN_SLEEP=off` (Mobilfunk an): **44 mA**, 3567 von 3602 s geschlafen in 3 Phasen (Phasen 63, 43, 37 mA laut Bilanz). Bezug ohne Modem 11,9–14 mA, Androids Rechenwert fürs Modem +2 mA – deutlich zu hoch, Ursache offen (Modem, Verschlüsselung oder ein anderer Teil des neu aufgesetzten Systems).
+- 01:47:57 PowerDevil (Plasma) legte das Handy 28 s nach Messende selbst schlafen, auch am Kabel; im deep ist USB am x1 weg – kein Absturz (Laufzeit seit 22:28 ohne Neustart). Nutzer weckte es um 10:3x. `WIFI_IN_SLEEP` wieder `on` (Sicherung `/var/tmp/oriole-suspend.conf.vor-wlan-aus`).

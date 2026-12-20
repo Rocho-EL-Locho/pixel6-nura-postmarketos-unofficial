@@ -6,7 +6,7 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 
 ## Verschlüsselung (#10, V9 am 2026-12-19)
 
-- [ ] Strom im Schlaf mit verschlüsselter Wurzel ohne Bedienung messen (Vergleich mit ~12 mA deep)
+- [ ] Strom im Schlaf mit verschlüsselter Wurzel ohne Bedienung messen (Vergleich mit ~12 mA deep) – 2026-12-20 gemessen, **nicht gut**: mit WLAN „Heimnetz 5G“ 174 mA (schläft kaum, WLAN weckt ständig), mit WLAN im Schlaf aus 44 mA (Mobilfunk an); Ursache zerlegen (Modem aus zum Vergleich)
 - [ ] Abbruch beim ersten Start aus Slot b (2026-12-19 20:26, 1–2 s nach der Umschaltung) – tritt er wieder auf?
 - [x] Titan-Drosselung (Issue #31) mit der neuen `scripts/fde-pin-probe.sh` bestätigen – **2026-12-19 22:23 bestanden** (zweimal, auch mit der Hook-Schleife von 0.1.3) (Testplatz 62, ~2 min): erwartet „Next attempt in 60 s“ nach dem 5. verschiedenen Fehlversuch, danach „Too many attempts“, nach dem Warten öffnet die PIN (REA: `docs/e/2026-12-19-titan-weaver-drosselung.md`)
 - [ ] Testschlüssel (LUKS-Platz 1) vor dem Alltag entfernen; eigene PIN statt der Test-PIN

@@ -3088,3 +3088,11 @@ Format je Eintrag:
 
 - Nutzer: künftig wieder auf dem Baurechner bauen, mit dem Signierschlüssel von zweitrechner. Schlüsselpaar `pmos@local-6adce73b` per `sudo tar | ssh | sudo tar` direkt übertragen (nichts auf dem x1 abgelegt), Besitzer 12345 wie dort, `abuild.conf` auf den neuen Schlüssel, öffentlicher Teil zusätzlich in `config_apk_keys`. Sicherungen `config_abuild.vor-6adce73b`, `config_apk_keys.vor-6adce73b`. sha256 von privatem und öffentlichem Teil auf beiden Rechnern gleich. Offen: pmaports-Klon des Baurechners (`local/e2-aoc`, 13.12.) auf den Stand bis Patch 0348 bringen.
 - 13:25 pmaports des Baurechners: Zweig `local/r304` vom x1 direkt in dessen Klon übertragen (`git push ssh://…/Pixel6/pmaports local/r304`, nicht `origin`) und ausgecheckt; Kernel pkgrel 329, `oriole-fde` 0.1.3. Klon war sauber, alte Zweige (`local/e2-aoc` …) und der Stash bleiben. Chroots: `/etc/apk/keys` und `.abuild` hängt pmbootstrap 3.13 beim Betreten ein – kein `zap` nötig.
+
+## 2026-12-20 11:50–14:30 (x1, zweitrechner) – Kernel r329 auf dem Handy, Schlafstrom abgenommen
+
+- 11:49 r329 gebaut (zweitrechner, 25 min), hochgeladen (zurückgelesen gleich); `oriole-upgrade --check`: nur der Kernel; `--yes`: r329 in Slot a, r328-Module zurückgelegt, Boot-LU A. 11:50 Neustart, Nutzer gab die PIN nach ~47 min ein: `gs101-mif: … nach 60 s nicht gefunden (-517), suche alle 10 s weiter`, dann `Speichertakt 2028000 kHz … (nach 342 Versuchen)`; danach 1352 MHz, 5× gesetzt. Slot a erfolgreich.
+- 12:41 `odpm-schlaf.sh 0 "60 360"`: **S4S_VDD2H_MEM 6,5 mW** (vorher 53), übrige Bucks wie vorher.
+- 12:49 `alltag-kabel.sh deep 3600 ab` (WLAN im Schlaf aus, Mobilfunk an) begann erst 13:18: das `sleep 20` davor stand im Schlaf still (Einschlafdienst). Ergebnis 13:18–14:19: **14 mAh in 3602 s = 14 mA**, 2991 s geschlafen in 5 Phasen (die Phasenbilanz ergibt ~20 mAh – Messchip korrigiert); um 14:06 SSH übers WLAN (`192.0.2.1`, USB war weg) hielt das Handy kurz wach.
+- 14:19 USB kam am Ende zurück, 29 s später legte PowerDevil das Handy wieder schlafen (wie 01:47). `WIFI_IN_SLEEP` steht noch auf `off` (Sicherung `/var/tmp/oriole-suspend.conf.vor-abschluss`) – beim nächsten Wecken zurückstellen.
+- Issue #34 (WLAN weckt im Heimnetz ständig) angelegt, #3 (Modem ≈ 30 mW im Schlaf) und #10 kommentiert.

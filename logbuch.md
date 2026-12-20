@@ -3096,3 +3096,4 @@ Format je Eintrag:
 - 12:49 `alltag-kabel.sh deep 3600 ab` (WLAN im Schlaf aus, Mobilfunk an) begann erst 13:18: das `sleep 20` davor stand im Schlaf still (Einschlafdienst). Ergebnis 13:18–14:19: **14 mAh in 3602 s = 14 mA**, 2991 s geschlafen in 5 Phasen (die Phasenbilanz ergibt ~20 mAh – Messchip korrigiert); um 14:06 SSH übers WLAN (`192.0.2.1`, USB war weg) hielt das Handy kurz wach.
 - 14:19 USB kam am Ende zurück, 29 s später legte PowerDevil das Handy wieder schlafen (wie 01:47). `WIFI_IN_SLEEP` steht noch auf `off` (Sicherung `/var/tmp/oriole-suspend.conf.vor-abschluss`) – beim nächsten Wecken zurückstellen.
 - Issue #34 (WLAN weckt im Heimnetz ständig) angelegt, #3 (Modem ≈ 30 mW im Schlaf) und #10 kommentiert.
+- 14:35 Nutzer weckte das Handy; `WIFI_IN_SLEEP=on` zurückgestellt (aus `/var/tmp/oriole-suspend.conf.vor-abschluss`), keine Mess-Units mehr aktiv, WLAN und Mobilfunk verbunden, `gs101_mif` regelt.

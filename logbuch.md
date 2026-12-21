@@ -3138,3 +3138,13 @@ Format je Eintrag:
 - 07:15 `odpm-schlaf.sh "0 6" "60 360"` (danach 20 min Schlafsperre, damit USB bleibt): alle vier Fenster gültig, je ein Schlafversuch. Gegen 20.12. 12:41 (Satz 0): Bucks +4,3 mW (S6S_LLDO4 +3,8, S8M_LLDO2 −2,8, Rest je unter 1 mW); Modem-Schiene 25,9 mW.
 - Einordnung: Der Hardwarezustand ist seit dem 20.12. gleich. Die „14 mA“ vom 20.12. waren der Akkuzähler über die ganze Stunde; die Summe der Schlafphasen derselben Stunde lag bei ~20 mA. Rechnung: deep ohne Modem 11,9 mA (2.12.) + Modem ~26 mW (≈ 7 mA) ≈ 19 mA, Rest ≈ 4 mA ungeklärt.
 - `scripts/odpm-schlaf-auswertung.py` kannte die externen Kanäle (VSYS…) aus Satz 6 nicht und brach ab; die zählen jetzt nicht in die Summen. #3 kommentiert.
+
+## 2026-12-21 17:49–18:10 (x1) – Wischen am Startbildschirm fällt aus, Tippen geht
+
+- Nutzer: Hochwischen zur App-Übersicht geht nicht, „manchmal geht der Touch nicht“. Kernel r330, Plasma Mobile 6.8.4, KWin 6.8.4, Qt 6.12.1.
+- Kernel: `fts` meldet jede Berührung, evdev-Slots alle frei (`EVIOCGMTSLOTS`, kein hängender Finger). `libinput debug-events` (150 s): jede Wischbewegung sauber mit Down, durchgehender Bewegung, Up.
+- KWin: eigenes GTK-Vollbildfenster (`WAYLAND_DEBUG=client`) bekam jede Wischbewegung als `wl_touch` down/motion/up mit Kennung 0 und erkannte sie als Ziehen. Stapel per KWin-Skript: kein verdeckendes Fenster, oben liegt der Startbildschirm (logisch 393×873, Maßstab 2,75) mit den zwei Leisten. KWin bricht laufende Berührungen beim Bildschirm-aus selbst ab (`DpmsInputEventFilter`, Quelle 6.8.4).
+- Am Handy (Nutzer): seitlich wischen geht auch nicht; langes Drücken (Bearbeiten-Modus) und Herunterwischen von oben gehen. Bearbeiten-Modus öffnen/schließen und Zwei-/Drei-Finger-Antippen heilen nicht. Kein Zusammenhang erinnerlich; davor Anruf 17:35 (Ohr-Abschaltung), Sperre/Entsperren per Fingerabdruck 17:41–17:46.
+- Quelle Plasma Mobile 6.8.4: `SwipeArea` (mobileshell) wertet nur `points().first()` aus und setzt in `touchUngrabEvent`/`mouseUngrabEvent` nichts zurück; Folio ignoriert `swipeStarted`, solange `swipeState` nicht `None` ist. Welcher Zustand hing, ließ sich ohne Debugger nicht lesen (kein gdb auf dem Handy).
+- 18:08 `plasma-plasmashell` neu gestartet → Wischen geht wieder (Nutzer). Fehler liegt also im Zustand von plasmashell, nicht in Treiber oder KWin.
+- Diagnose aktiv: Drop-in `~/.config/systemd/user/plasma-plasmashell.service.d/90-touch-diagnose.conf` mit `QT_LOGGING_RULES=qt.quick.touch=true;qt.quick.touch.target=true;qt.pointer.grab=true` (Touch-Ereignisse, Ziele und Grabs ins Journal). Nach der Diagnose löschen.

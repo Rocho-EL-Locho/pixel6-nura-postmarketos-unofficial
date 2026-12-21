@@ -43,7 +43,7 @@ for satz in sorted({s for s, _ in laeufe}):
         werte[key].append((pb * tb - a["k"][key][1] * ta) / (tb - ta)); namen[key] = name
 
 def ordnung(key):
-    art = {"B": 0, "L": 1}[key[1][0]]
+    art = {"B": 0, "L": 1}.get(key[1][0], 2)       # V…: externe Kanäle (Satz 6), nicht in den Summen
     zahl = re.sub(r"\D", "", key[1])
     return (key[0], art, int(zahl) if zahl else 99, key[1])
 
@@ -51,7 +51,8 @@ print("\nSchlafleistung je Schiene (mW), Mittel über die Sätze:")
 summe = {"m": [0.0, 0.0], "s": [0.0, 0.0]}
 for key in sorted(werte, key=ordnung):
     v = werte[key]; mw = sum(v) / len(v)
-    summe[key[0]][0 if key[1][0] == "B" else 1] += mw
+    if key[1][0] in "BL":
+        summe[key[0]][0 if key[1][0] == "B" else 1] += mw
     streu = f"  ({', '.join('%.2f' % x for x in v)})" if len(v) > 1 else ""
     print(f"  {key[0]}:{key[1]:4s} {namen[key]:22s} {mw:8.2f}{streu}")
 for p, (bu, ld) in summe.items():

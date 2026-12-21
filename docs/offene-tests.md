@@ -112,7 +112,7 @@ Je Netzteil etwa 1 Minute stecken lassen, dazwischen 10 Sekunden abziehen. Auswe
 
 ## Alltag
 
-- [ ] **Eine Nacht mit Funk, ohne Kabel**, am besten ohne WLAN: Verbrauch mit `scripts/schlafbilanz.sh` (ohne Funk zuletzt etwa 12 mA).
+- [x] **Eine Nacht mit Funk, ohne Kabel**, ohne WLAN (2026-12-21): Schlaf 23,4 mA, gesamt 24,5 mA; davon Modem im LTE-Ruhebetrieb etwa 7 mA (#3).
 - [ ] **Voller Lade- und Entladezyklus:** Ladestand ohne Sprünge, kein Ausschalten bei angezeigtem Rest.
 - [ ] **Navigation:** Karten-App mit GPS offen, Display aus, 15 Minuten warten. Erwartet: danach wieder Positionen. Findet sie nichts, sofort
   `systemctl status geoclue` ansehen: „activating“ hieß bisher zweimal, dass der Dienst hängt.

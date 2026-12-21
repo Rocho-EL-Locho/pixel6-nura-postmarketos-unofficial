@@ -3130,3 +3130,11 @@ Format je Eintrag:
 - #3 REA, zweiter Weg (grilservice → radioext → `libsit_oem` → `/dev/oem_ipc0`, Protobuf `DeviceStateUpdateRequest` mit Doze/Bildschirm/SAR): auf oriole nur `IRadioExt@1.3` (ohne Doze-Feld), und im ganzen Factory-Image ruft niemand `updateDeviceState` auf → Android schickt das Modem dort nichts. Sackgasse; Schema in `/tmp/rea-oem/` (nicht gesichert).
 - 23:38 und 23:49 `odpm-schlaf.sh 6 "60 600"` ohne mobile Daten (`nmcli connection down Mobilfunk`, IMS bleibt): beide Male scheiterte der zweite Schlaf sofort (`cp2ap_wakeup work pending`, das Modem weckt). `scripts/odpm-schlaf.sh` schläft seitdem bis zum Wecker erneut (höchstens 8 Versuche, Zahl im Protokoll).
 - 00:17 dritter Lauf ohne Daten: 600-s-Fenster **31,9 mW** (mit Daten 31,3 mW, beide samt Wachzeit) – der Verkehr über `rmnet` ist nicht die Ursache. Die ~27–30 mW sind der LTE-Ruhebetrieb des Modems selbst; auf der AP-Seite schickt Android nichts, was wir nicht auch schicken. Androids „2 mA“ ist ein Modellwert aus `power_profile.xml`, keine Messung. Danach Daten wieder an, `WIFI_IN_SLEEP=on`.
+
+## 2026-12-21 07:10–07:45 (x1) – Nacht ohne Kabel mit Mobilfunk (#3), Schienen im Tiefschlaf
+
+- Nacht 01:12–07:09 ohne Kabel, WLAN vom Nutzer abgeschaltet (Funk „soft blocked“), mobile Daten an, `WIFI_IN_SLEEP=on`: `schlafbilanz.sh` **Schlaf 23,4 mA** (5,9 h, 22 Spannen), wach 0,05 h, **gesamt 24,5 mA** (146 mAh in 5,95 h); lange Phasen 21,0–23,6 mA. Weckgründe: 15× `WAKEUP_STAT 0x20`, 6× `0x10`.
+- `gs101_mif` regelt (Speichertakt-Regler nach 20 Versuchen gefunden), WLAN-Bus aus, Chip versorgt.
+- 07:15 `odpm-schlaf.sh "0 6" "60 360"` (danach 20 min Schlafsperre, damit USB bleibt): alle vier Fenster gültig, je ein Schlafversuch. Gegen 20.12. 12:41 (Satz 0): Bucks +4,3 mW (S6S_LLDO4 +3,8, S8M_LLDO2 −2,8, Rest je unter 1 mW); Modem-Schiene 25,9 mW.
+- Einordnung: Der Hardwarezustand ist seit dem 20.12. gleich. Die „14 mA“ vom 20.12. waren der Akkuzähler über die ganze Stunde; die Summe der Schlafphasen derselben Stunde lag bei ~20 mA. Rechnung: deep ohne Modem 11,9 mA (2.12.) + Modem ~26 mW (≈ 7 mA) ≈ 19 mA, Rest ≈ 4 mA ungeklärt.
+- `scripts/odpm-schlaf-auswertung.py` kannte die externen Kanäle (VSYS…) aus Satz 6 nicht und brach ab; die zählen jetzt nicht in die Summen. #3 kommentiert.

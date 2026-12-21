@@ -3172,3 +3172,14 @@ Format je Eintrag:
 - `slot-fastboot.sh` berichtigt: aktiver Slot 0x0c, schreibt nur bei genau einem aktiven Slot. Auf einer Dateikopie geprüft, am Gerät nicht.
 - 22:32–22:57 Videocodec-Treiber `gs101-mfc` (Decoder) fertig geschrieben, für r330 übersetzt; Gerätebaum gebaut. Da das Handy fehlt, in einer VM auf dem Baurechner gegen eine nachgebildete Firmware geprüft (`tools/mfc-sim/`): `v4l2-compliance` 54/54, H.264/HEVC/VP9/VP8/MPEG-2 über ffmpeg und GStreamer bitgleich mit Software, Springen, Größenwechsel, Schlaf, Fehlerfälle. Vier Fehler im Treiber gefunden und behoben. Am Gerät nichts geprüft. `docs/video/2026-12-22-mfc-treiber.md`.
 - 22:45 Nebenthema Kamera (OIS, Fotoblitz, gAF) aus dem Kind-Thread fertig, nur gebaut und an Attrappen geprüft: `docs/kamera/k6/2026-12-22-ois-blitz-rea.md`.
+
+## 2026-12-21 23:20 – 2026-12-22 00:10 – Pixel 6 aus dem Slot-Merker-Brick gerettet (eub)
+
+- Nutzer: […] Ursache: mein `slot-fastboot.sh an` (erste Fassung) vom 21.12.
+  hatte beide Slots ohne `fastboot_ok` gesetzt → BL1 fand keinen Slot, ging in iROM-USB-Rettung
+  (`18d1:4f00 Pixel ROM Recovery`), kam nicht nach Fastboot. Kein Hardware-Defekt, Daten unberührt.
+- `tools/eub/eub-laden.py` (DPM-Einstieg, pyserial) scheiterte: iROM verlangt per Tastenkombi BL1, nicht DPM.
+- Gerettet mit pixel-eub v1.0.1 (oriole-Profil passt exakt zu `slider-17.0-15681480`, kein `bl1 header fail`),
+  C-Programm `gs101_usb_revive` (libusb) → Fastboot; `fastboot --set-active=b` → reboot → PIN → r330, Slot b
+  `flags 4→6`. Details + Linux-USB-`-7`-Falle (xHCI-Reset + Autosuspend aus): `docs/2026-12-21-slot-merker-rettung.md`.
+  Rettungsdateien gesichert: `stock/eub-recovery/`.

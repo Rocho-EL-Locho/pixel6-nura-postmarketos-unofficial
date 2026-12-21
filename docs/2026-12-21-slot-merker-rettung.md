@@ -57,3 +57,31 @@ Googles Dateien). Das Programm ordnet sie nach der Kennung bei 0x400 zu.
 
 Quellen: <https://github.com/JoshuaDoes/tensor-usbdl>, <https://github.com/hurmichov/pixel-eub>,
 <https://github.com/hack-different/pixel-restore>.
+
+## Gerettet (2026-12-22 00:10)
+
+Der Weg mit `tools/eub/eub-laden.py` (DPM-Einstieg) griff NICHT: Mit Power+beide Lautstärketasten
+zwingt das Boot-ROM (iROM) selbst den EUB-Modus und verlangt **BL1** über USB (nicht DPM). Das iROM
+nimmt nur ein USB-bootfähiges, signiertes BL1 an; unser Factory-BL1 (0x410=0x00) lehnt es ab.
+
+Gerettet mit **pixel-eub v1.0.1** (hurmichov), Pack `pixel6_gs101_unbrick.zip`:
+- oriole-Profil `metadata.json`: `bootloader_version: slider-17.0-15681480` = **exakt unser Stand**
+  (ARB `ap_ar_ns:6 ap_ar_s:3`) → kein `bl1 header fail` (daran scheitern Geräte mit neuerer Firmware
+  als der Pack). Das `bl1_recovery.bin` (0x410=0x01, zusätzlich gepatcht, eigener Hash
+  `cc17255d…`) übersteht die iROM-Prüfung; das `partitions/bl1.img` ist bitgleich unserem Factory-BL1.
+- Das C-Programm `gs101_assets/gs101_usb_revive.c` (gcc + libusb-1.0) sendet BL1+USBStub → DPM → EPBL
+  → BL2/ABL/TZSW/LDFW/GSA → **Fastboot**. Es **flasht nichts** (einziger `system()`-Aufruf:
+  `fastboot devices`). Gesichert: `stock/eub-recovery/` (Programm, Quelle, oriole-Profil).
+- **In Fastboot:** `fastboot --set-active=b` (retry→3), `fastboot reboot`, PIN eingeben. Nach dem Boot
+  setzt `oriole-mark-boot-successful` Slot b `flags 4 → 6`. r330, Wurzel entschlüsselt, Akku 94 %.
+
+### Linux-USB-Falle beim eub-Senden (x1)
+Nach `BL1+USBStub` scheiterte das USB-init-Handshake wiederholt mit `-7 LIBUSB_ERROR_TIMEOUT`
+(einmal `-1 IO`) statt des erwarteten `-9 PIPE`; der erste Lauf nach Programmstart klappte, danach
+degradierte der xHCI-Port durch die vielen schnellen Reconnects. **Fix ohne anderen Rechner:**
+`sudo sh -c 'echo -n 0000:00:14.0 > /sys/bus/pci/drivers/xhci_hcd/unbind; sleep 3; echo -n …/bind'`
+(kompletter Controller-Reset), **danach** USB-Autosuspend aus
+(`for d in /sys/bus/usb/devices/*/power/control; do echo on > $d; done`) — der Reset setzt
+`power/control` auf `auto` zurück, ohne „aus" brechen die großen Stufen (ABLB/TZSW) mit
+`NO_DEVICE` ab. Mit beidem lief das Handshake (`-9`) und alle 11 Stufen durch. Windows soll das
+`-7`-Problem gar nicht haben (Erfahrungsberichte).

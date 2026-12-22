@@ -3171,7 +3171,7 @@ Format je Eintrag:
 - `tools/eub/eub-laden.py` wartet auf „Pixel ROM Recovery“ und liefert die originalen signierten Stufen (nur RAM). Gegen ein nachgestelltes ROM geprüft. Einzelheiten und Rückweg: `docs/2026-12-21-slot-merker-rettung.md`.
 - `slot-fastboot.sh` berichtigt: aktiver Slot 0x0c, schreibt nur bei genau einem aktiven Slot. Auf einer Dateikopie geprüft, am Gerät nicht.
 - 22:32–22:57 Videocodec-Treiber `gs101-mfc` (Decoder) fertig geschrieben, für r330 übersetzt; Gerätebaum gebaut. Da das Handy fehlt, in einer VM auf dem Baurechner gegen eine nachgebildete Firmware geprüft (`tools/mfc-sim/`): `v4l2-compliance` 54/54, H.264/HEVC/VP9/VP8/MPEG-2 über ffmpeg und GStreamer bitgleich mit Software, Springen, Größenwechsel, Schlaf, Fehlerfälle. Vier Fehler im Treiber gefunden und behoben. Am Gerät nichts geprüft. `docs/video/2026-12-22-mfc-treiber.md`.
-- 22:45 Nebenthema Kamera (OIS, Fotoblitz, gAF) aus dem Kind-Thread fertig, nur gebaut und an Attrappen geprüft: `docs/kamera/k6/2026-12-22-ois-blitz-rea.md`.
+- 22:45 Nebenthema Kamera (OIS, Fotoblitz, gAF) aus dem Kind-Thread fertig, nur gebaut und an Attrappen geprüft: `intern/2026-12-22-ois-blitz-rea.md`.
 
 ## 2026-12-21 23:20 – 2026-12-22 00:10 – Pixel 6 aus dem Slot-Merker-Brick gerettet (eub)
 

@@ -1,6 +1,6 @@
 # Lautstärke und Sprachaufbereitung im Gespräch (M.5)
 
-Stand 2026-12-17, `modem-google-oriole` r7, `klang-google-oriole` r1, Kernel r313 und Gerät r59 unverändert. **Mit einem echten Anruf noch nicht geprüft.**
+Stand 2026-12-17, `modem-google-oriole` r7, `klang-google-oriole` r1, Kernel r313 und Gerät r59 unverändert. **Vom Nutzer am 2026-12-22 bestätigt**, siehe Nachtrag.
 
 ## Befund
 
@@ -67,11 +67,21 @@ nimmt die Abstimmung ohne Fehler an, Bildschirm am Ohr aus und beim Wegnehmen wi
 
 **Mit vorgetäuschtem Gespräch auf r334 bestanden:** alle Stufen, Halten, Lautsprecher, 32 kHz, Aufräumen (`volume-probe.py`).
 
+**Abschluss von #1 (2026-12-22):**
+
+| Punkt | Beleg |
+|---|---|
+| Tasten am Hörer, alle 7 Stufen | Mitschnitt beim Wählen, 12:00 |
+| Bildschirm am Ohr aus, beim Wegnehmen an | Mitschnitt, zweimal; dazu das Gespräch vom 21.12. |
+| Tasten auf Lautsprecher, kein Echo, Auflegen durch die Gegenseite am Ohr | Urteil des Nutzers ([…]), **ohne Mitschnitt** |
+
+Die beiden mitgeschriebenen Anrufe wurden nicht angenommen. Taucht bei den Punkten der letzten Zeile doch etwas auf, zuerst mit
+`call-watch.py` mitschreiben.
+
 **Prüfen mit echtem Gespräch:** `tools/probes/call-watch.py` (Repo `oriole-modem`) auf dem Handy als normaler Benutzer starten, dann telefonieren. Es
 hört nur mit, wählt nie, speichert keine Rufnummern und nennt am Ende, was gesehen wurde.
 
 ## Offen
 
-- Echter Anruf: Ton in beide Richtungen, Echo bei der Gegenseite, Tasten, Einschalttaste, gemeldete Bandbreite (`journalctl -u oriole-modem | grep Sprachband`).
 - Vor der ersten Meldung des Modems gilt 16 kHz. Android wartet stattdessen mit der Abstimmung.
 - Lautstärketaste beim Klingeln stellt seit Modem r9 den Klingelton ab; mit echtem Anruf noch nicht geprüft.

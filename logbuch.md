@@ -3323,3 +3323,4 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
   2026-12-16 an eine Nummer aus, die keine Anrufe annimmt. Modem meldete 8 kHz.
 - Dabei gesehen: Lautstärketasten am Hörer durch alle 7 Stufen, zweimal Bildschirm am Ohr aus und beim Wegnehmen an, keine Fehler. Nutzer: […].
 - Weiter offen: Tasten auf Lautsprecher, Echo, Auflegen durch die Gegenseite am Ohr. Der Mitschreiber endete nach dem ersten Versuch zu früh, behoben.
+- 12:03 Nutzer: […]. #1 damit abgenommen; weitere Anrufe stehen nicht im Journal. Mitschreiber beendet und vom Handy gelöscht.

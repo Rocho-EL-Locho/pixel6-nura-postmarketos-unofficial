@@ -1828,10 +1828,6 @@ static void test_nv12(void)
 		expect_reject(&s, "zwei Videos");
 		s = (struct scene){ .l[0] = { .b = ref }, .l[1] = { .b = hole, .zpos = 1 } };
 		expect_reject(&s, "zwei Oberflächen");
-		s = (struct scene){ .l[1] = { .b = v, .sx = 0.5, .sw = vw - 2, .zpos = 1 } };
-		expect_reject(&s, "Bruchteil eines Pixels als Quelle");
-		s = (struct scene){ .l[1] = { .b = v, .sx = 1, .sw = vw - 2, .zpos = 1 } };
-		expect_reject(&s, "ungerader Ausschnitt");
 		s = (struct scene){ .l[1] = { .b = v, .dw = vw / 5, .dh = vh / 5, .zpos = 1 } };
 		expect_reject(&s, "Verkleinerung 5:1");
 	}
@@ -1966,6 +1962,100 @@ static const struct { uint32_t rot; const char *name; } rots[] = {
 	{ DRM_MODE_ROTATE_90 | DRM_MODE_REFLECT_X, "gespiegelt X, 90°" },
 	{ DRM_MODE_ROTATE_90 | DRM_MODE_REFLECT_Y, "gespiegelt Y, 90°" },
 };
+
+/* Bild mit vielen Einzelheiten und Farben, @phase verschiebt den Inhalt */
+static void busy_yuv(struct buf *b, int phase)
+{
+	buf_sync(b, true);
+	for (uint32_t y = 0; y < b->h; y++)
+		for (uint32_t x = 0; x < b->w; x++)
+			b->map[(size_t)y * b->pitch + x] =
+				16 + ((x + phase * 7) * 5 ^ (y + phase * 3) * 3) % 220;
+	for (uint32_t y = 0; y < b->h / 2; y++)
+		for (uint32_t x = 0; x < b->w / 2; x++) {
+			uint8_t *c = b->map + b->c_off + (size_t)y * b->pitch + x * 2;
+
+			c[0] = 64 + (x + phase * 5) % 128;
+			c[1] = 64 + (y + phase * 9) % 128;
+		}
+	buf_sync(b, false);
+}
+
+/*
+ * Schritt 5: Bild ragt über den Bildschirm hinaus oder der Ausschnitt ist krumm.
+ * Bei Plasmas Skalierung 2,75 ist ein Vollbild 1081 Pixel breit; der DRM-Kern
+ * schneidet eins ab, und die Quelle bekommt Bruchteile. Der Treiber rundet sie
+ * wie Androids HWC auf gerade Pixel (@x @y @w @h). Das Bild muss genau so
+ * aussehen, als hätte der Client diese Pixel selbst verlangt.
+ */
+static void test_rand(void)
+{
+	static const struct {
+		const char *name;
+		uint32_t rot;
+		int dx, dy, dw, dh;
+		double sx, sy, sw, sh;	/* Ausschnitt des Clients, 0 = alles */
+		int x, y, w, h;
+	} t[] = {
+		{ "1081 breit an 0 (KWin)", DRM_MODE_ROTATE_0, 0, 896, 1081, 608,
+		  0, 0, 0, 0, 0, 0, 1918, 1080 },
+		{ "1081 breit an -1", DRM_MODE_ROTATE_0, -1, 896, 1081, 608,
+		  0, 0, 0, 0, 2, 0, 1918, 1080 },
+		{ "90°, 1081 breit an 0", DRM_MODE_ROTATE_90, 0, 239, 1081, 1922,
+		  0, 0, 0, 0, 0, 0, 1920, 1078 },
+		{ "90°, 1081 breit an -1", DRM_MODE_ROTATE_90, -1, 239, 1081, 1922,
+		  0, 0, 0, 0, 0, 0, 1920, 1080 },
+		{ "270°, 1081 breit an 0", DRM_MODE_ROTATE_270, 0, 239, 1081, 1922,
+		  0, 0, 0, 0, 0, 0, 1920, 1080 },
+		{ "270°, 1081 breit an -1", DRM_MODE_ROTATE_270, -1, 239, 1081, 1922,
+		  0, 0, 0, 0, 0, 0, 1920, 1078 },
+		{ "90°, 1081×2401", DRM_MODE_ROTATE_90, 0, 0, 1081, 2401,
+		  0, 0, 0, 0, 0, 0, 1920, 1078 },
+		{ "halb links draußen", DRM_MODE_ROTATE_0, -541, 896, 1081, 608,
+		  0, 0, 0, 0, 960, 0, 960, 1080 },
+		{ "Ausschnitt 1,1 1000×500", DRM_MODE_ROTATE_0, 40, 896, 1000, 500,
+		  1, 1, 1000, 500, 2, 2, 998, 498 },
+		{ "Ausschnitt 0,5 breit 1000,75", DRM_MODE_ROTATE_0, 40, 896, 1000, 500,
+		  0.5, 0, 1000.75, 500, 0, 0, 1002, 500 },
+	};
+	struct buf *v = buf_new(DRM_FORMAT_NV12, 1920, 1080), *bg = full_rgb();
+
+	if (!v || !bg)
+		goto out;
+	if (!C.gs101 || D.w != 1080 || D.h != 2400) {
+		skip("nur auf dem gs101 mit 1080×2400 (braucht den Skalierer)");
+		goto out;
+	}
+	busy_yuv(v, 0);
+	fill_rgb(bg, 0xff203040);
+	for (unsigned int i = 0; i < ARRAY(t) && !stop_now; i++) {
+		int x1 = MAX2(t[i].dx, 0), y1 = MAX2(t[i].dy, 0);
+		int x2 = MIN2(t[i].dx + t[i].dw, (int)D.w), y2 = MIN2(t[i].dy + t[i].dh, (int)D.h);
+		struct scene s = { .l[0] = { .b = bg }, .l[1] = {
+			.b = v, .rot = t[i].rot, .zpos = 1,
+			.sx = t[i].sx, .sy = t[i].sy, .sw = t[i].sw, .sh = t[i].sh,
+			.dx = t[i].dx, .dy = t[i].dy, .dw = t[i].dw, .dh = t[i].dh } };
+		struct crc c, want, off;
+
+		if (!crc_of(&s, &c, t[i].name))
+			continue;
+		s.l[1] = (struct layer){ .b = v, .rot = t[i].rot, .zpos = 1,
+			.sx = t[i].x, .sy = t[i].y, .sw = t[i].w, .sh = t[i].h,
+			.dx = x1, .dy = y1, .dw = x2 - x1, .dh = y2 - y1 };
+		if (!crc_of(&s, &want, "Vergleichsbild"))
+			continue;
+		/* zwei Pixel weniger: Sieht die CRC den Unterschied überhaupt? */
+		s.l[1].sh -= 2;
+		if (!crc_of(&s, &off, "Gegenprobe"))
+			continue;
+		check(same(&c, &want) && !same(&off, &want), "%s: wie Quelle %d,%d %d×%d%s",
+		      t[i].name, t[i].x, t[i].y, t[i].w, t[i].h,
+		      same(&off, &want) ? " (Gegenprobe gleich, Vergleich taugt nicht)" : "");
+	}
+out:
+	buf_free(v);
+	buf_free(bg);
+}
 
 /* Schritt 5: alle acht Lagen; bei Ungleichheit wird gesagt, welche es wirklich ist */
 static void test_drehen(void)
@@ -2104,24 +2194,6 @@ static void run_loop(struct scene *sc, unsigned int n_sc, unsigned long n, const
 	flip_restore();
 }
 
-/* Bild mit vielen Einzelheiten und Farben, @phase verschiebt den Inhalt */
-static void busy_yuv(struct buf *b, int phase)
-{
-	buf_sync(b, true);
-	for (uint32_t y = 0; y < b->h; y++)
-		for (uint32_t x = 0; x < b->w; x++)
-			b->map[(size_t)y * b->pitch + x] =
-				16 + ((x + phase * 7) * 5 ^ (y + phase * 3) * 3) % 220;
-	for (uint32_t y = 0; y < b->h / 2; y++)
-		for (uint32_t x = 0; x < b->w / 2; x++) {
-			uint8_t *c = b->map + b->c_off + (size_t)y * b->pitch + x * 2;
-
-			c[0] = 64 + (x + phase * 5) % 128;
-			c[1] = 64 + (y + phase * 9) % 128;
-		}
-	buf_sync(b, false);
-}
-
 static void test_flips(unsigned long n)
 {
 	struct buf *a = buf_new(DRM_FORMAT_NV12, 1920, 1080);
@@ -2210,7 +2282,13 @@ out:
 	buf_free(bg);
 }
 
-static uint32_t lut_blob(double (*f)(double), bool unequal, unsigned int size)
+enum { LUT_EQUAL, LUT_TINT, LUT_NOISE };
+
+/*
+ * LUT_TINT: Blau in der Mitte halb so groß. LUT_NOISE: Rot und Blau bis 12 von
+ * 65535 neben Grün, wie nach KWins Farbmatrix (dort 1): der Treiber nimmt Grün.
+ */
+static uint32_t lut_blob(double (*f)(double), int kind, unsigned int size)
 {
 	struct lut32 *l = calloc(size, sizeof(*l));
 	struct drm_mode_create_blob b = { .data = (uintptr_t)l, .length = size * sizeof(*l) };
@@ -2218,7 +2296,13 @@ static uint32_t lut_blob(double (*f)(double), bool unequal, unsigned int size)
 	for (unsigned int i = 0; i < size; i++) {
 		uint32_t v = llround(fmin(fmax(f(i / (size - 1.0)), 0), 1) * 4294967295.0);
 
-		l[i] = (struct lut32){ v, v, unequal && i == size / 2 ? v / 2 : v, 0 };
+		l[i] = (struct lut32){ v, v, kind == LUT_TINT && i == size / 2 ? v / 2 : v, 0 };
+		if (kind == LUT_NOISE && i && i < size - 1) {
+			int64_t n = (int64_t)(i * 7 % 25) * 65537 - 12 * 65537;
+
+			l[i].r = MIN2(MAX2((int64_t)v + n, 0), 4294967295LL);
+			l[i].b = MIN2(MAX2((int64_t)v - n, 0), 4294967295LL);
+		}
 	}
 	if (xioctl(D.fd, DRM_IOCTL_MODE_CREATEPROPBLOB, &b))
 		b.blob_id = 0;
@@ -2250,6 +2334,22 @@ static double lut_at(double (*f)(double), double x, unsigned int size)
 	unsigned int i = MIN2((unsigned int)p, size - 2);
 
 	return f(i / (size - 1.0)) * (1 - (p - i)) + f((i + 1) / (size - 1.0)) * (p - i);
+}
+
+/*
+ * Was die Matrix für Y (begrenzt, Chroma neutral) an die Tabelle gibt, 0 bis 1.
+ * Der gs101 rechnet mit 10 Bit: 8 Bit durch Wiederholen der oberen Bits
+ * erweitert, Faktor 0x254/0x200 (exynos_dpp_coef.h), Weiß endet bei 1020 statt
+ * 1023 (Y vermutlich auf 940 begrenzt). Letzte Stützstelle bei 1024. Aus den
+ * Messungen mit r935 und r936 abgeleitet, größte Abweichung dort 2.
+ */
+static double lut_in(int y)
+{
+	int y10 = MIN2(y << 2 | y >> 6, 235 << 2);
+
+	if (!C.gs101)
+		return (y - 16) / 219.0;
+	return lround((y10 - 64) * 0x254 / 512.0) / 1024.0;
 }
 
 static unsigned int lut_size(void)
@@ -2392,7 +2492,7 @@ static void test_lut(void)
 
 		lift_f = curves[k].f;
 		for (lift = 0; lift < N_LIFTS && !stop_now; lift++) {
-			blob = lut_blob(curve_lifted, false, size);
+			blob = lut_blob(curve_lifted, LUT_EQUAL, size);
 			if (!blob) {
 				check(false, "Tabelle anlegen");
 				goto legacy;
@@ -2409,7 +2509,7 @@ static void test_lut(void)
 		}
 		printf("  %s, Y→gemessen/Soll in 10 Bit:", curves[k].name);
 		for (unsigned int i = 0; i < ARRAY(ys) && !stop_now; i++) {
-			int soll = lround(1023 * lut_at(curves[k].f, (ys[i] - 16) / 219.0, size));
+			int soll = lround(1023 * lut_at(curves[k].f, lut_in(ys[i]), size));
 			int m = value10(t[i], soll);
 
 			if (m < 0) {
@@ -2427,7 +2527,7 @@ static void test_lut(void)
 		      "%s: größte Abweichung %d von 1023 (4 = eine Stufe), nicht erkannt %d",
 		      curves[k].name, max, bad);
 		for (unsigned int i = 0; i < ARRAY(ys) && C.gs101 && !stop_now && dithers != 0xe; i++) {
-			int soll = lround(1023 * lut_at(curves[k].f, (ys[i] - 16) / 219.0, size));
+			int soll = lround(1023 * lut_at(curves[k].f, lut_in(ys[i]), size));
 			int m = value10(t[i], soll);
 
 			if (m < 0 || m >= 1020 || dithers & 1 << (m & 3) || !(m & 3))
@@ -2442,12 +2542,20 @@ static void test_lut(void)
 	if (crc_of(&s, &c, "Kurve aus"))
 		check(same(&c, &legacy), "Kurve wieder aus: Bild wie vorher");
 
+	blob = lut_blob(curve_1886, LUT_EQUAL, size);
+	s = (struct scene){ .l[0] = { .b = v, .pipe = PIPE_LUT, .matrix = m709, .lut_blob = blob } };
+	if (C.gs101 && crc_of(&s, &legacy, "Kurve")) {
+		s.l[0].lut_blob = lut_blob(curve_1886, LUT_NOISE, size);
+		if (crc_of(&s, &c, "Kurve mit Rundungsrauschen in Rot und Blau"))
+			check(same(&c, &legacy), "Rundungsrauschen in Rot und Blau: Bild wie ohne");
+	}
+
 	if (!strcmp(D.driver, "gs101-drm")) {
-		blob = lut_blob(curve_1886, true, size);
+		blob = lut_blob(curve_1886, LUT_TINT, size);
 		s = (struct scene){ .l[0] = { .b = v, .pipe = PIPE_LUT, .matrix = m709,
 					      .lut_blob = blob } };
 		expect_reject(&s, "Kurve mit ungleichem Blau (Nachtlicht)");
-		s.l[0].lut_blob = lut_blob(curve_falling, false, size);
+		s.l[0].lut_blob = lut_blob(curve_falling, LUT_EQUAL, size);
 		expect_reject(&s, "fallende Kurve");
 		s = (struct scene){ .l[0] = { .b = v } };
 		expect_reject(&s, "NV12 ohne Matrix");
@@ -2520,9 +2628,9 @@ static void test_kurve(unsigned long n)
 		s[K_A] = s[K_B] = s[M];
 		s[K_A].l[0].pipe = s[K_B].l[0].pipe = PIPE_LUT;
 		const_level = 8192;	/* 128 von 1023, also Grau 32 */
-		s[K_A].l[0].lut_blob = lut_blob(real ? curve_1886 : curve_const, false, size);
+		s[K_A].l[0].lut_blob = lut_blob(real ? curve_1886 : curve_const, LUT_EQUAL, size);
 		const_level = 24576;	/* 384 von 1023, also Grau 96 */
-		s[K_B].l[0].lut_blob = lut_blob(real ? curve_steep : curve_const, false, size);
+		s[K_B].l[0].lut_blob = lut_blob(real ? curve_steep : curve_const, LUT_EQUAL, size);
 		n_odd = 0;
 		for (int k = K_A; k < KNOWN; k++) {
 			for (int i = 0; i < 4; i++)
@@ -2638,7 +2746,7 @@ static bool full_scene(struct scene *s, struct buf **v, struct buf **ui)
 		size = lut_size();
 		s->l[1].pipe = size ? PIPE_LUT : PIPE_MATRIX;
 		s->l[1].matrix = matrix_name[1][0];
-		s->l[1].lut_blob = size ? lut_blob(curve_1886, false, size) : 0;
+		s->l[1].lut_blob = size ? lut_blob(curve_1886, LUT_EQUAL, size) : 0;
 	}
 	return true;
 }
@@ -2751,6 +2859,7 @@ static const struct test {
 	{ "anaus", NULL, test_anaus, true, true, "Schritt 4: Video-Ebene N× an und aus (Vorgabe 1000)" },
 	{ "farben", test_farben, NULL, true, true, "Schritt 5: Farbmatrix 601/709/2020, begrenzt/voll" },
 	{ "skalieren", test_skalieren, NULL, true, true, "Schritt 5: Skalierer 4:1 bis 1:8" },
+	{ "rand", test_rand, NULL, true, true, "Schritt 5: über den Rand (KWin: 1081 breit), krumme Ausschnitte" },
 	{ "drehen", test_drehen, NULL, true, true, "Schritt 5: acht Lagen, nennt die wirklich gezeigte" },
 	{ "takte", NULL, test_takte, true, true, "Schritt 6: Taktbedarf springt, N Runden zu 6 Bildern (Vorgabe 500), braucht bts=2" },
 	{ "ruhe", NULL, test_ruhe, true, true, "Schritt 7: N× Hibernation, N× Display aus/an (Vorgabe 100)" },

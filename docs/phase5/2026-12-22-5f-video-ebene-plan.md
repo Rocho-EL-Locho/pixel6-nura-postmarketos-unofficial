@@ -304,6 +304,17 @@ Die vollständige Kette, die KWin für ein SDR-Video verlangt: YUV-Matrix, Begre
 - [B] KWin selbst rundet das Zielrechteck auf Gerätepunkte (`W/scene/workspacescene.cpp`, `mapToDevice`); nur die Quelle muss ganzzahlig sein.
 - [V] Phosh (phoc/wlroots) nutzt keine Zusatzebenen; dort ändert sich nichts.
 
+### 6.6 Gemessen: KWin 6.8.4 am Gerät (r936, 2026-12-22)
+
+Vollbild-Video per `waylandsink` (NV12 1920×1080, bt1886), KWin mit beiden Variablen, mit gdb und `kwin-dbg` verfolgt (`tools/video-ebene/kwin-scanout.py`):
+
+1. KWin nimmt das Video als einzigen Kandidaten und legt es auf die **Primärebene**; unser Treiber teilt ihr dafür den Kanal L1 zu. Das passt so.
+2. **KWin lehnt die Farbkette ab.** Verlangt wird YUV 709 → BT.1886 (0,01/100 nit) → **Matrix: Faktor 2 und Versatz −0,01** → Begrenzung → Umkehrung Gamma 2,2 (0,01/200 nit). Der Versatz ist der Schwarzpunkt-Ausgleich; einen reinen Faktor nimmt die 1D-Tabelle an, eine Matrix nie, auch wenn sie die Kanäle nicht mischt (in KWin als TODO vermerkt, im Hauptzweig unverändert). Der Schwarzwert 0,01 ist fest eingetragen, eine Einstellung hilft nicht. Abhilfe: Fork `kwin` mit einem kleinen Patch in `drm_colorop.cpp` (Option F2, aber viel kleiner als dort geschätzt).
+3. **Plasma-Skalierung 2,75:** Die logische Breite 393 ergibt 1081 Pixel. Der DRM-Kern schneidet einen Pixel ab, das Quellrechteck wird gebrochen, der Treiber lehnte es ab („fractional source“). Wird im Treiber behoben; die Skalierung darf bleiben.
+4. Gegenprobe mit im Speicher ersetzter Matrix und Skalierung 2,5: Das Video läuft über L1, 60 Bilder je Sekunde, Kurve an, nichts abgelehnt.
+
+Frage 5 aus 10.2 ist damit beantwortet: KWin nimmt „Fixed Matrix → 1D LUT“ an, sobald die Tabelle den Versatz aufnehmen darf. Frage 4: Die Kurve stimmt auf höchstens 2 von 1023 (`lut`, r936).
+
 ## 7. Umbau im Treiber
 
 | Datei | Änderung |

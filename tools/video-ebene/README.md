@@ -34,6 +34,10 @@ Ein Puffer, der noch gezeigt wird, darf nicht einfach freigegeben werden: Der Ke
 
 ## Was geprüft ist
 
-Am gs101 (Testkernel r932 bis r935, 2026-12-22): alle außer `muster`. Mit der Fassung nach der Korrektur der CRC-Zuordnung sind `kurve`, `lut`, `ruhe` und `halten` dort noch nicht gelaufen.
+Am gs101 (Testkernel r932 bis r936, 2026-12-22): alle außer `muster`, `ruhe` und `halten` auch mit Farbkurve und Tiefschlaf.
 
-In einer VM gegen ein umgebautes `vkms` (CRC auf 8 Bit gerundet, Farbkette aus Fixed Matrix und 1D LUT, CRTC nie ohne Ebene) laufen `info`, `crc`, `nv12`, `drehen`, `farben`, `lut`, `kurve`, `flips`, `anaus`, `ruhe` und `halten` ohne Fehler. `fenster`, `muster` und `takte` brauchen `gs101-drm`, der Skalierer ebenso (`vkms` kann nicht skalieren). Ob der Treiber alle Szenen bei 60 Hz annimmt, ist mit seinen eigenen Prüf- und Taktfunktionen nachgerechnet.
+In einer VM gegen ein umgebautes `vkms` (CRC auf 8 Bit gerundet, Farbkette aus Fixed Matrix und 1D LUT, CRTC nie ohne Ebene) laufen `info`, `crc`, `nv12`, `drehen`, `farben`, `lut`, `kurve`, `flips`, `anaus`, `ruhe` und `halten` ohne Fehler. `fenster`, `muster` und `takte` brauchen `gs101-drm`, `skalieren` und `rand` ebenso (`vkms` kann nicht skalieren). Ob der Treiber alle Szenen bei 60 Hz annimmt, ist mit seinen eigenen Prüf- und Taktfunktionen nachgerechnet.
+
+## KWin verfolgen
+
+`kwin-scanout.py` zeigt mit gdb am laufenden KWin, welche Farbkette es für ein Video verlangt und an welcher Prüfung die Ebene scheitert. Aufruf im Kopf der Datei.

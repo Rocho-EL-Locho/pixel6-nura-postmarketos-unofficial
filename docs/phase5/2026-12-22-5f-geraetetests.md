@@ -1,12 +1,12 @@
 # 5f Video-Ebene – Gerätetests Schritt 3 bis 8
 
-Stand: 2026-12-22 05:10, Zweig `video-plane` von linux-gs101 (`de99c338d`). Plan: [2026-12-22-5f-video-ebene-plan.md](2026-12-22-5f-video-ebene-plan.md).
+Stand: 2026-12-22 05:35, Zweig `video-plane` von linux-gs101 (`6d446ab2c`). Plan: [2026-12-22-5f-video-ebene-plan.md](2026-12-22-5f-video-ebene-plan.md).
 
 Alle Tests laufen ohne Blick auf den Bildschirm: Das Programm `ebene-test` vergleicht die Prüfsumme (CRC) jedes gesendeten Bilds mit der eines RGB-Vergleichsbilds und liest die Fehlerzähler des Treibers.
 
 ## Ergebnisse bisher
 
-Testkernel r932 (`f5143aee2`), r934 (`d20c85203`) und r935 (`d20c85203` + Kamera), RAM-Start:
+Testkernel r932 (`f5143aee2`), r934 (`d20c85203`), r935 (`d20c85203` + Kamera) und r936 (`de99c338d` + Kamera), RAM-Start:
 
 | Abschnitt | Ergebnis |
 |---|---|
@@ -18,25 +18,28 @@ Testkernel r932 (`f5143aee2`), r934 (`d20c85203`) und r935 (`d20c85203` + Kamera
 | C `drehen` | bestanden, 8/8 (r934, nach `b0e0d67f0`) |
 | C `farben` | begrenzt exakt; voll bis 5 Stufen neben der Norm, genau wie Androids Matrix (kein Fehler, `d20c85203`) |
 | D ohne Farbkette | bestanden: `ruhe=100`, `halten` mit 5× deep (162 Bilder), je 0 falsche; Sicherheitsregister bleiben 1 |
-| E `lut` | Matrix und Ablehnungen in Ordnung; Kurven falsch in den Abschnitten mit falscher Breite (Y 128 und ab 230). Ursache: Format der Tabellen, behoben in `b8f7abc02`; **mit neuem Kernel wiederholen** |
-| E `kurve` | echte Kurven 9/9, neue Tabellen gelten ab dem ersten Bild. Die 6 Fehler mit einfarbigem Bild kamen aus dem Testprogramm (siehe unten) |
-| E/F `ruhe`, `halten` mit Farbkette | auf r934 „alle Bilder falsch“ und EINVAL: beides Fehler des Testprogramms, **mit neuem Programm wiederholen** |
-| G `takte=500`, 90 Hz | bestanden mit `bts=2`: 3000 Commits, 1014× hoch, 507× herunter, 0 Fehler, längster Wechsel 1266 µs; `--hz 90 flips=5000` 90,4/s, 0 falsche. Seit `de99c338d` Vorgabe bei `video_ebene=1` |
+| E `lut` | auf r936 bestanden (Tabellenformat behoben in `b8f7abc02`): BT.1886 und Gerade höchstens 2 von 1023 daneben. Die zwei „FEHLER“ bei Y 235 waren ein falsches Soll (siehe unten) |
+| E `kurve` | auf r936 bestanden, neue Tabellen gelten ab dem ersten Bild |
+| E `ruhe`, `halten` mit Farbkette | auf r936 bestanden: `halten=5`, `ruhe=20`, je 0 falsche |
+| F deep mit Farbkette | auf r936 bestanden: `ruhe=100`, `halten=165` mit 4× deep, 0 falsche (ein fünfter Versuch brach am WLAN ab, bekannt) |
+| G `takte=500`, 90 Hz | bestanden mit `bts=2`: 3000 Commits, 1014× hoch, 507× herunter, 0 Fehler, längster Wechsel 1266 µs; `--hz 90 flips=5000` 90,4/s, 0 falsche. Seit `de99c338d` Vorgabe bei `video_ebene=1` (r936: `--hz 90 flips=500` ohne Schalter, 0 falsche) |
 | I.1 (KWin unverändert) | bestanden: 20× Display aus/an, 2× deep, nichts abgelehnt |
-| H, I.2 bis I.5 | offen |
+| I.2 bis I.5 (KWin mit Ebene) | auf r936 mit Skalierung 2,5 und im Speicher geänderter Matrix: Video über L1, 60 Bilder/s, Kurve an. Mit 2,75 abgelehnt („fractional source“), behoben in `bf89d6061`; Matrix in KWin: Fork `kwin` r103 |
+| H | offen |
 
-**Zuerst mit dem neuen Kernel** (`de99c338d`, ohne weitere Schalter, `bts` nicht setzen), zusammen etwa zwei Minuten:
+**Zuerst mit dem neuen Kernel** (`6d446ab2c`, ohne weitere Schalter), zusammen etwa zwei Minuten:
 
 ```sh
-./ebene-test --hz 60 kurve=2 lut halten=5 ruhe=20
-./ebene-test --hz 90 flips=500
+./ebene-test --hz 60 nv12 rand lut flips=300
 ```
 
-Erwartet: `kurve` 18/18; `lut` drei Kurven mit höchstens 4 von 1023 Abweichung, nichts „nicht erkannt“, vier Ablehnungen; `halten` und `ruhe` 0 falsche; `flips` mit 90 Hz läuft ohne `bts=2`.
+Erwartet: `rand` 10/10 („wie Quelle …“), ohne „Vergleich taugt nicht“; `nv12` drei Ablehnungen (Bruchteil und ungerader Ausschnitt werden jetzt gerundet); `lut` drei Kurven mit höchstens 4 von 1023 Abweichung, „Rundungsrauschen in Rot und Blau: Bild wie ohne“, vier Ablehnungen; `flips` 0 falsche. Danach KWin mit Skalierung 2,75.
+
+**Weiß mit Kurve ist 1018 bis 1019 statt 1023:** Die fest verdrahtete Matrix liefert für Y 235 nur 1020 (876 · 0x254/0x200 = 1019,7; Y wird vermutlich auf 940 begrenzt, die übrigen Werte passen zu 8 Bit mit wiederholten oberen Bits). Ohne Kurve ergibt das genau 255. Android hat dasselbe Weiß: gleiche Matrix, und seine Tabelle für BT.709 endet ebenfalls erst bei 1024 (`exynos_hdr_lut.h:66-85`). Der Treiber gleicht das nicht aus, `ebene-test` rechnet das Soll jetzt daraus.
 
 **Fehler im Testprogramm bis 2026-12-22 05:00:** Blieb die CRC eines Bilds ungelesen (Szene ohne Messung gezeigt), gehörte ab da jede gelesene CRC zum Bild davor. So wurde bei `halten` und `ruhe` mit Farbkette das Bild mit der Oberfläche allein zum Soll. Das EINVAL kam vom Ausschalten mit Flip-Ereignis aus der Hibernation, das der DRM-Kern ablehnt.
 
-In einer VM gegen ein umgebautes `vkms` laufen alle Tests außer `fenster`, `muster`, `takte` und `skalieren`; diese gibt es nur am gs101.
+In einer VM gegen ein umgebautes `vkms` laufen alle Tests außer `fenster`, `muster`, `takte`, `skalieren` und `rand`; diese gibt es nur am gs101.
 
 ## Übersicht in der Reihenfolge der Ausführung
 
@@ -46,7 +49,7 @@ Schritt 6 steht absichtlich am Schluss der Programmtests, weil er als einziger T
 |---|---|---|---|---|
 | A | 3 | `crc`, `fenster` | gestoppt | kaum: neue DECON-Register, die Android genauso benutzt |
 | B | 4 | `info`, `nv12`, `anaus`, `flips` | gestoppt | **ja**: erster DMA von L1 (falsche Adresse wäre nur ein SysMMU-Fehler) |
-| C | 5 | `farben`, `skalieren`, `drehen` | gestoppt | gering: eher Streifen oder `timeouts` |
+| C | 5 | `farben`, `skalieren`, `rand`, `drehen` | gestoppt | gering: eher Streifen oder `timeouts` |
 | D | 7 | `ruhe --ohne-farbkette`, dann deep | gestoppt | **ja**: Registerzugriff bei stromloser Domäne wäre ein Hänger |
 | E | 8 | `kurve`, `lut`, `ruhe` | gestoppt | gering, der HDR-Block ist am Gerät beschrieben |
 | F | 7/8 | deep mit Farbkette | gestoppt | **ja**, wie D |
@@ -133,7 +136,7 @@ Alle Aufrufe mit `--hz 60`, wo nichts anderes steht. Bei 90 Hz brauchen 1080p au
 | `nv12` Graustufen | Y 16/89/162/235 → 0/85/170/255, je höchstens 1 daneben |
 | `nv12` Lage | sieben Vergleiche „Pixel für Pixel“ ok (Ebene 0, Ebene 1, über und unter der Oberfläche, Ebenen vertauscht, Ausschnitt, halbes Alpha) |
 | `nv12` Farbe | NV12 und NV21 rot, höchstens 3 neben `fe0000` |
-| `nv12` Ablehnung | 5× „abgelehnt“ (zwei Videos, zwei Oberflächen, Bruchteil, ungerade, 5:1 mit ERANGE) |
+| `nv12` Ablehnung | 3× „abgelehnt“ (zwei Videos, zwei Oberflächen, 5:1 mit ERANGE); bis `de99c338d` auch Bruchteil und ungerade |
 | `anaus`, `flips` | 0 falsche Bilder; rund 60 Commits/s; „Abstand über 1,8 Bildern“ nahe 0 |
 | `dpp1` danach | Inits = Stopps, `Ruhe` größer 0 nach `anaus`; „Bildenden DMA/DPP“ beide etwa gleich und größer 0; Fehler 0, Recovery 0, kein „gesperrt“ |
 
@@ -156,7 +159,7 @@ Fehlerbilder:
 ## C. Schritt 5 – Farbe, Skalierer, Drehung
 
 ```sh
-./ebene-test --hz 60 skalieren
+./ebene-test --hz 60 skalieren rand
 ./ebene-test --hz 60 drehen
 ./ebene-test --hz 60 farben
 ```
@@ -164,6 +167,7 @@ Fehlerbilder:
 | Prüfung | Erwartet |
 |---|---|
 | `skalieren` | 8× „Fläche und Rand exakt“, nichts ausgelassen |
+| `rand` | 10× „wie Quelle …“: Bild ragt über den Bildschirm (KWin bei 2,75: 1081 breit), krumme Ausschnitte; ab `bf89d6061`, vorher „Commit Invalid argument“ |
 | `drehen` | 8× „verlangt X, gezeigt: X“ |
 | `farben` | sechs Zeilen, größte Abweichung höchstens 1; bei „voll“ gegen Androids Matrix, der Abstand zur Norm (bis 5) wird nur genannt |
 | `dpp1` | „Skalierer Satz …“, „× geschrieben“ steigt nur bei neuem Verhältnis |
@@ -222,7 +226,7 @@ cat $D/dpp1 | grep Kurve
 | Prüfung | Erwartet |
 |---|---|
 | `kurve` | 18× ok: neun Übergänge, einmal mit einfarbigem Bild und konstanten Tabellen, einmal mit echten Kurven. Bei `FEHLER` steht je Bild da, welche Tabelle wirklich galt |
-| `lut` | „Tabelle mit 129 Stützstellen“; Matrix der Farbkette = `COLOR_ENCODING`; drei Kurven, größte Abweichung je höchstens 4 von 1023 (eine Stufe von 8 Bit); „Kurve wieder aus: Bild wie vorher“; 4× abgelehnt (ungleiches Blau, fallende Kurve, NV12 ohne Matrix, Farbkette auf RGB) |
+| `lut` | „Tabelle mit 129 Stützstellen“; Matrix der Farbkette = `COLOR_ENCODING`; drei Kurven, größte Abweichung je höchstens 4 von 1023 (eine Stufe von 8 Bit); „Kurve wieder aus: Bild wie vorher“; „Rundungsrauschen … Bild wie ohne“ (ab `6d446ab2c`); 4× abgelehnt (ungleiches Blau, fallende Kurve, NV12 ohne Matrix, Farbkette auf RGB) |
 | `dpp1` | Kurve „aus“ oder „nach Reset offen“, 3× geschrieben oder mehr (nach jedem Reset neu) |
 | `dpp1-hdr` während `halten` | COM_CTRL Bit 0 = 1; MOD_CTRL ungleich 0 |
 | `ruhe=100` | wie in D, jetzt mit Kurve |
@@ -317,7 +321,7 @@ Erwartet: `ebenen` DISP 134000 bei RGB und kleinem Video, 0 Fehler, 0 falsche Bi
 | CRC-Neustart am Bildende bei schon angefordertem Shadow-Update? | **beantwortet:** ja (r934, 0 falsche Bilder) | – |
 | Reichen vier SRAMs mit Skalierer? | **beantwortet:** ja, auch 1080p bei 90 Hz ohne `timeouts` | – |
 | Löscht der DPP-Reset den HDR-Block? | E `ruhe` | Treiber schreibt nach jedem Reset neu |
-| Kurve im EOTF-Block genau genug? | bis Y 112 auf 1 von 1023 genau; der Rest mit neuem Kernel in E `lut` | `vg_lut=0` |
+| Kurve im EOTF-Block genau genug? | ja, höchstens 2 von 1023 daneben (r936) | `vg_lut=0` |
 | Sicherheitsregister nach deep mit Video | **beantwortet:** bleiben 1 (D) | – |
 | DISP-Wechsel im laufenden Bild? | **beantwortet:** ja, 1521 Wechsel ohne Fehler; unter 400 MHz offen (H) | `bts` |
 | DISP-Stand der Firmware nach deep | G, `dvfs-stand.sh` | `bts=1` |

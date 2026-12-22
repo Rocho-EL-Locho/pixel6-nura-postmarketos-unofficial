@@ -13,6 +13,9 @@ zeig() { echo "devinfo 48-55: $(dd if="${1:-$D}" bs=1 skip=48 count=8 2>/dev/nul
 [ "$(dd if=$D bs=4 count=1 2>/dev/null)" = DEVI ] || { echo "kein devinfo"; exit 1; }
 case "$1" in
 an)
+	# Gesperrt seit 2026-12-22: "an" hat das Handy zwei Stunden unstartbar gemacht. Auch die berichtigte Fassung
+	# (0x0c) ist nie am Gerät geprüft. Nur mit ausdrücklichem Einverständnis des Nutzers und dem Nutzer am Handy.
+	[ "$SLOT_FASTBOOT_ERLAUBT" = "nutzer-hat-zugestimmt" ] || { echo "gesperrt, siehe docs/2026-12-21-slot-merker-rettung.md"; exit 1; }
 	mkdir -p $S
 	[ -s $B ] || { dd if=$D of=$B bs=128 count=1 2>/dev/null; sync; }
 	byte() { dd if=$D bs=1 skip=$1 count=1 2>/dev/null | od -An -tu1; }

@@ -1,6 +1,7 @@
 #!/bin/sh
 # mfc-start.sh <vendor_boot.img> [boot.img]: wartet auf Fastboot und startet das Handy im RAM (Testschlüssel im
-# vendor_boot, keine PIN), wartet auf SSH und stellt den Rettungsweg (slot-fastboot.sh an) wieder scharf.
+# vendor_boot, keine PIN), wartet auf SSH und hält es wach (mfc-wach). Die Slot-Merker fasst es NICHT an: Nach einem
+# Absturz startet der geflashte Kernel und wartet auf die PIN.
 # Mit NEUSTART=1 wird das laufende System vorher in den Bootloader geschickt. PIN in ~/.config/pixel6/geheim.env.
 VB=$1; BT=${2:-$(dirname "$0")/../stock/mfc-nacht/boot.img}; H="ssh -o BatchMode=yes -o ConnectTimeout=4 -i $HOME/.ssh/pixel6 user@172.16.42.1"
 [ -s "$VB" ] && [ -s "$BT" ] || { echo "Abbild fehlt"; exit 1; }
@@ -15,4 +16,4 @@ i=0; until timeout 6 $H true 2>/dev/null; do i=$((i+1)); [ $i -gt 60 ] && { echo
 echo "SSH da $(date +%T): $($H 'uname -r; cut -d" " -f1 /proc/uptime' | tr '\n' ' ')"
 i=0; until su_ "systemctl is-active oriole-mark-boot-successful multi-user.target" | grep -q "^active"; do i=$((i+1)); [ $i -gt 30 ] && break; sleep 2; done
 sleep 3
-su_ "sh /home/user/kt/slot-fastboot.sh an; systemctl is-active mfc-wach >/dev/null || systemd-run --quiet --unit=mfc-wach systemd-inhibit --what=sleep:idle --who=mfc --why=Nachttest sleep infinity; systemctl is-active mfc-wach"
+su_ "systemctl is-active mfc-wach >/dev/null || systemd-run --quiet --unit=mfc-wach systemd-inhibit --what=sleep:idle --who=mfc --why=Nachttest sleep infinity; systemctl is-active mfc-wach"

@@ -3383,3 +3383,12 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - 14:40 `oriole-kernel-update`: r335 in Slot b, aktiv für den nächsten Start (3 Versuche); Slot a mit r334 bleibt Rückfall. Der Neustart mit PIN steht aus.
 - 14:38 Neustart, PIN vom Nutzer, 14:40 läuft r335 aus Slot b, erster Versuch. Geräteprüfung ohne Ton, Anzeige, Kamera und Video 11 von 11. Slot b erfolgreich markiert. `world` steht
   wieder auf `linux-postmarketos-gs101@oriole` (Kopie `/etc/apk/world.vor-r335`).
+
+## 2026-12-22 14:46–15:05 (Baurechner, PIN vom Nutzer) – Systemupdate und Rückweg mit `oriole-system` 1.9.0 (#9)
+
+- Vorher Fingerabdruck aller Systemdateien und Sicherung von `/etc`, Paketdatenbank und Schlüsselbund. Neue Fassung von `oriole-upgrade` neben der installierten 1.8.0 gestartet.
+- 14:46:58 Update, 119 Änderungen, 107 alte Pakete gesichert (225 MB), fertig um 14:48. Startabbild neu, in Slot a; Unterschied nur `busybox`, `libinput`, `ncurses`. 14:48:46 Neustart,
+  14:49:37 wieder da, Geräteprüfung 14 von 14.
+- 14:52:14 `--rollback`, 27 s. Paketliste und `world` gleich, 107 546 Dateien gegen die alte Paketdatenbank geprüft (anders nur die schon vorher angepassten Einstellungen), Startabbild
+  in Slot b inhaltsgleich mit dem alten. 14:55:50 Neustart, 14:56:41 wieder da, Geräteprüfung 14 von 14. Probedateien gelöscht.
+- Zustand: Pakete wie vor dem Update, Kernel r335, Slot b aktiv, Slot a mit r335 und dem Startabbild des Updates.

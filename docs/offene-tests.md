@@ -6,8 +6,9 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 
 ## Updates mit Rückweg (#9, #24)
 
-- [ ] **Systemupdate und Rückweg am Handy** mit `oriole-system` 1.9.0, mit dem Nutzer (Neustart braucht die PIN): `oriole-upgrade`
-  (109 Pakete), Neustart, kurz prüfen, dann `oriole-upgrade --rollback`, Neustart, prüfen, danach wieder aktualisieren.
+- [x] **Systemupdate und Rückweg am Handy** mit `oriole-system` 1.9.0 – **2026-12-22 15:00 bestanden:** 119 Änderungen in 80 s, Neustart, Geräteprüfung
+  14 von 14; `--rollback` in 27 s, alle 107 546 Paketdateien wie vorher, Neustart, wieder 14 von 14.
+- [ ] Dasselbe Update noch einmal einspielen (mit `oriole-system` 1.9.0 aus `@oriole`), Neustart mit PIN.
 
 ## Verschlüsselung (#10 geschlossen 2026-12-20, V9 am 2026-12-19)
 

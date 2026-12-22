@@ -40,7 +40,7 @@ Stand 2026-12-22. Nur verglichen, am Handy nichts geändert. **Entscheidung lieg
 
 ## Wie der Wechsel ginge (nicht ausprobiert)
 
-1. `oriole-system` 1.9.0 mit dem neuen Rückweg am Handy erproben (#9). Vorher nicht wechseln.
+1. Erledigt 2026-12-22: `oriole-system` 1.9.0 mit dem neuen Rückweg am Handy erprobt (#9).
 2. In `/etc/apk/repositories` edge durch `v3.25` und `v26.12` ersetzen, Trockenlauf mit `apk upgrade --available --simulate`.
 3. Unsere Pakete für 26.12 bauen (pmbootstrap-Kanal umstellen), mindestens die Forks; Update-Wächter auf dieselben Quellen setzen.
 4. Umstellen, neu starten, mit `tools/abnahme/abnahme.sh jetzt` prüfen.

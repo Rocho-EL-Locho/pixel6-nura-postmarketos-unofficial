@@ -3271,6 +3271,6 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 ## 2026-12-22 09:50–10:05 (Baurechner) – Handy aufgeräumt, `oriole-boot-log` eingerichtet, r333 vorbereitet
 
 - KWin r105 → r3, libcamera r955 → r54, `ebene-test.conf` weg (wirkt beim nächsten Start), Module und Pakete der Testkernel, KWin-/libcamera-Testpakete und Test-Firefox gelöscht (2,3 GB, vom Nutzer freigegeben). r331 und r332 bleiben.
-- **`libcamera-99990.8.0-r54.apk` in `@oriole` ist kaputt** („v2 package integrity error“, vermutlich wieder der Teilstring-Fehler von Forgejo): installiert ist unser eigener Bau aus `~/kt/lc54`, in `world` festgenagelt. Vom x1 löschen und zuletzt hochladen, danach die vier libcamera-Einträge auf `@oriole` stellen – vorher scheitert daran jede Paketaktion.
+- **`libcamera-99990.8.0-r54.apk` in `@oriole` ist kaputt** („v2 package integrity error“, vermutlich wieder der Teilstring-Fehler von Forgejo): installiert ist unser eigener Bau aus `~/kt/lc54`, in `world` festgenagelt. Vom x1 am selben Tag repariert, geprüft; libcamera und Kernel r332 stehen wieder als `@oriole` in `world` (davor: `world.vor-oriole-r332`).
 - `oriole-system` 1.8.0 aus Datei installiert (`world.vor-r333`), Dienst läuft, Protokoll gesichert.
-- r333 (7.3.10 + Merker-Korrektur): Quellen, Rezept (pmaports-oriole 1.23.0) und Patch 0358 liegen bereit, alles nur lokal. Bau auf Wunsch des Nutzers abgebrochen, bis der x1 fertig veröffentlicht hat.
+- r333 (7.3.10 + Merker-Korrektur): Quellen, Rezept (pmaports-oriole 1.23.0) und Patch 0358 liegen bereit, alles nur lokal. Bau auf Wunsch des Nutzers abgebrochen, bis der x1 fertig veröffentlicht hat; 10:05 neu gestartet.

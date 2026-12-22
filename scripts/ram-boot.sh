@@ -5,6 +5,7 @@
 # Handy-sudo-PIN in $PIN (nicht im Repo). Kernelversion in $KVER (Vorgabe 7.3.9; bis r322 7.3). Außerhalb der Sandbox ausführen (fastboot).
 # Verschlüsselte Wurzel (oriole-fde): FDE_TESTKEY=<Schlüsseldatei> hängt nur ans RAM-Abbild den Testschlüssel an
 # (scripts/fde-testschluessel.py), damit der Start ohne PIN durchläuft; beim Flashen nie.
+# Zusätzliche Kernel-Parameter nur für den RAM-Start: CMDLINE="gs101_drm.video_ebene=1" (scripts/bootimg-cmdline.py).
 set -e
 R=$1; V=${KVER:-7.3.9}; H=user@172.16.42.1; D=$(dirname "$0")/../stock/haupt-r$R
 A=${APK_DIR:-$HOME/.local/var/pmbootstrap/packages/edge/aarch64}/linux-postmarketos-gs101-$V-r$R.apk
@@ -38,8 +39,13 @@ else
     VB="$D/vendor_boot-testschluessel.img"
     python3 "$(dirname "$0")/fde-testschluessel.py" "$D/vendor_boot.img" "$FDE_TESTKEY" "$VB" || exit 1
   fi
+  B="$D/boot.img"
+  if [ -n "$CMDLINE" ]; then
+    B="$D/boot-cmdline.img"
+    python3 "$(dirname "$0")/bootimg-cmdline.py" "$D/boot.img" "$B" "$CMDLINE" || exit 1
+  fi
   timeout 60 fastboot stage "$VB" 2>&1 | tail -1
-  timeout 60 fastboot boot "$D/boot.img" 2>&1 | tail -1
+  timeout 60 fastboot boot "$B" 2>&1 | tail -1
 fi
 until timeout 6 ssh -o ConnectTimeout=4 $H true 2>/dev/null; do sleep 4; done
 ssh $H 'uname -v; apk info -v 2>/dev/null | grep linux-postmarketos-gs101'; date +%T

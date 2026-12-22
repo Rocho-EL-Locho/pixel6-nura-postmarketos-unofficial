@@ -16,10 +16,20 @@ Auf einem Alpine-Rechner stattdessen `gcc -O2 -Wall -static -o ebene-test ebene-
 
 ## Aufruf
 
-Als root, mit gestopptem KWin (`systemctl stop greetd`): `ebene-test [--hz 60|90] [--heap system] [--ohne-farbkette] TEST[=N] …`. Ohne Angaben zeigt es alle Tests. Rückgabe 0 = alles in Ordnung, 1 = mindestens ein `FEHLER`, 2 = nicht gelaufen.
+Als root, mit gestopptem KWin und Einschlafdienst (`systemctl stop oriole-suspend plasma-mobile`, danach `systemctl start plasma-mobile oriole-suspend`): `ebene-test [--hz 60|90] [--crc 1|2] [--heap system] [--ohne-farbkette] TEST[=N] …`. Ohne Angaben zeigt es alle Tests. Rückgabe 0 = alles in Ordnung, 1 = mindestens ein `FEHLER`, 2 = nicht gelaufen.
 
 Das Programm vergleicht vor und nach jedem Test die Fehlerzähler aus debugfs (`dpp1`, `decon`, `ebenen`) und meldet jeden Anstieg als `FEHLER`.
 
+## Die CRC als Messgerät
+
+Der Treiber bildet sie in der DSIMIF, hinter der DSC-Kompression, und gibt sie in debugfs `crc` aus. Vor jedem Lauf probiert das Programm beide Modi und nimmt den empfindlicheren: 1 = Startbit bleibt gesetzt wie bei Android, 2 = zwischen zwei Bildern neu gestartet. Am gs101 taugt nur Modus 2. Er erkennt ein einziges Pixel, das um eine Stufe abweicht. Modus 1 bleibt ab und zu auf dem alten Wert stehen.
+
+Bis Testkernel r932 startete Modus 2 die CRC im Commit neu, bei Flip am Bildstart also mitten im alten Bild. Auf solchen Kerneln stellt das Programm für `flips`, `anaus` und `takte` den Parameter `flip_bei_start` auf 0 und danach zurück. Wird es dabei mit `kill -9` beendet: `echo 1 > /sys/module/gs101_drm/parameters/flip_bei_start`.
+
+Ein Puffer, der noch gezeigt wird, darf nicht einfach freigegeben werden: Der Kernel schaltet dann den CRTC ab, und der nächste Commit scheitert mit EINVAL. `buf_free` wechselt deshalb vorher auf ein schwarzes Bild.
+
 ## Was geprüft ist
 
-In einer VM gegen ein umgebautes `vkms` (CRC auf 8 Bit gerundet, Farbkette aus Fixed Matrix und 1D LUT) laufen `info`, `crc`, `nv12`, `drehen`, `farben`, `lut`, `flips`, `anaus`, `ruhe` und `halten` ohne Fehler. `fenster`, `muster` und `takte` brauchen `gs101-drm`, der Skalierer ebenso (`vkms` kann nicht skalieren). Ob der Treiber alle Szenen bei 60 Hz annimmt, ist mit seinen eigenen Prüf- und Taktfunktionen nachgerechnet.
+Am gs101 (Testkernel r932, 2026-12-22): `info`, `crc`, `fenster`, `nv12`, `skalieren`, `drehen`, `farben`, `flips`, `anaus`. Noch nicht gelaufen: `lut`, `ruhe`, `halten`, `takte`, `muster`.
+
+In einer VM gegen ein umgebautes `vkms` (CRC auf 8 Bit gerundet, Farbkette aus Fixed Matrix und 1D LUT, CRTC nie ohne Ebene) laufen `info`, `crc`, `nv12`, `drehen`, `farben`, `lut`, `flips`, `anaus`, `ruhe` und `halten` ohne Fehler. `fenster`, `muster` und `takte` brauchen `gs101-drm`, der Skalierer ebenso (`vkms` kann nicht skalieren). Ob der Treiber alle Szenen bei 60 Hz annimmt, ist mit seinen eigenen Prüf- und Taktfunktionen nachgerechnet.

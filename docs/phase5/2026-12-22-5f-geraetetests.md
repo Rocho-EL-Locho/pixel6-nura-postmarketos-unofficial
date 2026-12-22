@@ -1,10 +1,33 @@
 # 5f Video-Ebene – Gerätetests Schritt 3 bis 8
 
-Stand: 2026-12-22, Zweig `video-plane` von linux-gs101 (`f5143aee2` = Testkernel r932; `808308cb1` obendrauf nur für Schritt 6 nötig). Plan: [2026-12-22-5f-video-ebene-plan.md](2026-12-22-5f-video-ebene-plan.md). Schritte 1 und 2 sind am Gerät bestanden (r932, `video_ebene=0`).
+Stand: 2026-12-22 04:30, Zweig `video-plane` von linux-gs101 (`d20c85203`). Plan: [2026-12-22-5f-video-ebene-plan.md](2026-12-22-5f-video-ebene-plan.md).
 
 Alle Tests laufen ohne Blick auf den Bildschirm: Das Programm `ebene-test` vergleicht die Prüfsumme (CRC) jedes gesendeten Bilds mit der eines RGB-Vergleichsbilds und liest die Fehlerzähler des Treibers.
 
-**Noch nie am gs101 gelaufen:** das Testprogramm selbst. In einer VM gegen ein umgebautes `vkms` laufen `crc`, `nv12`, `drehen`, `farben`, `lut`, `flips`, `anaus`, `ruhe`, `halten`. Dort ungeprüft sind `fenster`, `muster`, `takte` und der Skalierer.
+## Ergebnisse bisher
+
+Testkernel r932 = `f5143aee2`, RAM-Start:
+
+| Abschnitt | Ergebnis |
+|---|---|
+| Schritt 1, 2 (`video_ebene=0`) | bestanden |
+| A `crc`, `fenster` | bestanden; Modus 2 erkennt ein Pixel um eine Stufe, Modus 1 taugt nicht |
+| B `info`, `nv12`, `--heap system` | bestanden (17/18, der eine Fehler war eine falsche Erwartung im Programm) |
+| B `flips`, `anaus` | Zähler sauber; CRC nur mit `flip_bei_start=0` auswertbar, dort 0 falsche Bilder. Behoben in `cec402cde`; **mit neuem Kernel wiederholen** |
+| C `skalieren` | bestanden, 12/12 |
+| C `drehen` | mit `vg_drehung=2` sechs von acht, Spiegelung X und Y ohne Drehung vertauscht. Behoben in `b0e0d67f0`; **mit neuem Kernel wiederholen** |
+| C `farben` | begrenzt exakt; voll bis 5 Stufen neben der Norm, genau wie Androids Matrix (kein Fehler, `d20c85203`) |
+| D bis I | offen |
+
+**Zuerst mit dem neuen Kernel** (ohne weitere Schalter):
+
+```sh
+./ebene-test --hz 60 drehen farben nv12 flips=200 anaus=20
+```
+
+Erwartet: `drehen` 8/8, `farben` 6/6, `nv12` 18/18, 0 falsche Bilder, auch wenn „Commits bei laufendem Bild“ steigt. Meldet nur `flips` falsche Bilder und mit `flip_bei_start=0` keine, greift der CRC-Neustart am Bildende nicht; das Bild selbst ist dann in Ordnung.
+
+In einer VM gegen ein umgebautes `vkms` laufen alle Tests außer `fenster`, `muster`, `takte` und `skalieren`; diese gibt es nur am gs101.
 
 ## Übersicht in der Reihenfolge der Ausführung
 
@@ -45,7 +68,7 @@ Schritt 6 steht absichtlich am Schluss der Programmtests, weil er als einziger T
 3. **Oberfläche stoppen,** auch den Einschlafdienst, sonst legt er das Handy mitten im Test schlafen:
 
    ```sh
-   systemctl stop oriole-suspend greetd
+   systemctl stop oriole-suspend plasma-mobile
    ```
 
 4. **Ausgangsstand sichern** (nach jedem Abschnitt wiederholen):
@@ -62,7 +85,7 @@ Alle Aufrufe mit `--hz 60`. Bei 90 Hz brauchen 1080p auf volle Breite DISP 465 M
 - **Bestanden:** Rückgabe 0, letzte Zeile „… 0 Fehler“. In der Zeile „Zähler“ stehen `Fehler`, `Recovery`, `Bilder ohne Video`, `EXTRA-IRQs`, `timeouts`, `Starts ohne RUN` und `Seitenfehler` auf 0. „Commits bei laufendem Bild“ darf steigen.
 - **Sofort aufhören bei:** „Commit … Connection timed out“ (kein Bildstart), „keine CRC nach dem Bild“, steigenden `timeouts`, `Seitenfehler` oder `EXTRA-IRQs`, „L1 gesperrt“ im Journal, SSH antwortet nicht.
 - **Nicht aufhören, nur notieren:** einzelne `FEHLER` mit Farb- oder Lageangabe. Das Bild ist dann falsch, aber die Anzeige läuft.
-- **Rückweg:** `systemctl start greetd oriole-suspend`. Videos zur Laufzeit abschalten: `echo 0 > /sys/module/gs101_drm/parameters/video_ebene`. Ganz zurück: normaler Neustart (nur RAM-Start, nichts geflasht).
+- **Rückweg:** `systemctl start plasma-mobile oriole-suspend`. Videos zur Laufzeit abschalten: `echo 0 > /sys/module/gs101_drm/parameters/video_ebene`. Ganz zurück: normaler Neustart (nur RAM-Start, nichts geflasht).
 - Nach dem Programm ist das Display aus; `ebenen` zeigt den Plan des letzten Bilds, `dpp1` „Zustand aus“ und „Domäne aus“.
 
 ## A. Schritt 3 – CRC und zweites Fenster (geht auch mit `video_ebene=0`)
@@ -74,7 +97,7 @@ Alle Aufrufe mit `--hz 60`. Bei 90 Hz brauchen 1080p auf volle Breite DISP 465 M
 
 | Prüfung | Erwartet |
 |---|---|
-| `crc` | „24 von 24 gleich, ein Pixel anders erkannt, danach und nach Pausen wieder gleich“; „CRC brauchbar, Modus 1“ oder „Modus 2“ |
+| `crc` | Modus 2: 24 von 24 gleich, alle 13 Proben erkannt, einfarbige Bilder alle unterscheidbar, danach und nach Pausen wieder gleich; „CRC brauchbar, genommen wird Modus 2“. Modus 1 darf durchfallen |
 | `fenster` | 6× ok: `USER_DEFINED` = `COPY`; Farbfenster unter dem Loch; darüber; Pixel-Alpha 128 über Grau 200 = 163 bis 165 (Soll 164) |
 | `ebenen` danach | „Fenster geschrieben“ größer 0 (jetzt richtig, der Test ändert die Fenster) |
 | `decon` | Konflikte 0, Zeitüberschreitungen 0 |
@@ -101,7 +124,7 @@ Alle Aufrufe mit `--hz 60`. Bei 90 Hz brauchen 1080p auf volle Breite DISP 465 M
 | `nv12` Graustufen | Y 16/89/162/235 → 0/85/170/255, je höchstens 1 daneben |
 | `nv12` Lage | sieben Vergleiche „Pixel für Pixel“ ok (Ebene 0, Ebene 1, über und unter der Oberfläche, Ebenen vertauscht, Ausschnitt, halbes Alpha) |
 | `nv12` Farbe | NV12 und NV21 rot, höchstens 3 neben `fe0000` |
-| `nv12` Ablehnung | 5× „abgelehnt“ (zwei Videos, zwei Oberflächen, Bruchteil, ungerade, 5:1) |
+| `nv12` Ablehnung | 5× „abgelehnt“ (zwei Videos, zwei Oberflächen, Bruchteil, ungerade, 5:1 mit ERANGE) |
 | `anaus`, `flips` | 0 falsche Bilder; rund 60 Commits/s; „Abstand über 1,8 Bildern“ nahe 0 |
 | `dpp1` danach | Inits = Stopps, `Ruhe` größer 0 nach `anaus`; „Bildenden DMA/DPP“ beide etwa gleich und größer 0; Fehler 0, Recovery 0, kein „gesperrt“ |
 
@@ -133,10 +156,10 @@ Fehlerbilder:
 |---|---|
 | `skalieren` | 8× „Fläche und Rand exakt“, nichts ausgelassen |
 | `drehen` | 8× „verlangt X, gezeigt: X“ |
-| `farben` | sechs Zeilen (601/709/2020, begrenzt/voll), größte Abweichung höchstens 2 |
+| `farben` | sechs Zeilen, größte Abweichung höchstens 1; bei „voll“ gegen Androids Matrix, der Abstand zur Norm (bis 5) wird nur genannt |
 | `dpp1` | „Skalierer Satz …“, „× geschrieben“ steigt nur bei neuem Verhältnis |
 
-- **`drehen` zeigt bei 90° „270°“ und umgekehrt:** `echo 2 > /sys/module/gs101_drm/parameters/vg_drehung`, `drehen` wiederholen; dann müssen alle acht stimmen. Das beantwortet die offene Frage zur Drehrichtung, ich mache es dann zur Vorgabe.
+- **`drehen`:** Vorgabe ist seit `b0e0d67f0` `vg_drehung=2` (wie DRM es meint, am Gerät gemessen). `1` setzt die Bits wie Androids Treiber, dann sind 90° und 270° sowie die Spiegelungen vertauscht.
 - **`farben` mit „→?“:** Farbe liegt mehr als 3 Stufen neben dem Soll. Zeile sichern, weitermachen. Dauert dann länger (bis zu 343 Vergleichsbilder je Farbe).
 - **`timeouts` oder EXTRA-IRQs beim Skalieren:** zu wenig Takt oder Puffer, weiter mit H (`decon_fifo`), nicht mit G.
 - Die **Schärfe** beim Skalieren kann die CRC nicht beurteilen. Das bleibt für den Nutzer.
@@ -256,7 +279,7 @@ Erwartet: `ebenen` DISP 134000 bei RGB und kleinem Video, 0 Fehler, 0 falsche Bi
 
 ## I. Schritt 8 – mit KWin
 
-1. **Nur `video_ebene=1`, KWin unverändert** (geht gesperrt, unbeaufsichtigt): `systemctl start greetd`. Erwartet: normale Oberfläche, `ebenen` Fenster 5 Kanal L0, Fenster 4 aus; keine „Ebene abgelehnt“-Flut, keine Atomic-Fehler im Journal von `kwin_wayland`. Bildschirmfoto mit `spectacle` und `frame_count` steigt. 20× Display aus/an, 2× deep. Dieser Punkt zählt am meisten: Die Primär-Ebene hat jetzt zusätzliche Eigenschaften.
+1. **Nur `video_ebene=1`, KWin unverändert** (geht gesperrt, unbeaufsichtigt): `systemctl start plasma-mobile`. Erwartet: normale Oberfläche, `ebenen` Fenster 5 Kanal L0, Fenster 4 aus; keine „Ebene abgelehnt“-Flut, keine Atomic-Fehler im Journal von `kwin_wayland`. Bildschirmfoto mit `spectacle` und `frame_count` steigt. 20× Display aus/an, 2× deep. Dieser Punkt zählt am meisten: Die Primär-Ebene hat jetzt zusätzliche Eigenschaften.
 2. **KWin-Schalter setzen** (Benutzer `user`), dann neu anmelden:
 
    ```ini
@@ -266,7 +289,7 @@ Erwartet: `ebenen` DISP 134000 bei RGB und kleinem Video, 0 Fehler, 0 falsche Bi
    ```
 
    Kontrolle: `tr '\0' '\n' < /proc/$(pidof kwin_wayland)/environ | grep KWIN_`. Wie der Dienst auf dem Handy heißt, habe ich nicht geprüft (`systemctl --user list-units '*kwin*'`).
-3. **Video abspielen** – erst wenn der Bildschirm entsperrt ist. Unter der Sperre zeigt KWin das Video nicht, L1 bleibt dann zu Recht aus. Entsperren sollte der Nutzer. Danach `mpv --vo=dmabuf-wayland --hwdec=v4l2m2m-copy` ist **nicht** geeignet (kopiert); nötig ist eine Ausgabe, bei der der Decoder-Puffer direkt ankommt (`--hwdec=v4l2m2m` bzw. was in der Codec-Notiz als kopierfrei steht).
+3. **Video abspielen,** erst wenn der Bildschirm entsperrt ist (macht der Nutzer). Unter der Sperre zeigt KWin das Video nicht, L1 bleibt dann zu Recht aus. Der Decoder-Puffer muss ohne Kopie ankommen: `mpv --vo=dmabuf-wayland` mit einem `--hwdec` ohne `-copy` (welcher Wert auf dem Handy passt, steht in der Codec-Notiz; hier nicht geprüft). `--hwdec=v4l2m2m-copy` taugt nicht.
    Erwartet: `dpp1` Zustand an, „Bildenden“ steigt mit der Bildrate des Videos, Kurve an; `ebenen` ein Fenster mit Kanal L1.
 4. **Bleibt L1 aus:** `echo 0x4 > /sys/module/drm/parameters/debug`, einige Sekunden Video, wieder auf 0; das Journal nennt den Grund („Ebene N abgelehnt: …“ oder „Commit abgelehnt: …“).
 5. **Bildschirmfoto taugt hier nicht als Beweis:** `spectacle` lässt KWin das Bild mit der GPU zusammensetzen. Für das wirklich gesendete Bild zählen nur CRC und Zähler.
@@ -279,11 +302,12 @@ Erwartet: `ebenen` DISP 134000 bei RGB und kleinem Video, 0 Fehler, 0 falsche Bi
 
 | Frage | Test | Schalter, falls anders als angenommen |
 |---|---|---|
-| CRC stabil, je Bild oder aufsummiert? | A `crc` (Modus 1 oder 2) | wählt das Programm |
-| CRC trotz mehr als 8 Bit in der Kette brauchbar? | B `nv12`, Graustufen | – |
-| NV12/NV21-Codes richtig herum? | B `nv12` rot | `dpp1_format_override` (debugfs) |
-| Drehrichtung bei 90° | C `drehen` | `vg_drehung=2` |
-| Reichen vier SRAMs mit Skalierer? | C `skalieren`, B `flips` (`timeouts`) | `decon_fifo` |
+| CRC stabil, je Bild oder aufsummiert? | **beantwortet:** Modus 2, zwischen zwei Bildern neu gestartet | – |
+| CRC trotz mehr als 8 Bit in der Kette brauchbar? | **beantwortet:** ja, Grau und begrenzte Farben exakt | – |
+| NV12/NV21-Codes richtig herum? | **beantwortet:** ja | – |
+| Drehrichtung bei 90° | **beantwortet:** Hardware dreht im Uhrzeigersinn, dann spiegelt sie am Bildschirm | `vg_drehung` |
+| CRC-Neustart am Bildende bei schon angefordertem Shadow-Update? | B `flips` mit neuem Kernel | `flip_bei_start=0` |
+| Reichen vier SRAMs mit Skalierer? | bei 60 Hz bisher ja (`skalieren`, `flips` ohne `timeouts`); 90 Hz in G | `decon_fifo` |
 | Löscht der DPP-Reset den HDR-Block? | E `ruhe` | Treiber schreibt nach jedem Reset neu |
 | Kurve im EOTF-Block genau genug? | E `lut` | `vg_lut=0` |
 | Sicherheitsregister nach deep mit Video | D, F | Treiber sperrt L1 selbst |

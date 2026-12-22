@@ -826,7 +826,7 @@ static void display_off(void)
 /* -------------------------------------------------------------------- CRC */
 
 struct crc {
-	uint32_t v[6];		/* DSIMIF: R, G, B; DSC: CRC_1..3 von Encoder 0 und 1 */
+	uint32_t v[3];
 	uint32_t frame;
 };
 
@@ -834,7 +834,7 @@ static char dbg[128] = "/sys/kernel/debug/gs101-drm";
 static struct {
 	bool gs101;		/* debugfs "crc" des Treibers, sonst CRC-Schnittstelle von DRM */
 	int fd;			/* nur DRM */
-	int mode;		/* DSIMIF 1 an, 2 je Bild neu gestartet; DSC ebenso 3, 4 */
+	int mode;		/* 1 = an, 2 = zwischen zwei Bildern neu gestartet */
 	int forced;		/* --crc */
 	uint32_t seen;		/* gs101: schon gelesene Einträge */
 	unsigned int lost;
@@ -843,10 +843,8 @@ static struct {
 static const char *crc_text(const struct crc *c)
 {
 	static char t[64];
-	int n = 0;
 
-	for (int i = 0; i < (C.mode > 2 ? 6 : 3); i++)
-		n += snprintf(t + n, sizeof(t) - n, " %08x", c->v[i]);
+	snprintf(t, sizeof(t), " %08x %08x %08x", c->v[0], c->v[1], c->v[2]);
 	return t;
 }
 
@@ -926,13 +924,11 @@ static unsigned int crc_read(struct crc *out, unsigned int max)
 				while (p && p > line && p[-1] >= '0' && p[-1] <= '9')
 					p--;
 				total = p ? strtoul(p, NULL, 10) : 0;
-			} else if (listed < 64) {
-				struct crc *e = &ring[listed];
-
-				memset(e, 0, sizeof(*e));
-				listed += sscanf(line, "%u %x %x %x %x %x %x", &e->frame,
-						 &e->v[0], &e->v[1], &e->v[2], &e->v[3],
-						 &e->v[4], &e->v[5]) >= 4;
+			} else if (listed < 64 &&
+				   sscanf(line, "%u %x %x %x", &ring[listed].frame,
+					  &ring[listed].v[0], &ring[listed].v[1],
+					  &ring[listed].v[2]) == 4) {
+				listed++;
 			}
 		}
 		fclose(f);
@@ -1399,12 +1395,6 @@ static int crc_usable(int mode, bool verbose)
 		goto out;
 	}
 	if (!crc_start(mode)) {		/* bei DRM nur mit laufendem CRTC */
-		if (mode > 2 && errno == EINVAL) {
-			if (verbose)
-				say("  Modus %d: kennt dieser Kernel nicht\n", mode);
-			ok = false;
-			goto out;
-		}
 		ok = check(false, "CRC einschalten: %s", strerror(errno));
 		goto out;
 	}
@@ -1415,9 +1405,7 @@ static int crc_usable(int mode, bool verbose)
 		equal += same(&c, &first);
 	}
 	if (verbose)
-		say("  Modus %d (%s%s): %d von %d gleich; CRC%s\n", mode,
-		    mode > 2 ? "DSC-Encoder" : "DSIMIF", mode & 1 ? "" : ", je Bild neu", equal,
-		    n, crc_text(&first));
+		say("  Modus %d: %d von %d gleich; CRC%s\n", mode, equal, n, crc_text(&first));
 	for (unsigned int i = 0; ok && i < ARRAY(probes); i++) {
 		bool seen;
 
@@ -1474,7 +1462,7 @@ out:
 /* Den empfindlichsten brauchbaren Modus nehmen, bei Gleichstand den ersten */
 static bool crc_choose(bool verbose)
 {
-	int from = C.forced ? C.forced : 1, to = C.forced ? C.forced : C.gs101 ? 4 : 1;
+	int from = C.forced ? C.forced : 1, to = C.forced ? C.forced : C.gs101 ? 2 : 1;
 	int best = 0, best_score = 0;
 	static bool done;
 
@@ -1629,11 +1617,12 @@ out:
 }
 
 /* Erwartete Farbe nach der Norm */
-static uint32_t yuv_to_rgb(int y, int u, int v, int norm, bool full)
+static uint32_t yuv_to_rgb_c(int y, int u, int v, int norm, bool full, double chroma)
 {
 	static const double kr[] = { 0.299, 0.2126, 0.2627 }, kb[] = { 0.114, 0.0722, 0.0593 };
 	double Y = full ? y / 255.0 : (y - 16) / 219.0;
-	double cb = (u - 128) / (full ? 255.0 : 224.0), cr = (v - 128) / (full ? 255.0 : 224.0);
+	double cb = (u - 128) * chroma / (full ? 255.0 : 224.0);
+	double cr = (v - 128) * chroma / (full ? 255.0 : 224.0);
 	double c[3];
 	uint32_t rgb = 0;
 
@@ -1645,12 +1634,28 @@ static uint32_t yuv_to_rgb(int y, int u, int v, int norm, bool full)
 	return rgb;
 }
 
+static uint32_t yuv_to_rgb(int y, int u, int v, int norm, bool full)
+{
+	return yuv_to_rgb_c(y, u, v, norm, full, 1);
+}
+
+static int rgb_dist(uint32_t a, uint32_t b)
+{
+	int max = 0;
+
+	for (int k = 0; k < 24; k += 8)
+		max = MAX2(max, abs((int)(a >> k & 255) - (int)(b >> k & 255)));
+	return max;
+}
+
 /* Wird die Szene wie gewünscht abgelehnt? (nur geprüft, nichts gesendet) */
 static void expect_reject(const struct scene *s, const char *what)
 {
 	int ret = show_scene(s, true);
 
-	check(ret == -EINVAL, "abgelehnt: %s (%s)", what, ret ? strerror(-ret) : "angenommen!");
+	/* ERANGE: drm_atomic_helper_check_plane_state() bei zu großer Skalierung */
+	check(ret == -EINVAL || ret == -ERANGE, "abgelehnt: %s (%s)", what,
+	      ret ? strerror(-ret) : "angenommen!");
 }
 
 /* Schritt 4: NV12 1:1 gegen RGB, Lage, Reihenfolge, Beschneidung, NV21 */
@@ -1799,7 +1804,12 @@ static const char * const matrix_name[3][2] = {
 	{ "YCbCr 2020 NC Limited to RGB", "YCbCr 2020 NC Full to RGB" },
 };
 
-/* Schritt 5: Farbmatrix mit dem Farbmesser */
+/*
+ * Schritt 5: Farbmatrix mit dem Farbmesser. Bei "voll" skaliert die fest
+ * verdrahtete Matrix des gs101 Cb und Cr trotzdem mit 219/224, wie Androids
+ * eigene Tabelle (exynos_dpp_coef.h:315-320): dort ist das der Sollwert, und
+ * der Abstand zur genauen Norm (bis 5 Stufen) wird nur genannt.
+ */
 static void test_farben(void)
 {
 	static const uint8_t col[][3] = {
@@ -1807,41 +1817,46 @@ static void test_farben(void)
 		{ 81, 90, 240 }, { 145, 54, 34 }, { 41, 240, 110 },
 	};
 	struct buf *v = buf_new(DRM_FORMAT_NV12, D.w, D.h);
-	int worst = 0;
 
 	if (!v)
 		return;
 	for (int n = 0; n < 3 && !stop_now; n++) {
 		for (int full = 0; full < 2 && !stop_now; full++) {
-			int max = 0, bad = 0;
+			double chroma = full && C.gs101 ? 219 / 224.0 : 1;
+			int max = 0, norm = 0, bad = 0;
 
 			printf("  %s, %s:", enc_name[n], range_name[full]);
-			for (unsigned int i = 0; i < ARRAY(col); i++) {
-				uint32_t soll = yuv_to_rgb(col[i][0], col[i][1], col[i][2], n, full);
+			for (unsigned int i = 0; i < ARRAY(col) && !stop_now; i++) {
+				const uint8_t *p = col[i];
+				uint32_t exact = yuv_to_rgb(p[0], p[1], p[2], n, full);
+				uint32_t soll = yuv_to_rgb_c(p[0], p[1], p[2], n, full, chroma);
 				struct scene s = { .l[0] = { .b = v, .enc = enc_name[n],
 							     .range = range_name[full] } };
 				struct crc c;
 				int32_t m;
 
-				fill_yuv(v, col[i][0], col[i][1], col[i][2]);
+				fill_yuv(v, p[0], p[1], p[2]);
 				if (!crc_of(&s, &c, "Farbe"))
 					goto out;
 				m = measure(&c, soll, 3, false);
+				if (m < 0 && exact != soll)
+					m = measure(&c, exact, 3, false);
 				if (m < 0) {
 					printf(" %06x→?", soll);
 					bad++;
 					continue;
 				}
-				for (int k = 0; k < 24; k += 8)
-					max = MAX2(max, abs((m >> k & 255) - (int)(soll >> k & 255)));
+				max = MAX2(max, rgb_dist(m, soll));
+				norm = MAX2(norm, rgb_dist(m, exact));
 				printf(" %06x→%06x", soll, m);
 			}
 			putchar('\n');
-			check(!bad && max <= 2, "größte Abweichung %d, nicht erkannt %d", max, bad);
-			worst = MAX2(worst, max);
+			check(!bad && max <= 1, "%s: größte Abweichung %d, nicht erkannt %d",
+			      chroma < 1 ? "wie Androids Matrix" : "Norm", max, bad);
+			if (chroma < 1)
+				say("         gegen die genaue Norm: bis %d Stufen\n", norm);
 		}
 	}
-	say("  größte Abweichung insgesamt: %d Stufen\n", worst);
 out:
 	buf_free(v);
 }
@@ -1942,6 +1957,50 @@ out:
 	buf_free(ref);
 }
 
+/*
+ * Bis Kernel r932 startet CRC-Modus 2 im Commit neu, bei Flip am Bildstart also
+ * mitten im alten Bild: dort muss der Flip am Bildende kommen. Neuere Kernel
+ * starten am Bildende neu (Kopfzeile von debugfs "crc"), dort bleibt alles im
+ * Normalbetrieb.
+ */
+#define FLIP_PARAM "/sys/module/gs101_drm/parameters/flip_bei_start"
+static char flip_old;
+
+static void flip_at_end(void)
+{
+	char path[256], line[256] = "", v = 0;
+	FILE *f;
+
+	if (!C.gs101 || C.mode != 2 || flip_old)
+		return;
+	snprintf(path, sizeof(path), "%s/crc", dbg);
+	f = fopen(path, "r");
+	if (f) {
+		if (!fgets(line, sizeof(line), f))
+			line[0] = 0;
+		fclose(f);
+	}
+	if (strstr(line, "am Bildende"))
+		return;
+	f = fopen(FLIP_PARAM, "r");
+	if (f) {
+		if (fread(&v, 1, 1, f) != 1)
+			v = 0;
+		fclose(f);
+	}
+	if ((v == 'Y' || v == '1') && write_file(FLIP_PARAM, "0")) {
+		flip_old = v;
+		say("  alter Kernel: Flip für diese Messung am Bildende (flip_bei_start=0)\n");
+	}
+}
+
+static void flip_restore(void)
+{
+	if (flip_old && !write_file(FLIP_PARAM, "1"))
+		say("  flip_bei_start ließ sich nicht zurückstellen: von Hand auf 1\n");
+	flip_old = 0;
+}
+
 /* Bewegtes Bild: @n Commits zwischen Szenen, alle CRC müssen bekannt sein */
 static void run_loop(struct scene *sc, unsigned int n_sc, unsigned long n, const char *what)
 {
@@ -1954,6 +2013,7 @@ static void run_loop(struct scene *sc, unsigned int n_sc, unsigned long n, const
 		if (!crc_of(&sc[k], &known[k], what))
 			return;
 	crc_drain();
+	flip_at_end();
 	crc_open();
 	t0 = last = now_ms();
 	for (i = 0; i < n && !stop_now; i++) {
@@ -1991,6 +2051,7 @@ static void run_loop(struct scene *sc, unsigned int n_sc, unsigned long n, const
 	      C.lost ? " (einige nicht gelesen)" : "");
 	say("  Abstand über 1,8 Bildern: %lu×, längster %.1f ms\n", slow, max);
 	crc_drain();
+	flip_restore();
 }
 
 /* Bild mit vielen Einzelheiten und Farben, @phase verschiebt den Inhalt */
@@ -2404,8 +2465,7 @@ static void usage(void)
 	printf("ebene-test [Optionen] TEST[=N] ...\n"
 	       "  --karte /dev/dri/cardN   sonst die Karte gs101-drm\n"
 	       "  --hz 60|90               Bildrate (Vorgabe: bevorzugter Modus)\n"
-	       "  --crc 1|2|3|4            CRC-Modus (Vorgabe: der empfindlichste; 1/2 DSIMIF,\n"
-	       "                           3/4 DSC-Encoder ab Commit 04d64a8da, 2/4 je Bild neu)\n"
+	       "  --crc 1|2                CRC-Modus (Vorgabe: der empfindlichste)\n"
 	       "  --heap NAME              NV12 aus /dev/dma_heap/NAME importieren (z. B. system)\n"
 	       "  --ohne-farbkette         ruhe und halten ohne COLOR_PIPELINE (HDR-Block unberührt)\n"
 	       "Tests:\n");
@@ -2430,7 +2490,7 @@ int main(int argc, char **argv)
 			heap_name = argv[++i];
 		} else if (!strcmp(argv[i], "--crc") && i + 1 < argc) {
 			C.forced = atoi(argv[++i]);
-			if (C.forced < 1 || C.forced > 4) {
+			if (C.forced < 1 || C.forced > 2) {
 				usage();
 				return 2;
 			}

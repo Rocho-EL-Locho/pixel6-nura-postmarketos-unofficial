@@ -3289,3 +3289,10 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - Starts 10:20:19 und 10:20:58 brachen 1,1 bis rund 2 s nach dem Start von systemd ab, 10:21:34 lief (letzter der 3 Versuche). Slot a als erfolgreich markiert.
 - Bootloader-Protokoll: keine Unterspannung, `fship 0x0`, Grund `0xcbea` (wohl Vorgabewert). `docs/2026-12-22-r331-kaltstart.md`.
 - Danach gesund: H.264/HEVC bitgleich, Mobilfunk verbunden, nur `plymouth-start` gescheitert (bekannt).
+
+## 2026-12-22 10:25–10:45 (Baurechner) – Startabbruch gezielt nachgestellt, Spur Speichertakt
+
+- Testdienst `startlog` am Handy (`tools/startlog/`, dazu `/etc/sysctl.d/90-oriole-panic.conf` mit 20 s): bleibt bis zum Ende der Suche. Entfernen: `startlog-einrichten.sh weg`.
+- 10:26 Neustart r333 aus dem bestätigten Slot a: gut, Startgrund wieder `watchdog,apc,early`, also Vorgabewert.
+- r332 erneut in Slot b (`world` davor: `world.vor-starttest`), 10:28 Neustart: 1. Start abgebrochen, 2. gut. Läuft jetzt aus Slot b, r333 bestätigt in Slot a.
+- Befund und Vergleich mit Android: `docs/2026-12-22-r331-kaltstart.md`.

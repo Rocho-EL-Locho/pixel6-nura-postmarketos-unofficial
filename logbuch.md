@@ -3199,3 +3199,13 @@ Format je Eintrag:
 - FFmpeg-Decoder 26/26 bitgleich, Randfälle gut, Encoder 51–64 dB, Aufnahme mit Plasma Camera in Hardware mit Ton, drei Zyklen deep mit laufendem Decoder und Encoder bitgleich. Tabelle: `docs/video/2026-12-22-mfc-treiber.md`.
 - Schlaftest mit dem 1080p60-Video brach nach 70 s ab: kein Fehler des Codecs, die Prüfsummen-Senke liest 1080p zu langsam (mit r330 genauso). Mit dem kleinen Video bitgleich.
 - Paket r331 in der privaten Paketquelle; Kaltstart steht aus (braucht die PIN am Handy), darum noch nicht in Slot a geschrieben.
+
+## 2026-12-22 04:00–04:55 (x1) – Video-Ebene, Kernel 7.3.10 und OIS im RAM geprüft
+
+Alles RAM-Starts mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bleibt b (r330).
+
+- **r932** (Video-Ebene, `f5143aee2`): Schritte 1 bis 5 der Prüfliste; erstes NV12-Bild über Kanal L1. 1000× an/aus und 10 000 skalierte Bilder ohne falsches Bild. Fehler: Drehrichtung und Spiegelung vertauscht, CRC im Normalbetrieb nicht auswertbar.
+- **r933** (7.3.10 auf r331-Stand): Start, USB-Trennung 3×, Bluetooth aus/an, Ton, Mikrofon, Laden, drei Kameras, Videocodec, 5× deep mit WLAN/LTE/Bluetooth – bestanden (`docs/2026-12-22-kernel-7.3.10.md`, Abschnitt 8).
+- **r934** (Video-Ebene, `d20c85203`): Korrekturen bestätigt (36/36). Hibernation 100×, Display aus/an 100×, 5× deep mit stehendem Video, Taktwechsel im laufenden Bild (1521 Wechsel, längster 1,3 ms), 5000 Bilder bei 90 Hz: 0 falsche Bilder, 0 Fehler, kein Hänger. Offen: Farbkette (erstes Bild nach neuer Kurve falsch, oberes Kurvenende).
+- **r935** (r934 + OIS + Blitztreiber) mit libcamera r955: OIS läuft in der Hauptkamera, 5× deep, alle Kameras danach da. Taschenlampe und Blitz nachts nicht geprüft.
+- `scripts/ram-boot.sh` nimmt zusätzliche Kernel-Parameter über `CMDLINE`.

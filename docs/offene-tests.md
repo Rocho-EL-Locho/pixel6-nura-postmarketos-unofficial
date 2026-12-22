@@ -13,6 +13,7 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 
 ## Videos und Videocodec (Kernel r331, 2026-12-22)
 
+- [ ] **Video in Schleife (Kernel r332):** ein kurzes Video in Firefox mehrmals von vorn laufen lassen und darin springen. Erwartet: friert nicht mehr ein.
 - [ ] **Video ansehen:** ein YouTube-Video in 1080p in Firefox, einige Minuten im Vollbild. Läuft es flüssig, bleibt das Handy kühler als vorher, stimmen Bild und Ton zusammen?
 - [ ] **Video aufnehmen mit Plasma Camera:** je 20 Sekunden hochkant und quer, mit Haupt- und Frontkamera, bei Tageslicht. Auf dem Handy und am Rechner ansehen: Lage richtig, flüssig, Ton vollständig.
 - [ ] **Video aufnehmen mit Snapshot:** ebenso.

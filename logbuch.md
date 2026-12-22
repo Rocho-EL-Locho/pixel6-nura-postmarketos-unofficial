@@ -3260,4 +3260,4 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - linux-gs101 `v7.3.9-r332`, pmaports-oriole 1.22.1. **Nur auf Forgejo:** Auf dem Baurechner fehlen `gh` und das GitHub-Ziel; GitHub-Push und Release vom x1 nachholen.
 - Quellarchiv selbst erzeugt: `git archive --format=tar … | gzip -n` ergibt für r331 genau GitHubs Prüfsumme (`--format=tar.gz` nicht).
 - RAM-Start mit Testschlüssel und Rettungsmarke, `abnahme.sh 332 ram --ohne ton`: 11 von 11 bestanden, WLAN-Verbindung ungeprüft. Neue Warnungen harmlos (MAC-Adressen, Modulliste).
-- `oriole-kernel-update`: r332 in Slot b (vorher r330), aktiv für den nächsten Start mit 3 Versuchen; r331 in Slot a bleibt Rückfall. Kaltstart mit PIN steht aus.
+- `oriole-kernel-update`: r332 in Slot b (vorher r330), aktiv für den nächsten Start mit 3 Versuchen; r331 in Slot a bleibt Rückfall. Kaltstart mit PIN 09:22 beim ersten Versuch gut, Slot b als erfolgreich markiert, H.264/HEVC bitgleich.

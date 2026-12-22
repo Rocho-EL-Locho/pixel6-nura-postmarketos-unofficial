@@ -235,7 +235,8 @@ Die Firefox-Werte sind je ein Lauf von 12 s; Unterschiede wie 58,8 gegen 58,5 sa
   Decoder braucht dafür 5–7 ms, das nächste Paket kommt aber erst nach rund 30 ms; in dieser Zeit rechnet ein Thread im
   Inhaltsprozess von Firefox etwa 19 ms je Paket. Womit, ist nicht untersucht. Videos mit üblicher Datenrate sind nicht betroffen.
 - Abnahme von r332 im RAM (09:13, ohne Ton): 11 von 11 bestanden, Tiefschlaf 3 von 3; WLAN-Verbindung nicht geprüft (kein eingerichtetes
-  Netz am Arbeitsplatz). Firefox mit r332: schwerer Clip 57,9, normaler 59,9 Bilder/s. Kaltstart aus Slot b steht noch aus.
+  Netz am Arbeitsplatz). Firefox mit r332: schwerer Clip 57,9, normaler 59,9 Bilder/s. Kaltstart aus Slot b (09:22) beim ersten
+  Versuch gut, H.264 und HEVC bitgleich.
 
 **Messfallen:** `t-ff.sh`, `t-err.sh` und `t-seek.sh` brauchen `vids=` bzw. `faults=` als Kernelparameter, sonst prüfen sie nichts und
 melden trotzdem `bugs=0`. Die 10-Bit-Vergleiche in der VM weichen mit altem und neuem Treiber gleich ab (Nachbildung, nicht Treiber).

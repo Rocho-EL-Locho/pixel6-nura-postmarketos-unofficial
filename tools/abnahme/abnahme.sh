@@ -18,7 +18,7 @@ if [ "$R" = jetzt ]; then
 fi
 mkdir -p "$Z"
 if [ "$1" = ram ]; then
-  shift
+  shift; set -- --ram "$@"
   su_ "touch /var/lib/oriole-test-boot && sync" || { echo "Handy nicht erreichbar"; exit 2; }
   timeout 600 sh "$WURZEL/scripts/ram-boot.sh" "$R" || { echo "RAM-Start gescheitert"; exit 2; }
   # Module der geflashten Kernel zurücklegen, apk hat sie mit dem Testpaket entfernt (sonst startet der Rückfall ohne Module)

@@ -3371,3 +3371,12 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 
 - 14:02 zwei Fehlalarme (`systemd-suspend` nach dem abgebrochenen Schlafversuch der Messung, doppelter Autostart von `mmsd`/`vvmd`), 14:05 nach der Berichtigung alles bestanden: Dienste, Kalibrierung, Pakete, Sitzung, Funk,
   Bluetooth, Anzeige, drei Kameras, Videocodec, CPU-Takt, USB, 3× deep, Kernelmeldungen. Ton ausgelassen. Berichte in `stock/pruefung/20261222-140*/`.
+
+## 2026-12-22 14:11–14:35 (Baurechner) – Bluetooth mit 4 Mbaud, Kernel r335 im RAM (#15)
+
+- Handy mit dem Baurechner gekoppelt, Durchsatz mit r334 gemessen. `bt-durchsatz.py` hatte zwei Fehler: Der Kanal 0x1003 gehört am Rechner `obexd` (Verbindung hing 40 s), und
+  ohne Absprache sind nur 672 Byte je Paket erlaubt.
+- 14:16 r335 im RAM gestartet (Rettungsmarke, Testschlüssel), 14:17 da. Geräteprüfung bestanden bis auf zwei Fehlalarme: Kernelpaket im RAM-Test immer festgenagelt, Nutzerdienste 27 s nach
+  dem Start noch nicht fertig. Beides im Skript behoben und nachgeprüft.
+- Durchsatz, Musik (Testton −70 dB) und 4× deep mit verbundenem Gerät in Ordnung (Tabelle in `docs/bt/2026-10-14-c3-ledger.md`). Kopplung auf beiden Seiten gelöscht.
+- Zustand: r335 läuft aus dem RAM, installiert ist das Paket r335 aus der Datei, geflasht sind weiter beide Slots mit r334.

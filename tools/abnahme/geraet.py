@@ -37,6 +37,8 @@ HARMLOS_KOPF = re.compile(r"WARNING: drivers/pci/pci-driver\.c:\d+ at pci_pm_sus
 # cam -l nennt keine Sensornamen, nur den Pfad im Gerätebaum (wie scripts/kamera-sensor.sh)
 SENSOREN = {"s5kgn1": "i2c@10900000/sensor@3d", "imx386": "i2c@10920000/sensor@1a", "imx355": "i2c@10910000/sensor@1a"}
 
+RAM = "--ram" in sys.argv
+
 
 class Fehler(Exception):
     pass
@@ -151,7 +153,8 @@ def pakete():
     r, aus = sh("apk fix --simulate 2>&1", 60)
     verlange(r == 0 and "ERROR" not in aus, "apk fix: " + aus.strip()[-300:])
     welt = lies("/etc/apk/world").split()
-    fest = [w.split(">")[0] for w in welt if "><" in w]
+    # beim RAM-Test kommt der Kernel aus einer Datei und ist deshalb festgenagelt
+    fest = [n for n in (w.split(">")[0] for w in welt if "><" in w) if not (RAM and n == "linux-postmarketos-gs101")]
     verlange(not fest, "in world festgenagelt: " + ", ".join(fest))
     # alles, was in world aus unserer Quelle kommen soll, muss installiert sein und dort in dieser Fassung liegen
     unsere = [w[:-7] for w in welt if w.endswith("@oriole")]
@@ -172,7 +175,10 @@ def sitzung():
     verlange(not fehlt, "läuft nicht: " + ", ".join(fehlt))
     schlecht = {z.split()[0] for z in sh("systemctl --user --failed --no-legend --plain", als=NUTZER)[1].splitlines() if z.split()} - BEKANNT_FEHLER_NUTZER
     verlange(not schlecht, "Nutzerdienste gescheitert: " + ", ".join(sorted(schlecht)))
-    aus = [d for d in ("oriole-ear", "plasma-mobile-back-gesture") if sh("systemctl --user is-active " + d, als=NUTZER)[1].strip() != "active"]
+    # gleich nach dem Start ist die Sitzung noch nicht fertig (r335 im RAM: 27 s nach dem Kernelstart)
+    ruht = lambda: [d for d in ("oriole-ear", "plasma-mobile-back-gesture") if sh("systemctl --user is-active " + d, als=NUTZER)[1].strip() != "active"]
+    warte(lambda: not ruht(), 30, 1)
+    aus = ruht()
     verlange(not aus, "Nutzerdienste nicht aktiv: " + ", ".join(aus))
     verlange("platform-sound-aoc.speaker" in sh("pactl list short sinks", als=NUTZER)[1], "PulseAudio kennt den Lautsprecher nicht")
     kameras = [k for k in SENSOREN if k in sh("wpctl status", als=NUTZER)[1]]
@@ -385,7 +391,7 @@ def schreibe(ziel, kopf, erg):
 def main():
     a = sys.argv[1:]
     wert = lambda n, vorgabe: a[a.index(n) + 1] if n in a else vorgabe
-    unbekannt = [x for i, x in enumerate(a) if x.startswith("-") and x not in ("--nur", "--ohne", "--ziel")]
+    unbekannt = [x for i, x in enumerate(a) if x.startswith("-") and x not in ("--nur", "--ohne", "--ziel", "--ram")]
     namen = [p[0] for p in PRUEFUNGEN]
     nur, ohne = wert("--nur", ",".join(namen)).split(","), [x for x in wert("--ohne", "").split(",") if x]
     if unbekannt or set(nur + ohne) - set(namen):

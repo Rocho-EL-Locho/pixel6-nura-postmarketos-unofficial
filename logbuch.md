@@ -3261,3 +3261,9 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - Quellarchiv selbst erzeugt: `git archive --format=tar … | gzip -n` ergibt für r331 genau GitHubs Prüfsumme (`--format=tar.gz` nicht).
 - RAM-Start mit Testschlüssel und Rettungsmarke, `abnahme.sh 332 ram --ohne ton`: 11 von 11 bestanden, WLAN-Verbindung ungeprüft. Neue Warnungen harmlos (MAC-Adressen, Modulliste).
 - `oriole-kernel-update`: r332 in Slot b (vorher r330), aktiv für den nächsten Start mit 3 Versuchen; r331 in Slot a bleibt Rückfall. Kaltstart mit PIN 09:22 beim ersten Versuch gut, Slot b als erfolgreich markiert, H.264/HEVC bitgleich.
+
+## 2026-12-22 09:25–09:50 (Baurechner) – Startgrund „uvlo,pmic,if“ geklärt, 7.3.10 zusammengeführt
+
+- Am Handy nur gelesen: PMIC-Register, Bootloader-Protokoll (`bldr-log.py alles`), Bestand für das Aufräumen. Nichts geändert.
+- `reboot,uvlo,pmic,if` ist keine Unterspannung, sondern der nie gelöschte Merker `FSHIP_NOT_RD` (0x26 = `ff`, Grund 3); die Aussage vom 2026-12-19 dazu ist überholt. `docs/2026-12-22-r331-kaltstart.md`.
+- Wächter kennt Upstream-Bäume (Weg A), Linux 7.3.10 auf r332 zusammengeführt, nur lokal. `docs/2026-12-22-kernel-7.3.10.md`, Abschnitt 5.

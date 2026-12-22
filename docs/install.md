@@ -10,7 +10,7 @@ installation with exactly these steps yet**, because there is only one device so
   official factory image).
 - Code and text were written largely by an AI. There is no warranty and no support from Nura, postmarketOS or Google.
 - **Emergency calls have not been tested.** Do not rely on this phone for emergency calls.
-- The data is not encrypted yet (issue #10).
+- **With this guide the data is not encrypted.** Encryption with a PIN exists as the package `oriole-fde`, setting it up is not described here yet.
 - **Never write the modem data:** the partitions `efs`, `efs_backup`, `modem_userdata` and `persist` hold the IMEI and the radio
   calibration and cannot be replaced. Back them up after the first boot (below) and never write to them.
 

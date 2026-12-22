@@ -92,7 +92,9 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 - [ ] **SMS von einem anderen Handy:** erscheint sie in „Unterhaltungen“ mit Hinweis?
 - [ ] **Unterwegs ohne WLAN:** mobiles Internet, Nachricht bei dunklem Display in wenigen Sekunden, zu Hause Wechsel zurück ins WLAN.
 - [x] **Warnmeldungen (#13), Ton anhören** – entfällt, vom Nutzer am 2026-12-22 gestrichen ([…]). Der Ton lief einmal um 12:23, sein Klang ist nicht beurteilt.
-- [ ] **Warnmeldungen, eine Nacht** mit dem neuen Dienst: Verbrauch und Weckzahl wie vorher?
+- [ ] **Warnmeldungen, eine Nacht** mit `oriole-modem` 1.2.0 (seit 2026-12-22 eingebaut), am besten ohne Kabel: `scripts/nachtbilanz.py "2026-12-22 21:00"`.
+  Vergleich: 23,4 mA im Schlaf und 22 Weckvorgänge in 6 h ohne WLAN, 24,5 mA mit WLAN.
+- [ ] **Warnmeldungen, echter Empfang** am bundesweiten Warntag (9.9.2027).
 
 ## Laden und USB-C
 

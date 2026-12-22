@@ -1,7 +1,7 @@
 # Warnmeldungen (Cell Broadcast, DE-Alert)
 
 Stand 2026-12-22, zu Issue #13. Am Handy geprüft: Das Modem nimmt die Kanäle an, und die Anzeige geht mit erfundener Meldung, der Ton ist
-aber noch nicht gehört. **Empfangen wurde noch keine einzige echte Meldung.** Noch nicht eingebaut.
+aber noch nicht beurteilt. **Empfangen wurde noch keine einzige echte Meldung.** Eingebaut seit 2026-12-22 15:53 mit `oriole-modem` 1.2.0.
 
 ## Stand am Handy (2026-12-22, Kernel r334)
 
@@ -22,9 +22,10 @@ Sperre für Notrufe aus W1 unten, Notrufe verhalten sich wie bisher. `cb-mms` (A
   was nach Androids Tabelle eingeschaltet ist.
 - **Behoben:** Das Einschalten des Bildschirms über KWin benutzte eine ungültige Wayland-Nummer.
 - **Behoben:** Ein Programm der Sitzung konnte mit vielen Zusatzkanälen verhindern, dass der Dienst die Warnkanäle setzt und IMS startet. Jetzt höchstens
-  40 Zusatzbereiche; im Zweifel fallen sie weg, nie die Warnkanäle. `/opt/cb` auf dem Handy hat diese Korrektur noch nicht.
+  40 Zusatzbereiche; im Zweifel fallen sie weg, nie die Warnkanäle.
 - **Ton abgespielt** (12:23–12:24, mit Zustimmung): 4396 bei 60 %, 4370 10 s bei 100 %, danach wieder stumm und 95 %. Der Nutzer hat den Hörtest gestrichen, der Klang ist nicht beurteilt.
-- Der Versuchsstand liegt noch in `/opt/cb`. Es läuft wieder der installierte Dienst, die Kanäle im Modem sind geleert.
+- **Eingebaut (15:53):** Paket 1.2.0, Kanäle 919, 4370–4392 und 4396–4397 gesetzt, Netz nach 4 s wieder da, IMS angemeldet, 3× deep in Ordnung. Der Versuchsstand in `/opt/cb` ist gelöscht.
+- **Ausschalten:** `systemctl --user mask --now oriole-cell-alert` (keine Anzeige), einzelne Stufen über `cell_broadcast` in `/var/lib/modem/service.json`.
 
 ## Ergebnis
 

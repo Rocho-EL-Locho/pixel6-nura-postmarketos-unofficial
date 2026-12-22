@@ -22,7 +22,7 @@ Linux instead of Android on the Google Pixel 6 (`google-oriole`, Tensor gs101), 
 
 ## How far is it?
 
-As of 17 December 2026, kernel r322, device package r69. ✅ works · 🟡 works partly or is barely tested · ❌ does not work
+As of December 22, 2026, kernel r336, device package r74. ✅ works · 🟡 works partly or is barely tested · ❌ does not work
 
 | | Area | What works today |
 |---|---|---|
@@ -32,19 +32,20 @@ As of 17 December 2026, kernel r322, device package r69. ✅ works · 🟡 works
 | ✅ | Graphics | full GPU acceleration, up to 848 MHz |
 | ✅ | Wi-Fi | connects on its own, even after the Wi-Fi chip crashes, stays connected while asleep, messages wake the phone |
 | ✅ | Mobile data and SMS | LTE with eSIM, IPv4 and IPv6, switches between Wi-Fi and mobile data by itself, messages wake the phone even without Wi-Fi |
-| ✅ | Battery | deep sleep at about 12 mA as in Android (measured without the modem), correct battery level |
+| ✅ | Battery | in deep sleep about 12 mA without the modem like on Android, about 24 mA with mobile data and Wi-Fi; correct charge level |
 | ✅ | Cameras | main, ultra-wide and front camera; the main camera focuses in about 0.4 seconds |
 | ✅ | Videos | play and record in 1080p with the chip's video codec; AV1 (YouTube's own choice) only on the processor, so Firefox takes H.264 |
 | ✅ | Sound | stereo speakers with Android's sound tuning and factory calibration, all three microphones |
 | ✅ | Vibration, flashlight, thermal control | as in Android |
-| 🟡 | Calls | making and receiving calls over VoLTE works, earpiece and microphone too. Volume keys and louder speakerphone are built in but not yet tested during a call |
+| ✅ | Calls | making and receiving calls over VoLTE, also from deep sleep; earpiece, loudspeaker and volume keys checked in a real call. No calls without LTE |
+| 🟡 | Warning messages | cell broadcast (DE-Alert) with tone and display is installed, no real warning received yet |
 | ✅ | GPS | finds your location, in under a minute at a window, with assistance data from the network |
 | 🟡 | Bluetooth | pairing, music and call audio work (tested with a laptop), real headsets and keyboards not tested yet |
 | 🟡 | Charging | works, shows a charging screen while powered off like Android; fast charging and different chargers not yet tested |
 | ✅ | Proximity sensor | the screen turns off at the ear during calls and back on afterwards |
 | 🟡 | Headphones and devices on the USB-C port | the phone supplies 5 V to attached devices and can act as USB host, not yet tested with real devices |
 | ✅ | Fingerprint | enrol a finger in the settings and unlock the screen with it; matching runs in the isolated part of the processor, as on Android |
-| ❌ | NFC | not planned |
+| ❌ | NFC | no driver yet |
 | ⚠️ | **Emergency calls** | **never tested** |
 
 What comes next is in the [roadmap](#to-do), everything finished is listed with dates and references under [Done](#done).
@@ -74,7 +75,6 @@ Open tasks are tracked as [issues](../../issues). The labels show the order: `st
 
 | Topic | Reason |
 |---|---|
-| NFC | Little use on Linux, driver situation unclear ([report](docs/e/2026-10-18-e-spike.md)) |
 | Always-on display | A lot of work, and Phosh has no suitable screen for it ([groundwork, section 5](docs/vorarbeit/2026-11-24-kleine-posten.md)) |
 | MMS | According to press reports the carriers in Germany have switched the service off, the last ones around 1 July 2026. Our attempt after that got no answer from the MMS server ([investigation](docs/telefonie/2026-12-22-mms.md)) |
 | Image processor of the Tensor chip (ISP) | How to program it is not documented anywhere. The cameras use libcamera and the GPU instead ([investigation](docs/kamera/2026-10-20-isp-spike.md)) |
@@ -87,6 +87,7 @@ The codes in the first column are the names of the phases used throughout the do
 |---|---|---|---|
 | M | Incoming calls wake the phone from deep sleep: it rings about one second after waking up (one real call after 30 s of sleep; text messages over the same connection also wake it after 12 minutes) | 2026-12-22 | [Evaluation](docs/telefonie/2026-12-16-modem-dienst.md) |
 | M | Calls: volume keys in 7 steps, louder speakerphone with Android's voice processing, screen off at the ear ([oriole-modem](https://github.com/Rocho-EL-Locho/oriole-modem)). Also fixed: after a fresh install the speaker was about 6.5 dB too quiet ([oriole-audio](https://github.com/Rocho-EL-Locho/oriole-audio) 1.0.1) | 2026-12-22 | [Call volume](docs/telefonie/2026-12-17-gespraechslautstaerke.md) |
+| M | Warning messages of the mobile networks (cell broadcast, DE-Alert) with tone, vibration and display by Android's rules; no real warning received yet | 2026-12-22 | [State and tests](docs/telefonie/2026-12-22-warnmeldungen.md) |
 | – | System updates can be undone: `oriole-upgrade --rollback` restores exactly the state before the update (tested on the phone with 119 changes, 27 s) | 2026-12-22 | [Guide](docs/install.md#6-updates) |
 | C.3 | Bluetooth link to the chip at 4 Mbaud like on Android (kernel r335), switching it on takes 2.0 instead of 2.4 s | 2026-12-22 | [Measurements](docs/bt/2026-10-14-c3-ledger.md) |
 | – | Kernel on Linux 7.3.10 (r334). At start and reboot the memory clock now behaves like on Android; before, first boots from a newly written slot sometimes aborted shortly after the PIN (5 of 5 good so far with r334) | 2026-12-22 | [Cause and fix](docs/2026-12-22-r331-kaltstart.md) |

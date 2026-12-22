@@ -3407,3 +3407,8 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 
 - r336 im RAM: Geräteprüfung bestanden bis auf Tiefschlaf 1 von 3 (einmal „early wake event“, einmal vorzeitig, SoC war nicht aus; kein Gerät mit Fehler). Danach dreimal wiederholt, 9 von 9.
 - 15:24 `oriole-kernel-update`: r336 in Slot b, Neustart 15:24:42, mit PIN um 15:26:06 wieder da. Geräteprüfung ohne Ton, Anzeige, Kamera und Video 11 von 11. Slot a behält r335.
+
+## 2026-12-22 15:53–16:02 (Baurechner) – `oriole-modem` 1.2.0 mit Warnmeldungen eingespielt (#13)
+
+- Paket eingespielt, Dienste neu gestartet: nach 4 s wieder im Netz, Kanäle 919, 4370–4392, 4396–4397 gesetzt, IMS angemeldet, Daten über `rmnet0`. Geräteprüfung (Dienste, Sitzung, Funk, 3× deep)
+  bestanden. `/opt/cb` gelöscht. Danach Ruheprobe `lte-ruhe.sh 6` ohne WLAN.

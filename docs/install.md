@@ -117,6 +117,8 @@ sudo oriole-upgrade                           # upgrade
 `oriole-upgrade` downloads everything before it changes anything and writes a new kernel into the other A/B slot; if it does not
 boot, the bootloader falls back to the old one. So **never update the kernel with a plain `apk upgrade`**.
 
+**For all other packages there is no way back up to `oriole-system` 1.8.0:** `oriole-upgrade --rollback` finds almost none of the old packages there. Version 1.9.0 will fix this.
+
 For kernel updates to go into the second slot, slot b needs the same firmware and vbmeta as slot a once (in fastboot mode, from
 the folder of the factory image):
 

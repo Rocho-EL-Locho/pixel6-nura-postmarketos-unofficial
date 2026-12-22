@@ -3192,3 +3192,10 @@ Format je Eintrag:
 - 01:13 Pufferüberlauf mit 4K-Rauschen und CQ 100 erzwungen: nur das betroffene Bild fehlt, der Rest ist in allen vier Codecs dekodierbar.
 - 01:14 Tiefschlaf beim Kodieren: Datei mit und ohne Schlaf gleich (`1aeb2475…`).
 - Tabellen und Messfallen: `docs/video/2026-12-22-mfc-treiber.md`.
+
+## 2026-12-22 03:41– (x1) – Kernel r331 (Videocodec, WPA3) im RAM abgenommen
+
+- `scripts/ram-boot.sh 331` mit Testschlüssel und Rettungsmarke: startet, „USB set up“ 03:41:39, WLAN und Mobilfunk verbunden, Module `gs101_mfc` und `bcmdhd4389` aus dem Paket. Die Module von r330 (Slot b) aus `/var/lib/oriole-kernel/keep` zurückgelegt.
+- FFmpeg-Decoder 26/26 bitgleich, Randfälle gut, Encoder 51–64 dB, Aufnahme mit Plasma Camera in Hardware mit Ton, drei Zyklen deep mit laufendem Decoder und Encoder bitgleich. Tabelle: `docs/video/2026-12-22-mfc-treiber.md`.
+- Schlaftest mit dem 1080p60-Video brach nach 70 s ab: kein Fehler des Codecs, die Prüfsummen-Senke liest 1080p zu langsam (mit r330 genauso). Mit dem kleinen Video bitgleich.
+- Paket r331 in der privaten Paketquelle; Kaltstart steht aus (braucht die PIN am Handy), darum noch nicht in Slot a geschrieben.

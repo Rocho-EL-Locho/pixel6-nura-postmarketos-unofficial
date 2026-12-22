@@ -11,6 +11,13 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 - [x] Titan-Drosselung (Issue #31) mit der neuen `scripts/fde-pin-probe.sh` bestätigen – **2026-12-19 22:23 bestanden** (zweimal, auch mit der Hook-Schleife von 0.1.3) (Testplatz 62, ~2 min): erwartet „Next attempt in 60 s“ nach dem 5. verschiedenen Fehlversuch, danach „Too many attempts“, nach dem Warten öffnet die PIN (REA: `docs/e/2026-12-19-titan-weaver-drosselung.md`)
 - [ ] Testschlüssel (LUKS-Platz 1) vor dem Alltag entfernen; eigene PIN statt der Test-PIN
 
+## Videos und Videocodec (Kernel r331, 2026-12-22)
+
+- [ ] **Video ansehen:** ein YouTube-Video in 1080p in Firefox, einige Minuten im Vollbild. Läuft es flüssig, bleibt das Handy kühler als vorher, stimmen Bild und Ton zusammen?
+- [ ] **Video aufnehmen mit Plasma Camera:** je 20 Sekunden hochkant und quer, mit Haupt- und Frontkamera, bei Tageslicht. Auf dem Handy und am Rechner ansehen: Lage richtig, flüssig, Ton vollständig.
+- [ ] **Video aufnehmen mit Snapshot:** ebenso.
+- [ ] **WLAN:** verbindet nach dem Neustart von selbst (jetzt mit WPA3) und bleibt über Nacht verbunden. Rückweg: `nmcli c modify "Heimnetz 5G" 802-11-wireless-security.pmf disable`.
+
 ## Wischen am Startbildschirm (2026-12-21)
 
 - [ ] **Fällt das Wischen wieder aus** (Hochwischen zur App-Übersicht und seitlich wischen tun nichts, Tippen geht): Uhrzeit merken und Bescheid geben, **bevor** neu gestartet wird – plasmashell schreibt seit 2026-12-21 18:08 jede Berührung ins Journal, daraus lässt sich der hängende Zustand ablesen. Was davor war (Zurück-Geste am Rand, Entsperren per Fingerabdruck, Anruf, Drehen), hilft beim Eingrenzen. Behebung bis dahin: `systemctl --user restart plasma-plasmashell` (oder neu anmelden). Die Protokollierung danach wieder abschalten (`logbuch.md`, 2026-12-21).
@@ -101,7 +108,8 @@ Je Netzteil etwa 1 Minute stecken lassen, dazwischen 10 Sekunden abziehen. Auswe
 - [ ] **Telefonieren über Headset oder Auto** (ab Kernel r322, Modem r11): Gespräch wandert ins Headset, beide hören sich, Annehmen und Auflegen am Headset, Lautsprecherknopf hin und zurück. Auch bei schlafendem Handy. [Was schon geprüft ist](bt/2026-12-17-telefonieren-bluetooth.md).
 - [ ] **Bluetooth-Tastatur oder Uhr:** verbindet, Eingaben kommen an, weckt nach dem Schlaf.
 - [ ] **WLAN im Schnellmenü 5× aus und an:** verbindet jedes Mal wieder.
-- [ ] **WPA3 und 802.1X**, falls ein solches Netz da ist.
+- [x] **WPA3:** geht ab Kernel r331, am Heimrouter mit 5 GHz und an einem Test-Zugangspunkt (2026-12-22, [Notiz](wlan/2026-12-22-wpa3-sae.md)).
+- [ ] **802.1X**, falls ein solches Netz da ist.
 - [ ] **Router kurz aus:** das Handy verbindet sich danach von selbst.
 
 ## Anzeige und Kamera

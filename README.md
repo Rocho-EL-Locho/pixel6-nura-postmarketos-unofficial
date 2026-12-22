@@ -34,6 +34,7 @@ As of 17 December 2026, kernel r322, device package r69. ✅ works · 🟡 works
 | ✅ | Mobile data and SMS | LTE with eSIM, IPv4 and IPv6, switches between Wi-Fi and mobile data by itself, messages wake the phone even without Wi-Fi |
 | ✅ | Battery | deep sleep at about 12 mA as in Android (measured without the modem), correct battery level |
 | ✅ | Cameras | main, ultra-wide and front camera; the main camera focuses in about 0.4 seconds |
+| ✅ | Videos | play and record in 1080p with the chip's video codec; AV1 (YouTube's own choice) only on the processor, so Firefox takes H.264 |
 | ✅ | Sound | stereo speakers with Android's sound tuning and factory calibration, all three microphones |
 | ✅ | Vibration, flashlight, thermal control | as in Android |
 | 🟡 | Calls | making and receiving calls over VoLTE works, earpiece and microphone too. Volume keys and louder speakerphone are built in but not yet tested during a call |
@@ -83,6 +84,8 @@ The codes in the first column are the names of the phases used throughout the do
 
 | Phase | Result | Done | Documentation |
 |---|---|---|---|
+| – | Video codec of the Tensor chip (MFC) with our own driver: H.264, HEVC, VP8 and VP9 are played and recorded in hardware, in Firefox too (H.264). Decoding a 1080p60 video costs 72 instead of 1028 mW. Video recording in Plasma Camera repaired as well | 2026-12-22 | [Driver, tests, measurements](docs/video/2026-12-22-mfc-treiber.md) |
+| C.2 | Wi-Fi with WPA3 like Android, also on mixed WPA2/WPA3 networks ([bcmdhd-gs101](https://github.com/Rocho-EL-Locho/bcmdhd-gs101) 1.2) | 2026-12-22 | [Causes and fix](docs/wlan/2026-12-22-wpa3-sae.md) |
 | S.1 | With Wi-Fi kept on in sleep the phone sleeps through on the home network too: the display stays off after background wakeups, Wi-Fi stays connected across sleep, KDE Connect no longer wakes it (36 instead of 174 mA) | 2026-12-20 | [Causes and fix](docs/suspend/2026-12-20-wlan-weckt-im-heimnetz.md) |
 | V | Encryption like Android: the whole root encrypted, data through the encryption in the UFS controller (FMP), PIN protection through Weaver in the Titan M2, unlocking at boot with unl0kr, charging display and recovery passphrase ([oriole-fde](https://github.com/Rocho-EL-Locho/oriole-fde)); sleep, kernel updates through the A/B slots and charging mode checked, sleep current as before (14 mA) | 2026-12-20 | [Plan and acceptance](docs/e/2026-12-19-verschluesselung-plan.md) |
 | V | The Titan M2 throttles wrong PINs as on Android: 1 minute after the 5th failed attempt, then 5, 15, 30 minutes and ever longer (found in the Titan firmware, checked on the phone); [oriole-fde](https://github.com/Rocho-EL-Locho/oriole-fde) 0.1.3 shows the wait | 2026-12-19 | [Report](docs/e/2026-12-19-titan-weaver-drosselung.md) |

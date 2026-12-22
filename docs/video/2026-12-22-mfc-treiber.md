@@ -170,10 +170,33 @@ Mit GSettings `org.gnome.Snapshot enable-hardware-encoding=true` (Vorgabe ab `or
 
 Videos waren unabhängig vom MFC kaputt (26.08.3): Es nahm den Sucherstrom in voller Sensorgröße (4072×3072) und schickte per
 Zeitgeber immer dasselbe `QVideoFrame`-Objekt, dessen Zeiten sich in der Warteschlange änderten – doppelte Zeitstempel,
-„Failed to write packet“, Datei ohne `moov`. Paket-Fork `plasma-camera` (r101): im Videomodus ein Strom in der Größe
+„Failed to write packet“, Datei ohne `moov`. Paket-Fork `plasma-camera` (r102): im Videomodus ein Strom in der Größe
 des Videos, jedes Kamerabild einmal mit seiner Aufnahmezeit, Hardware-Encoder statt x264, 30 Bilder/s als Vorgabe.
 
 Hochkant gefilmte Videos lagen quer: `QVideoFrame::setRotation()` ändert nur die Anzeige, der Recorder nimmt die Drehung
 aus dem Format des Puffers. Die App übergibt ihre Bilder jetzt in einem eigenen Puffer (`QAbstractVideoBuffer`), dessen
 Format die Drehung beim Start der Aufnahme trägt. Die Frontkamera wird nicht gespiegelt aufgenommen (wie Android; viele
 Abspieler kennen nur die Drehung). Ton in AAC statt MP3.
+
+Ton fehlte in 4 von 16 ersten Aufnahmen nach dem Start der App (1,8–3,3 s Lücke): Qt Multimedia legt den Aufnahmepuffer
+bei PulseAudio nur ein Fragment groß an (`maxlength` = 1024 Abtastwerte), und kommt die App einmal später zum Lesen, wirft
+der Server Blöcke weg. In Qt 6.13 ist das noch so. Die App setzt darum beim Start `PULSE_LATENCY_MSEC=50`. Danach waren
+24 von 24 Aufnahmen vollständig.
+
+## Abnahme von Kernel r331 im RAM (22.12., 03:41)
+
+Codec aus dem Kernelpaket statt von Hand geladen, FFmpeg r107, bcmdhd 1.2:
+
+| Prüfung | Ergebnis |
+|---|---|
+| FFmpeg-Decoder H.264 und HEVC, je 13 Läufe | 26 von 26 bitgleich |
+| Größenwechsel, 90 Sprünge, Abbrüche, beschädigte Ströme, Neustart ohne Schließen, B-Bilder, volle Zielpuffer | gut |
+| FFmpeg-Encoder H.264 und HEVC, fünf Größen, NV12/YUV420P/BGR0 | 51–64 dB (vor r107: ~7 dB bei schmalen Bildern) |
+| Tiefschlaf beim Dekodieren und beim Kodieren | bitgleich |
+| Aufnahme in Plasma Camera | 1080p H.264 High in Hardware, Ton vollständig |
+| WLAN, Mobilfunk, Bluetooth, Kameras, Ton, Sensoren nach dem Tiefschlaf | gehen |
+
+- Messfalle: `videocodectestsink` liest die Bildpuffer ohne Zwischenspeicher der CPU, bei 1080p nur etwa 12 Bilder/s. Der
+  Schlaftest mit dem 1080p60-Video läuft damit in die Zeitgrenze (auch mit r330), er braucht das kleine Video.
+- Beim ersten Einschlafen nach dem Start meldet der PCI-Kern einmal „State of device not saved by dhdpcie_pm_suspend“.
+  Das kommt vom WLAN-Treiber und stand schon mit r328 im Protokoll.

@@ -3324,3 +3324,4 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - Dabei gesehen: Lautstärketasten am Hörer durch alle 7 Stufen, zweimal Bildschirm am Ohr aus und beim Wegnehmen an, keine Fehler. Nutzer: […].
 - Weiter offen: Tasten auf Lautsprecher, Echo, Auflegen durch die Gegenseite am Ohr. Der Mitschreiber endete nach dem ersten Versuch zu früh, behoben.
 - 12:03 Nutzer: […]. #1 damit abgenommen; weitere Anrufe stehen nicht im Journal. Mitschreiber beendet und vom Handy gelöscht.
+- 12:06 `oriole-audio` 1.0.1 aus `@oriole` eingespielt (vom x1 veröffentlicht), nur dieses Paket, `world` unverändert. Dienst neu gestartet: Kalibrierung übernommen, Verstärkung 17. Neustart des Handys damit noch nicht geprüft.

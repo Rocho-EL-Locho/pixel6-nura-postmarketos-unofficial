@@ -3398,3 +3398,7 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - `oriole-system` 1.9.0 eingespielt, dann `oriole-upgrade --yes`: 119 Änderungen in 26 s (Pakete schon im Cache), 107 alte Pakete gesichert. 15:04:04 Neustart, 15:05:03 wieder da.
   Geräteprüfung in zwei Teilen bestanden (ohne Ton). `world` steht auf `oriole-system@oriole`.
 - Zustand: Slot a (aktiv) mit r335 und dem Startabbild des Updates, Slot b mit r335 und dem Startabbild davor. r334 steht in keinem Slot mehr, nur noch als Paket in `@oriole`.
+
+## 2026-12-22 15:11–15:18 (Baurechner) – Trockenlauf für Nura 26.12 (#24)
+
+- Handy: nur `apk … --simulate` mit eigener Quellendatei und eigenem Zwischenspeicher in `/tmp` (wieder gelöscht); 1703 Pakete und Quellen unverändert. Plan: 1641 Änderungen.

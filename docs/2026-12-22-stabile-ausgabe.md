@@ -4,10 +4,32 @@ Stand 2026-12-22. Nur verglichen, am Handy nichts geändert. **Entscheidung lieg
 
 ## Ergebnis
 
-- **Ja, das geht, und jetzt ist der günstigste Zeitpunkt.** Nura (früher postmarketOS) hat am 18.12.2026 die Ausgabe **26.12** veröffentlicht: Alpine 3.25,
+- **Es geht, ist aber größer als hier zuerst angenommen (siehe Nachtrag).** Nura (früher postmarketOS) hat am 18.12.2026 die Ausgabe **26.12** veröffentlicht: Alpine 3.25,
   systemd 262, Plasma Mobile 6.8, Phosh 0.59 ([Ankündigung](https://nura.eco/blog/2026/12/18/v26.12-release/)).
 - Das Handy steht auf edge fast auf demselben Stand. Je weiter edge läuft, desto mehr Pakete müssten beim Wechsel zurück.
 - **Alle unsere Forks passen unverändert:** Ihre Grundlage hat in 26.12 genau dieselbe Version.
+
+## Nachtrag 2026-12-22 15:15: Trockenlauf am Handy, jetzt eher nicht wechseln
+
+`apk upgrade --available --simulate` mit den Quellen von 26.12 (eigene Quellendatei und eigener Zwischenspeicher, nichts geändert) geht auf, tauscht aber
+fast das ganze System:
+
+| Änderung | Pakete |
+|---|---|
+| gleiche Version, anderer Bau | 1263 |
+| ältere Version | 155, darunter systemd 263 → 262.2, `libxml2` 2.15 → 2.13, GStreamer, libinput |
+| gleiche Version, ältere Baunummer | 187 |
+| neuer / neu / entfernt | 10 / 8 / 18 |
+| **zusammen** | **1641** |
+
+- Der Vergleich unten zählte nur Versionen und war deshalb zu günstig; außerdem kam danach das Systemupdate mit 119 Änderungen dazu.
+- Von unseren Paketen bräuchte nur `ffmpeg` einen eigenen Bau: `ffmpeg-libavformat` fiele auf Alpines Fassung zurück. Alle anderen blieben.
+- `oriole-upgrade --rollback` deckt einen solchen Wechsel noch nicht ab, es kennt nur `apk upgrade` ohne `--available`.
+- Der Hauptgrund für den Wechsel wiegt weniger als vorher: Updates auf edge lassen sich seit heute zurücknehmen (#9) und in drei Minuten prüfen (#23).
+
+**Empfehlung:** auf edge bleiben, nur alle paar Wochen aktualisieren und den Wechsel zur nächsten Ausgabe (voraussichtlich Juni 2027) vorbereiten: am Tag der
+Veröffentlichung ist der Abstand am kleinsten. Quellen: `cdn.alpinelinux.org/v3.25/{main,community}`, `postmarketos/v26.12`,
+`postmarketos/extra-repos/systemd/v26.12`; `@testing` muss für ATL bleiben, sonst bricht apk ab.
 
 ## Vergleich der installierten Pakete (ohne unsere eigenen)
 

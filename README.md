@@ -76,6 +76,7 @@ Open tasks are tracked as [issues](../../issues). The labels show the order: `st
 |---|---|
 | NFC | Little use on Linux, driver situation unclear ([report](docs/e/2026-10-18-e-spike.md)) |
 | Always-on display | A lot of work, and Phosh has no suitable screen for it ([groundwork, section 5](docs/vorarbeit/2026-11-24-kleine-posten.md)) |
+| MMS | According to press reports the carriers in Germany have switched the service off, the last ones around 1 July 2026. Our attempt after that got no answer from the MMS server ([investigation](docs/telefonie/2026-12-22-mms.md)) |
 | Image processor of the Tensor chip (ISP) | How to program it is not documented anywhere. The cameras use libcamera and the GPU instead ([investigation](docs/kamera/2026-10-20-isp-spike.md)) |
 
 ## Done

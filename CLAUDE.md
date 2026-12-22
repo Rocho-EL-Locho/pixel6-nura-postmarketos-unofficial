@@ -166,6 +166,7 @@
   bleibt danach stumm).
 
 ## Notschalter (Handy)
+- Datensicherung (seit 2026-12-22, `intern/sicherung/README.md`): `systemctl disable --now oriole-sicherung.timer`. Nicht im Paket: nach einem Neuaufsetzen neu einrichten. Ziel ist der bb-Server (nur im Heimnetz), Passwort auf dem x1 `~/.config/pixel6/Backup-passwort`.
 - SSH: Anmeldung nur mit Schlüssel (seit 2026-12-22, `/etc/ssh/sshd_config.d/10-oriole-nur-schluessel.conf`, noch nicht im Paket: nach einem Neuaufsetzen wieder anlegen). Neuer Rechner: Schlüssel zuerst in `~/.ssh/authorized_keys` eintragen. Rückweg am Handy selbst: Datei löschen, `systemctl reload sshd`. `sudo` fragt weiter nach der PIN.
 - Anzeige: `gs101_drm.dsim_keep=1`, `decon_keep=1`, `pd_keep=1` (Details unter Fakten); Notbremse `/etc/modprobe.d/gs101-drm-aus.conf`. Hibernation (ab r279, Vorgabe aus): zur Laufzeit `echo 0 > /sys/module/gs101_drm/parameters/hibernation`; Zustand/Zähler in debugfs `gs101-drm/hibernation`.
 - GPU: `panfrost.gs101_pd=0` bzw. `power/control=on`.

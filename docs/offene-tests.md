@@ -25,6 +25,11 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 - [ ] **Video aufnehmen mit Snapshot:** ebenso.
 - [ ] **WLAN:** verbindet nach dem Neustart von selbst (jetzt mit WPA3) und bleibt über Nacht verbunden. Rückweg: `nmcli c modify "Heimnetz 5G" 802-11-wireless-security.pmf disable`.
 
+## Datensicherung (#36, 2026-12-22)
+
+- [ ] **Selbsttätiger Lauf:** das Handy zu Hause im WLAN laden, danach zeigt `sudo oriole-sicherung stand` einen neuen Stand.
+- [ ] **Hinweis nach 4 Tagen ohne Sicherung** erscheint auf dem Bildschirm.
+
 ## Wischen am Startbildschirm (2026-12-21)
 
 - [ ] **Fällt das Wischen wieder aus** (Hochwischen zur App-Übersicht und seitlich wischen tun nichts, Tippen geht): Uhrzeit merken und Bescheid geben, **bevor** neu gestartet wird – plasmashell schreibt seit 2026-12-21 18:08 jede Berührung ins Journal, daraus lässt sich der hängende Zustand ablesen. Was davor war (Zurück-Geste am Rand, Entsperren per Fingerabdruck, Anruf, Drehen), hilft beim Eingrenzen. Behebung bis dahin: `systemctl --user restart plasma-plasmashell` (oder neu anmelden). Die Protokollierung danach wieder abschalten (`logbuch.md`, 2026-12-21).

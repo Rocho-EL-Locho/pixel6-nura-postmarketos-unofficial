@@ -3427,3 +3427,9 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
   (**26,2 mA**). Aufgewacht: 18:11 und 18:44 WLAN, 18:20 Wecker (DHCP), 18:28 Modem, 19:09 Wecker am Ende der Messung. Kein gescheiterter Schlafversuch.
 - 19:09:32 USB wieder da, 19:09:58 legte sich das Handy am Kabel selbst schlafen (bekanntes Verhalten), 19:22 wieder wach, kein Neustart.
 - Danach: `oriole-modem`, `oriole-suspend`, `oriole-cell-alert` laufen, Laden und Einstellungen wie vorher. Fehlgeschlagen wie zuvor nur `plymouth-start` und der doppelte Autostart von `mmsd`/`vvmd`.
+
+## 2026-12-22 20:50–21:05 (x1) – Datensicherung mit Backup eingerichtet (#36)
+- Handy: `Backup` 0.20.0 installiert (Trockenlauf: nur dieses Paket), `/usr/local/bin/oriole-sicherung`, `/etc/oriole-sicherung/`, Dienst und Zeitgeber `oriole-sicherung`. Rückweg: Zeitgeber aus,
+  `apk del Backup`, die Dateien löschen; `world` vorher: `/etc/apk/world.vor-Backup`.
+- Server: `rclone` 1.76.1 im Benutzerordner (Prüfsumme und Signatur geprüft), eigener Schlüssel des Handys darf nur Sicherungen anlegen und lesen. Vorherige `authorized_keys`: `authorized_keys.vor-sicherung`.
+- Zurückgeholt, verglichen, in einem eigenen Namensraum in leere Ordner eingespielt. Am laufenden System danach nichts verändert, alle Dienste laufen.

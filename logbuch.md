@@ -3433,3 +3433,5 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
   `apk del Backup`, die Dateien löschen; `world` vorher: `/etc/apk/world.vor-Backup`.
 - Server: `rclone` 1.76.1 im Benutzerordner (Prüfsumme und Signatur geprüft), eigener Schlüssel des Handys darf nur Sicherungen anlegen und lesen. Vorherige `authorized_keys`: `authorized_keys.vor-sicherung`.
 - Zurückgeholt, verglichen, in einem eigenen Namensraum in leere Ordner eingespielt. Am laufenden System danach nichts verändert, alle Dienste laufen.
+- 21:03–21:09 nach Durchsicht durch die andere Sitzung nachgebessert: Die Schlafsperre holt sich das Skript selbst (direkt nach dem Aufwachen lehnt logind sie ab), wartet bis zu 60 s auf das Netz,
+  zählt auch kabelloses Laden und liest das Home mit den Rechten des Benutzers statt als root. Schlaftest: Zeitgeber lief im Tiefschlaf ab, Start beim Aufwachen, Sperre bekommen. Testaufbau entfernt.

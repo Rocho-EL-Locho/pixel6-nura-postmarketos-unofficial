@@ -1,31 +1,40 @@
 # 5f Video-Ebene – Gerätetests Schritt 3 bis 8
 
-Stand: 2026-12-22 04:30, Zweig `video-plane` von linux-gs101 (`d20c85203`). Plan: [2026-12-22-5f-video-ebene-plan.md](2026-12-22-5f-video-ebene-plan.md).
+Stand: 2026-12-22 05:10, Zweig `video-plane` von linux-gs101 (`de99c338d`). Plan: [2026-12-22-5f-video-ebene-plan.md](2026-12-22-5f-video-ebene-plan.md).
 
 Alle Tests laufen ohne Blick auf den Bildschirm: Das Programm `ebene-test` vergleicht die Prüfsumme (CRC) jedes gesendeten Bilds mit der eines RGB-Vergleichsbilds und liest die Fehlerzähler des Treibers.
 
 ## Ergebnisse bisher
 
-Testkernel r932 = `f5143aee2`, RAM-Start:
+Testkernel r932 (`f5143aee2`), r934 (`d20c85203`) und r935 (`d20c85203` + Kamera), RAM-Start:
 
 | Abschnitt | Ergebnis |
 |---|---|
 | Schritt 1, 2 (`video_ebene=0`) | bestanden |
 | A `crc`, `fenster` | bestanden; Modus 2 erkennt ein Pixel um eine Stufe, Modus 1 taugt nicht |
 | B `info`, `nv12`, `--heap system` | bestanden (17/18, der eine Fehler war eine falsche Erwartung im Programm) |
-| B `flips`, `anaus` | Zähler sauber; CRC nur mit `flip_bei_start=0` auswertbar, dort 0 falsche Bilder. Behoben in `cec402cde`; **mit neuem Kernel wiederholen** |
+| B `flips`, `anaus` | bestanden: `flips=10000`, `anaus=1000` mit `flip_bei_start=0` (r932), kurz im Normalbetrieb (r934), je 0 falsche Bilder |
 | C `skalieren` | bestanden, 12/12 |
-| C `drehen` | mit `vg_drehung=2` sechs von acht, Spiegelung X und Y ohne Drehung vertauscht. Behoben in `b0e0d67f0`; **mit neuem Kernel wiederholen** |
+| C `drehen` | bestanden, 8/8 (r934, nach `b0e0d67f0`) |
 | C `farben` | begrenzt exakt; voll bis 5 Stufen neben der Norm, genau wie Androids Matrix (kein Fehler, `d20c85203`) |
-| D bis I | offen |
+| D ohne Farbkette | bestanden: `ruhe=100`, `halten` mit 5× deep (162 Bilder), je 0 falsche; Sicherheitsregister bleiben 1 |
+| E `lut` | Matrix und Ablehnungen in Ordnung; Kurven falsch in den Abschnitten mit falscher Breite (Y 128 und ab 230). Ursache: Format der Tabellen, behoben in `b8f7abc02`; **mit neuem Kernel wiederholen** |
+| E `kurve` | echte Kurven 9/9, neue Tabellen gelten ab dem ersten Bild. Die 6 Fehler mit einfarbigem Bild kamen aus dem Testprogramm (siehe unten) |
+| E/F `ruhe`, `halten` mit Farbkette | auf r934 „alle Bilder falsch“ und EINVAL: beides Fehler des Testprogramms, **mit neuem Programm wiederholen** |
+| G `takte=500`, 90 Hz | bestanden mit `bts=2`: 3000 Commits, 1014× hoch, 507× herunter, 0 Fehler, längster Wechsel 1266 µs; `--hz 90 flips=5000` 90,4/s, 0 falsche. Seit `de99c338d` Vorgabe bei `video_ebene=1` |
+| I.1 (KWin unverändert) | bestanden: 20× Display aus/an, 2× deep, nichts abgelehnt |
+| H, I.2 bis I.5 | offen |
 
-**Zuerst mit dem neuen Kernel** (ohne weitere Schalter):
+**Zuerst mit dem neuen Kernel** (`de99c338d`, ohne weitere Schalter, `bts` nicht setzen), zusammen etwa zwei Minuten:
 
 ```sh
-./ebene-test --hz 60 drehen farben nv12 flips=200 anaus=20
+./ebene-test --hz 60 kurve=2 lut halten=5 ruhe=20
+./ebene-test --hz 90 flips=500
 ```
 
-Erwartet: `drehen` 8/8, `farben` 6/6, `nv12` 18/18, 0 falsche Bilder, auch wenn „Commits bei laufendem Bild“ steigt. Meldet nur `flips` falsche Bilder und mit `flip_bei_start=0` keine, greift der CRC-Neustart am Bildende nicht; das Bild selbst ist dann in Ordnung.
+Erwartet: `kurve` 18/18; `lut` drei Kurven mit höchstens 4 von 1023 Abweichung, nichts „nicht erkannt“, vier Ablehnungen; `halten` und `ruhe` 0 falsche; `flips` mit 90 Hz läuft ohne `bts=2`.
+
+**Fehler im Testprogramm bis 2026-12-22 05:00:** Blieb die CRC eines Bilds ungelesen (Szene ohne Messung gezeigt), gehörte ab da jede gelesene CRC zum Bild davor. So wurde bei `halten` und `ruhe` mit Farbkette das Bild mit der Oberfläche allein zum Soll. Das EINVAL kam vom Ausschalten mit Flip-Ereignis aus der Hibernation, das der DRM-Kern ablehnt.
 
 In einer VM gegen ein umgebautes `vkms` laufen alle Tests außer `fenster`, `muster`, `takte` und `skalieren`; diese gibt es nur am gs101.
 
@@ -39,9 +48,9 @@ Schritt 6 steht absichtlich am Schluss der Programmtests, weil er als einziger T
 | B | 4 | `info`, `nv12`, `anaus`, `flips` | gestoppt | **ja**: erster DMA von L1 (falsche Adresse wäre nur ein SysMMU-Fehler) |
 | C | 5 | `farben`, `skalieren`, `drehen` | gestoppt | gering: eher Streifen oder `timeouts` |
 | D | 7 | `ruhe --ohne-farbkette`, dann deep | gestoppt | **ja**: Registerzugriff bei stromloser Domäne wäre ein Hänger |
-| E | 8 | `lut`, `ruhe` | gestoppt | **ja**: erstes Schreiben in den HDR-Block |
+| E | 8 | `kurve`, `lut`, `ruhe` | gestoppt | gering, der HDR-Block ist am Gerät beschrieben |
 | F | 7/8 | deep mit Farbkette | gestoppt | **ja**, wie D |
-| G | 6 | `takte` mit `bts=2` | gestoppt | **ja**: DISP-Wechsel im laufenden Bild |
+| G | 6 | `takte` | gestoppt | gering, einmal bestanden |
 | H | 6 | `decon_fifo=7`, `bts=3` | gestoppt | **ja**, beides freiwillig |
 | I | 8 | KWin mit Ebene | **läuft**, entsperrt | wie oben, erst nach A bis G |
 
@@ -78,7 +87,7 @@ Schritt 6 steht absichtlich am Schluss der Programmtests, weil er als einziger T
    cat $D/ebenen $D/dpp1 $D/decon; journalctl -k -b | grep -iE "gs101|sysmmu|dpp|decon|L1" | tail -40
    ```
 
-Alle Aufrufe mit `--hz 60`. Bei 90 Hz brauchen 1080p auf volle Breite DISP 465 MHz und 4:1 533 MHz; mit `bts=1` lehnt der Treiber das zu Recht ab („Invalid argument“).
+Alle Aufrufe mit `--hz 60`, wo nichts anderes steht. Bei 90 Hz brauchen 1080p auf volle Breite DISP 465 MHz und 4:1 533 MHz; mit `bts` 0 oder 1 (Vorgabe bis r935) lehnt der Treiber das zu Recht ab, das Programm meldet dann „ausgelassen“.
 
 ### Was für alle Tests gilt
 
@@ -204,21 +213,21 @@ cat /sys/power/suspend_stats/success; cat /var/tmp/ebene-deep.log
 
 ## E. Schritt 8 – Farbkette ohne KWin
 
-**Kann hängen:** erstes Schreiben in den HDR-Block von L1 (0x1C0E1000). Lesen ist seit Schritt 1 belegt.
-
 ```sh
-./ebene-test --hz 60 lut
+./ebene-test --hz 60 kurve lut
 cat $D/dpp1 | grep Kurve
 ./ebene-test --hz 60 ruhe=100
 ```
 
 | Prüfung | Erwartet |
 |---|---|
-| `lut` | „Tabelle mit 129 Stützstellen“; Matrix der Farbkette = `COLOR_ENCODING`; drei Kurven, größte Abweichung je höchstens 1; „Kurve wieder aus: Bild wie vorher“; 3× abgelehnt (ungleiches Blau, NV12 ohne Matrix, Farbkette auf RGB) |
+| `kurve` | 18× ok: neun Übergänge, einmal mit einfarbigem Bild und konstanten Tabellen, einmal mit echten Kurven. Bei `FEHLER` steht je Bild da, welche Tabelle wirklich galt |
+| `lut` | „Tabelle mit 129 Stützstellen“; Matrix der Farbkette = `COLOR_ENCODING`; drei Kurven, größte Abweichung je höchstens 4 von 1023 (eine Stufe von 8 Bit); „Kurve wieder aus: Bild wie vorher“; 4× abgelehnt (ungleiches Blau, fallende Kurve, NV12 ohne Matrix, Farbkette auf RGB) |
 | `dpp1` | Kurve „aus“ oder „nach Reset offen“, 3× geschrieben oder mehr (nach jedem Reset neu) |
 | `dpp1-hdr` während `halten` | COM_CTRL Bit 0 = 1; MOD_CTRL ungleich 0 |
 | `ruhe=100` | wie in D, jetzt mit Kurve |
 
+- **Raster:** Mit Kurve rechnet der DPP in 10 Bit und rastert auf 8. Einfarbig wird das Bild nur bei jedem vierten Wert; `lut` hebt die Kurve darum um 0 bis 4 Stufen an und bestimmt so den genauen Wert. „kein gleiches 2×2-Raster“ ist nur eine Auskunft über das Muster, kein Fehler.
 - **Nur „steil im Dunkeln“ falsch:** Genauigkeit des Blocks im Dunkeln, die ganze Zeile „Y→gemessen/Soll“ sichern. Kein Abbruch.
 - **Alle Kurven gleich der Geraden:** der Block wirkt nicht. Dann bleibt KWin bei der GPU.
 - **Notschalter:** `vg_lut=0` (Laufzeit: neue Bilder mit Kurve ablehnen).
@@ -229,10 +238,9 @@ Wie in D, ohne `--ohne-farbkette`, Protokoll nach `/var/tmp/ebene-deep-lut.log`.
 
 ## G. Schritt 6 – Takte anfordern
 
-**Kann hängen oder zurücksetzen:** erster DISP-Wechsel im laufenden Bild. Die Spannung führt die Firmware.
+Einmal bestanden (r934). Die Spannung führt die Firmware. Ab `de99c338d` ist `bts` = -1 Vorgabe und heißt mit `video_ebene=1` dasselbe wie 2; auf älteren Kerneln vorher `echo 2 > /sys/module/gs101_drm/parameters/bts`.
 
 ```sh
-echo 2 > /sys/module/gs101_drm/parameters/bts
 grep Takte $D/ebenen          # DISP 400000 kHz (ohne Anforderung 400000), kein „fehlt noch“
 ./ebene-test --hz 60 takte=5
 grep -A1 Takte $D/ebenen
@@ -306,11 +314,11 @@ Erwartet: `ebenen` DISP 134000 bei RGB und kleinem Video, 0 Fehler, 0 falsche Bi
 | CRC trotz mehr als 8 Bit in der Kette brauchbar? | **beantwortet:** ja, Grau und begrenzte Farben exakt | – |
 | NV12/NV21-Codes richtig herum? | **beantwortet:** ja | – |
 | Drehrichtung bei 90° | **beantwortet:** Hardware dreht im Uhrzeigersinn, dann spiegelt sie am Bildschirm | `vg_drehung` |
-| CRC-Neustart am Bildende bei schon angefordertem Shadow-Update? | B `flips` mit neuem Kernel | `flip_bei_start=0` |
-| Reichen vier SRAMs mit Skalierer? | bei 60 Hz bisher ja (`skalieren`, `flips` ohne `timeouts`); 90 Hz in G | `decon_fifo` |
+| CRC-Neustart am Bildende bei schon angefordertem Shadow-Update? | **beantwortet:** ja (r934, 0 falsche Bilder) | – |
+| Reichen vier SRAMs mit Skalierer? | **beantwortet:** ja, auch 1080p bei 90 Hz ohne `timeouts` | – |
 | Löscht der DPP-Reset den HDR-Block? | E `ruhe` | Treiber schreibt nach jedem Reset neu |
-| Kurve im EOTF-Block genau genug? | E `lut` | `vg_lut=0` |
-| Sicherheitsregister nach deep mit Video | D, F | Treiber sperrt L1 selbst |
-| DISP-Wechsel im laufenden Bild, unter 400 MHz? | G, H | `bts` |
+| Kurve im EOTF-Block genau genug? | bis Y 112 auf 1 von 1023 genau; der Rest mit neuem Kernel in E `lut` | `vg_lut=0` |
+| Sicherheitsregister nach deep mit Video | **beantwortet:** bleiben 1 (D) | – |
+| DISP-Wechsel im laufenden Bild? | **beantwortet:** ja, 1521 Wechsel ohne Fehler; unter 400 MHz offen (H) | `bts` |
 | DISP-Stand der Firmware nach deep | G, `dvfs-stand.sh` | `bts=1` |
 | Nimmt KWin die Farbkette an? | I | `vg_lut=0`, KWin-Variablen weg |

@@ -702,6 +702,7 @@ static uint32_t last_seq;	/* Bildnummer aus dem Flip-Ereignis */
 static const struct buf *on_screen[2];	/* je Ebene der gezeigte Puffer */
 static void crc_drain(void);
 static unsigned int n_commits;
+static bool unread;		/* Bild gesendet, seine CRC noch nicht gelesen */
 
 static int wait_flip(void)
 {
@@ -751,6 +752,7 @@ static int show_scene(const struct scene *s, bool test)
 		return ret;
 	D.active = true;
 	n_commits++;
+	unread = true;
 	for (unsigned int i = 0; i < 2; i++)
 		on_screen[i] = s->l[i].b;
 	return wait_flip();
@@ -787,9 +789,19 @@ static int display_active(bool on)
 	struct req r = { .n = 0 };
 	int ret;
 
+	if (unread)
+		crc_drain();
 	add(&r, D.crtc, D.crtc_active_prop, on);
-	ret = submit(&r, DRM_MODE_ATOMIC_ALLOW_MODESET | DRM_MODE_PAGE_FLIP_EVENT);
-	return ret ? ret : wait_flip();
+	/*
+	 * Beim Ausschalten kein Ereignis verlangen: Steckt der CRTC gerade in der
+	 * Hibernation (für DRM schon active = 0), lehnt der DRM-Kern das ab
+	 * (drm_atomic_crtc_check: "requesting event but off").
+	 */
+	ret = submit(&r, DRM_MODE_ATOMIC_ALLOW_MODESET | (on ? DRM_MODE_PAGE_FLIP_EVENT : 0));
+	if (ret || !on)
+		return ret;
+	unread = true;
+	return wait_flip();
 }
 
 /* Alles aus und auf Vorgabe, damit der nächste Client sauber anfängt */
@@ -961,6 +973,7 @@ static void crc_drain(void)
 {
 	struct crc c[64];
 
+	unread = false;
 	if (!C.gs101)
 		return;
 	do
@@ -968,7 +981,12 @@ static void crc_drain(void)
 	while (crc_read(c, 64));
 }
 
-/* CRC des Bilds, dessen Flip-Ereignis gerade kam */
+/*
+ * CRC des Bilds, dessen Flip-Ereignis gerade kam. Beim gs101 gehört jeder neue
+ * Eintrag zu genau einem Bild und kommt erst an dessen Ende, das Ereignis schon
+ * am Anfang. Bliebe die CRC des Bilds davor ungelesen, wären von da an alle um
+ * ein Bild verschoben: darum lesen crc_of() und display_active() sie vorher weg.
+ */
 static bool crc_wait(struct crc *c)
 {
 	double end = now_ms() + (C.gs101 ? 1000 : 3000);
@@ -986,6 +1004,10 @@ static bool crc_wait(struct crc *c)
 			*c = r[i];
 			got = true;
 		}
+		if (C.gs101 && n > 1) {		/* darf nicht vorkommen */
+			*c = r[n - 1];
+			say("  %u Prüfsummen für ein Bild, es zählt die letzte\n", n);
+		}
 		if (!got)
 			sleep_ms(1);
 	}
@@ -993,14 +1015,42 @@ static bool crc_wait(struct crc *c)
 		close(C.fd);
 		C.fd = -1;
 	}
+	unread = !got;
 	return got;
+}
+
+/*
+ * Über 60 Hz reicht der Displaytakt für ein großes Video nur, wenn der Treiber
+ * ihn anheben darf; ohne bts=2 lehnt er mit EINVAL ab, und das ist richtig so.
+ */
+static bool clock_limit(int ret)
+{
+	char v = 0;
+	FILE *f;
+
+	if (ret != -EINVAL || !C.gs101 || D.mode.vrefresh <= 60)
+		return false;
+	f = fopen("/sys/module/gs101_drm/parameters/bts", "r");
+	if (!f)
+		return false;
+	if (fread(&v, 1, 1, f) != 1)
+		v = 0;
+	fclose(f);
+	return v == '0' || v == '1';
 }
 
 /* Szene zeigen und ihre CRC holen; Fehler werden gemeldet */
 static bool crc_of(const struct scene *s, struct crc *c, const char *what)
 {
-	int ret = show_scene(s, false);
+	int ret;
 
+	if (unread)
+		crc_drain();
+	ret = show_scene(s, false);
+	if (clock_limit(ret)) {
+		skip("%s: bei %u Hz abgelehnt, dazu gs101_drm.bts=2", what, D.mode.vrefresh);
+		return false;
+	}
 	if (ret) {
 		check(false, "%s: Commit %s", what, strerror(-ret));
 		return false;
@@ -2182,6 +2232,17 @@ static double curve_1886(double x) { return pow(x, 2.4 / 2.2); }
 /* steil im Dunkeln, prüft die Genauigkeit der 129 Stützstellen */
 static double curve_steep(double x) { return pow(x, 1 / 1.6); }
 
+static double curve_falling(double x) { return 1 - x; }
+
+/* überall derselbe Wert: ein einfarbiges Bild verrät, welche Tabelle galt */
+static double const_level;
+static double curve_const(double x) { return x * 0 + const_level / 65535; }
+
+/* @lift_f um @lift Stufen von 10 Bit angehoben */
+static double (*lift_f)(double);
+static unsigned int lift;
+static double curve_lifted(double x) { return lift_f(x) + lift / 1023.0; }
+
 /* lineare Zwischenwerte wie die Hardware, sonst misst man den Fehler der Tabelle mit */
 static double lut_at(double (*f)(double), double x, unsigned int size)
 {
@@ -2213,6 +2274,82 @@ static unsigned int lut_size(void)
 	return 0;
 }
 
+/* Szene zweimal zeigen: Das erste Bild muss schon so aussehen wie das zweite */
+static bool settled(const struct scene *s, struct crc *c, const char *what)
+{
+	struct crc first;
+
+	if (!crc_of(s, &first, what) || !crc_of(s, c, what))
+		return false;
+	if (!same(&first, c)) {
+		check(false, "%s: das erste Bild ist anders als die folgenden", what);
+		say("         erstes%s", crc_text(&first));
+		say(", danach%s\n", crc_text(c));
+	}
+	return true;
+}
+
+#define LIFTS 5
+#define N_LIFTS (C.gs101 ? LIFTS : 1u)	/* vkms rundet auf 8 Bit, kein Raster */
+
+/*
+ * Hinter der Kurve rechnet der DPP des gs101 mit 10 Bit und rastert auf die 8
+ * des Panels: nur jeder vierte Wert ergibt ein einfarbiges Bild. Die CRC liegt
+ * hinter der DSC-Kompression, ihre drei Werte sind keine Farbkanäle. Darum
+ * dieselbe Kurve um 0 bis 4 Stufen angehoben zeigen: Wird das Bild mit @d
+ * Stufen einfarbig @m, ist der Wert 4 m - d. -1 = nie einfarbig.
+ */
+static int value10(const struct crc *c, int want)
+{
+	for (int d = 0; d < (int)N_LIFTS && !stop_now; d++) {
+		int32_t m = measure(&c[d], MIN2((want + d + 2) / 4, 255) * 0x10101u, 12, true);
+
+		if (m < 0)
+			continue;
+		m &= 255;
+		if (!C.gs101)
+			return (int)lround(m * 1023 / 255.0);
+		if (m == 255 && !d)	/* 1020 bis 1023 sehen gleich aus */
+			return MIN2(MAX2(want, 1020), 1023);
+		return 4 * m - d;
+	}
+	return -1;
+}
+
+/* Ist @c das Raster aus Grau @m und @m + 1, je 2×2 Pixel @frac davon heller? */
+static void name_dither(const struct crc *c, int m, unsigned int frac)
+{
+	struct buf *b = full_rgb();
+	struct scene s;
+	struct crc r;
+
+	if (!b)
+		return;
+	s = rgb_only(b);
+	for (unsigned int set = 1; set < 15 && !stop_now; set++) {
+		if ((unsigned int)__builtin_popcount(set) != frac)
+			continue;
+		buf_sync(b, true);
+		for (uint32_t y = 0; y < b->h; y++)
+			for (uint32_t x = 0; x < b->w; x++)
+				((uint32_t *)(b->map + (size_t)y * b->pitch))[x] = 0xff000000 |
+					(m + (set >> ((y & 1) * 2 + (x & 1)) & 1)) * 0x10101u;
+		buf_sync(b, false);
+		if (!crc_of(&s, &r, "Raster"))
+			break;
+		if (!same(&r, c))
+			continue;
+		say("  Wert %u: Raster 2×2 aus %d und %d, heller:%s%s%s%s\n", 4 * m + frac, m, m + 1,
+		    set & 1 ? " (0,0)" : "", set & 2 ? " (1,0)" : "",
+		    set & 4 ? " (0,1)" : "", set & 8 ? " (1,1)" : "");
+		goto out;
+	}
+	say("  Wert %u: nicht einfarbig, aber auch kein gleiches 2×2-Raster aller Farben\n",
+	    4 * m + frac);
+out:
+	buf_free(b);
+}
+
 /* Schritt 8: Farbkette Fixed Matrix → 1D LUT */
 static void test_lut(void)
 {
@@ -2224,8 +2361,8 @@ static void test_lut(void)
 				      96, 112, 128, 146, 164, 182, 200, 212, 224, 230, 234, 235 };
 	struct buf *v = buf_new(DRM_FORMAT_NV12, D.w, D.h), *bg = full_rgb();
 	const char *m709 = matrix_name[1][0];
-	unsigned int size;
-	struct crc legacy, c;
+	unsigned int size, dithers = 0;
+	struct crc legacy, c, t[ARRAY(ys)][LIFTS];
 	struct scene s;
 	uint32_t blob;
 
@@ -2253,36 +2390,51 @@ static void test_lut(void)
 	for (unsigned int k = 0; k < ARRAY(curves) && !stop_now; k++) {
 		int max = 0, bad = 0, prev = -1, falling = 0;
 
-		blob = lut_blob(curves[k].f, false, size);
-		if (!blob) {
-			check(false, "Tabelle anlegen");
-			break;
-		}
-		printf("  %s, Y→gemessen/Soll:", curves[k].name);
-		for (unsigned int i = 0; i < ARRAY(ys) && !stop_now; i++) {
-			int soll = lround(255 * lut_at(curves[k].f, (ys[i] - 16) / 219.0, size));
-			int32_t m;
-
-			fill_yuv(v, ys[i], 128, 128);
+		lift_f = curves[k].f;
+		for (lift = 0; lift < N_LIFTS && !stop_now; lift++) {
+			blob = lut_blob(curve_lifted, false, size);
+			if (!blob) {
+				check(false, "Tabelle anlegen");
+				goto legacy;
+			}
 			s = (struct scene){ .l[0] = { .b = v, .pipe = PIPE_LUT, .matrix = m709,
 						      .lut_blob = blob } };
-			if (!crc_of(&s, &c, "Kurve"))
-				break;
-			m = measure(&c, soll * 0x10101u, 12, true);
+			for (unsigned int i = 0; i < ARRAY(ys) && !stop_now; i++) {
+				fill_yuv(v, ys[i], 128, 128);
+				/* ob das erste Bild einer Tabelle stimmt, prüft "kurve" */
+				if ((!i && !crc_of(&s, &c, "Kurve")) ||
+				    !crc_of(&s, &t[i][lift], "Kurve"))
+					goto legacy;
+			}
+		}
+		printf("  %s, Y→gemessen/Soll in 10 Bit:", curves[k].name);
+		for (unsigned int i = 0; i < ARRAY(ys) && !stop_now; i++) {
+			int soll = lround(1023 * lut_at(curves[k].f, (ys[i] - 16) / 219.0, size));
+			int m = value10(t[i], soll);
+
 			if (m < 0) {
 				printf(" %u→?/%d", ys[i], soll);
 				bad++;
 				continue;
 			}
-			m &= 255;
 			max = MAX2(max, abs(m - soll));
 			falling += m < prev;
 			prev = m;
 			printf(" %u→%d/%d", ys[i], m, soll);
 		}
 		putchar('\n');
-		check(!bad && !falling && max <= 1, "%s: größte Abweichung %d Stufen, nicht erkannt %d",
+		check(!bad && !falling && max <= 4,
+		      "%s: größte Abweichung %d von 1023 (4 = eine Stufe), nicht erkannt %d",
 		      curves[k].name, max, bad);
+		for (unsigned int i = 0; i < ARRAY(ys) && C.gs101 && !stop_now && dithers != 0xe; i++) {
+			int soll = lround(1023 * lut_at(curves[k].f, (ys[i] - 16) / 219.0, size));
+			int m = value10(t[i], soll);
+
+			if (m < 0 || m >= 1020 || dithers & 1 << (m & 3) || !(m & 3))
+				continue;
+			dithers |= 1 << (m & 3);
+			name_dither(&t[i][0], m >> 2, m & 3);
+		}
 	}
 	/* Kurve wieder aus: darf nicht nachwirken */
 	busy_yuv(v, 0);
@@ -2295,6 +2447,8 @@ static void test_lut(void)
 		s = (struct scene){ .l[0] = { .b = v, .pipe = PIPE_LUT, .matrix = m709,
 					      .lut_blob = blob } };
 		expect_reject(&s, "Kurve mit ungleichem Blau (Nachtlicht)");
+		s.l[0].lut_blob = lut_blob(curve_falling, false, size);
+		expect_reject(&s, "fallende Kurve");
 		s = (struct scene){ .l[0] = { .b = v } };
 		expect_reject(&s, "NV12 ohne Matrix");
 		s = (struct scene){ .l[0] = { .b = bg, .pipe = PIPE_MATRIX, .matrix = m709 } };
@@ -2304,6 +2458,150 @@ legacy:
 	/* Kette abschalten, bevor die alten Eigenschaften wieder gelten */
 	s = rgb_only(bg);
 	show_scene(&s, false);
+	crc_drain();
+	set_pipeline_cap(false);
+out:
+	buf_free(v);
+	buf_free(bg);
+}
+
+/*
+ * Schritt 8: Ab welchem Bild gilt eine neue Kurve? Alle Übergänge, die der
+ * Treiber verschieden behandelt, je vier Bilder lang, erst mit einem
+ * einfarbigen Bild und zwei Tabellen aus lauter gleichen Werten (nennt die
+ * Tabelle, die wirklich galt), dann mit echten Kurven und einem bunten Bild.
+ */
+static void test_kurve(unsigned long n)
+{
+	enum { NONE, K_A, K_B, M, UI, KNOWN, REST = 8, OFF, END };
+	static const char *const label[KNOWN + 1] = {
+		"", "Kurve A", "Kurve B", "ohne Kurve", "nur Oberfläche", "unbekannt" };
+	static const struct { const char *name; uint8_t prep[4], to; } way[] = {
+		{ "L1 ohne Kurve → A, Tabelle neu", { K_B, M }, K_A },
+		{ "L1 ohne Kurve → A, Tabelle liegt schon", { K_A, M }, K_A },
+		{ "B → A im Betrieb", { K_B }, K_A },
+		{ "A → ohne Kurve", { K_A }, M },
+		{ "L1 aus → A, Tabelle neu", { K_B, UI }, K_A },
+		{ "L1 aus → A, Tabelle liegt schon", { K_A, UI }, K_A },
+		{ "A, Hibernation → A", { K_A, REST }, K_A },
+		{ "B, Hibernation → A", { K_B, REST }, K_A },
+		{ "A, Display aus → an", { K_A, OFF }, K_A },
+	};
+	struct buf *v = buf_new(DRM_FORMAT_NV12, D.w, D.h), *bg = full_rgb();
+	const char *m709 = matrix_name[1][0];
+	struct crc known[KNOWN], odd[16], c;
+	struct scene s[KNOWN];
+	unsigned int size, n_odd;
+
+	n = n ? n : 5;
+	if (!v || !bg)
+		goto out;
+	if (!D.have_pipeline) {
+		check(false, "COLOR_PIPELINE wird nicht angeboten (vg_lut=1 beim Laden?)");
+		goto out;
+	}
+	fill_rgb(bg, 0xff203040);
+	s[UI] = rgb_only(bg);
+	show_scene(&s[UI], false);
+	set_pipeline_cap(true);
+	size = lut_size();
+	if (!size) {
+		skip("diese Karte hat keine Kette aus Fixed Matrix und 1D LUT");
+		goto off;
+	}
+	for (int real = 0; real < 2 && !stop_now; real++) {
+		say("  %s\n", real ? "Echte Kurven, buntes Bild (A = BT.1886 → 2,2, B = steil):" :
+		    "Einfarbiges Bild, Tabellen aus lauter gleichen Werten:");
+		if (real)
+			busy_yuv(v, 0);
+		else
+			fill_yuv(v, 162, 128, 128);
+		s[M] = (struct scene){ .l[0] = { .b = v, .pipe = PIPE_MATRIX, .matrix = m709 } };
+		s[K_A] = s[K_B] = s[M];
+		s[K_A].l[0].pipe = s[K_B].l[0].pipe = PIPE_LUT;
+		const_level = 8192;	/* 128 von 1023, also Grau 32 */
+		s[K_A].l[0].lut_blob = lut_blob(real ? curve_1886 : curve_const, false, size);
+		const_level = 24576;	/* 384 von 1023, also Grau 96 */
+		s[K_B].l[0].lut_blob = lut_blob(real ? curve_steep : curve_const, false, size);
+		n_odd = 0;
+		for (int k = K_A; k < KNOWN; k++) {
+			for (int i = 0; i < 4; i++)
+				if (!crc_of(&s[k], &known[k], label[k]))
+					goto off;
+			say("    %-15s%s\n", label[k], crc_text(&known[k]));
+		}
+		for (unsigned int w = 0; w < ARRAY(way) && !stop_now; w++) {
+			unsigned int seen[4][KNOWN + 1] = { 0 };
+			bool good = true;
+
+			for (unsigned long r = 0; r < n && !stop_now; r++) {
+				bool again = false;
+
+				for (int p = 0; p < 4 && way[w].prep[p]; p++) {
+					unsigned int k = way[w].prep[p];
+
+					if (k == REST) {
+						sleep_ms(150);
+						continue;
+					}
+					if (k == OFF) {
+						again = true;
+						continue;
+					}
+					for (int i = 0; i < 3; i++)
+						if (!crc_of(&s[k], &c, way[w].name))
+							goto off;
+				}
+				for (int i = 0; i < 4; i++) {
+					unsigned int k, o;
+					int ret = 0;
+
+					if (!i && again) {
+						ret = display_active(false);
+						if (!ret)
+							ret = display_active(true);
+						if (ret || !crc_wait(&c)) {
+							check(false, "%s: %s", way[w].name,
+							      ret ? strerror(-ret) : "keine CRC");
+							goto off;
+						}
+					} else if (!crc_of(&s[way[w].to], &c, way[w].name)) {
+						goto off;
+					}
+					for (k = K_A; k < KNOWN && !same(&c, &known[k]); k++)
+						;
+					seen[i][k]++;
+					good &= k == way[w].to;
+					if (k < KNOWN)
+						continue;
+					for (o = 0; o < n_odd && !same(&c, &odd[o]); o++)
+						;
+					if (o == n_odd && n_odd < ARRAY(odd))
+						odd[n_odd++] = c;
+				}
+			}
+			check(good, "%s", way[w].name);
+			for (int i = 0; i < 4 && !good; i++) {
+				printf("         Bild %d:", i + 1);
+				for (int k = K_A; k <= KNOWN; k++)
+					if (seen[i][k])
+						printf(" %u× %s", seen[i][k], label[k]);
+				putchar('\n');
+			}
+		}
+		for (unsigned int o = 0; o < n_odd && !stop_now; o++) {
+			int32_t g = real ? -1 : measure(&odd[o], 0x808080, 255, true);
+
+			say("    unbekannt%s", crc_text(&odd[o]));
+			if (g >= 0)
+				say(" = einfarbig %d\n", (int)(g & 255));
+			else
+				say("%s\n", real ? "" : ", nicht einfarbig");
+		}
+	}
+off:
+	s[UI] = rgb_only(bg);
+	show_scene(&s[UI], false);
 	crc_drain();
 	set_pipeline_cap(false);
 out:
@@ -2355,7 +2653,7 @@ static void test_ruhe(unsigned long n)
 	int ret = 0;
 
 	n = n ? n : 100;
-	if (!full_scene(&s, &v, &ui) || !crc_of(&s, &want, "Szene"))
+	if (!full_scene(&s, &v, &ui) || !settled(&s, &want, "Szene"))
 		goto out;
 	for (i = 0; i < n && !stop_now; i++) {
 		sleep_ms(150);		/* Hibernation nach 50 ms */
@@ -2400,7 +2698,7 @@ static void test_halten(unsigned long secs)
 	struct scene s;
 
 	secs = secs ? secs : 60;
-	if (!full_scene(&s, &v, &ui) || !crc_of(&s, &want, "Szene"))
+	if (!full_scene(&s, &v, &ui) || !settled(&s, &want, "Szene"))
 		goto out;
 	say("  Szene steht, %lu s lang jede Sekunde ein Bild (Strg-C beendet)\n", secs);
 	end = now_ms() + secs * 1000.0;
@@ -2457,7 +2755,8 @@ static const struct test {
 	{ "takte", NULL, test_takte, true, true, "Schritt 6: Taktbedarf springt, N Runden zu 6 Bildern (Vorgabe 500), braucht bts=2" },
 	{ "ruhe", NULL, test_ruhe, true, true, "Schritt 7: N× Hibernation, N× Display aus/an (Vorgabe 100)" },
 	{ "halten", NULL, test_halten, true, true, "Schritt 7/8: Szene N s halten, jede Sekunde prüfen (Vorgabe 60)" },
-	{ "lut", test_lut, NULL, true, true, "Schritt 8: Farbkette Fixed Matrix → 1D LUT" },
+	{ "lut", test_lut, NULL, true, true, "Schritt 8: Farbkette Fixed Matrix → 1D LUT, Werte in 10 Bit" },
+	{ "kurve", NULL, test_kurve, true, true, "Schritt 8: Ab welchem Bild gilt eine neue Kurve? N Runden (Vorgabe 5)" },
 };
 
 static void usage(void)

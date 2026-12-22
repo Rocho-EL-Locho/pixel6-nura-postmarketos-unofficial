@@ -26,10 +26,14 @@ Der Treiber bildet sie in der DSIMIF, hinter der DSC-Kompression, und gibt sie i
 
 Bis Testkernel r932 startete Modus 2 die CRC im Commit neu, bei Flip am Bildstart also mitten im alten Bild. Auf solchen Kerneln stellt das Programm für `flips`, `anaus` und `takte` den Parameter `flip_bei_start` auf 0 und danach zurück. Wird es dabei mit `kill -9` beendet: `echo 1 > /sys/module/gs101_drm/parameters/flip_bei_start`.
 
+Die drei Zahlen der CRC sind keine Farbkanäle: Sie liegt hinter der DSC-Kompression. Mit Farbkurve rechnet der DPP in 10 Bit und rastert auf 8, das Bild ist dann nur bei jedem vierten Wert einfarbig. `lut` zeigt darum jede Kurve um 0 bis 4 Stufen angehoben und bestimmt so den 10-Bit-Wert.
+
+Das Flip-Ereignis kommt am Anfang des Bilds, seine CRC erst am Ende. Wer eine Szene mit `show_scene` zeigt, ohne die CRC zu lesen, darf sie nicht stehen lassen, sonst sind alle folgenden um ein Bild verschoben. Das Programm merkt sich das (`unread`) und liest sie vor der nächsten Messung weg.
+
 Ein Puffer, der noch gezeigt wird, darf nicht einfach freigegeben werden: Der Kernel schaltet dann den CRTC ab, und der nächste Commit scheitert mit EINVAL. `buf_free` wechselt deshalb vorher auf ein schwarzes Bild.
 
 ## Was geprüft ist
 
-Am gs101 (Testkernel r932, 2026-12-22): `info`, `crc`, `fenster`, `nv12`, `skalieren`, `drehen`, `farben`, `flips`, `anaus`. Noch nicht gelaufen: `lut`, `ruhe`, `halten`, `takte`, `muster`.
+Am gs101 (Testkernel r932 bis r935, 2026-12-22): alle außer `muster`. Mit der Fassung nach der Korrektur der CRC-Zuordnung sind `kurve`, `lut`, `ruhe` und `halten` dort noch nicht gelaufen.
 
-In einer VM gegen ein umgebautes `vkms` (CRC auf 8 Bit gerundet, Farbkette aus Fixed Matrix und 1D LUT, CRTC nie ohne Ebene) laufen `info`, `crc`, `nv12`, `drehen`, `farben`, `lut`, `flips`, `anaus`, `ruhe` und `halten` ohne Fehler. `fenster`, `muster` und `takte` brauchen `gs101-drm`, der Skalierer ebenso (`vkms` kann nicht skalieren). Ob der Treiber alle Szenen bei 60 Hz annimmt, ist mit seinen eigenen Prüf- und Taktfunktionen nachgerechnet.
+In einer VM gegen ein umgebautes `vkms` (CRC auf 8 Bit gerundet, Farbkette aus Fixed Matrix und 1D LUT, CRTC nie ohne Ebene) laufen `info`, `crc`, `nv12`, `drehen`, `farben`, `lut`, `kurve`, `flips`, `anaus`, `ruhe` und `halten` ohne Fehler. `fenster`, `muster` und `takte` brauchen `gs101-drm`, der Skalierer ebenso (`vkms` kann nicht skalieren). Ob der Treiber alle Szenen bei 60 Hz annimmt, ist mit seinen eigenen Prüf- und Taktfunktionen nachgerechnet.

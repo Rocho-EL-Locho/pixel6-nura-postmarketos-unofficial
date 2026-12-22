@@ -3221,3 +3221,15 @@ Alles RAM-Starts mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver 
 - **r938** nur gebaut, nicht gestartet.
 - **r939** (r937 + Takt ohne Warten + Androids Heruntertakt-Grenze + GPU-Leerlauf): Firefox 995 statt 1368 mW. Androids Grenze kostet Strom, entfällt.
 - **Etwa 06:50 Handy hängt** im Lauf `taktprobe.py 300` mit `clk_acpm.nowait=1` ohne Pausen und startet in den geflashten Kernel r330; es steht seitdem an der PIN-Abfrage (Ping geht, kein SSH). Wahrscheinliche Ursache: volle Antwortschlange der ACPM-Firmware („qfull“, Endlosschleife). Korrektur geschrieben, r940 im Bau. Einzelheiten: `docs/e/2026-12-22-cpu-takt-ohne-warten.md`.
+
+## 2026-12-22 07:30–08:00 (Baurechner) – r940 im RAM: kein Hänger mehr, Stromgewinn nicht bestätigt
+
+RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bleibt b (r330).
+
+- `taktprobe.py` auf dem Handy bestand nach dem Absturz von r939 nur aus Nullbytes; aus dem Repo ersetzt.
+- **r940:** Takt ohne Warten rund 105 000 Wechsel ohne Hänger, auch mit Zusatzlast und direkt nach deep; kein „no answer to request“.
+- Erster Lauf von `abnahme.sh`: 4 Fehler. Drei davon kein Kernelfehler (kein eingerichtetes WLAN am Arbeitsplatz, Kameranamen, bekannte PCI-Warnung von bcmdhd). Echt: ein deep-Versuch vorzeitig beendet (-95, SoC war nicht aus); auf r330 7 von 368.
+- 8 weitere Schlafversuche: 6 gut, 2 am WLAN-Treiber gescheitert (-16, bekannt), während oder kurz nach einer versehentlich parallel laufenden Prüfung.
+- `abnahme.sh`/`geraet.py` berichtigt: altes Protokoll wurde als neues Ergebnis gelesen, Kameras über den Gerätebaum-Pfad, Mobilfunk-Ping über `rmnet0`, fremder Standort wird als „WLAN NICHT GEPRÜFT“ ausgewiesen.
+- Zweiter voller Lauf (`--ohne ton`, Wunsch des Nutzers): bestanden, 3/3 deep. Ungeprüft: WLAN-Verbindung; Ton nur im ersten Lauf (Stille, stumm).
+- Firefox 1043 statt 1066 mW, Lastspitzen 540 statt 556 mW: der Gewinn von r939 (27 %) bestätigt sich nicht, nur die CPU-Last sinkt. Neu: Firefox friert bei Videos in Schleife ein. `docs/e/2026-12-22-cpu-takt-ohne-warten.md`.

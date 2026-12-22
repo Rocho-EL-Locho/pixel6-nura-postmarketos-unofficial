@@ -2,8 +2,9 @@
 
 Gefunden beim Messen von Firefox mit der Video-Ebene (5f): Die GPU war aus, der Verbrauch sank trotzdem kaum.
 
-**Stand 2026-12-22 07:00:** Gewinn gemessen auf r939 (nur RAM). Die erste Fassung hat das Handy im Dauertest aufgehängt; die
-Korrektur ist geschrieben (r940) und am Gerät **noch nicht geprüft**.
+**Stand 2026-12-22 07:55:** Die erste Fassung (r939) hat das Handy im Dauertest aufgehängt. Die Korrektur (r940, nur RAM) hält am
+Gerät. Der große Stromgewinn von r939 hat sich auf r940 **nicht bestätigt**: Die CPU-Last sinkt, der Verbrauch kaum (Abschnitt
+„r940 am Gerät“).
 
 ## Ursache
 
@@ -59,11 +60,45 @@ Korrektur in `exynos-acpm.c` (Zweig `acpm-nowait` von linux-gs101, `4d6933917`):
 Androids `__acpm_ipc_send_data()`, dazu je Takt höchstens eine offene Anfrage. Der zweite Wechsel desselben Takts schläft, bis
 der erste fertig ist.
 
+## r940 am Gerät (2026-12-22, 07:32–07:55)
+
+| Lauf | Wechsel | Ergebnis |
+|---|---|---|
+| `nowait=0`, ohne Pausen | 6454 (1850/s) | gut |
+| `nowait=1`, ohne Pausen, 2× (daran hing r939) | 14 608 (2200/s) | kein Hänger |
+| `nowait=1` mit Speicherlast, Temperatur- und PMIC-Lesen | 14 506 (1962/s) | kein Hänger |
+| `nowait=1`, 3000 Runden | 70 846 (2281/s) | kein Hänger |
+| `nowait=1`, nach jedem von 8 Schlafversuchen (6× deep) | je rund 1400 | 0 falsch, kein „no answer to request“ |
+
+- „qfull“ als Ursache des Hängers ist damit gestützt, aber nicht bewiesen.
+- **Scheinbar falsche Takte (14 von 9000, mit `nowait=0` 2 von 3000) waren ein Fehler der Probe:** War der gewünschte Takt zufällig
+  auch der vorvorige, hielt sie den alten Stand für das Ergebnis. Der richtige Takt kam jedes Mal nach höchstens 0,47 ms, die PLL
+  stimmte. `taktprobe.py` fasst jetzt bis zu 20 ms nach und zählt solche Fälle getrennt („noch unterwegs“).
+
+Verbrauch wie oben gemessen, aber mit einem 105 s langen Video und Kontrolle, dass die Ebene läuft (734 bis 744 Bilder je Messung):
+
+| Variante | Firefox-Video | CPU-Last | Lastspitzen | CPU-Last |
+|---|---|---|---|---|
+| warten (`nowait=0`) | 1023 / 1039 / 1137 mW | 105–113 % | 558 / 554 mW | 11–13 % |
+| nicht warten (`nowait=1`) | 929 / 1097 / 1102 mW | 82–87 % | 536 / 544 mW | 7 % |
+
+- Firefox: im Mittel 1066 gegen 1043 mW, der Unterschied (2 %) liegt in der Streuung. Lastspitzen 3 % weniger. Sicher ist nur die
+  geringere CPU-Last (rund ein Viertel eines Kerns bei Firefox).
+- Der kleine Cluster wechselt auf r940 nur 10 bis 15-mal je Sekunde, auf r939 rund 400-mal. **Vermutung, nicht geprüft:** r940
+  begrenzt die Wechsel auf einen je 750 µs (`rate_limit_us`, Vorgabe des Kernels); das Messskript der Nacht setzte auf r939 die
+  Grenze fürs Heruntertakten auf 0, die Vergleichsbasis „warten wie bisher“ war dann unruhiger als der geflashte Kernel.
+- **Messfallen:** Das 15-s-Video friert in Firefox beim Neubeginn ein (unten); wie weit das die Zahlen von r939 verfälscht hat, ist
+  offen. Beendet man Firefox wiederholt per `timeout`, zeigt es beim Start nur noch den Absturzdialog (im Testprofil abgeschaltet mit
+  `toolkit.startup.max_resumed_crashes=-1`).
+
+**Neuer Befund, unabhängig vom Takt: Firefox friert bei Videos in Schleife ein.** Beginnt das Video von vorn (`loop`), gibt der
+V4L2-Decoder nach dem Leeren noch 4 Bilder aus, dann steht das Bild auf Bild 0, während die Zeit weiterläuft. 2 von 2 Läufen, mit
+`nowait` 0 und 1 gleich. Ob es an Firefox, FFmpeg oder `gs101-mfc` liegt, ist offen; Springen im Video ist noch zu prüfen.
+
 ## Offen
 
-1. r940 (gebaut) im RAM: `taktprobe.py` mit `nowait` 0 und 1, ohne Pausen und mit Zusatzlast. Hängt es wieder, war „qfull“ nicht die
-   Ursache; nächster Verdacht ist ein Cluster, der stromlos wird, während sein Takt noch wechselt.
-2. Danach Tiefschlaf, CPU-Leerlauf (SICD), Kerne aus/an, Temperaturregelung, Videocodec, Kamera, Funk.
-3. Firefox und Lastspitzen mit r940 neu messen.
+1. CPU-Leerlauf (SICD) und Kerne aus/an im Dauertest, Funk mit WLAN (am Arbeitsplatz kein eingerichtetes Netz).
+2. Vergleich mit `rate_limit_us=0`: erklärt das den Gewinn von r939?
+3. Einfrieren bei Videos in Schleife.
 
 Notschalter: `echo 0 > /sys/module/clk_acpm/parameters/nowait`, dauerhaft `clk_acpm.nowait=0`.

@@ -78,7 +78,9 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
   dort ebenso, einmal die Einschalttaste. Erwartet: Balken auf dem Bildschirm, Gegenseite hört kein Echo, Musiklautstärke danach unverändert. Zum
   Schluss Handy ans Ohr und die Gegenseite legt auf: Bildschirm geht beim Wegnehmen an. Der Lautsprecher ist seit 2026-12-22 wieder rund
   6,5 dB lauter ([warum, und Rückweg](telefonie/2026-12-17-gespraechslautstaerke.md)).
-- [ ] **Anruf bei schlafendem Handy** (Display seit einigen Minuten aus, kein Kabel): klingelt es, lässt er sich annehmen, geht der Ton?
+- [ ] **Anruf bei schlafendem Handy (#2)** (Display seit einigen Minuten aus, kein Kabel): klingelt es, lässt er sich annehmen, hören sich beide? Kein eigener
+  Testanruf nötig, der nächste gewöhnliche genügt; danach `scripts/anrufe-im-schlaf.py`. Nach 30 s Schlaf ging es am 2026-12-21
+  ([Auswertung](telefonie/2026-12-16-modem-dienst.md)).
 - [ ] **Klingeln stumm:** beim Klingeln eine Lautstärketaste drücken. Erwartet: Ton aus, Anruf läuft weiter, der nächste klingelt wieder.
 - [ ] **SMS von einem anderen Handy:** erscheint sie in „Unterhaltungen“ mit Hinweis?
 - [ ] **Unterwegs ohne WLAN:** mobiles Internet, Nachricht bei dunklem Display in wenigen Sekunden, zu Hause Wechsel zurück ins WLAN.

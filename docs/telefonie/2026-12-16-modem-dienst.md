@@ -82,3 +82,21 @@ Kernel-Zeile. Paket entfernen stellt ModemManager wieder her.
   Internetzugang aufbauen, der Vermittler wird dort aufgelöst, nimmt aber keine Verbindung an (auch nicht über `internet.telekom`). Ob das am Tarif liegt,
   ist offen. `mmsd` legt zudem keinen Zugang selbst an, das müsste `oriole-modem` bei Bedarf tun.
 - SIM mit PIN, Netzwahl von Hand, 5G, Roaming: nicht umgesetzt bzw. nicht getestet.
+
+## Anruf weckt das schlafende Handy (#2, ausgewertet 2026-12-22)
+
+Nachträglich aus dem Journal gelesen, kein Testanruf. `scripts/anrufe-im-schlaf.py` listet jeden ankommenden Anruf und jede SMS mit der
+Schlafphase davor.
+
+| Ereignis | Tiefschlaf davor | gemeldet nach dem Aufwachen | danach |
+|---|---|---|---|
+| Anruf 2026-12-21 17:35, ohne Kabel | 30 s | 0,8 s | klingelt nach weiteren 0,4 s, nach 4,9 s angenommen, Ton an 0,6 s später, Gespräch 19 s, normal beendet |
+| SMS über IMS 2026-12-21 08:22, WLAN aus | 702 s | 0,5 s | – |
+| SMS über IMS 2026-12-21 09:40, WLAN aus | 731 s | 0,5 s | – |
+
+- Geweckt hat bei Anruf und erster SMS das Modem (`cp2ap_wakeup`, `WAKEUP_STAT` 0x20), nicht das WLAN.
+- SMS und Anruf kommen über dieselbe IMS-Verbindung. Dass auch ein Anruf nach langem Schlaf weckt, ist damit sehr wahrscheinlich, aber noch
+  nicht gesehen.
+- **Offen:** ein Anruf nach mehreren Minuten Schlaf und das Urteil, ob sich dabei beide hören. Dafür reicht der nächste gewöhnliche Anruf
+  ohne Kabel, danach das Skript laufen lassen.
+- Nicht messbar: die Zeit vom Anwählen bis zum Wecken, und Anrufe, die das Handy gar nicht erreichen.

@@ -3325,3 +3325,9 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - Weiter offen: Tasten auf Lautsprecher, Echo, Auflegen durch die Gegenseite am Ohr. Der Mitschreiber endete nach dem ersten Versuch zu früh, behoben.
 - 12:03 Nutzer: […]. #1 damit abgenommen; weitere Anrufe stehen nicht im Journal. Mitschreiber beendet und vom Handy gelöscht.
 - 12:06 `oriole-audio` 1.0.1 aus `@oriole` eingespielt (vom x1 veröffentlicht), nur dieses Paket, `world` unverändert. Dienst neu gestartet: Kalibrierung übernommen, Verstärkung 17. Neustart des Handys damit noch nicht geprüft.
+
+## 2026-12-22 12:08–12:15 (Baurechner) – Anruf aus dem Tiefschlaf (#2), nur Journal ausgewertet
+
+- Am Handy nichts geändert, kein Anruf, keine SMS ausgelöst. Anruf vom 2026-12-21 17:35 kam nach 30 s deep ohne Kabel: Modem weckt, 0,8 s bis zur Meldung, 0,4 s bis zum Klingeln.
+- Zwei SMS über IMS nach 702 und 731 s deep: Meldung je 0,5 s nach dem Aufwachen.
+- Stolperstein: `oriole-suspend` nennt lange Schlafphasen in Stunden („0.19 h“), kurze in Sekunden; Dauer daher aus `[balance …]` rechnen.

@@ -3331,3 +3331,4 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - Am Handy nichts geändert, kein Anruf, keine SMS ausgelöst. Anruf vom 2026-12-21 17:35 kam nach 30 s deep ohne Kabel: Modem weckt, 0,8 s bis zur Meldung, 0,4 s bis zum Klingeln.
 - Zwei SMS über IMS nach 702 und 731 s deep: Meldung je 0,5 s nach dem Aufwachen.
 - Stolperstein: `oriole-suspend` nennt lange Schlafphasen in Stunden („0.19 h“), kurze in Sekunden; Dauer daher aus `[balance …]` rechnen.
+- Nutzer: Test nach langem Schlaf nicht nötig, #2 kann geschlossen werden.

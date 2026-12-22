@@ -97,6 +97,6 @@ Schlafphase davor.
 - Geweckt hat bei Anruf und erster SMS das Modem (`cp2ap_wakeup`, `WAKEUP_STAT` 0x20), nicht das WLAN.
 - SMS und Anruf kommen über dieselbe IMS-Verbindung. Dass auch ein Anruf nach langem Schlaf weckt, ist damit sehr wahrscheinlich, aber noch
   nicht gesehen.
-- **Offen:** ein Anruf nach mehreren Minuten Schlaf und das Urteil, ob sich dabei beide hören. Dafür reicht der nächste gewöhnliche Anruf
-  ohne Kabel, danach das Skript laufen lassen.
+- **Abgeschlossen am 2026-12-22:** Der Nutzer hält einen eigenen Test nach langem Schlaf für nicht nötig. Klingelt es doch einmal nicht, zeigt
+  das Skript, ob der Anruf das Handy erreicht hat.
 - Nicht messbar: die Zeit vom Anwählen bis zum Wecken, und Anrufe, die das Handy gar nicht erreichen.

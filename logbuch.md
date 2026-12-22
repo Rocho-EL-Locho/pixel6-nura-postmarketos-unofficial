@@ -3303,3 +3303,7 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - Fünf Starts aus je neu geschriebenem Slot (a, b, a, b, a; Unterschied per Markierungsdatei im Initramfs, am Ende wieder entfernt): alle beim ersten Versuch gut.
 - Beide Slots tragen r334. Testdienst `startlog`, `90-oriole-panic.conf` und sekündliches Journal entfernt; Protokolle in `/var/lib/startlog`.
 - Auf Forgejo: linux-gs101 `v7.3.10-r334`, oriole-system `v1.8.0`, pmaports-oriole `v1.23.0`. GitHub, Releases und Paketquelle: x1.
+
+## 2026-12-22 11:40 (Baurechner) – Handy auf `@oriole` umgestellt
+
+- Der x1 hat r334, oriole-system 1.8.0 und pmaports-oriole 1.23.0 veröffentlicht. Kernel und oriole-system stehen wieder als `@oriole` in `world` (davor: `world.vor-oriole-r334`), nichts ist mehr festgenagelt.

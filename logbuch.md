@@ -3346,3 +3346,4 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - 12:18–12:20 Anzeige mit erfundener Meldung (4396, 4372, 4370), Abspielprogramm durch ein stummes ersetzt, Vibration echt: Regeln für stumm, Lautstärke und Taste richtig, Bildschirm
   geht an. Ein Fehler gefunden und behoben (Wayland-Nummer).
 - Kanäle im Modem geleert, installierter Dienst 1.1.0 läuft wieder, `service.json` unverändert. Notrufe waren nie gesperrt.
+- 12:23:55–12:24:14 Ton mit Zustimmung des Nutzers abgespielt: Hinweis (4396, 60 %) und Alarm (4370, 10 s, 100 %); danach stumm und 95 % wie vorher. Urteil steht aus.

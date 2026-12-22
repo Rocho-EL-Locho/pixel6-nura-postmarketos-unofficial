@@ -21,6 +21,9 @@ Sperre für Notrufe aus W1 unten, Notrufe verhalten sich wie bisher. `cb-mms` (A
 - `cellbroadcastd` läuft auf dem Handy schon als Nutzerdienst (von Phosh) und ergänzt 919 und 4370–4392. Das schadet nicht: `oriole-cell-alert` zeigt nur,
   was nach Androids Tabelle eingeschaltet ist.
 - **Behoben:** Das Einschalten des Bildschirms über KWin benutzte eine ungültige Wayland-Nummer.
+- **Behoben:** Ein Programm der Sitzung konnte mit vielen Zusatzkanälen verhindern, dass der Dienst die Warnkanäle setzt und IMS startet. Jetzt höchstens
+  40 Zusatzbereiche; im Zweifel fallen sie weg, nie die Warnkanäle. `/opt/cb` auf dem Handy hat diese Korrektur noch nicht.
+- **Ton abgespielt** (12:23–12:24, mit Zustimmung): 4396 bei 60 %, 4370 10 s bei 100 %, danach wieder stumm und 95 %. Urteil des Nutzers steht aus.
 - Der Versuchsstand liegt noch in `/opt/cb`. Es läuft wieder der installierte Dienst, die Kanäle im Modem sind geleert.
 - **Ton anhören** (laut, bis OK): im Terminal am Handy `python3 /opt/cb/src/oriole-cell-alert demo 4370`, leiser Anfang mit `4396`.
 

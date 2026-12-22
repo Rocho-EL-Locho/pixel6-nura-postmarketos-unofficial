@@ -3332,3 +3332,9 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - Zwei SMS über IMS nach 702 und 731 s deep: Meldung je 0,5 s nach dem Aufwachen.
 - Stolperstein: `oriole-suspend` nennt lange Schlafphasen in Stunden („0.19 h“), kurze in Sekunden; Dauer daher aus `[balance …]` rechnen.
 - Nutzer: Test nach langem Schlaf nicht nötig, #2 kann geschlossen werden.
+
+## 2026-12-22 12:20–12:30 (Baurechner) – Nacht mit WLAN vorbereitet (#3), am Handy nichts geändert
+
+- `scripts/nachtbilanz.py` neu: Verbrauch und Weckgründe einer Nacht. An der Nacht zum 21.12. geprüft (WLAN aus): 146 mAh in 5,95 h = 24,5 mA; 22× aufgewacht, davon 15 Modem,
+  5 RTC, 1 vorzeitig, 1 Kabel.
+- Vorgaben für die Nacht: WLAN im Schlaf an, Mobilfunk an, Kernel r334. Speichertakt geht in Ruhe auf 421 MHz, Akku 99 %.

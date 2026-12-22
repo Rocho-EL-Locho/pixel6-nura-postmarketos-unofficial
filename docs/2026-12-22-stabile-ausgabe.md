@@ -1,6 +1,6 @@
 # Stabile Ausgabe statt edge? (Issue #24)
 
-Stand 2026-12-22. Nur verglichen, am Handy nichts geändert. **Entscheidung liegt beim Nutzer.**
+Stand 2026-12-22. Nur verglichen, am Handy nichts geändert. **Entscheidung des Nutzers am 2026-12-22: kein Wechsel auf 26.12, das Handy bleibt auf edge.**
 
 ## Ergebnis
 
@@ -27,7 +27,7 @@ fast das ganze System:
 - `oriole-upgrade --rollback` deckt einen solchen Wechsel noch nicht ab, es kennt nur `apk upgrade` ohne `--available`.
 - Der Hauptgrund für den Wechsel wiegt weniger als vorher: Updates auf edge lassen sich seit heute zurücknehmen (#9) und in drei Minuten prüfen (#23).
 
-**Empfehlung:** auf edge bleiben, nur alle paar Wochen aktualisieren und den Wechsel zur nächsten Ausgabe (voraussichtlich Juni 2027) vorbereiten: am Tag der
+**Ergebnis:** auf edge bleiben und nur alle paar Wochen aktualisieren. Zur nächsten Ausgabe (voraussichtlich Juni 2027) lässt sich neu entscheiden: am Tag der
 Veröffentlichung ist der Abstand am kleinsten. Quellen: `cdn.alpinelinux.org/v3.25/{main,community}`, `postmarketos/v26.12`,
 `postmarketos/extra-repos/systemd/v26.12`; `@testing` muss für ATL bleiben, sonst bricht apk ab.
 

@@ -1,10 +1,8 @@
 # Videocodec MFC: eigener Treiber (Decoder und Encoder), 2026-12-21/22
 
-**Stand 2026-12-22:** Decoder und Encoder laufen am Handy (r330 im RAM-Start mit neuem Gerätebaum, Module von
-Hand geladen) und sind geprüft, siehe „Ergebnisse am Handy“. Noch in keinem Kernelpaket.
-
-Zweig `mfc` in linux-gs101 (Arbeitsbaum `~/Projekte/oriole/.wt/linux-mfc`, nicht gepusht): MIF-Quelle, Decoder,
-Gerätebaum, Encoder (je ein Commit).
+**Stand 2026-12-22:** Decoder und Encoder laufen am Handy und sind geprüft, siehe „Ergebnisse am Handy“. Im
+Kernelpaket ab r331 (linux-gs101 `v7.3.9-r331`: MIF-Quelle, Decoder, Gerätebaum, Encoder, je ein Commit), Firmware im
+privaten Paket `firmware-google-oriole-video`.
 
 ## Hardware (aus Androids Kernelquellen)
 
@@ -20,7 +18,7 @@ Gerätebaum, Encoder (je ein Commit).
 Der kennt bis v12 nur den alten Ablauf mit festen Bildpuffern. Die gs101-Firmware bekommt mit jedem
 Bild einen Zielpuffer und meldet, welche sie noch als Referenz braucht („dynamic DPB“). Androids
 Treiber ist etwa 60 000 Zeilen groß (zwei Kerne, NAL-Warteschlange, DRM, Statistik); übernommen sind
-Register, Startablauf, Takttabelle und Fehlerbehandlung, der Rest ist neu und klein (~2500 Zeilen).
+Register, Startablauf, Takttabelle und Fehlerbehandlung, der Rest ist neu (~4700 Zeilen mit Encoder).
 
 ## Bewusste Abweichungen von Android
 
@@ -31,6 +29,9 @@ Register, Startablauf, Takttabelle und Fehlerbehandlung, der Rest ist neu und kl
 - **Leerlauf:** nach 1 s ohne Bild sichert die Firmware ihren Zustand und die Domäne geht aus.
   Android macht das nur beim Systemschlaf.
 - VP9 mit Größenwechsel ohne Schlüsselbild: Neustart beim nächsten Schlüsselbild.
+- **Bitrate ohne Vorgabe:** Android lässt die App wählen (`media_profiles`). Setzt ein Programm keine, nimmt der
+  Encoder die Werte aus Androids Kameraprofilen für die Größe: 480p 6, 720p 12, 1080p 22, 2160p 48 Mbit/s bei
+  30 Bildern/s, mal (Bildrate + 30)/60. Eine feste Vorgabe wäre für 4K viel zu klein.
 
 ## Prüfung in der VM (`tools/mfc-sim/`)
 
@@ -98,7 +99,15 @@ entfernt, weil FFmpeg ihn als eigenes Bild in die Datei schreibt; `NAL_ABORT` oh
 - GStreamer wählt bei H.264 ohne Vorgabe das Profil Baseline; `video/x-h264,profile=high` angeben.
 - FFmpeg kann über V4L2 keine B-Bilder kodieren.
 
-Offen: Aufnahme mit den Kamera-Apps.
+- Bitrate ohne Vorgabe (siehe oben) nachgemessen: 6/12/22/48 Mbit/s je Größe, 83 Mbit/s bei 4096×4096; selbst gesetzte
+  Werte bleiben, auch wenn sie der Vorgabe gleichen (`V4L2_CTRL_FLAG_EXECUTE_ON_WRITE`).
+
+### `INIT_BUFFERS` nur einmal je Kopf
+
+Kamen neue Zielpuffer, bevor das erste Bild fertig war, gab der Treiber der Firmware ein zweites `INIT_BUFFERS`; sie
+nimmt es je Kopf nur einmal und meldete danach Fehler. FFmpeg traf das bei etwa jedem zehnten Start. Jetzt genau einmal
+je Kopf, und `LAST`/`SOURCE_CHANGE` nur, wenn sich `G_FMT` wirklich ändert. Die nachgebaute Firmware in der VM lehnt ein
+zweites `INIT_BUFFERS` seitdem auch ab (`t-erst.sh`). Am Handy danach 50 von 50 Starts gleich.
 
 ### Messfallen
 
@@ -110,4 +119,30 @@ Offen: Aufnahme mit den Kamera-Apps.
 
 - **GStreamer** (Showtime, Snapshot): nimmt `v4l2h264dec` usw. von selbst.
 - **FFmpeg, Firefox, mpv:** FFmpegs `*_v4l2m2m`-Decoder geben nur kopierte Bilder aus, Firefox verlangt
-  `AV_PIX_FMT_DRM_PRIME`. Dafür der Paket-Fork `ffmpeg` (pmaports-oriole, `forks/ffmpeg`).
+  `AV_PIX_FMT_DRM_PRIME`. Dafür der Paket-Fork `ffmpeg` (pmaports-oriole, `forks/ffmpeg`, r105): DMA-BUF-Ausgabe,
+  Springen, Größenwechsel, 10 Bit, Formatlisten der Encoder (Qt übergeht sie sonst).
+
+### Firefox (ESR 153)
+
+- Die ESR merkt sich nur den **ersten** Codec, den sie in Hardware dekodiert; jeder andere läuft bis zum Neustart in
+  Software (feste Liste `mAcceleratedFormats`). Ab Firefox 164 ist das anders.
+- YouTube schickt von sich aus AV1, das kann der MFC nicht (dav1d auf der CPU). `oriole-system` 1.7.0 legt darum
+  Voreinstellungen ab (`oriole-video.js`): `media.av1.enabled=false`, `media.mediasource.vp9.enabled=false`. Dann kommt
+  H.264, in Hardware (geprüft). VP9-Dateien gehen weiter, Dateien nur in AV1 nicht. Zurück: `about:config`.
+- Verbrauch bei 1080p60 H.264 auf dem Bildschirm (Summe der PMIC-Kanäle, je zwei Läufe): Ruhe 505 mW, MFC 1913/1851 mW
+  (CPU 149/153 %), Software 2618/2623 mW (247/250 %) – rund 740 mW (28 %) weniger. Verworfene Bilder ähnlich (113–144
+  gegen 112–118 von 900): die Darstellung bremst, nicht der Codec.
+- Der Rest gegenüber Android liegt am Weg über die GPU. Android legt das Video direkt auf eine Anzeige-Ebene (DPP kann
+  YUV); das wäre der nächste große Schritt.
+
+### Snapshot
+
+Mit GSettings `org.gnome.Snapshot enable-hardware-encoding=true` (Vorgabe ab `oriole-camera` 1.1.0) nimmt es
+`v4l2h264enc`: 1080p, 65 statt 90 % CPU.
+
+### Plasma Camera
+
+Videos waren unabhängig vom MFC kaputt (26.08.3): Es nahm den Sucherstrom in voller Sensorgröße (4072×3072) und schickte per
+Zeitgeber immer dasselbe `QVideoFrame`-Objekt, dessen Zeiten sich in der Warteschlange änderten – doppelte Zeitstempel,
+„Failed to write packet“, Datei ohne `moov`. Paket-Fork `plasma-camera` (r100): im Videomodus ein Strom in der Größe
+des Videos, jedes Kamerabild einmal mit seiner Aufnahmezeit, Hardware-Encoder statt x264, 30 Bilder/s als Vorgabe.

@@ -13,7 +13,7 @@ Sperre für Notrufe aus W1 unten, Notrufe verhalten sich wie bisher. `cb-mms` (A
 | W1 Kanäle | **bestanden.** Vorher war im Modem kein Kanal gesetzt. Zurückgelesen genau die gesetzte Liste. Netz, Daten und IMS nach 4 s wieder da |
 | W2 Funk aus und an | **bestanden.** Kanäle nach 1 s von selbst wieder gesetzt. `nmcli radio` über SSH nur als root, sonst ohne Wirkung und ohne Fehlermeldung |
 | W3 Anzeige | **bestanden bis auf den hörbaren Ton** (stummes Abspielprogramm): Meldung mit OK auf dem Sperrbildschirm, Bildschirm geht an, stumm wird für 4370 aufgehoben und danach samt Lautstärke wiederhergestellt, 4372 vibriert nur, Lautstärketaste beendet den Alarm |
-| W4 Nacht | offen; Vergleichswert 24,5 mA im Schlaf (#3, 2026-12-22) |
+| W4 Schlaf | **bestanden**, eine Stunde statt einer Nacht (Wunsch des Nutzers, 2026-12-22 18:09–19:09, Kabel ab nachgestellt): Schlaf und gesamt je 26 mA, 4 Weckvorgänge. Vorher am selben Ort 24,5 und 28 mA, 6 Weckvorgänge; der Unterschied liegt in der Messgenauigkeit (±2 mA). Seit dem Vergleich auch neuer Kernel (r336) und Systemupdate |
 | W5 Tests auf dem Handy | **bestanden** |
 | Gebiet und Zelle aus 0x0701 | plausibel und stabil |
 | W6 echter Empfang | offen bis zum Warntag |

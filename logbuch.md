@@ -3421,3 +3421,9 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 ## 2026-12-22 16:32 (x1) – SSH am Handy nur noch mit Schlüssel
 - `/etc/ssh/sshd_config.d/10-oriole-nur-schluessel.conf` angelegt, `sshd` neu geladen (kein Neustart). Geprüft über USB: Anmeldung mit Schlüssel geht, ohne Schlüssel „Permission denied (publickey)“.
   Über WLAN vom x1 aus nicht erreichbar, dort nicht eigens geprüft (derselbe Dienst, dieselbe Einstellung). `authorized_keys` unverändert.
+
+## 2026-12-22 18:09–19:25 (x1) – eine Stunde Schlaf mit den Warnmeldungen (#13)
+- `alltag-kabel.sh deep 3600 ab` wie am Mittag (#3), Kernel r336, `oriole-modem` 1.2.0, WLAN auf der Arbeit, Mobilfunk an: 3601 s, 26 mAh, **26 mA**; geschlafen 3579 s in 5 Phasen mit zusammen 26 mAh
+  (**26,2 mA**). Aufgewacht: 18:11 und 18:44 WLAN, 18:20 Wecker (DHCP), 18:28 Modem, 19:09 Wecker am Ende der Messung. Kein gescheiterter Schlafversuch.
+- 19:09:32 USB wieder da, 19:09:58 legte sich das Handy am Kabel selbst schlafen (bekanntes Verhalten), 19:22 wieder wach, kein Neustart.
+- Danach: `oriole-modem`, `oriole-suspend`, `oriole-cell-alert` laufen, Laden und Einstellungen wie vorher. Fehlgeschlagen wie zuvor nur `plymouth-start` und der doppelte Autostart von `mmsd`/`vvmd`.

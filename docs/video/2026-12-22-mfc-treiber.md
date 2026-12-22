@@ -109,7 +109,30 @@ nimmt es je Kopf nur einmal und meldete danach Fehler. FFmpeg traf das bei etwa 
 je Kopf, und `LAST`/`SOURCE_CHANGE` nur, wenn sich `G_FMT` wirklich ändert. Die nachgebaute Firmware in der VM lehnt ein
 zweites `INIT_BUFFERS` seitdem auch ab (`t-erst.sh`). Am Handy danach 50 von 50 Starts gleich.
 
+### Durchsicht vor der Veröffentlichung (22.12.)
+
+Eine unabhängige Durchsicht des Treibers brachte zwölf Funde, alle behoben und in der VM und am Handy nachgeprüft
+(`tools/mfc-sim/t-neu.sh`, Testprogramm `v4l2-client.c`):
+
+- **Neuer Strom ohne Schließen der Datei** (neue Puffer am Eingang, `STREAMON`): Der Decoder behielt den alten Zustand
+  und blieb stehen. Er beginnt jetzt von vorn (`mfc_dec_reset()`).
+- **`S_FMT`, `S_SELECTION`, `S_PARM`, `*_CMD`** liefen ohne die Sperre des Kontexts neben den Puffer-Aufrufen.
+- **Encoder bei Fehlern:** gab beim Abbruch die falsche Quelle zurück; jetzt nennt die Firmware sie
+  (`ENCODED_SOURCE_ADDR`), und das Kodieren wird vor der Rückgabe der Puffer abgebrochen.
+- **Nach einem schweren Hardwarefehler** blieb der Prozessor des Codecs eingeschaltet; jetzt stoppt er (`mfc_risc_off()`).
+- **B-Bilder** zählten nicht bei der Mindestzahl der Puffer (jetzt B + 2) und konnten mitten im Lauf geändert werden.
+- `stop_streaming` wartet auf laufende Arbeit, Größen sind gegen die Grenzen des Codecs geprüft, der Ausschnitt ist
+  begrenzt, und der Treiber lässt sich nicht im Betrieb über sysfs abhängen.
+- **Zeilenlängen wie Android:** Decoder 64 Bildpunkte (10 Bit: 128 Byte), Encoder 64 Byte, 128 bei drei Ebenen und
+  bei 10 Bit.
+
+Danach am Handy: alle Tests dieser Seite erneut bestanden, dazu 26 von 26 Wiederholungen gleich und 10 Bit bitgenau
+(roh verglichen, HEVC und VP9 in vier Größen).
+
 ### Messfallen
+
+- GStreamer schreibt Bilder in Dateien dicht gepackt und füllt nur am Ende auf; bei 10 Bit weicht zudem die Umrechnung
+  von `videoconvert` ab. Bitgenau nur roh vergleichen (`p010-10le`, Zeilenlänge beachten).
 
 - `videoconvert` dithert von sich aus: für Prüfsummen `dither=none chroma-mode=none matrix-mode=none`.
 - `fakesink` lässt GStreamer jedes Bild kopieren (90 statt 170 Bilder/s): `fakevideosink` nehmen.
@@ -119,8 +142,11 @@ zweites `INIT_BUFFERS` seitdem auch ab (`t-erst.sh`). Am Handy danach 50 von 50 
 
 - **GStreamer** (Showtime, Snapshot): nimmt `v4l2h264dec` usw. von selbst.
 - **FFmpeg, Firefox, mpv:** FFmpegs `*_v4l2m2m`-Decoder geben nur kopierte Bilder aus, Firefox verlangt
-  `AV_PIX_FMT_DRM_PRIME`. Dafür der Paket-Fork `ffmpeg` (pmaports-oriole, `forks/ffmpeg`, r105): DMA-BUF-Ausgabe,
-  Springen, Größenwechsel, 10 Bit, Formatlisten der Encoder (Qt übergeht sie sonst).
+  `AV_PIX_FMT_DRM_PRIME`. Dafür der Paket-Fork `ffmpeg` (pmaports-oriole, `forks/ffmpeg`, r107): DMA-BUF-Ausgabe,
+  Springen, Größenwechsel, 10 Bit, Formatlisten der Encoder (Qt übergeht sie sonst). Zwei Fehler der Encoder in FFmpeg
+  9.1 sind mit behoben: Bilder, deren Breite kein Vielfaches der Zeilenlänge des Treibers ist, waren zerstört
+  (PSNR 7 dB), und ein Muxer, der auf Ton wartet, hielt alle vier Ausgabepuffer fest – die Aufnahme blieb stehen
+  („All capture buffers returned to userspace“). Nicht möglich: 10 Bit kodieren, Matroska ohne vorherigen Kopf (MP4 geht).
 
 ### Firefox (ESR 153)
 
@@ -144,5 +170,10 @@ Mit GSettings `org.gnome.Snapshot enable-hardware-encoding=true` (Vorgabe ab `or
 
 Videos waren unabhängig vom MFC kaputt (26.08.3): Es nahm den Sucherstrom in voller Sensorgröße (4072×3072) und schickte per
 Zeitgeber immer dasselbe `QVideoFrame`-Objekt, dessen Zeiten sich in der Warteschlange änderten – doppelte Zeitstempel,
-„Failed to write packet“, Datei ohne `moov`. Paket-Fork `plasma-camera` (r100): im Videomodus ein Strom in der Größe
+„Failed to write packet“, Datei ohne `moov`. Paket-Fork `plasma-camera` (r101): im Videomodus ein Strom in der Größe
 des Videos, jedes Kamerabild einmal mit seiner Aufnahmezeit, Hardware-Encoder statt x264, 30 Bilder/s als Vorgabe.
+
+Hochkant gefilmte Videos lagen quer: `QVideoFrame::setRotation()` ändert nur die Anzeige, der Recorder nimmt die Drehung
+aus dem Format des Puffers. Die App übergibt ihre Bilder jetzt in einem eigenen Puffer (`QAbstractVideoBuffer`), dessen
+Format die Drehung beim Start der Aufnahme trägt. Die Frontkamera wird nicht gespiegelt aufgenommen (wie Android; viele
+Abspieler kennen nur die Drehung). Ton in AAC statt MP3.

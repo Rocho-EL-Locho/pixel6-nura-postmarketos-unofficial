@@ -10,7 +10,11 @@ Sie ersetzt nur die Hardware: Der Treiber wird unverändert für x86 übersetzt.
   (jeweils beim n-ten Bild), `FW_ERRFROM=n`, `FW_DELAY=µs`.
 - `vm.sh TEST [Kernelparameter]` – startet qemu mit dem Wirtssystem als Wurzel (nur lesend).
 - `videos.sh` – Testvideos und Sollwerte; `t-*.sh` – die Tests (ffmpeg, GStreamer, Springen,
-  Größenwechsel, Fehler, Schlaf, Parallelbetrieb, `v4l2-compliance`).
+  Größenwechsel, Fehler, Schlaf, Parallelbetrieb, `v4l2-compliance`). `t-erst.sh` prüft den ersten Start mit neuen
+  Zielpuffern (nur ein `INIT_BUFFERS` je Kopf), `t-neu.sh` ruft `v4l2-client` auf.
+- `v4l2-client.c` – Abläufe, die ffmpeg und GStreamer nicht nutzen; läuft auch am Handy:
+  `reuse` (neuer Strom auf derselben Datei), `capoff` (nur den Ausgang neu starten), `rennen` (Einstellungen neben
+  laufenden Puffer-Aufrufen), `bframes` und `voll` (Encoder mit B-Bildern bzw. zu kleinem Zielpuffer).
 
 Aufbau auf dem Baurechner: `~/nacht/mfc/{linux,vm,sim,vid}`; `vm/` ist ein x86-Kernel mit
 KASAN, Lockdep und kmemleak. `regs-user.h` entsteht aus `gs101-mfc-regs.h` ohne die

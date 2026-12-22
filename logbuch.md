@@ -3282,3 +3282,10 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
   Einfrieren nach 3 ms abgebrochen (Wecksignal stand an, 9× auch auf r330); WLAN lehnte mit -16 ab, weil gerade eine Netzsuche lief (auch r327, r936, r940);
   Modem weckte beim Einschlafen (`cp2ap_wakeup`; ähnlich „Wakeup pending“ auf r330).
 - Merker: Register 0x26 = `fe` (vorher `ff`), Linux setzt Bit 0 nicht mehr. Der Bootloader meldet es erst ab dem nächsten Start.
+
+## 2026-12-22 10:19–10:30 (Baurechner) – r333 in Slot a; zwei Startabbrüche, erstmals mit Protokoll
+
+- `oriole-kernel-update`: r333 in Slot a (vorher r331), r332 bleibt in Slot b. Neustart 10:19.
+- Starts 10:20:19 und 10:20:58 brachen 1,1 bis rund 2 s nach dem Start von systemd ab, 10:21:34 lief (letzter der 3 Versuche). Slot a als erfolgreich markiert.
+- Bootloader-Protokoll: keine Unterspannung, `fship 0x0`, Grund `0xcbea` (wohl Vorgabewert). `docs/2026-12-22-r331-kaltstart.md`.
+- Danach gesund: H.264/HEVC bitgleich, Mobilfunk verbunden, nur `plymouth-start` gescheitert (bekannt).

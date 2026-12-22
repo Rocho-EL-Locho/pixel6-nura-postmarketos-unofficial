@@ -3183,3 +3183,12 @@ Format je Eintrag:
   C-Programm `gs101_usb_revive` (libusb) → Fastboot; `fastboot --set-active=b` → reboot → PIN → r330, Slot b
   `flags 4→6`. Details + Linux-USB-`-7`-Falle (xHCI-Reset + Autosuspend aus): `docs/2026-12-21-slot-merker-rettung.md`.
   Rettungsdateien gesichert: `stock/eub-recovery/`.
+
+## 2026-12-22 00:10– (x1) – Videocodec am Handy: Decoder und Encoder geprüft
+
+- RAM-Start mit `scripts/mfc-start.sh` und `vendor_boot-mfc-testschluessel.img` (r330, neuer Gerätebaum, kein PIN), Module `v4l2-mem2mem` und `gs101-mfc` von Hand geladen. Firmware 2025-09-01 startet auf Anhieb, keine SysMMU-Fehler.
+- Decoder: alle Formate bitgleich (MPEG-2 bis auf IDCT-Rundung), 1080p60 und 4K60, Größenwechsel, Sprünge, beschädigte Ströme, Tiefschlaf beim Dekodieren. Absturz bei MPEG-2 (Puffer der Größe 0) behoben.
+- Encoder (H.264, HEVC, VP8, VP9) geschrieben und geprüft; Compliance 54/54. Behoben: neue Instanz nach dem Drain, Mindestgröße 64 bei HEVC/VP9, Ausschnitt auf 16, kein getrennter Kopf, Abbruch bei vollem Zielpuffer (Android wartet vor `NAL_ABORT` nicht auf „bereit“).
+- 01:13 Pufferüberlauf mit 4K-Rauschen und CQ 100 erzwungen: nur das betroffene Bild fehlt, der Rest ist in allen vier Codecs dekodierbar.
+- 01:14 Tiefschlaf beim Kodieren: Datei mit und ohne Schlaf gleich (`1aeb2475…`).
+- Tabellen und Messfallen: `docs/video/2026-12-22-mfc-treiber.md`.

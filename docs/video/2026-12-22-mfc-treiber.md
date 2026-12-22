@@ -1,11 +1,10 @@
-# Videocodec MFC: eigener Treiber (Decoder), 2026-12-21/22
+# Videocodec MFC: eigener Treiber (Decoder und Encoder), 2026-12-21/22
 
-**Stand:** Decoder geschrieben und in einer virtuellen Maschine gegen eine nachgebildete Firmware
-geprüft. **Am Handy lief er noch nicht** (Handy seit 2026-12-21 22:07 nicht startbar,
-`docs/2026-12-21-slot-merker-rettung.md`).
+**Stand 2026-12-22:** Decoder und Encoder laufen am Handy (r330 im RAM-Start mit neuem Gerätebaum, Module von
+Hand geladen) und sind geprüft, siehe „Ergebnisse am Handy“. Noch in keinem Kernelpaket.
 
-Zweig `mfc` in linux-gs101 (Arbeitsbaum `~/Projekte/oriole/.wt/linux-mfc`, nicht gepusht):
-`97a3a32f2` MIF-Quelle, `2f387d57b` Treiber, `21c3cb3c2` Gerätebaum.
+Zweig `mfc` in linux-gs101 (Arbeitsbaum `~/Projekte/oriole/.wt/linux-mfc`, nicht gepusht): MIF-Quelle, Decoder,
+Gerätebaum, Encoder (je ein Commit).
 
 ## Hardware (aus Androids Kernelquellen)
 
@@ -57,13 +56,58 @@ Vorgabe-Codec (GStreamer sah sonst kein P010).
 Nicht prüfbar ohne Handy: ob die echte Firmware startet und dieselben Werte erwartet, Zugriff über die
 SysMMU (S2MPU-Zustand), Tempo, Strom.
 
-ffmpeg kennt P010 im `v4l2m2m`-Dekoder nicht (Fehler „Internal bug“): 10 Bit dort nur per Software.
+## Ergebnisse am Handy (2026-12-22, r330)
 
-## Prüfplan am Handy
+### Decoder
 
-1. RAM-Start von Kernel mit Zweig `mfc` (bzw. Module `~/nacht/mfc/mod` auf r330 **nur** mit dem neuen
-   Gerätebaum), Firmware nach `/lib/firmware/mfc/gs101-mfc.bin`.
-2. `v4l2-compliance` ohne Datenstrom; dann ein Bild H.264, dmesg auf SysMMU-Fehler ansehen.
-3. Prüfsummen wie in der VM, dann 1080p60 und 4K.
-4. Leerlauf: Domäne `mfc` nach 1 s aus, deep unverändert.
-5. CPU-Last und Strom gegen Software-Dekodierung.
+| Prüfung | Ergebnis |
+|---|---|
+| `v4l2-compliance` ohne / mit Datenstrom | 48/48, 54/54, je 2 Hinweise (kein `CREATE_BUFS`) |
+| H.264, HEVC, VP8, VP9, HEVC 10 Bit, VP9 10 Bit; 1080p60; 4K60 H.264 und HEVC | bitgleich mit Software |
+| MPEG-2 | höchstens 2 Stufen Abweichung, ~73 dB (Rundung der IDCT, von der Norm erlaubt) |
+| Größenwechsel, 60 Sprünge, beschädigte Ströme, `kill -9`, Tiefschlaf beim Dekodieren | gut, keine SysMMU-Fehler |
+| Tempo (Bilder/s) | 1080p: H.264 171, VP9 167; 4K: HEVC 98, HEVC 10 Bit 77, H.264 75 |
+| 1080p60 H.264 (Summe der PMIC-Bucks, Bildschirm an) | Leerlauf 1460 mW, MFC 1532 mW, Software 2488 mW |
+| 4K60 HEVC (eigene Messreihe) | Leerlauf 1633 mW, MFC 1976 mW, Software 4984 mW |
+
+Nicht geprüft: MPEG-4, H.263, Prüfsumme von HEVC 10 Bit in 4K60 (nur angesehen).
+
+Am Gerät gefunden und behoben: Absturz bei MPEG-2 (Codec-Puffer der Größe 0).
+
+### Encoder (H.264, HEVC, VP8, VP9)
+
+Startwerte aus Android: `2026-12-22-encoder-vorgaben-rea.md`.
+
+| Prüfung | Ergebnis |
+|---|---|
+| `v4l2-compliance` mit Datenstrom | 54/54, keine Hinweise |
+| NV12, NV21, YU12, YV12, RGBX, BGRX, P010; Quelle per DMA-BUF | 34–38 dB bei 20 Mbit/s, Ränder sauber |
+| 1–2 B-Bilder, VBR/CBR/CQ, Schlüsselbild auf Wunsch, GOP und Bitrate im Lauf, Drain, Neustart, Ausschnitt | gut |
+| Größen 32×32 (HEVC/VP9 64×64) bis 4096×4096, 2160×3840 | gut |
+| vier Codecs gleichzeitig, Encoder neben Decoder, `kill -9` | gut |
+| Zielpuffer zu klein (4K-Rauschen, CQ 100) | nur dieses Bild fehlt, der Rest bleibt dekodierbar |
+| Tiefschlaf beim Kodieren | Datei gleich |
+| Tempo (Bilder/s) H.264/HEVC/VP8/VP9 | 1080p 173/179/154/174, 4K 64/79/64/76 |
+| Aufnahme 1080p30 | Leerquelle 661 mW, MFC 773 mW, x264 ultrafast 1091 mW |
+
+Am Gerät gefunden und behoben: Nach dem Drain nimmt die Firmware nichts mehr an (Instanz neu öffnen); HEVC und VP9
+unter 64 Bildpunkten abgelehnt; Ausschnitt muss auf 16 ausgerichtet sein; getrennter Kopf (`HEADER_MODE_SEPARATE`)
+entfernt, weil FFmpeg ihn als eigenes Bild in die Datei schreibt; `NAL_ABORT` ohne auf „bereit“ zu warten (wie Android).
+
+- Bei HEVC 10 Bit setzt die Firmware `pps_cb/cr_qp_offset` −12 wie unter Android: Farben genauer, Helligkeit ~2 dB schlechter.
+- GStreamer wählt bei H.264 ohne Vorgabe das Profil Baseline; `video/x-h264,profile=high` angeben.
+- FFmpeg kann über V4L2 keine B-Bilder kodieren.
+
+Offen: Aufnahme mit den Kamera-Apps.
+
+### Messfallen
+
+- `videoconvert` dithert von sich aus: für Prüfsummen `dither=none chroma-mode=none matrix-mode=none`.
+- `fakesink` lässt GStreamer jedes Bild kopieren (90 statt 170 Bilder/s): `fakevideosink` nehmen.
+- ffmpegs `psnr`-Filter rechnet Farben um, wenn nur eine Seite als bt709 markiert ist (22 statt 35 dB): rohes YUV vergleichen.
+
+## Anwendungen
+
+- **GStreamer** (Showtime, Snapshot): nimmt `v4l2h264dec` usw. von selbst.
+- **FFmpeg, Firefox, mpv:** FFmpegs `*_v4l2m2m`-Decoder geben nur kopierte Bilder aus, Firefox verlangt
+  `AV_PIX_FMT_DRM_PRIME`. Dafür der Paket-Fork `ffmpeg` (pmaports-oriole, `forks/ffmpeg`).

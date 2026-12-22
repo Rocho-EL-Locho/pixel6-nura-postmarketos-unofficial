@@ -25,8 +25,11 @@ BEKANNT_FEHLER = {"plymouth-start.service", "systemd-firstboot.service"}
 # Kernelmeldungen, die nie vorkommen dürfen
 SCHLIMM = re.compile(r"WARNING:|BUG:|Oops|Internal error|external abort|Power domain .* failed|kein Link|TRAP type|"
                      r"rcu.*stall|no answer to request|sequence number pool|can not keep up|TX queue is full|Timeout! ch:")
-HARMLOS = re.compile(r"State of device not saved by dhdpcie_pm_suspend")
-SENSOREN = ["s5kgn1", "imx386", "imx355"]
+HARMLOS = re.compile(r"State of device not saved by dhdpcie_\w+")
+# Kopfzeile derselben Warnung (Googles bcmdhd, einmal je Start); harmlos nur, wenn auch die Zeile von bcmdhd dasteht
+HARMLOS_KOPF = re.compile(r"WARNING: drivers/pci/pci-driver\.c:\d+ at pci_pm_suspend\+")
+# cam -l nennt keine Sensornamen, nur den Pfad im Gerätebaum (wie scripts/kamera-sensor.sh)
+SENSOREN = {"s5kgn1": "i2c@10900000/sensor@3d", "imx386": "i2c@10920000/sensor@1a", "imx355": "i2c@10910000/sensor@1a"}
 
 
 class Fehler(Exception):
@@ -99,7 +102,9 @@ def alte_meldungen(anzahl=8):
 
 
 def schlimm():
-    return [z for z in meldungen(stufe="debug") if SCHLIMM.search(z) and not HARMLOS.search(z)]
+    alle = meldungen(stufe="debug")
+    bcmdhd = any(HARMLOS.search(z) for z in alle)
+    return [z for z in alle if SCHLIMM.search(z) and not HARMLOS.search(z) and not (bcmdhd and HARMLOS_KOPF.search(z))]
 
 
 # --- die Prüfungen: Rückgabe = Text für den Bericht, Fehler = nicht bestanden ---
@@ -122,15 +127,29 @@ def dienste():
     return "%d Dienste aktiv" % len(DIENSTE)
 
 
+def fremdes_wlan():
+    """Zahl der sichtbaren Netze, wenn keines davon eingerichtet ist (anderer Standort), sonst 0"""
+    nm = lambda b: [z for z in sh("nmcli " + b, 30)[1].splitlines() if z.strip()]
+    profile = [z.rsplit(":", 1)[0] for z in nm("-t -f UUID,TYPE connection") if z.endswith("wireless")]
+    eigene = {z for u in profile for z in nm("-g 802-11-wireless.ssid connection show " + u)}
+    sichtbar = nm("-g SSID device wifi list --rescan yes")
+    return 0 if eigene & set(sichtbar) else len(sichtbar)
+
+
 def funk(frist=40):
     """WLAN und Mobilfunk verbunden, Bluetooth an; liefert den Text"""
     stand = lambda: dict(z.split(":")[:2] for z in sh("nmcli -t -f DEVICE,STATE device")[1].splitlines() if ":" in z)
     gut = lambda d: stand().get(d, "").startswith("connected")
     text = []
     for d, name in (("wlan0", "WLAN"), ("umts_ipc0", "Mobilfunk")):
+        fremd = 0 if d != "wlan0" or gut(d) else fremdes_wlan()
+        if fremd:
+            text.append("WLAN NICHT GEPRÜFT (kein eingerichtetes Netz hier, der Chip sieht %d)" % fremd)
+            continue
         t = warte(lambda: gut(d), frist, 1)
         verlange(t is not None, "%s nicht verbunden (%s)" % (name, stand().get(d, "fehlt")))
-        verlange(warte(lambda: sh("ping -c1 -W3 -q -I %s 1.1.1.1" % d)[0] == 0, 15, 1) is not None, name + ": kein Ping")
+        netz_if = sh("nmcli -g GENERAL.IP-IFACE device show " + d)[1].strip() or d      # Modem: umts_ipc0 -> rmnet0
+        verlange(warte(lambda: sh("ping -c1 -W3 -q -I %s 1.1.1.1" % netz_if)[0] == 0, 15, 1) is not None, "%s: kein Ping über %s" % (name, netz_if))
         text.append("%s nach %.0f s" % (name, t))
     verlange("Powered: yes" in sh("bluetoothctl show")[1], "Bluetooth aus")
     return ", ".join(text) + ", Bluetooth an"
@@ -199,8 +218,8 @@ def anzeige(runden=5):
 def kamera():
     liste = sh("cam -l", 30, NUTZER)[1]
     text = []
-    for s in SENSOREN:
-        m = re.search(r"^(\d+):.*%s" % s, liste, re.M | re.I)      # die Nummern wechseln von Start zu Start
+    for s, pfad in SENSOREN.items():
+        m = re.search(r"^(\d+):.*%s" % re.escape(pfad), liste, re.M)      # die Nummern wechseln von Start zu Start
         nr = m and m.group(1)
         verlange(nr, "%s nicht gefunden" % s)
         rc, aus = sh("cam -c %s --capture=12" % nr, 30, NUTZER)

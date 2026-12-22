@@ -39,7 +39,7 @@ def salve(p, n):
         setze(p, random.choice(stufen[p]))
 
 
-falsch = falsch_pll = geprueft = 0
+falsch = falsch_pll = geprueft = unterwegs = 0
 warten = []
 a, t0 = {p: wechsel(p) for p in CL}, time.time()
 try:
@@ -54,6 +54,12 @@ try:
         for p in CL:
             geprueft += 1
             soll, ist = gesetzt[p], fw(CL[p][0])
+            # Stand vor dem vorletzten Wechsel zufällig schon der gewünschte: Die Firmware ist noch unterwegs (gemessen bis 0,5 ms)
+            if ist[0] != soll:
+                unterwegs += 1
+                t = time.perf_counter()
+                while ist[0] != soll and time.perf_counter() - t < 0.02:
+                    ist = fw(CL[p][0])
             if ist[0] != soll or int(lies(p, "scaling_cur_freq")[0]) != soll:
                 falsch += 1
                 if falsch < 6:
@@ -68,6 +74,6 @@ finally:
         open(C % p + "scaling_max_freq", "w").write(grenzen[p][1])
 d = time.time() - t0
 warten.sort()
-print("%d Wechsel in %.1f s (%.0f/s), %d Stände geprüft: %d falsch, PLL falsch %d; Firmware fertig nach Median %.2f ms, längstens %.2f ms"
-      % (sum(wechsel(p) - a[p] for p in CL), d, sum(wechsel(p) - a[p] for p in CL) / d, geprueft, falsch, falsch_pll,
+print("%d Wechsel in %.1f s (%.0f/s), %d Stände geprüft: %d falsch, PLL falsch %d; %d noch unterwegs; Firmware fertig nach Median %.2f ms, längstens %.2f ms"
+      % (sum(wechsel(p) - a[p] for p in CL), d, sum(wechsel(p) - a[p] for p in CL) / d, geprueft, falsch, falsch_pll, unterwegs,
          warten[len(warten) // 2], warten[-1]))

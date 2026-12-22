@@ -3381,3 +3381,5 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - Durchsatz, Musik (Testton −70 dB) und 4× deep mit verbundenem Gerät in Ordnung (Tabelle in `docs/bt/2026-10-14-c3-ledger.md`). Kopplung auf beiden Seiten gelöscht.
 - Zustand: r335 läuft aus dem RAM, installiert ist das Paket r335 aus der Datei, geflasht waren da noch beide Slots mit r334.
 - 14:40 `oriole-kernel-update`: r335 in Slot b, aktiv für den nächsten Start (3 Versuche); Slot a mit r334 bleibt Rückfall. Der Neustart mit PIN steht aus.
+- 14:38 Neustart, PIN vom Nutzer, 14:40 läuft r335 aus Slot b, erster Versuch. Geräteprüfung ohne Ton, Anzeige, Kamera und Video 11 von 11. Slot b erfolgreich markiert. `world` steht
+  wieder auf `linux-postmarketos-gs101@oriole` (Kopie `/etc/apk/world.vor-r335`).

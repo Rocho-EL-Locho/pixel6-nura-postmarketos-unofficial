@@ -116,7 +116,7 @@ Je Netzteil etwa 1 Minute stecken lassen, dazwischen 10 Sekunden abziehen. Auswe
 
 ## Bluetooth und WLAN
 
-- [ ] **Bluetooth-Kopfhörer:** Musik 10 Minuten ohne Aussetzer, auch bei dunklem Display.
+- [ ] **Bluetooth-Kopfhörer:** Musik 10 Minuten ohne Aussetzer, auch bei dunklem Display (ab Kernel r335 mit 4 Mbaud; mit einem Rechner als Gegenstück am 2026-12-22 in Ordnung).
 - [ ] **Telefonieren über Headset oder Auto** (ab Kernel r322, Modem r11): Gespräch wandert ins Headset, beide hören sich, Annehmen und Auflegen am Headset, Lautsprecherknopf hin und zurück. Auch bei schlafendem Handy. [Was schon geprüft ist](bt/2026-12-17-telefonieren-bluetooth.md).
 - [ ] **Bluetooth-Tastatur oder Uhr:** verbindet, Eingaben kommen an, weckt nach dem Schlaf.
 - [ ] **WLAN im Schnellmenü 5× aus und an:** verbindet jedes Mal wieder.

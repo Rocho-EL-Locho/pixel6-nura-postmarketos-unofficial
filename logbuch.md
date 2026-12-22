@@ -3296,3 +3296,10 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - 10:26 Neustart r333 aus dem bestätigten Slot a: gut, Startgrund wieder `watchdog,apc,early`, also Vorgabewert.
 - r332 erneut in Slot b (`world` davor: `world.vor-starttest`), 10:28 Neustart: 1. Start abgebrochen, 2. gut. Läuft jetzt aus Slot b, r333 bestätigt in Slot a.
 - Befund und Vergleich mit Android: `docs/2026-12-22-r331-kaltstart.md`.
+
+## 2026-12-22 10:47–11:10 (Baurechner) – r334: Startabbrüche behoben, 5 von 5
+
+- r334 (Speichertakt beim Start und Neustart wie Android, `clk-acpm` fest eingebaut) im RAM: `abnahme.sh 334 ram --ohne ton` 11 von 11, Tiefschlaf 3/3. WLAN-Verbindung und Ton nicht geprüft.
+- Fünf Starts aus je neu geschriebenem Slot (a, b, a, b, a; Unterschied per Markierungsdatei im Initramfs, am Ende wieder entfernt): alle beim ersten Versuch gut.
+- Beide Slots tragen r334. Testdienst `startlog`, `90-oriole-panic.conf` und sekündliches Journal entfernt; Protokolle in `/var/lib/startlog`.
+- Auf Forgejo: linux-gs101 `v7.3.10-r334`, oriole-system `v1.8.0`, pmaports-oriole `v1.23.0`. GitHub, Releases und Paketquelle: x1.

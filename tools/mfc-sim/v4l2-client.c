@@ -5,6 +5,7 @@
  *   bframes ENC        – B-Bilder mit zu wenigen OUTPUT-Puffern
  *   rennen DEC A ENC   – ioctls aus mehreren Threads gleichzeitig (ENC „-“: nur der Decoder)
  *   capoff DEC A       – STREAMOFF(CAPTURE), während der Kopf wartet
+ *   schleife DEC A     – bis zum Ende, STOP, Neustart ohne neuen Kopf, wie Firefox bei „loop“
  *   voll ENC           – Bilder, die nicht in den CAPTURE-Puffer passen
  * A und B sind H.264-Ströme (Annex B). Rückgabe 0 = bestanden.
  */
@@ -427,11 +428,87 @@ static int t_capoff(char **a)
 	return fehler;
 }
 
+/*
+ * Wie ein Video in Schleife: Ende abwarten, beide Warteschlangen aus und an,
+ * mit denselben Puffern von vorn. Der Client hält immer ein paar Bilder fest.
+ * SCHLEIFEN, HALTEN, PUFFER, PAUSE (µs je Paket), MITTE (Abbruch nach n Paketen).
+ */
+static int umgebung(const char *n, int v) { return getenv(n) ? atoi(getenv(n)) : v; }
+
+static int t_schleife(char **a)
+{
+	struct strom *s = lies(a[1]);
+	int runden = umgebung("SCHLEIFEN", 20), halten = umgebung("HALTEN", 3), puf = umgebung("PUFFER", 20);
+	int pause = umgebung("PAUSE", 0), mitte = umgebung("MITTE", 0), fd = oeffne(a[0]), k, i, fehler = 0;
+	static struct q o, c;
+	struct v4l2_format f;
+	int hand[64], nh = 0;
+	bool an = false, drin[32] = {};
+
+	fmt(fd, OUT, V4L2_PIX_FMT_H264, 1920, 1080, &f);
+	if (puffer(fd, &o, OUT, 1) < 0) { perror("  OUTPUT"); return 1; }
+	lauf(fd, OUT, true);
+	for (k = 0; k < runden; k++) {
+		int next = 0, bilder = 0, kaputt = 0;
+		bool frei = true, stop = false, ende = false;
+		int zahl = mitte && k % 2 ? mitte : s->n;
+
+		while (!ende) {
+			struct pollfd p = { .fd = fd, .events = POLLIN | POLLOUT | POLLPRI };
+			struct v4l2_decoder_cmd cmd = { .cmd = V4L2_DEC_CMD_STOP };
+			struct v4l2_event ev;
+			uint32_t used, flags;
+
+			if (frei && next < zahl) {
+				size_t len = s->au[next + 1] - s->au[next];
+
+				if (pause) usleep(pause);
+				memcpy(o.b[0].p, s->d + s->au[next], len);
+				if (rein(fd, OUT, 0, len, o.b[0].len, next * 16667ull)) { perror("  QBUF"); return 1; }
+				frei = false; next++;
+			} else if (frei && !stop) {
+				stop = true;
+				if (mitte && k % 2) break;
+				x(fd, VIDIOC_DECODER_CMD, &cmd);
+			}
+			if (poll(&p, 1, 3000) <= 0) { printf("  Runde %d: HAENGER nach %d Bildern\n", k, bilder); return 1; }
+			if (p.revents & POLLPRI) while (!x(fd, VIDIOC_DQEVENT, &ev)) {
+				if (ev.type != V4L2_EVENT_SOURCE_CHANGE || an) continue;
+				if (puffer(fd, &c, CAP, puf) < 0) { perror("  CAPTURE"); return 1; }
+				for (i = 0; i < (int)c.n; i++) { rein(fd, CAP, i, 0, c.b[i].len, 0); drin[i] = true; }
+				lauf(fd, CAP, true); an = true;
+			}
+			if (raus(fd, OUT, NULL, &flags) >= 0) { frei = true; if (flags & V4L2_BUF_FLAG_ERROR) kaputt++; }
+			while (an && (i = raus(fd, CAP, &used, &flags)) >= 0) {
+				drin[i] = false;
+				if (used) { bilder++; hand[nh++] = i; }
+				if (flags & V4L2_BUF_FLAG_LAST) ende = true;
+				if (!used) { if (!ende) { rein(fd, CAP, i, 0, c.b[i].len, 0); drin[i] = true; } }
+				while (nh > halten) {
+					rein(fd, CAP, hand[0], 0, c.b[hand[0]].len, 0); drin[hand[0]] = true;
+					memmove(hand, hand + 1, --nh * sizeof(*hand));
+				}
+			}
+		}
+		if (kaputt || (!(mitte && k % 2) && bilder != s->n)) {
+			printf("  Runde %d: %d von %d Bildern, %d Pakete verworfen\n", k, bilder, s->n, kaputt); fehler++;
+		}
+		lauf(fd, OUT, false); lauf(fd, CAP, false);
+		memset(drin, 0, sizeof(drin));
+		for (i = 0; i < nh; i++) drin[hand[i]] = true;	/* beim Client, wie bei FFmpeg */
+		for (i = 0; i < (int)c.n; i++) if (!drin[i]) { rein(fd, CAP, i, 0, c.b[i].len, 0); drin[i] = true; }
+		lauf(fd, OUT, true); lauf(fd, CAP, true);
+	}
+	printf("  %d von %d Runden falsch\n", fehler, runden);
+	return fehler;
+}
+
 int main(int argc, char **argv)
 {
 	static const struct { const char *n; int args; int (*f)(char **); } t[] = {
 		{ "reuse", 3, t_reuse }, { "bframes", 1, t_bframes }, { "voll", 1, t_voll },
 		{ "rennen", 3, t_rennen }, { "capoff", 2, t_capoff },
+		{ "schleife", 2, t_schleife },
 	};
 
 	setvbuf(stdout, NULL, _IOLBF, 0);
@@ -442,6 +519,6 @@ int main(int argc, char **argv)
 			printf("%s: %s\n", r ? "FALSCH" : "GUT", t[i].n);
 			return !!r;
 		}
-	fprintf(stderr, "Aufruf: reuse DEC A B | bframes ENC | voll ENC | rennen DEC A ENC | capoff DEC A\n");
+	fprintf(stderr, "Aufruf: reuse DEC A B | bframes ENC | voll ENC | rennen DEC A ENC | capoff DEC A | schleife DEC A\n");
 	return 2;
 }

@@ -3247,3 +3247,10 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - Nutzer: hat beim abgebrochenen Start nur die PIN eingegeben (so verstanden: kein Neustart von Hand).
 - Auswertung aller 30 Starts im Journal: gleiche Abbrüche schon mit r328 (19.12. 20:16) und r330 (22.12. 00:09), also nicht r331. `docs/2026-12-22-r331-kaltstart.md`.
 - Auf dem Handy geändert: journald schreibt jede Sekunde (`/etc/systemd/journald.conf.d/99-kaltstart-test.conf`), bleibt bis zum nächsten Abbruch.
+
+## 2026-12-22 08:30–09:05 (Baurechner) – Video in Schleife: Fehler im Codec-Treiber gefunden und behoben (noch nicht geflasht)
+
+- Nur Modul `gs101_mfc` unter r331 (RAM-Start) getauscht, nichts geflasht, alles stumm; am Ende wieder das installierte Modul geladen.
+- Ursache: Puffernummern mit Lücken nach dem Leeren, Firmware meldet `0x21`. Korrektur und Takt wie Android in linux-gs101, Zweig `mfc-loop`.
+- Firefox mit 45-Mbit/s-Clip: 39,9 → 57,7 Bilder/s, kein Stillstand mehr; Nutzer sah weiter Ruckeln, gemessen 0,6–0,8 s Lücke beim Neubeginn. Normale 1080p60-Videos flüssig.
+- Alle Codecs bitgleich, Encoder, Springen und VM-Tests gut. `docs/video/2026-12-22-mfc-treiber.md`.

@@ -12,6 +12,9 @@ Sie ersetzt nur die Hardware: Der Treiber wird unverändert für x86 übersetzt.
 - `videos.sh` – Testvideos und Sollwerte; `t-*.sh` – die Tests (ffmpeg, GStreamer, Springen,
   Größenwechsel, Fehler, Schlaf, Parallelbetrieb, `v4l2-compliance`). `t-erst.sh` prüft den ersten Start mit neuen
   Zielpuffern (nur ein `INIT_BUFFERS` je Kopf), `t-neu.sh` ruft `v4l2-client` auf.
+- `t-schleife.sh` – Schleife und Springen, während der Client Bilder festhält (`v4l2-client schleife`, Umgebung `HALTEN`, `MITTE`,
+  `SCHLEIFEN`, `PUFFER`, `PAUSE`). `fw-sim` verlangt dafür wie die echte Firmware lückenlose Puffernummern (sonst `0x21`).
+- `t-ff.sh` und `t-seek.sh` brauchen `vids=…`, `t-err.sh` braucht `faults=…` als zweites Argument von `vm.sh`; ohne prüfen sie nichts.
 - `v4l2-client.c` – Abläufe, die ffmpeg und GStreamer nicht nutzen; läuft auch am Handy:
   `reuse` (neuer Strom auf derselben Datei), `capoff` (nur den Ausgang neu starten), `rennen` (Einstellungen neben
   laufenden Puffer-Aufrufen), `bframes` und `voll` (Encoder mit B-Bildern bzw. zu kleinem Zielpuffer).

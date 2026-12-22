@@ -54,6 +54,7 @@ struct inst {
 	uint64_t waiting;		/* decoded, not shown yet */
 	struct pic out[64]; int nout;	/* ready to be shown */
 	bool draining, res_change;
+	int num_seen;			/* buffers since the last flush */
 	bool key_wait;
 	long decoded, shown;
 	int64_t seq;
@@ -515,6 +516,7 @@ static void cmd_buffers(void)
 		return reply(MFC_R2H_ERR, 12);
 	}
 	forget(in);
+	in->num_seen = 0;
 	update_used(in);
 	in->buffers = true;
 	reply(MFC_R2H_INIT_BUFFERS, 0);
@@ -536,6 +538,13 @@ static void cmd_frame(bool last)
 		BUG("frame: buffers %d index %d of %u\n", in->buffers, idx, in->num_dpb);
 		return reply(MFC_R2H_ERR, 13);
 	}
+	/* The real one runs out of buffers (0x21) if the numbers have gaps */
+	if (idx > in->num_seen) {
+		BUG("buffer %d after %d buffers\n", idx, in->num_seen);
+		return reply(MFC_R2H_ERR, 0x21);
+	}
+	if (idx == in->num_seen)
+		in->num_seen++;
 	wr(MFC_D_DECODED_ADDR, 0);
 	wr(MFC_D_DISPLAY_FRAME_TYPE, 0);
 	wr(MFC_D_H264_INFO, 0);
@@ -662,6 +671,7 @@ static void command(void)
 		if (!in) return;
 		if (!in->buffers) BUG("flush without buffers\n");
 		forget(in);
+		in->num_seen = 0;
 		update_used(in);
 		return reply(MFC_R2H_DPB_FLUSH, 0);
 	case MFC_H2R_SLEEP:

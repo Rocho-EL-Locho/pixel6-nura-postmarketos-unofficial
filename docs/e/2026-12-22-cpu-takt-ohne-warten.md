@@ -93,12 +93,12 @@ Verbrauch wie oben gemessen, aber mit einem 105 s langen Video und Kontrolle, da
 
 **Neuer Befund, unabhängig vom Takt: Firefox friert bei Videos in Schleife ein.** Beginnt das Video von vorn (`loop`), gibt der
 V4L2-Decoder nach dem Leeren noch 4 Bilder aus, dann steht das Bild auf Bild 0, während die Zeit weiterläuft. 2 von 2 Läufen, mit
-`nowait` 0 und 1 gleich. Ob es an Firefox, FFmpeg oder `gs101-mfc` liegt, ist offen; Springen im Video ist noch zu prüfen.
+`nowait` 0 und 1 gleich. **Geklärt am 22.12.:** Fehler in `gs101-mfc` (Puffernummern mit Lücken), Korrektur für Kernel r332:
+`docs/video/2026-12-22-mfc-treiber.md`.
 
 ## Offen
 
 1. CPU-Leerlauf (SICD) und Kerne aus/an im Dauertest, Funk mit WLAN (am Arbeitsplatz kein eingerichtetes Netz).
 2. Vergleich mit `rate_limit_us=0`: erklärt das den Gewinn von r939?
-3. Einfrieren bei Videos in Schleife.
 
 Notschalter: `echo 0 > /sys/module/clk_acpm/parameters/nowait`, dauerhaft `clk_acpm.nowait=0`.

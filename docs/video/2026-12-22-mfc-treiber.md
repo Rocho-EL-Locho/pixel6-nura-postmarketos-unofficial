@@ -203,3 +203,40 @@ Codec aus dem Kernelpaket statt von Hand geladen, FFmpeg r107, bcmdhd 1.2:
   Schlaftest mit dem 1080p60-Video läuft damit in die Zeitgrenze (auch mit r330), er braucht das kleine Video.
 - Beim ersten Einschlafen nach dem Start meldet der PCI-Kern einmal „State of device not saved by dhdpcie_pm_suspend“.
   Das kommt vom WLAN-Treiber und stand schon mit r328 im Protokoll.
+
+## Einfrieren bei Videos in Schleife (22.12., 08:30–09:05) – Ursache gefunden, Korrektur für Kernel r332
+
+**Ursache:** Die Firmware erwartet für die Bildpuffer nach jedem Leeren (Flush) lückenlos aufsteigende Nummern ab 0. Der Treiber
+übergab die V4L2-Indizes. Hält das Programm beim Leeren noch Bilder fest (Firefox tut das), fehlen Nummern; die Firmware meldet dann
+`0x21` („kein freier Puffer“), obwohl nur 3–4 von 20 belegt sind, und verwirft alle Pakete bis zum nächsten Leeren. Android vergibt
+eigene Nummern je Puffer, immer die niedrigste freie (`mfc_queue.c`, `__mfc_assign_dpb_index`).
+
+**Korrektur** (linux-gs101, Zweig `mfc-loop`, zwei Commits, noch nicht veröffentlicht):
+
+1. Puffernummern in der Reihenfolge der ersten Benutzung, nach jedem Leeren neu.
+2. Takt wie Android: Bildrate als Median von 15 Zeitstempeln (bis dahin 240 Bilder/s, bleibt über das Leeren erhalten), dazu
+   Mindesttakt nach Datenrate und die Zeit der Firmware je Bild.
+
+| Prüfung | alter Treiber (r331) | neuer Treiber |
+|---|---|---|
+| eigener Client, 3 oder 6 Bilder festgehalten, 6 Runden, zweimal | jedes Mal 1 von 6 Runden kaputt | 0 von 6 |
+| Firefox, 1080p60 mit 45 Mbit/s, Neubeginn alle 2 s | 39,9 Bilder/s, Stillstand bis 2,1 s | 57,7 Bilder/s, Lücken 0,6–0,8 s beim Neubeginn |
+| Firefox, 1080p60 mit 11 Mbit/s, Neubeginn alle 2 s | 58,8 Bilder/s, Lücken bis 83 ms | 58,5 Bilder/s, Lücken bis 147 ms |
+| H.264, HEVC, VP8, VP9, auch 10 Bit: Hardware gegen Software (15 Dateien) | – | bitgleich |
+| Encoder H.264, HEVC, VP8: in Hardware und Software dekodiert | – | bitgleich |
+| GStreamer, je 30 Sprünge in H.264, HEVC, VP9 | – | gut |
+| VM mit KASAN: `schleife`, `neu`, `err`, `res`, `par` | `schleife` bleibt hängen | gut |
+
+Die Firefox-Werte sind je ein Lauf von 12 s; Unterschiede wie 58,8 gegen 58,5 sagen nichts.
+
+**Offen:**
+
+- **Beim Neubeginn sehr datenreicher Videos ruckelt es weiter** (vom Nutzer gesehen). Der Clip beginnt mit Paketen bis über 400 KB. Der
+  Decoder braucht dafür 5–7 ms, das nächste Paket kommt aber erst nach rund 30 ms; in dieser Zeit rechnet ein Thread im
+  Inhaltsprozess von Firefox etwa 19 ms je Paket. Womit, ist nicht untersucht. Videos mit üblicher Datenrate sind nicht betroffen.
+- Tiefschlaf und Abnahme mit dem fertigen Kernel r332; bisher lief der Treiber nur als nachgeladenes Modul unter r331.
+
+**Messfallen:** `t-ff.sh`, `t-err.sh` und `t-seek.sh` brauchen `vids=` bzw. `faults=` als Kernelparameter, sonst prüfen sie nichts und
+melden trotzdem `bugs=0`. Die 10-Bit-Vergleiche in der VM weichen mit altem und neuem Treiber gleich ab (Nachbildung, nicht Treiber).
+FFmpeg-Encoder in eine `.mkv`-Datei bricht mit altem und neuem Treiber ab und beendet sich nicht („Invalid data found“); `.mp4` und
+`.ivf` gehen. Ursache offen.

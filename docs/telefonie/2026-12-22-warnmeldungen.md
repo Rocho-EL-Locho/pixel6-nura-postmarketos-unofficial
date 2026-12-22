@@ -1,7 +1,28 @@
 # Warnmeldungen (Cell Broadcast, DE-Alert)
 
-Stand 2026-12-21, zu Issue #13. Gebaut und geprüft **ohne Handy**: Quellen und Dekompilate gelesen, Code nur gegen ein nachgebildetes
-Modem und nachgebildete Sitzungsdienste gelaufen. Empfangen wurde noch keine einzige echte Meldung.
+Stand 2026-12-22, zu Issue #13. Am Handy geprüft: Das Modem nimmt die Kanäle an, und die Anzeige geht mit erfundener Meldung, der Ton ist
+aber noch nicht gehört. **Empfangen wurde noch keine einzige echte Meldung.** Noch nicht eingebaut.
+
+## Stand am Handy (2026-12-22, Kernel r334)
+
+Gilt für den neuen Zweig **`cell-broadcast`** von `oriole-modem`: nur die Warnmeldungen, auf 1.1.0, **ohne den Notruf-Umbau**. Damit entfällt die
+Sperre für Notrufe aus W1 unten, Notrufe verhalten sich wie bisher. `cb-mms` (Abschnitt 5) ist dadurch überholt, bis auf den letzten Commit (MMS).
+
+| Prüfung | Ergebnis |
+|---|---|
+| W1 Kanäle | **bestanden.** Vorher war im Modem kein Kanal gesetzt. Zurückgelesen genau die gesetzte Liste. Netz, Daten und IMS nach 4 s wieder da |
+| W2 Funk aus und an | **bestanden.** Kanäle nach 1 s von selbst wieder gesetzt. `nmcli radio` über SSH nur als root, sonst ohne Wirkung und ohne Fehlermeldung |
+| W3 Anzeige | **bestanden bis auf den hörbaren Ton** (stummes Abspielprogramm): Meldung mit OK auf dem Sperrbildschirm, Bildschirm geht an, stumm wird für 4370 aufgehoben und danach samt Lautstärke wiederhergestellt, 4372 vibriert nur, Lautstärketaste beendet den Alarm |
+| W4 Nacht | offen, nach der Nachtmessung zu #3 |
+| W5 Tests auf dem Handy | **bestanden** |
+| Gebiet und Zelle aus 0x0701 | plausibel und stabil |
+| W6 echter Empfang | offen bis zum Warntag |
+
+- `cellbroadcastd` läuft auf dem Handy schon als Nutzerdienst (von Phosh) und ergänzt 919 und 4370–4392. Das schadet nicht: `oriole-cell-alert` zeigt nur,
+  was nach Androids Tabelle eingeschaltet ist.
+- **Behoben:** Das Einschalten des Bildschirms über KWin benutzte eine ungültige Wayland-Nummer.
+- Der Versuchsstand liegt noch in `/opt/cb`. Es läuft wieder der installierte Dienst, die Kanäle im Modem sind geleert.
+- **Ton anhören** (laut, bis OK): im Terminal am Handy `python3 /opt/cb/src/oriole-cell-alert demo 4370`, leiser Anfang mit `4396`.
 
 ## Ergebnis
 
@@ -212,10 +233,10 @@ Danach `journalctl -u oriole-modem -b -o cat | grep -i warning` sichern. Gibt es
 ## 8. Offen und unsicher
 
 - **Echter Empfang**, auch aus dem Tiefschlaf: O bis W6.
-- **Gebiet und Zelle** für die Wiederholungen stammen aus 0x0701 (TAC bei 0x19, Zelle bei 0x21; `libsitril`, B), am Handy nie gelesen. Sind sie
+- **Gebiet und Zelle** für die Wiederholungen stammen aus 0x0701 (TAC bei 0x19, Zelle bei 0x21; `libsitril`, B), am Handy nur auf Plausibilität geprüft. Sind sie
   falsch, kann eine an Zelle oder Gebiet gebundene Meldung nach einem Ortswechsel zu oft kommen oder als Wiederholung wegfallen. Für
   Meldungen, die für das ganze Netz gelten, spielt das keine Rolle.
-- **Sperrbildschirm:** Plasma zeigt Benachrichtigungen dort über denselben Speicher (B); ob eine dringende auch aufspringt: O (W3).
+- **Sperrbildschirm:** Plasma zeigt Benachrichtigungen dort über denselben Speicher (B); sie erscheint dort mit OK-Knopf (2026-12-22).
 - **Vor der Anmeldung** gibt es weder Ton noch Anzeige. Android warnt auch dann.
 - **Neustart des Dienstes während einer laufenden Warnung:** In den ersten Sekunden ist das Netz unbekannt, die Wiederholung kann einmal neu
   klingeln.

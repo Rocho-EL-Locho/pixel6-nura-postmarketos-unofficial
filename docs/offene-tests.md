@@ -86,6 +86,9 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 - [ ] **Klingeln stumm:** beim Klingeln eine Lautstärketaste drücken. Erwartet: Ton aus, Anruf läuft weiter, der nächste klingelt wieder.
 - [ ] **SMS von einem anderen Handy:** erscheint sie in „Unterhaltungen“ mit Hinweis?
 - [ ] **Unterwegs ohne WLAN:** mobiles Internet, Nachricht bei dunklem Display in wenigen Sekunden, zu Hause Wechsel zurück ins WLAN.
+- [ ] **Warnmeldungen (#13), Ton anhören:** Vorher Bescheid sagen, es wird laut. Im Terminal am Handy `python3 /opt/cb/src/oriole-cell-alert demo 4396`
+  (leise), dann `demo 4370` (volle Lautstärke, bis OK). Klingt es wie eine Warnung, vibriert es deutlich? [Stand](telefonie/2026-12-22-warnmeldungen.md)
+- [ ] **Warnmeldungen, eine Nacht** mit dem neuen Dienst, erst nach der Nachtmessung zu #3: Verbrauch und Weckzahl wie vorher?
 
 ## Laden und USB-C
 

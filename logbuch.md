@@ -3338,3 +3338,11 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - `scripts/nachtbilanz.py` neu: Verbrauch und Weckgründe einer Nacht. An der Nacht zum 21.12. geprüft (WLAN aus): 146 mAh in 5,95 h = 24,5 mA; 22× aufgewacht, davon 15 Modem,
   5 RTC, 1 vorzeitig, 1 Kabel.
 - Vorgaben für die Nacht: WLAN im Schlaf an, Mobilfunk an, Kernel r334. Speichertakt geht in Ruhe auf 421 MHz, Akku 99 %.
+
+## 2026-12-22 12:15–12:25 (Baurechner) – Warnmeldungen am echten Modem (#13), danach zurückgestellt
+
+- 12:16 `oriole-modem` aus `/opt/cb` (Zweig `cell-broadcast`) statt des Pakets: Kanäle vorher leer, danach 919, 4370–4392, 4396–4397, zurückgelesen gleich. IMS nach 4 s.
+- 12:17 Funk aus und an (als root): Kanäle von selbst neu gesetzt. Tests des Dienstes auf dem Handy grün.
+- 12:18–12:20 Anzeige mit erfundener Meldung (4396, 4372, 4370), Abspielprogramm durch ein stummes ersetzt, Vibration echt: Regeln für stumm, Lautstärke und Taste richtig, Bildschirm
+  geht an. Ein Fehler gefunden und behoben (Wayland-Nummer).
+- Kanäle im Modem geleert, installierter Dienst 1.1.0 läuft wieder, `service.json` unverändert. Notrufe waren nie gesperrt.

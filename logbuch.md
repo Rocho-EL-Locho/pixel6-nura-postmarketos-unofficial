@@ -3379,4 +3379,5 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - 14:16 r335 im RAM gestartet (Rettungsmarke, Testschlüssel), 14:17 da. Geräteprüfung bestanden bis auf zwei Fehlalarme: Kernelpaket im RAM-Test immer festgenagelt, Nutzerdienste 27 s nach
   dem Start noch nicht fertig. Beides im Skript behoben und nachgeprüft.
 - Durchsatz, Musik (Testton −70 dB) und 4× deep mit verbundenem Gerät in Ordnung (Tabelle in `docs/bt/2026-10-14-c3-ledger.md`). Kopplung auf beiden Seiten gelöscht.
-- Zustand: r335 läuft aus dem RAM, installiert ist das Paket r335 aus der Datei, geflasht sind weiter beide Slots mit r334.
+- Zustand: r335 läuft aus dem RAM, installiert ist das Paket r335 aus der Datei, geflasht waren da noch beide Slots mit r334.
+- 14:40 `oriole-kernel-update`: r335 in Slot b, aktiv für den nächsten Start (3 Versuche); Slot a mit r334 bleibt Rückfall. Der Neustart mit PIN steht aus.

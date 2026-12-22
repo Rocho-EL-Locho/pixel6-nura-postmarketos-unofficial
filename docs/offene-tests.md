@@ -74,10 +74,10 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 
 ## Telefonie
 
-- [ ] **Testanruf** (etwa eine Minute): am Ohr und auf Lautsprecher lauter und leiser drücken (7 Stufen), einmal die Einschalttaste. Erwartet: Balken auf
-  dem Bildschirm, Lautstärke ändert sich, Gegenseite hört kein Echo, Musiklautstärke danach unverändert. Rückweg:
-  [Gesprächslautstärke](telefonie/2026-12-17-gespraechslautstaerke.md).
-- [ ] **Im selben Anruf:** Bildschirm geht am Ohr aus und danach wieder an, auch wenn die Gegenseite auflegt.
+- [ ] **Testanruf von etwa einer Minute (#1)**, mitgeschrieben mit `call-watch.py`: am Ohr leiser und lauter durch alle 7 Stufen, dann Lautsprecher und
+  dort ebenso, einmal die Einschalttaste. Erwartet: Balken auf dem Bildschirm, Gegenseite hört kein Echo, Musiklautstärke danach unverändert. Zum
+  Schluss Handy ans Ohr und die Gegenseite legt auf: Bildschirm geht beim Wegnehmen an. Der Lautsprecher ist seit 2026-12-22 wieder rund
+  6,5 dB lauter ([warum, und Rückweg](telefonie/2026-12-17-gespraechslautstaerke.md)).
 - [ ] **Anruf bei schlafendem Handy** (Display seit einigen Minuten aus, kein Kabel): klingelt es, lässt er sich annehmen, geht der Ton?
 - [ ] **Klingeln stumm:** beim Klingeln eine Lautstärketaste drücken. Erwartet: Ton aus, Anruf läuft weiter, der nächste klingelt wieder.
 - [ ] **SMS von einem anderen Handy:** erscheint sie in „Unterhaltungen“ mit Hinweis?

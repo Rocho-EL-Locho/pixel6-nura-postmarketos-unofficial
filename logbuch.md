@@ -3307,3 +3307,12 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 ## 2026-12-22 11:40 (Baurechner) – Handy auf `@oriole` umgestellt
 
 - Der x1 hat r334, oriole-system 1.8.0 und pmaports-oriole 1.23.0 veröffentlicht. Kernel und oriole-system stehen wieder als `@oriole` in `world` (davor: `world.vor-oriole-r334`), nichts ist mehr festgenagelt.
+
+## 2026-12-22 11:51–12:00 (Baurechner) – Lautsprecher ohne Werkskalibrierung seit dem Neuaufsetzen, behoben (#1)
+
+- Gelesen: `oriole-audio` meldete bei allen 38 Starts seit 2026-12-19 17:55 „without factory calibration, gain 10“; `persist` war vom Fingerabdruck-Dienst belegt.
+- `volume-probe.py` zweimal (vorgetäuschtes Gespräch, kein Funk): bestanden, Mixer danach wie vorher.
+- 11:54 korrigiertes `oriole-audio` ausgeführt, 11:56 noch einmal aus dem fertigen Paket mit gelöschter Kopie: Kalibrierung übernommen, Verstärkung 17. Ausgang war stumm,
+  gespielt wurde nur Stille. Installiert ist weiter 1.0.0; mit der jetzt vorhandenen Kopie arbeitet auch sie richtig.
+- `persist`: fünfmal `debugfs` = fünf Flush-Befehle, 0 geschriebene Sektoren.
+- Journal: echtes Gespräch vom 2026-12-21 17:35 ausgewertet (Hörer, 16 kHz, Bildschirm am Ohr in Ordnung). Kein Testanruf gemacht.

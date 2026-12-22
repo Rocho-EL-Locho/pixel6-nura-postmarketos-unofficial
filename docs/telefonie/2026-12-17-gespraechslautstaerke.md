@@ -50,6 +50,26 @@ das ist Androids Grenze. Die Werte des Hörers sind nur grob, das Mikrofon sitzt
 - **Prüfen ohne Anruf:** `tools/modem/lautstaerke-probe.py` (2026-12-17 bestanden: Stufen, Halten, Ausgang, Bandbreite, Aufräumen).
 - **Zurück:** auf dem Handy `sudo apk add --allow-untrusted ~/kt/r59/modem-google-oriole-1-r6.apk ~/kt/r59/klang-google-oriole-1-r0.apk`.
 
+## Nachtrag 2026-12-22 (Issue #1)
+
+**Der Lautsprecher war seit dem Neuaufsetzen vom 2026-12-19 zu leise**, auch beim Freisprechen: Verstärkung 10 statt 17 (rund 6,5 dB), ohne
+Werkskalibrierung, bei allen 38 Starts.
+
+- Ursache: `oriole-audio` kopiert `persist/audio/speaker.cal` einmalig nach `/var/lib/oriole`. Diese Kopie war weg, und das neue Kopieren
+  scheiterte, weil der Fingerabdruck-Dienst `persist` da schon schreibbar eingehängt hatte. Vibration und Sensoren hatten dafür schon einen
+  Ausweichweg, der Ton nicht.
+- Behoben in `oriole-audio` 1.0.1 (liest dann mit `debugfs`, schreibt nichts auf `persist`). Am Handy unter derselben Bedingung geprüft.
+- Prüfen: `journalctl -b -u oriole-audio | tail -2` muss „factory calibration applied, gain 17“ zeigen.
+- Die Messwerte oben stammen von vorher, mit Kalibrierung, und gelten weiter.
+
+**Echtes Gespräch vom 2026-12-21, 17:35** (ankommend, 19 s, Hörer, `oriole-modem` 1.1.0), aus dem Journal: Modem meldet 16 kHz, das Sprachmodul
+nimmt die Abstimmung ohne Fehler an, Bildschirm am Ohr aus und beim Wegnehmen wieder an. Tasten und Lautsprecher wurden dabei nicht benutzt.
+
+**Mit vorgetäuschtem Gespräch auf r334 bestanden:** alle Stufen, Halten, Lautsprecher, 32 kHz, Aufräumen (`volume-probe.py`).
+
+**Prüfen mit echtem Gespräch:** `tools/probes/call-watch.py` (Repo `oriole-modem`) auf dem Handy als normaler Benutzer starten, dann telefonieren. Es
+hört nur mit, wählt nie, speichert keine Rufnummern und nennt am Ende, was gesehen wurde.
+
 ## Offen
 
 - Echter Anruf: Ton in beide Richtungen, Echo bei der Gegenseite, Tasten, Einschalttaste, gemeldete Bandbreite (`journalctl -u oriole-modem | grep Sprachband`).

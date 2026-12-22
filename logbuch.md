@@ -3233,3 +3233,9 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - `abnahme.sh`/`geraet.py` berichtigt: altes Protokoll wurde als neues Ergebnis gelesen, Kameras über den Gerätebaum-Pfad, Mobilfunk-Ping über `rmnet0`, fremder Standort wird als „WLAN NICHT GEPRÜFT“ ausgewiesen.
 - Zweiter voller Lauf (`--ohne ton`, Wunsch des Nutzers): bestanden, 3/3 deep. Ungeprüft: WLAN-Verbindung; Ton nur im ersten Lauf (Stille, stumm).
 - Firefox 1043 statt 1066 mW, Lastspitzen 540 statt 556 mW: der Gewinn von r939 (27 %) bestätigt sich nicht, nur die CPU-Last sinkt. Neu: Firefox friert bei Videos in Schleife ein. `docs/e/2026-12-22-cpu-takt-ohne-warten.md`.
+
+## 2026-12-22 07:53–08:07 (Baurechner) – r331 in Slot a; erster Kaltstart abgebrochen
+
+- r331 aus `@oriole` installiert, `/boot` bitgleich mit den im RAM abgenommenen Abbildern, `oriole-kernel-update` nach Slot a, Rücklesen gleich. r330 bleibt in Slot b. `world` davor: `/etc/apk/world.vor-slot-a-r331`.
+- Erster Start: rund 7 min an der PIN-Abfrage, wenige Sekunden nach dem Entsperren Neustart. Zweiter Start (PIN nach unter 27 s) gut, Slot a als erfolgreich markiert. `docs/2026-12-22-r331-kaltstart.md`.
+- `abnahme.sh 331 --ohne ton`: alles gut bis auf Tiefschlaf 2 von 3 (erster Versuch sofort mit -16 abgebrochen, direkt nach dem USB-Trenntest; kein Gerät genannt). WLAN-Verbindung nicht geprüft.

@@ -8,7 +8,7 @@
 
   | Teil | Paket | Stand | Rückweg |
   |---|---|---|---|
-  | Kernel | `linux-postmarketos-gs101` (über `@oriole`, Updates per `oriole-upgrade` in den anderen Slot) | **r330** (linux-gs101 `v7.3.9-r329`, bcmdhd 1.1, cpif 1.1: WLAN- und Modem-Schnittstellen unter ihrem Gerät) in **Slot b (aktiv)**, r329 in Slot a, beide mit `oriole-fde` 0.1.3, 2026-12-20 19:10 | Slot a – Bootloader fällt nach 3 Fehlstarts selbst zurück; `fastboot set_active a` |
+  | Kernel | `linux-postmarketos-gs101` (über `@oriole`, Updates per `oriole-upgrade` in den anderen Slot) | **r331** (linux-gs101 `v7.3.9-r331`: Videocodec; bcmdhd 1.2: WPA3) in **Slot a (aktiv)**, r330 in Slot b, 2026-12-22 08:03. **Vorsicht:** erster Kaltstart brach nach langem Warten an der PIN-Abfrage ab, Ursache offen (`docs/2026-12-22-r331-kaltstart.md`) | Slot b – Bootloader fällt nach 3 Fehlstarts selbst zurück; `fastboot set_active b` |
   | System-Pakete | Alpine/postmarketOS edge, systemd 263 | 153 Updates mit `oriole-upgrade` (2026-12-18 13:00) | `oriole-upgrade --rollback` (Stand in `/var/lib/oriole-upgrade/20261218-125716`) |
   | Gerät | `device-google-oriole` | r74 (deviceinfo, Kernel-Zeile, Initramfs-Module; seit r74 mit Codec-Firmware, 2026-12-22) | r73 aus `@oriole` |
   | System | `oriole-system` (mit `oriole-upgrade`) | 1.7.0 (über `@oriole`, 2026-12-22: Firefox-Vorgaben für den Videocodec, AV1 und VP9-Streams aus; `.link` hält `wlan0`/`rmnet*` fest – Pflicht ab Kernel r330) | 1.6.0 aus `@oriole`; nur Firefox: `about:config` |

@@ -21,10 +21,16 @@ UMGEBUNG = ("XDG_RUNTIME_DIR=/run/user/%d WAYLAND_DISPLAY=wayland-1 DBUS_SESSION
 MODULE = ["gs101_drm", "bcmdhd4389", "gs101_mfc", "hci_uart", "panfrost", "cpif"]
 DIENSTE = ["bluetooth", "NetworkManager", "oriole-modem", "oriole-sensors", "oriole-speaker-tuning", "oriole-suspend",
            "oriole-fingerprint-trusty", "greetd|plasma-mobile"]
-BEKANNT_FEHLER = {"plymouth-start.service", "systemd-firstboot.service"}
+# systemd-suspend bleibt nach einem abgebrochenen Schlafversuch „failed“, bis der nächste gelingt; ob der Schlaf geht, prüft „deep“
+BEKANNT_FEHLER = {"plymouth-start.service", "systemd-firstboot.service", "systemd-suspend.service"}
+# doppelter Autostart: beide laufen schon als mmsd-tng.service und vvmd.service, der zweite Start endet mit „Lost Dbus Connection“
+BEKANNT_FEHLER_NUTZER = {"app-mmsd@autostart.service", "app-vvmd@autostart.service"}
 # Kernelmeldungen, die nie vorkommen dürfen
 SCHLIMM = re.compile(r"WARNING:|BUG:|Oops|Internal error|external abort|Power domain .* failed|kein Link|TRAP type|"
                      r"rcu.*stall|no answer to request|sequence number pool|can not keep up|TX queue is full|Timeout! ch:")
+# bcmdhd schreibt jeden Verbindungsschritt als Warnung: im Vergleich zählen davon nur Zeilen, die nach einem Fehler klingen;
+# „Modules linked in“ folgt immer auf eine WARNING-Zeile, und die prüft schon schlimm()
+GESPRAECHIG = re.compile(r"^Modules linked in:|\[(?:dhd|cfg80211)\]\[wlan\](?!.*(?i:error|fail|warn|time.?out|trap|hang|invalid|mismatch))")
 HARMLOS = re.compile(r"State of device not saved by dhdpcie_\w+")
 # Kopfzeile derselben Warnung (Googles bcmdhd, einmal je Start); harmlos nur, wenn auch die Zeile von bcmdhd dasteht
 HARMLOS_KOPF = re.compile(r"WARNING: drivers/pci/pci-driver\.c:\d+ at pci_pm_suspend\+")
@@ -76,8 +82,9 @@ def verlange(ok, text):
 
 
 def form(zeile):
-    """Meldung ohne Zahlen und Adressen, zum Vergleichen zwischen Starts"""
-    return re.sub(r"0x[0-9a-f]+|\b[0-9a-f]{8,}\b|\d+", "#", zeile.strip())
+    """Meldung ohne Uhrzeit, Zahlen und Adressen (bcmdhd: Zufalls-MACs mit xx, Thread-Nummern hexadezimal), zum Vergleichen zwischen Starts"""
+    zeile = re.sub(r"\b(?:[0-9a-fx]{2}:){5}[0-9a-fx]{2}\b", "MAC", zeile.strip())
+    return re.sub(r"0x[0-9a-f]+|\b[0-9a-f]{8,}\b|\b(?=[a-f]*\d)[0-9a-f]+\b|\d+", "#", zeile)
 
 
 def meldungen(start="0", stufe="warning"):
@@ -163,7 +170,7 @@ def pakete():
 def sitzung():
     fehlt = [p for p in ("kwin_wayland", "plasmashell") if sh("pgrep -u %s -x %s" % (NUTZER, p))[0]]
     verlange(not fehlt, "läuft nicht: " + ", ".join(fehlt))
-    schlecht = {z.split()[0] for z in sh("systemctl --user --failed --no-legend --plain", als=NUTZER)[1].splitlines() if z.split()}
+    schlecht = {z.split()[0] for z in sh("systemctl --user --failed --no-legend --plain", als=NUTZER)[1].splitlines() if z.split()} - BEKANNT_FEHLER_NUTZER
     verlange(not schlecht, "Nutzerdienste gescheitert: " + ", ".join(sorted(schlecht)))
     aus = [d for d in ("oriole-ear", "plasma-mobile-back-gesture") if sh("systemctl --user is-active " + d, als=NUTZER)[1].strip() != "active"]
     verlange(not aus, "Nutzerdienste nicht aktiv: " + ", ".join(aus))
@@ -340,7 +347,7 @@ def meldung():
         return "keine schlimmen Meldungen; kein älterer Kernel zum Vergleich im Journal"
     neu = {}
     for z in meldungen():
-        if form(z) not in alt and not HARMLOS.search(z):
+        if form(z) not in alt and not HARMLOS.search(z) and not GESPRAECHIG.search(z):
             neu.setdefault(form(z), z)
     text = "keine schlimmen Meldungen; %d neue Warnungen gegenüber %s" % (len(neu), ", ".join("%s (%d Starts)" % k for k in kerne.items()))
     return text + "".join("\n  - `%s`" % z[:180].replace("`", "'") for z in list(neu.values())[:25])

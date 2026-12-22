@@ -3359,3 +3359,15 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - Handy, nur gelesen: Plan mit 109 Änderungen, 97 ersetzte Pakete, davon 1 alte Fassung im Cache; 54 von 1699 installierten Paketen im Cache.
 - Zweimal das Sichern der 97 Pakete nach `/var/lib/packprobe` erprobt (63 s, parallel 24 s, 219 MB), kein Update ausgeführt, Paketdatenbank unverändert, Ordner wieder gelöscht.
 - Container (`alpine:3.24`, apk 3): alter Stand holt nichts zurück, neuer besteht alle 13 Prüfungen.
+
+## 2026-12-22 13:00–14:01 (Baurechner) – eine Stunde Schlaf mit WLAN und Mobilfunk (#3)
+
+- `alltag-kabel.sh deep 3600 ab` (Laden aus, USB getrennt), Kernel r334, WLAN auf der Arbeit, `WIFI_IN_SLEEP=on`: 3601 s, 28 mAh, **28 mA**; geschlafen 3530 s in 6 Phasen mit
+  zusammen 24 mAh (**24,5 mA**).
+- Aufgewacht: 13:13 DHCP-Wecker, 13:24 Modem, 13:36, 13:37, 13:58 und 14:00 WLAN. Drei Schlafversuche abgebrochen, zwei am WLAN-Chip (`pcieh … error -16`, gleich nach dem
+  Aufwachen, der nächste Versuch 4 s später ging) und einer am ablaufenden Wecker der Messung. Danach Laden, USB und Einstellungen wie vorher.
+
+## 2026-12-22 14:02–14:10 (Baurechner) – Geräteprüfung `abnahme.sh jetzt` zum ersten Mal am Handy (#23)
+
+- 14:02 zwei Fehlalarme (`systemd-suspend` nach dem abgebrochenen Schlafversuch der Messung, doppelter Autostart von `mmsd`/`vvmd`), 14:05 nach der Berichtigung alles bestanden: Dienste, Kalibrierung, Pakete, Sitzung, Funk,
+  Bluetooth, Anzeige, drei Kameras, Videocodec, CPU-Takt, USB, 3× deep, Kernelmeldungen. Ton ausgelassen. Berichte in `stock/pruefung/20261222-140*/`.

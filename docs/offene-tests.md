@@ -6,7 +6,7 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 
 ## Updates mit Rückweg (#9, #24)
 
-- [ ] **Systemupdate und Rückweg am Handy** mit `oriole-system` 1.9.0, erst nach der Nachtmessung zu #3, mit dem Nutzer (Neustart braucht die PIN): `oriole-upgrade`
+- [ ] **Systemupdate und Rückweg am Handy** mit `oriole-system` 1.9.0, mit dem Nutzer (Neustart braucht die PIN): `oriole-upgrade`
   (109 Pakete), Neustart, kurz prüfen, dann `oriole-upgrade --rollback`, Neustart, prüfen, danach wieder aktualisieren.
 
 ## Verschlüsselung (#10 geschlossen 2026-12-20, V9 am 2026-12-19)
@@ -30,9 +30,8 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 
 ## WLAN im Schlaf und KDE Connect (#34 geschlossen 2026-12-20)
 
-- [ ] **Eine Nacht ohne Kabel mit WLAN an (#3)**, Mobilfunk an, sonst nichts umstellen: abends abziehen, morgens wieder anstecken. Auswertung:
-  `scripts/nachtbilanz.py "2026-12-22 20:00"`. Vergleich: Nacht zum 2026-12-21 mit WLAN aus, 24,5 mA gesamt, 22 Weckvorgänge in 6 h (15 vom
-  Modem). Die früher genannten 14 mA waren zu niedrig gemessen (Issue #3).
+- [x] **Strom im Schlaf mit WLAN und Mobilfunk an (#3)** – 2026-12-22 13:00–14:01, eine Stunde statt einer Nacht (Wunsch des Nutzers), Kabel ab nachgestellt:
+  Schlaf 24,5 mA, gesamt 28 mA, 6 Weckvorgänge. Mit WLAN aus (Nacht zum 2026-12-21, ohne Kabel) waren es 23,4 und 24,5 mA.
 - [ ] KDE Connect mit einem gekoppelten Gerät (z. B. dem x1): Benachrichtigungen und Dateiversand gehen, auch nachdem das Handy geschlafen hat; ein noch nicht gekoppeltes Gerät erscheint nach „Aktualisieren“.
 
 ## libcamera 0.8.0 (r54, 2026-12-19)
@@ -93,7 +92,7 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 - [ ] **Unterwegs ohne WLAN:** mobiles Internet, Nachricht bei dunklem Display in wenigen Sekunden, zu Hause Wechsel zurück ins WLAN.
 - [ ] **Warnmeldungen (#13), Ton anhören:** Vorher Bescheid sagen, es wird laut. Im Terminal am Handy `python3 /opt/cb/src/oriole-cell-alert demo 4396`
   (leise), dann `demo 4370` (volle Lautstärke, bis OK). Klingt es wie eine Warnung, vibriert es deutlich? [Stand](telefonie/2026-12-22-warnmeldungen.md)
-- [ ] **Warnmeldungen, eine Nacht** mit dem neuen Dienst, erst nach der Nachtmessung zu #3: Verbrauch und Weckzahl wie vorher?
+- [ ] **Warnmeldungen, eine Nacht** mit dem neuen Dienst: Verbrauch und Weckzahl wie vorher?
 
 ## Laden und USB-C
 

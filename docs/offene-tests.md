@@ -25,6 +25,10 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 - [ ] **Video aufnehmen mit Snapshot:** ebenso.
 - [ ] **WLAN:** verbindet nach dem Neustart von selbst (jetzt mit WPA3) und bleibt über Nacht verbunden. Rückweg: `nmcli c modify "Heimnetz 5G" 802-11-wireless-security.pmf disable`.
 
+## Wecker (#40, `oriole-plasma` 1.3.0, 2026-12-22)
+- [ ] **Wecker mit Ton, ohne Kabel:** Handy stumm schalten, in der Uhr einen Wecker auf in 5 Minuten stellen, Bildschirm aus, liegen lassen. Erwartet: klingelt hörbar, Bildschirm geht an,
+  bis zum Abstellen; danach ist das Handy wieder stumm. Nur die Lautstärke in Ruhe lassen: Drop-in `Environment=ORIOLE_ALARM_SOUND=off` für `oriole-alarm`.
+
 ## Datensicherung (#36, 2026-12-22)
 
 - [ ] **Selbsttätiger Lauf:** das Handy zu Hause im WLAN laden, danach zeigt `sudo oriole-sicherung stand` einen neuen Stand.

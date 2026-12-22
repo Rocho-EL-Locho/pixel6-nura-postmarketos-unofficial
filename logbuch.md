@@ -3435,3 +3435,10 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - Zurückgeholt, verglichen, in einem eigenen Namensraum in leere Ordner eingespielt. Am laufenden System danach nichts verändert, alle Dienste laufen.
 - 21:03–21:09 nach Durchsicht durch die andere Sitzung nachgebessert: Die Schlafsperre holt sich das Skript selbst (direkt nach dem Aufwachen lehnt logind sie ab), wartet bis zu 60 s auf das Netz,
   zählt auch kabelloses Laden und liest das Home mit den Rechten des Benutzers statt als root. Schlaftest: Zeitgeber lief im Tiefschlaf ab, Start beim Aufwachen, Sperre bekommen. Testaufbau entfernt.
+
+## 2026-12-22 22:47–23:20 (x1) – Wecker aus dem Tiefschlaf (#40)
+- Fünf Versuche am Kabel, lautlos (Ausgang stumm bzw. Null-Ausgang von PulseAudio). Vorher: pünktlich geweckt, nach 31 s `PM: suspend entry` durch PowerDevil, Bildschirm dunkel.
+- Mit `oriole-alarm`: Sperre nach 0,1 s, Bildschirm nach 1 s an, 60 s bis zum eingestellten Ende, dann aus und wieder deep; nach Abstellen schläft das Handy 31 s später. Stummschaltung aufgehoben und
+  zurückgestellt, der echte Lautsprecher blieb stumm. Für die Versuche galt zeitweise `SUSPEND_ON_CABLE=yes`, wieder zurück.
+- `oriole-plasma` 1.3.0 gebaut (Baurechner), installiert (Trockenlauf: nur dieses Paket), pmaports-oriole 1.27.1, Patch 0365. Rückweg: 1.2.0 aus `@oriole`.
+- Ein Versuch zählte nicht: Das Testskript hatte das Handy selbst noch einmal schlafen gelegt.

@@ -3417,3 +3417,7 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - Handy am x1 angesteckt (r336, Akku 100 %). Erster Trockenlauf hätte auf 1.1.0 zurückgestuft, weil die Paketliste auf dem Handy älter war als der Upload von 1.2.0; nach `apk update` ohne Änderung.
   Umgestellt, installierte Pakete vorher und nachher gleich, kein festgenagelter Eintrag mehr. Rückweg `/etc/apk/world.vor-om12`.
 - `oriole-modem` und `oriole-cell-alert` laufen, `cbm.json` gibt es noch nicht (keine Warnung empfangen).
+
+## 2026-12-22 16:32 (x1) – SSH am Handy nur noch mit Schlüssel
+- `/etc/ssh/sshd_config.d/10-oriole-nur-schluessel.conf` angelegt, `sshd` neu geladen (kein Neustart). Geprüft über USB: Anmeldung mit Schlüssel geht, ohne Schlüssel „Permission denied (publickey)“.
+  Über WLAN vom x1 aus nicht erreichbar, dort nicht eigens geprüft (derselbe Dienst, dieselbe Einstellung). `authorized_keys` unverändert.

@@ -166,6 +166,7 @@
   bleibt danach stumm).
 
 ## Notschalter (Handy)
+- SSH: Anmeldung nur mit Schlüssel (seit 2026-12-22, `/etc/ssh/sshd_config.d/10-oriole-nur-schluessel.conf`, noch nicht im Paket: nach einem Neuaufsetzen wieder anlegen). Neuer Rechner: Schlüssel zuerst in `~/.ssh/authorized_keys` eintragen. Rückweg am Handy selbst: Datei löschen, `systemctl reload sshd`. `sudo` fragt weiter nach der PIN.
 - Anzeige: `gs101_drm.dsim_keep=1`, `decon_keep=1`, `pd_keep=1` (Details unter Fakten); Notbremse `/etc/modprobe.d/gs101-drm-aus.conf`. Hibernation (ab r279, Vorgabe aus): zur Laufzeit `echo 0 > /sys/module/gs101_drm/parameters/hibernation`; Zustand/Zähler in debugfs `gs101-drm/hibernation`.
 - GPU: `panfrost.gs101_pd=0` bzw. `power/control=on`.
 - WLAN: `/etc/modprobe.d/bcmdhd-aus.conf` (`install bcmdhd4389 /bin/false`). PCIe-L1ss (ab r251/Gerät r32): `echo 0 > /sys/module/pcie_gs101/parameters/l1ss`, dann `rmmod bcmdhd4389; modprobe bcmdhd4389` (dauerhaft: `pcie_gs101.l1ss=1` von der Kernel-Zeile nehmen); Zustand in debugfs `pcie-gs101/l1ss`. Leerlauf-Abschaltung des WLAN-Busses (bcmdhd-Runtime-PM, ab r253): kein Laufzeitschalter, zurück nur mit Paket/Abbild r251. Bluetooth: `/etc/modprobe.d/bt-aus.conf` (`blacklist hci_uart`).

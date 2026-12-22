@@ -3412,3 +3412,8 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 
 - Paket eingespielt, Dienste neu gestartet: nach 4 s wieder im Netz, Kanäle 919, 4370–4392, 4396–4397 gesetzt, IMS angemeldet, Daten über `rmnet0`. Geräteprüfung (Dienste, Sitzung, Funk, 3× deep)
   bestanden. `/opt/cb` gelöscht. Danach Ruheprobe `lte-ruhe.sh 6` ohne WLAN.
+
+## 2026-12-22 16:20–16:30 (x1) – `oriole-modem` in `world` zurück auf `@oriole`
+- Handy am x1 angesteckt (r336, Akku 100 %). Erster Trockenlauf hätte auf 1.1.0 zurückgestuft, weil die Paketliste auf dem Handy älter war als der Upload von 1.2.0; nach `apk update` ohne Änderung.
+  Umgestellt, installierte Pakete vorher und nachher gleich, kein festgenagelter Eintrag mehr. Rückweg `/etc/apk/world.vor-om12`.
+- `oriole-modem` und `oriole-cell-alert` laufen, `cbm.json` gibt es noch nicht (keine Warnung empfangen).

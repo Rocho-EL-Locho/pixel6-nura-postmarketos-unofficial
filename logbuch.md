@@ -3274,3 +3274,11 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - **`libcamera-99990.8.0-r54.apk` in `@oriole` ist kaputt** („v2 package integrity error“, vermutlich wieder der Teilstring-Fehler von Forgejo): installiert ist unser eigener Bau aus `~/kt/lc54`, in `world` festgenagelt. Vom x1 am selben Tag repariert, geprüft; libcamera und Kernel r332 stehen wieder als `@oriole` in `world` (davor: `world.vor-oriole-r332`).
 - `oriole-system` 1.8.0 aus Datei installiert (`world.vor-r333`), Dienst läuft, Protokoll gesichert.
 - r333 (7.3.10 + Merker-Korrektur): Quellen, Rezept (pmaports-oriole 1.23.0) und Patch 0358 liegen bereit, alles nur lokal. Bau auf Wunsch des Nutzers abgebrochen, bis der x1 fertig veröffentlicht hat; 10:05 neu gestartet.
+
+## 2026-12-22 10:02–10:15 (Baurechner) – r333 (7.3.10) im RAM: 10 von 11, Tiefschlaf-Abbrüche geklärt
+
+- Start mit Testschlüssel und Rettungsmarke, `abnahme.sh 333 ram --ohne ton`: alles gut bis auf Tiefschlaf 2 von 3. Nichts geflasht. WLAN-Verbindung nicht geprüft.
+- Nachgeprüft: Tiefschlaf 3/3, 2/3, nach USB-Trennen 2/3 – zusammen 9 von 12. Drei verschiedene Gründe, keiner spricht für 7.3.10:
+  Einfrieren nach 3 ms abgebrochen (Wecksignal stand an, 9× auch auf r330); WLAN lehnte mit -16 ab, weil gerade eine Netzsuche lief (auch r327, r936, r940);
+  Modem weckte beim Einschlafen (`cp2ap_wakeup`; ähnlich „Wakeup pending“ auf r330).
+- Merker: Register 0x26 = `fe` (vorher `ff`), Linux setzt Bit 0 nicht mehr. Der Bootloader meldet es erst ab dem nächsten Start.

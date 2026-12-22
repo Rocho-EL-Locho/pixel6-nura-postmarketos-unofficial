@@ -3316,3 +3316,11 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
   gespielt wurde nur Stille. Installiert ist weiter 1.0.0; mit der jetzt vorhandenen Kopie arbeitet auch sie richtig.
 - `persist`: fünfmal `debugfs` = fünf Flush-Befehle, 0 geschriebene Sektoren.
 - Journal: echtes Gespräch vom 2026-12-21 17:35 ausgewertet (Hörer, 16 kHz, Bildschirm am Ohr in Ordnung). Kein Testanruf gemacht.
+
+## 2026-12-22 12:00–12:01 (Baurechner) – Zwei Anrufversuche des Nutzers, mitgeschrieben (#1)
+
+- Beide abgehend, nach 9 und 8 s am Handy aufgelegt, Zustand bis zuletzt „wird gewählt“ (nie „klingelt“ oder „verbunden“), Grund 178. So sahen auch die Versuche vom
+  2026-12-16 an eine Nummer aus, die keine Anrufe annimmt. Modem meldete 8 kHz.
+- Dabei gesehen: Lautstärketasten am Hörer durch alle 7 Stufen, zweimal Bildschirm am Ohr aus und beim Wegnehmen an, keine Fehler. Nutzer: […].
+- Weiter offen: Tasten auf Lautsprecher, Echo, Auflegen durch die Gegenseite am Ohr. Der Mitschreiber endete nach dem ersten Versuch zu früh, behoben.
+- 12:03 Nutzer: […]. #1 damit abgenommen; weitere Anrufe stehen nicht im Journal. Mitschreiber beendet und vom Handy gelöscht.

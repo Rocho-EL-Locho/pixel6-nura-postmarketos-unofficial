@@ -74,7 +74,7 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 
 ## Telefonie
 
-- [ ] **Testanruf von etwa einer Minute (#1)**, mitgeschrieben mit `call-watch.py`: am Ohr leiser und lauter durch alle 7 Stufen, dann Lautsprecher und
+- [x] (2026-12-22: passt, Nutzer; Tasten am Hörer und Bildschirm am Ohr auch im Mitschnitt) **Testanruf von etwa einer Minute (#1)**, mitgeschrieben mit `call-watch.py`: am Ohr leiser und lauter durch alle 7 Stufen, dann Lautsprecher und
   dort ebenso, einmal die Einschalttaste. Erwartet: Balken auf dem Bildschirm, Gegenseite hört kein Echo, Musiklautstärke danach unverändert. Zum
   Schluss Handy ans Ohr und die Gegenseite legt auf: Bildschirm geht beim Wegnehmen an. Der Lautsprecher ist seit 2026-12-22 wieder rund
   6,5 dB lauter ([warum, und Rückweg](telefonie/2026-12-17-gespraechslautstaerke.md)).

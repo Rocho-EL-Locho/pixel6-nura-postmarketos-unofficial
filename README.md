@@ -84,6 +84,7 @@ The codes in the first column are the names of the phases used throughout the do
 
 | Phase | Result | Done | Documentation |
 |---|---|---|---|
+| – | Kernel on Linux 7.3.10 (r334). At start and reboot the memory clock now behaves like on Android; before, first boots from a newly written slot sometimes aborted shortly after the PIN (5 of 5 good so far with r334) | 2026-12-22 | [Cause and fix](docs/2026-12-22-r331-kaltstart.md) |
 | – | Video codec of the Tensor chip (MFC) with our own driver: H.264, HEVC, VP8 and VP9 are played and recorded in hardware, in Firefox too (H.264). Decoding a 1080p60 video costs 72 instead of 1028 mW. Video recording in Plasma Camera repaired as well | 2026-12-22 | [Driver, tests, measurements](docs/video/2026-12-22-mfc-treiber.md) |
 | C.2 | Wi-Fi with WPA3 like Android, also on mixed WPA2/WPA3 networks ([bcmdhd-gs101](https://github.com/Rocho-EL-Locho/bcmdhd-gs101) 1.2) | 2026-12-22 | [Causes and fix](docs/wlan/2026-12-22-wpa3-sae.md) |
 | S.1 | With Wi-Fi kept on in sleep the phone sleeps through on the home network too: the display stays off after background wakeups, Wi-Fi stays connected across sleep, KDE Connect no longer wakes it (36 instead of 174 mA) | 2026-12-20 | [Causes and fix](docs/suspend/2026-12-20-wlan-weckt-im-heimnetz.md) |

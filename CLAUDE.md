@@ -8,7 +8,7 @@
 
   | Teil | Paket | Stand | Rückweg |
   |---|---|---|---|
-  | Kernel | `linux-postmarketos-gs101` (über `@oriole`, Updates per `oriole-upgrade` in den anderen Slot) | **r335** (Linux 7.3.10, linux-gs101 `v7.3.10-r335`: Bluetooth mit 4 Mbaud) in **Slot a (aktiv)** und Slot b, 2026-12-22 15:05. Startabbrüche nach einem Kernelwechsel seit r334 behoben (`docs/2026-12-22-r331-kaltstart.md`) | `apk add linux-postmarketos-gs101@oriole=7.3.10-r334`, `oriole-kernel-update`, Neustart; danach in `world` die Versionsangabe wieder entfernen (r334 steht in keinem Slot mehr) |
+  | Kernel | `linux-postmarketos-gs101` (über `@oriole`, Updates per `oriole-upgrade` in den anderen Slot) | **r336** (Linux 7.3.10, Code aus linux-gs101 `v7.3.10-r335`: Bluetooth mit 4 Mbaud; neutraler Baurechner) in **Slot b (aktiv)**, 2026-12-22 15:26; r335 in Slot a. Startabbrüche nach einem Kernelwechsel seit r334 behoben (`docs/2026-12-22-r331-kaltstart.md`) | r335: `fastboot set_active a`; r334: `apk add linux-postmarketos-gs101@oriole=7.3.10-r334`, `oriole-kernel-update`, Neustart, danach in `world` die Versionsangabe wieder entfernen |
   | System-Pakete | Alpine/postmarketOS edge, systemd 263 | Update mit 119 Änderungen (2026-12-22 15:03, `oriole-upgrade` 1.9.0; `oo7` statt `gnome-keyring`) | `oriole-upgrade --rollback`, Neustart (am Handy erprobt) |
   | Gerät | `device-google-oriole` | r74 (deviceinfo, Kernel-Zeile, Initramfs-Module; seit r74 mit Codec-Firmware, 2026-12-22) | r73 aus `@oriole` |
   | System | `oriole-system` (mit `oriole-upgrade`) | 1.9.0 (über `@oriole`, 2026-12-22: `oriole-upgrade --rollback` wirkt; 1.8.0: `oriole-boot-log`, `--help`; 1.7.0: Firefox-Vorgaben für den Videocodec, AV1 und VP9-Streams aus; `.link` hält `wlan0`/`rmnet*` fest – Pflicht ab Kernel r330) | 1.8.0 aus `@oriole`; nur Firefox: `about:config` |
@@ -24,7 +24,7 @@
   | Firmware | `firmware-google-oriole-{audio,bt,haptics,sensors,video,wlan}` | r2, r1, r1, r1, r0, r0 | – |
   | Android-Apps (Probe, ruht) | `android-translation-layer@testing` (Alpine `testing`, Zeile `@testing` in `/etc/apk/repositories`); Installer zum Antippen nur im Home (`~/.local/bin/atl-apk-install`, `~/.local/share/applications/atl-apk-install.desktop`, Portal-Korrektur `~/.config/systemd/user/xdg-desktop-portal.service.d/caps.conf`) | ATL 0_git20261019-r1 (2026-12-21); F-Droid installiert; Test-APKs `~/atl-apks/` | `apk del android-translation-layer`, Zeile `@testing` entfernen (`/etc/apk/{repositories,world}.vor-atl`); die drei Dateien im Home löschen |
 
-  Nächste freie Paketnummern: Kernel r336 (r333 nie veröffentlicht), Gerät r75, libcamera r55 (r932 war ein reiner RAM-Testkernel).
+  Nächste freie Paketnummern: Kernel r337 (r333 nie veröffentlicht), Gerät r75, libcamera r55 (r932 war ein reiner RAM-Testkernel).
 
 | Phase | Stand | Offen | Details |
 |---|---|---|---|

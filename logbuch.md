@@ -3402,3 +3402,8 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 ## 2026-12-22 15:11–15:18 (Baurechner) – Trockenlauf für Nura 26.12 (#24)
 
 - Handy: nur `apk … --simulate` mit eigener Quellendatei und eigenem Zwischenspeicher in `/tmp` (wieder gelöscht); 1703 Pakete und Quellen unverändert. Plan: 1641 Änderungen.
+
+## 2026-12-22 15:18–15:30 (Baurechner, PIN vom Nutzer) – Kernel r336
+
+- r336 im RAM: Geräteprüfung bestanden bis auf Tiefschlaf 1 von 3 (einmal „early wake event“, einmal vorzeitig, SoC war nicht aus; kein Gerät mit Fehler). Danach dreimal wiederholt, 9 von 9.
+- 15:24 `oriole-kernel-update`: r336 in Slot b, Neustart 15:24:42, mit PIN um 15:26:06 wieder da. Geräteprüfung ohne Ton, Anzeige, Kamera und Video 11 von 11. Slot a behält r335.

@@ -1,14 +1,21 @@
 #!/bin/sh
 # abnahme.sh <pkgrel> [ram] [Optionen für geraet.py]: Geräteprüfung eines Kernels in einem Lauf (Issue #23).
+# abnahme.sh jetzt [Optionen für geraet.py]: dieselbe Prüfung für das laufende System, z. B. nach einem Update oder Rückweg;
+#   Bericht dann in stock/pruefung/<Zeit>/.
 #   ram   vorher r<pkgrel> mit Rettungsmarke im RAM starten (scripts/ram-boot.sh; dieselben Variablen: APK_DIR, FDE_TESTKEY, CMDLINE, KVER)
 #   ohne  prüft den Kernel, der gerade läuft
 # Beispiele: APK_DIR=… FDE_TESTKEY=… abnahme.sh 940 ram        abnahme.sh 331 --ohne deep        abnahme.sh 331 --nur netz,kamera
 # Bericht: stock/haupt-r<pkgrel>/abnahme.md (Rückgabewert 0 = alles bestanden). Flasht nie: danach oriole-upgrade bzw. ram-boot.sh … flash.
-R=${1:?pkgrel fehlt}; shift
+R=${1:?pkgrel oder „jetzt“ fehlt}; shift
 HIER=$(cd "$(dirname "$0")" && pwd); WURZEL=$HIER/../..; Z=$WURZEL/stock/haupt-r$R; H=user@172.16.42.1
 [ -n "$PIN" ] || { . ~/.config/pixel6/geheim.env && PIN=$PIXEL6_PIN; }; export PIN
 S="ssh -o BatchMode=yes -o ConnectTimeout=5 -o ServerAliveInterval=5 -o ServerAliveCountMax=3 -i $HOME/.ssh/pixel6"
 su_() { printf '%s\n' "$PIN" | timeout "${T:-60}" $S $H "sudo -S -p '' sh -c '$1' 2>&1"; }      # $1 ohne einfache Anführungszeichen
+if [ "$R" = jetzt ]; then
+  [ "$1" != ram ] || { echo "„ram“ braucht eine Kernelnummer"; exit 2; }
+  R=$($S $H uname -r) || { echo "Handy nicht erreichbar"; exit 2; }
+  R=${R##*-r}; Z=$WURZEL/stock/pruefung/$(date +%Y%m%d-%H%M)
+fi
 mkdir -p "$Z"
 if [ "$1" = ram ]; then
   shift

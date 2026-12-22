@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Geräteprüfung eines Kernels, läuft als root auf dem Handy (gestartet von abnahme.sh, geht auch einzeln).
+"""Geräteprüfung eines Kernels oder des laufenden Systems nach einem Update, läuft als root auf dem Handy (gestartet von abnahme.sh, geht auch einzeln).
 
   geraet.py [--nur start,netz,…] [--ohne deep] [--ziel /var/tmp/abnahme]
 
@@ -125,6 +125,52 @@ def dienste():
     aus = [d for d in DIENSTE if not any(sh("systemctl is-active " + x)[1].strip() == "active" for x in d.split("|"))]
     verlange(not aus, "nicht aktiv: " + ", ".join(aus))
     return "%d Dienste aktiv" % len(DIENSTE)
+
+
+def kalibrierung():
+    """Werkskalibrierungen aus persist: fehlt eine, meldet das nur eine Zeile im Journal (Lautsprecher 2026-12-19 bis -22 zu leise)"""
+    fehlt = []
+    for dienst, gut in (("oriole-audio", "factory calibration applied, gain 17"), ("oriole-haptics-calibration", "factory calibration applied")):
+        if gut not in sh("journalctl -b -o cat --no-pager -u %s" % dienst)[1]:
+            fehlt.append(dienst)
+    n = len(glob.glob("/var/lib/oriole-sensors/*_fac_cal.reg"))
+    if n < 6:
+        fehlt.append("oriole-sensors (%d von 6 Dateien)" % n)
+    verlange(not fehlt, "ohne Werkskalibrierung: " + ", ".join(fehlt))
+    return "Lautsprecher, Vibration und %d Sensoren mit Werkskalibrierung" % n
+
+
+def pakete():
+    r, aus = sh("apk fix --simulate 2>&1", 60)
+    verlange(r == 0 and "ERROR" not in aus, "apk fix: " + aus.strip()[-300:])
+    welt = lies("/etc/apk/world").split()
+    fest = [w.split(">")[0] for w in welt if "><" in w]
+    verlange(not fest, "in world festgenagelt: " + ", ".join(fest))
+    # alles, was in world aus unserer Quelle kommen soll, muss installiert sein und dort in dieser Fassung liegen
+    unsere = [w[:-7] for w in welt if w.endswith("@oriole")]
+    fremd, block = [], ""
+    for z in sh("apk policy " + " ".join(unsere), 60)[1].splitlines() + ["ENDE policy:"]:
+        if z.endswith("policy:"):
+            if block and not re.search(r"^  \S+:\n    lib/apk/db/installed\n    @oriole ", block, re.M):
+                fremd.append(block.split()[0])
+            block = ""
+        block += z + "\n"
+    verlange(not fremd, "nicht aus unserer Quelle installiert: " + ", ".join(fremd))
+    neu = [z for z in sh("find /etc -name '*.apk-new'")[1].splitlines() if z]
+    return "Datenbank heil, %d unserer Pakete aus @oriole%s" % (len(unsere), ", offene .apk-new: " + " ".join(neu) if neu else "")
+
+
+def sitzung():
+    fehlt = [p for p in ("kwin_wayland", "plasmashell") if sh("pgrep -u %s -x %s" % (NUTZER, p))[0]]
+    verlange(not fehlt, "läuft nicht: " + ", ".join(fehlt))
+    schlecht = {z.split()[0] for z in sh("systemctl --user --failed --no-legend --plain", als=NUTZER)[1].splitlines() if z.split()}
+    verlange(not schlecht, "Nutzerdienste gescheitert: " + ", ".join(sorted(schlecht)))
+    aus = [d for d in ("oriole-ear", "plasma-mobile-back-gesture") if sh("systemctl --user is-active " + d, als=NUTZER)[1].strip() != "active"]
+    verlange(not aus, "Nutzerdienste nicht aktiv: " + ", ".join(aus))
+    verlange("platform-sound-aoc.speaker" in sh("pactl list short sinks", als=NUTZER)[1], "PulseAudio kennt den Lautsprecher nicht")
+    kameras = [k for k in SENSOREN if k in sh("wpctl status", als=NUTZER)[1]]
+    verlange(len(kameras) == len(SENSOREN), "PipeWire kennt nur diese Kameras: " + (", ".join(kameras) or "keine"))
+    return "Plasma, Nutzerdienste, Lautsprecher und %d Kameras in der Sitzung" % len(kameras)
 
 
 def fremdes_wlan():
@@ -300,7 +346,9 @@ def meldung():
     return text + "".join("\n  - `%s`" % z[:180].replace("`", "'") for z in list(neu.values())[:25])
 
 
-PRUEFUNGEN = [("start", "Start", start, 60), ("dienste", "Dienste", dienste, 30), ("netz", "Funk", netz, 150), ("ton", "Ton", ton, 45),
+PRUEFUNGEN = [("start", "Start", start, 60), ("dienste", "Dienste", dienste, 30),
+              ("kalibrierung", "Kalibrierung", kalibrierung, 30), ("pakete", "Pakete", pakete, 120), ("sitzung", "Sitzung", sitzung, 60),
+              ("netz", "Funk", netz, 150), ("ton", "Ton", ton, 45),
               ("bluetooth", "Bluetooth", bluetooth, 90), ("anzeige", "Anzeige", anzeige, 90), ("kamera", "Kameras", kamera, 150),
               ("video", "Videocodec", video, 200), ("takt", "CPU-Takt", takt, 60), ("usb", "USB trennen", usb, 150),
               ("deep", "Tiefschlaf", deep, 400), ("meldung", "Kernelmeldungen", meldung, 300)]

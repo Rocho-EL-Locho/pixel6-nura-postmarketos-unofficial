@@ -6,7 +6,7 @@
  * gesendete Bild bildet: gleiche CRC = gleiches Bild.
  *
  * Nur Kernel-Schnittstellen, keine Bibliothek. Bauen: siehe README.md.
- * Braucht root und die DRM-Karte für sich allein (greetd/KWin gestoppt).
+ * Braucht root und die DRM-Karte für sich allein (KWin gestoppt).
  */
 #define _GNU_SOURCE
 #include <dirent.h>
@@ -280,7 +280,7 @@ static bool drm_open(const char *want, unsigned int hz)
 		return false;
 	}
 	if (ioctl(D.fd, DRM_IOCTL_SET_MASTER, 0)) {
-		say("Kein DRM-Master (%s): läuft KWin noch? systemctl stop greetd\n",
+		say("Kein DRM-Master (%s): läuft KWin noch? systemctl stop plasma-mobile\n",
 		    strerror(errno));
 		return false;
 	}
@@ -377,6 +377,7 @@ struct buf {
 };
 
 static const char *heap_name;	/* NULL = Dumb-Buffer */
+static bool no_pipeline;	/* ruhe und halten ohne Farbkette (HDR-Block unberührt) */
 
 static void buf_sync(struct buf *b, bool start)
 {
@@ -488,12 +489,15 @@ fail:
 	return NULL;
 }
 
+static void leave_screen(const struct buf *b);
+
 static void buf_free(struct buf *b)
 {
 	struct drm_gem_close g = { 0 };
 
 	if (!b)
 		return;
+	leave_screen(b);
 	xioctl(D.fd, DRM_IOCTL_MODE_RMFB, &b->fb);
 	munmap(b->map, b->size);
 	g.handle = b->handle;
@@ -695,6 +699,8 @@ static int submit(const struct req *r, uint32_t flags)
 }
 
 static uint32_t last_seq;	/* Bildnummer aus dem Flip-Ereignis */
+static const struct buf *on_screen[2];	/* je Ebene der gezeigte Puffer */
+static void crc_drain(void);
 static unsigned int n_commits;
 
 static int wait_flip(void)
@@ -745,7 +751,34 @@ static int show_scene(const struct scene *s, bool test)
 		return ret;
 	D.active = true;
 	n_commits++;
+	for (unsigned int i = 0; i < 2; i++)
+		on_screen[i] = s->l[i].b;
 	return wait_flip();
+}
+
+/*
+ * Wird ein Framebuffer entfernt, der noch gezeigt wird, schaltet der Kernel
+ * die Ebene ab - und beim gs101 gleich den ganzen CRTC, weil der nie ohne Bild
+ * läuft. Der nächste Commit ohne Moduswechsel scheitert dann mit EINVAL. Darum
+ * vorher auf ein schwarzes Bild wechseln, das bis zum Ende bleibt.
+ */
+static void leave_screen(const struct buf *b)
+{
+	static struct buf *black;
+	struct scene s = { 0 };
+
+	if (!D.active || (on_screen[0] != b && on_screen[1] != b))
+		return;
+	if (!black) {
+		black = buf_new(DRM_FORMAT_XRGB8888, D.w, D.h);
+		if (!black)
+			return;
+		fill_rgb(black, 0xff000000);
+	}
+	s.l[0].b = black;
+	if (show_scene(&s, false))
+		say("  Wechsel auf das schwarze Bild gescheitert\n");
+	crc_drain();
 }
 
 /* Display aus wie DPMS (Modus bleibt) */
@@ -787,12 +820,13 @@ static void display_off(void)
 	}
 	submit(&r, DRM_MODE_ATOMIC_ALLOW_MODESET);
 	D.active = false;
+	on_screen[0] = on_screen[1] = NULL;
 }
 
 /* -------------------------------------------------------------------- CRC */
 
 struct crc {
-	uint32_t v[3];
+	uint32_t v[6];		/* DSIMIF: R, G, B; DSC: CRC_1..3 von Encoder 0 und 1 */
 	uint32_t frame;
 };
 
@@ -800,10 +834,21 @@ static char dbg[128] = "/sys/kernel/debug/gs101-drm";
 static struct {
 	bool gs101;		/* debugfs "crc" des Treibers, sonst CRC-Schnittstelle von DRM */
 	int fd;			/* nur DRM */
-	int mode;		/* 1 = an, 2 = je Bild neu gestartet */
+	int mode;		/* DSIMIF 1 an, 2 je Bild neu gestartet; DSC ebenso 3, 4 */
+	int forced;		/* --crc */
 	uint32_t seen;		/* gs101: schon gelesene Einträge */
 	unsigned int lost;
 } C = { .fd = -1 };
+
+static const char *crc_text(const struct crc *c)
+{
+	static char t[64];
+	int n = 0;
+
+	for (int i = 0; i < (C.mode > 2 ? 6 : 3); i++)
+		n += snprintf(t + n, sizeof(t) - n, " %08x", c->v[i]);
+	return t;
+}
 
 static bool same(const struct crc *a, const struct crc *b)
 {
@@ -881,11 +926,13 @@ static unsigned int crc_read(struct crc *out, unsigned int max)
 				while (p && p > line && p[-1] >= '0' && p[-1] <= '9')
 					p--;
 				total = p ? strtoul(p, NULL, 10) : 0;
-			} else if (listed < 64 &&
-				   sscanf(line, "%u %x %x %x", &ring[listed].frame,
-					  &ring[listed].v[0], &ring[listed].v[1],
-					  &ring[listed].v[2]) == 4) {
-				listed++;
+			} else if (listed < 64) {
+				struct crc *e = &ring[listed];
+
+				memset(e, 0, sizeof(*e));
+				listed += sscanf(line, "%u %x %x %x %x %x %x", &e->frame,
+						 &e->v[0], &e->v[1], &e->v[2], &e->v[3],
+						 &e->v[4], &e->v[5]) >= 4;
 			}
 		}
 		fclose(f);
@@ -1274,80 +1321,188 @@ static void test_info(void)
 	check(have_nv12(), "NV12 auf beiden Ebenen");
 }
 
-/*
- * Schritt 3: ist die CRC als Messgerät brauchbar? Gleiches Bild aus zwei
- * Puffern → gleiche CRC, ein Pixel um eine Stufe anders → andere CRC, danach
- * wieder die alte. Wählt den ersten Modus, mit dem das geht.
- */
-static bool crc_usable(int mode, bool verbose)
+/* Bild mit Verläufen und Kleinteiligem, damit auch die Kompression zu tun hat */
+static void probe_picture(uint8_t *to, unsigned int pitch)
 {
-	struct buf *a = full_rgb(), *b = full_rgb();
-	struct scene sa, sb;
-	struct crc first, c;
-	int equal = 0, n = verbose ? 24 : 6, ret;
-	bool ok = a && b, differs = false, back = false;
-
-	if (!ok)
-		return check(false, "Puffer anlegen");
 	for (unsigned int y = 0; y < D.h; y++)
 		for (unsigned int x = 0; x < D.w; x++)
-			((uint32_t *)(a->map + (size_t)y * a->pitch))[x] =
-				0xff000000 | (x * 255 / D.w) << 16 | (y * 255 / D.h) << 8 | ((x ^ y) & 255);
-	memcpy(b->map, a->map, (size_t)a->pitch * a->h);
+			((uint32_t *)(to + (size_t)y * pitch))[x] =
+				0xff000000 | (x * 255 / D.w) << 16 | (y * 255 / D.h) << 8 |
+				((x ^ y) & 255);
+}
+
+static void restore(struct buf *b, const uint8_t *copy)
+{
+	for (unsigned int y = 0; y < D.h; y++)
+		memcpy(b->map + (size_t)y * b->pitch, copy + (size_t)y * D.w * 4, D.w * 4);
+}
+
+/* Rechteck @w x @h ab (x, y) verändern: @xor auf jedes Pixel, 0 = schwarz/weiß umkehren */
+static void disturb(struct buf *b, int x, int y, int w, int h, uint32_t xor)
+{
+	for (int j = y; j < y + h; j++)
+		for (int i = x; i < x + w; i++) {
+			uint32_t *p = (uint32_t *)(b->map + (size_t)j * b->pitch) + i;
+
+			*p = xor ? *p ^ xor : (*p & 0x8000) ? 0xff000000 : 0xffffffff;
+		}
+}
+
+/*
+ * Schritt 3: ist die CRC als Messgerät brauchbar? Gleiches Bild aus zwei
+ * Puffern muss gleich bleiben. Wie klein eine Änderung sein darf, die noch
+ * auffällt, wird gestaffelt gemessen: hinter der DSC-Kompression kann ein
+ * Pixel um eine Stufe verschwinden, ohne dass die CRC schlecht wäre. Pflicht
+ * sind nur ein ganz anderes Bild und die 8x8-Blöcke in den vier Ecken. Gibt 0
+ * zurück, wenn der Modus nicht taugt, sonst je höher, desto empfindlicher.
+ */
+static int crc_usable(int mode, bool verbose)
+{
+	const int L = D.w / 4 / 8 * 8, R = D.w * 3 / 4 / 8 * 8;
+	const int T = D.h / 8 / 8 * 8, M = D.h / 2 / 8 * 8, B = D.h * 7 / 8 / 8 * 8;
+	const struct { const char *name; int x, y, w, h; uint32_t xor; bool must; } probes[] = {
+		{ "ein Pixel links, 1 Stufe", L, M, 1, 1, 0x000100, false },
+		{ "ein Pixel rechts, 1 Stufe", R, M, 1, 1, 0x000100, false },
+		{ "ein Pixel links, 32 Stufen", L, M, 1, 1, 0x202020, false },
+		{ "ein Pixel rechts, 32 Stufen", R, M, 1, 1, 0x202020, false },
+		{ "ein Pixel links, schwarz/weiß", L, M, 1, 1, 0, false },
+		{ "ein Pixel rechts, schwarz/weiß", R, M, 1, 1, 0, false },
+		{ "8x8 links, 1 Stufe", L, M, 8, 8, 0x010101, false },
+		{ "8x8 rechts, 1 Stufe", R, M, 8, 8, 0x010101, false },
+		{ "8x8 links oben, schwarz/weiß", L, T, 8, 8, 0, true },
+		{ "8x8 rechts oben, schwarz/weiß", R, T, 8, 8, 0, true },
+		{ "8x8 links unten, schwarz/weiß", L, B, 8, 8, 0, true },
+		{ "8x8 rechts unten, schwarz/weiß", R, B, 8, 8, 0, true },
+		{ "ganz anderes Bild", 0, 0, D.w, D.h, 0x5a3cc3, true },
+	};
+	const uint32_t flat[] = { 0x808080, 0x818181, 0x818080, 0x808180, 0x808081,
+				  0x000000, 0x010101, 0xffffff, 0xfefefe };
+	struct buf *a = full_rgb(), *b = full_rgb();
+	struct crc first, c, f[ARRAY(flat)];
+	int equal = 0, n = verbose ? 24 : 6, ret, missed = 0, twins = 0, found = 0;
+	uint8_t *copy = malloc((size_t)D.w * 4 * D.h);	/* Puffer lesen ist langsam */
+	bool ok = a && b && copy, back = true;
+	struct scene sa, sb;
+
+	if (!ok) {
+		check(false, "Puffer anlegen");
+		goto out;
+	}
+	probe_picture(copy, D.w * 4);
+	restore(a, copy);
+	restore(b, copy);
 	sa = rgb_only(a);
 	sb = rgb_only(b);
 	ret = show_scene(&sa, false);
-	if (ret)
-		return check(false, "erstes Bild: %s", strerror(-ret));
-	if (!crc_start(mode))		/* bei DRM nur mit laufendem CRTC */
-		return check(false, "CRC einschalten: %s", strerror(errno));
+	if (ret) {
+		ok = check(false, "erstes Bild: %s", strerror(-ret));
+		goto out;
+	}
+	if (!crc_start(mode)) {		/* bei DRM nur mit laufendem CRTC */
+		if (mode > 2 && errno == EINVAL) {
+			if (verbose)
+				say("  Modus %d: kennt dieser Kernel nicht\n", mode);
+			ok = false;
+			goto out;
+		}
+		ok = check(false, "CRC einschalten: %s", strerror(errno));
+		goto out;
+	}
 	crc_drain();
 	ok = crc_of(&sb, &first, "RGB-Bild");
 	for (int i = 0; ok && i < n; i++) {
 		ok = crc_of(i & 1 ? &sb : &sa, &c, "RGB-Bild");
 		equal += same(&c, &first);
 	}
-	if (ok) {
-		((uint32_t *)(a->map + (size_t)(D.h / 2) * a->pitch))[D.w / 2] ^= 0x000100;
-		ok = crc_of(&sa, &c, "RGB-Bild, ein Pixel anders");
-		differs = !same(&c, &first);
-		ok = ok && crc_of(&sb, &c, "RGB-Bild");
-		back = same(&c, &first);
+	if (verbose)
+		say("  Modus %d (%s%s): %d von %d gleich; CRC%s\n", mode,
+		    mode > 2 ? "DSC-Encoder" : "DSIMIF", mode & 1 ? "" : ", je Bild neu", equal,
+		    n, crc_text(&first));
+	for (unsigned int i = 0; ok && i < ARRAY(probes); i++) {
+		bool seen;
+
+		disturb(a, probes[i].x, probes[i].y, probes[i].w, probes[i].h, probes[i].xor);
+		ok = crc_of(&sa, &c, probes[i].name);
+		if (!ok)
+			break;
+		seen = !same(&c, &first);
+		found += seen;
+		missed += probes[i].must && !seen;
+		if (verbose)
+			say("    %-13s %s %s\n", seen ? "erkannt" : "nicht erkannt", crc_text(&c),
+			    probes[i].name);
+		/* a bis zum nächsten Bild wieder heil; gezeigt wird erst b */
+		ok = crc_of(&sb, &c, "RGB-Bild");
+		back = back && same(&c, &first);
+		restore(a, copy);
 	}
-	if (ok && verbose) {
-		for (int i = 0; ok && i < 5; i++) {
-			sleep_ms(300);		/* Hibernation nach 50 ms */
-			ok = crc_of(i & 1 ? &sb : &sa, &c, "RGB-Bild nach Pause");
-			if (!(i & 1))
+	/* Farbmesser: benachbarte einfarbige Bilder müssen sich unterscheiden */
+	for (unsigned int i = 0; ok && i < ARRAY(flat); i++) {
+		fill_rgb(a, 0xff000000 | flat[i]);
+		ok = crc_of(&sa, &f[i], "einfarbig") && crc_of(&sb, &c, "RGB-Bild");
+		if (ok && verbose)
+			say("    einfarbig     %s %06x\n", crc_text(&f[i]), flat[i]);
+		for (unsigned int k = 0; ok && k < i; k++) {
+			if (!same(&f[i], &f[k]))
 				continue;
-			back = back && same(&c, &first);
+			twins++;
+			if (verbose)
+				say("    einfarbig %06x und %06x haben dieselbe CRC\n", flat[k],
+				    flat[i]);
 		}
 	}
-	if (verbose)
-		say("  Modus %d: %d von %d gleich, ein Pixel anders %s, danach und nach Pausen %s; CRC %08x %08x %08x\n",
-		    mode, equal, n, differs ? "erkannt" : "NICHT erkannt",
-		    back ? "wieder gleich" : "NICHT gleich", first.v[0], first.v[1], first.v[2]);
+	if (ok && verbose) {
+		restore(a, copy);
+		for (int i = 0; ok && i < 6; i++) {
+			sleep_ms(300);		/* Hibernation nach 50 ms */
+			ok = crc_of(i & 1 ? &sb : &sa, &c, "RGB-Bild nach Pause");
+			back = back && same(&c, &first);
+		}
+		say("    danach und nach Pausen %s; einfarbige Bilder: %s\n",
+		    back ? "wieder gleich" : "NICHT gleich",
+		    twins ? "nicht alle unterscheidbar, Farbmesser unsicher" :
+		    "alle unterscheidbar");
+	}
+	ok = ok && equal == n && !missed && back;
+out:
+	free(copy);
 	buf_free(a);
 	buf_free(b);
-	return ok && equal == n && differs && back;
+	return ok ? found + (twins ? 0 : 100) : 0;
 }
 
+/* Den empfindlichsten brauchbaren Modus nehmen, bei Gleichstand den ersten */
 static bool crc_choose(bool verbose)
 {
+	int from = C.forced ? C.forced : 1, to = C.forced ? C.forced : C.gs101 ? 4 : 1;
+	int best = 0, best_score = 0;
 	static bool done;
 
 	if (done && !verbose)
 		return true;
-	for (int m = 1; m <= (C.gs101 ? 2 : 1); m++) {
-		if (crc_usable(m, verbose)) {
-			done = true;
-			if (verbose)
-				check(true, "CRC brauchbar, Modus %d", m);
-			crc_start(m);
-			return true;
+	for (int m = from; m <= to && !stop_now; m++) {
+		int score = crc_usable(m, verbose);
+
+		if (score > best_score) {
+			best = m;
+			best_score = score;
 		}
 	}
-	return check(false, "CRC ist kein verlässliches Messgerät - alle weiteren Vergleiche entfallen");
+	if (!best) {
+		if (C.gs101)
+			crc_start(0);
+		return check(false, "CRC ist kein verlässliches Messgerät - alle weiteren Vergleiche entfallen");
+	}
+	done = true;
+	if (!crc_start(best))
+		return check(false, "CRC-Modus %d einschalten: %s", best, strerror(errno));
+	crc_drain();
+	if (verbose)
+		check(true, "CRC brauchbar, genommen wird Modus %d", best);
+	else
+		say("  CRC-Modus %d%s\n", best,
+		    best_score < 100 ? ", unterscheidet Nachbarfarben nicht immer" : "");
+	return true;
 }
 
 static void test_crc(void)
@@ -2116,7 +2271,7 @@ static bool full_scene(struct scene *s, struct buf **v, struct buf **ui)
 		s->l[1].sh = s->l[1].dh;
 		return true;
 	}
-	if (D.have_pipeline) {
+	if (D.have_pipeline && !no_pipeline) {
 		struct scene off = rgb_only(*ui);
 
 		show_scene(&off, false);
@@ -2229,7 +2384,7 @@ static const struct test {
 	const char *help;
 } tests[] = {
 	{ "info", test_info, NULL, false, false, "Ebenen, Formate, Eigenschaften (sendet kein Bild)" },
-	{ "crc", test_crc, NULL, false, false, "Schritt 3: CRC stabil und empfindlich? Modus 1 oder 2" },
+	{ "crc", test_crc, NULL, false, false, "Schritt 3: CRC stabil und empfindlich? Alle Modi, bester gewinnt" },
 	{ "fenster", test_fenster, NULL, true, false, "Schritt 3: Farbfenster unter/über der Oberfläche, Überblendung" },
 	{ "muster", test_muster, NULL, true, true, "Schritt 4: eingebautes DMA-Muster, liest keinen Speicher" },
 	{ "nv12", test_nv12, NULL, true, true, "Schritt 4: NV12/NV21 1:1, Lage, Reihenfolge, Beschneidung, Alpha" },
@@ -2249,7 +2404,10 @@ static void usage(void)
 	printf("ebene-test [Optionen] TEST[=N] ...\n"
 	       "  --karte /dev/dri/cardN   sonst die Karte gs101-drm\n"
 	       "  --hz 60|90               Bildrate (Vorgabe: bevorzugter Modus)\n"
+	       "  --crc 1|2|3|4            CRC-Modus (Vorgabe: der empfindlichste; 1/2 DSIMIF,\n"
+	       "                           3/4 DSC-Encoder ab Commit 04d64a8da, 2/4 je Bild neu)\n"
 	       "  --heap NAME              NV12 aus /dev/dma_heap/NAME importieren (z. B. system)\n"
+	       "  --ohne-farbkette         ruhe und halten ohne COLOR_PIPELINE (HDR-Block unberührt)\n"
 	       "Tests:\n");
 	for (unsigned int i = 0; i < ARRAY(tests); i++)
 		printf("  %-10s %s\n", tests[i].name, tests[i].help);
@@ -2270,6 +2428,14 @@ int main(int argc, char **argv)
 			hz = atoi(argv[++i]);
 		} else if (!strcmp(argv[i], "--heap") && i + 1 < argc) {
 			heap_name = argv[++i];
+		} else if (!strcmp(argv[i], "--crc") && i + 1 < argc) {
+			C.forced = atoi(argv[++i]);
+			if (C.forced < 1 || C.forced > 4) {
+				usage();
+				return 2;
+			}
+		} else if (!strcmp(argv[i], "--ohne-farbkette")) {
+			no_pipeline = true;
 		} else {
 			usage();
 			return 2;

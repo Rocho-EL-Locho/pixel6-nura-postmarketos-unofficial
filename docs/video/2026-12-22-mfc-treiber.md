@@ -231,7 +231,7 @@ Die Firefox-Werte sind je ein Lauf von 12 s; Unterschiede wie 58,8 gegen 58,5 sa
 
 **Offen:**
 
-- **Beim Neubeginn sehr datenreicher Videos ruckelt es weiter** (vom Nutzer gesehen). Der Clip beginnt mit Paketen bis über 400 KB. Der
+- **Beim Neubeginn sehr datenreicher Videos ruckelt es weiter** (vom Nutzer gesehen; Nutzer 2026-12-22: Nebensache, zurückgestellt). Der Clip beginnt mit Paketen bis über 400 KB. Der
   Decoder braucht dafür 5–7 ms, das nächste Paket kommt aber erst nach rund 30 ms; in dieser Zeit rechnet ein Thread im
   Inhaltsprozess von Firefox etwa 19 ms je Paket. Womit, ist nicht untersucht. Videos mit üblicher Datenrate sind nicht betroffen.
 - Abnahme von r332 im RAM (09:13, ohne Ton): 11 von 11 bestanden, Tiefschlaf 3 von 3; WLAN-Verbindung nicht geprüft (kein eingerichtetes

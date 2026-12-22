@@ -3353,3 +3353,9 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - Handy: `apk upgrade --simulate` 109 Änderungen, keine an unseren Paketen. `firmware-google-oriole-video@oriole` in `world` aufgenommen (Trockenlauf: keine Paketänderung). Sonst nichts geändert.
 - `update-watch.py` von Hand (nur Anzeige): findet `gst-plugins-base` 1.28.10. Rezept nachgezogen, Bau 3 min, Dateien wie 1.28.9, Patch passt. Paket liegt auf dem Baurechner
   (`packages/edge/aarch64/gst-plugins-base-1.28.10-r100.apk`), Klone wieder sauber.
+
+## 2026-12-22 12:44–12:52 (Baurechner) – Rückweg von `oriole-upgrade` geprüft: wirkungslos (#9)
+
+- Handy, nur gelesen: Plan mit 109 Änderungen, 97 ersetzte Pakete, davon 1 alte Fassung im Cache; 54 von 1699 installierten Paketen im Cache.
+- Zweimal das Sichern der 97 Pakete nach `/var/lib/packprobe` erprobt (63 s, parallel 24 s, 219 MB), kein Update ausgeführt, Paketdatenbank unverändert, Ordner wieder gelöscht.
+- Container (`alpine:3.24`, apk 3): alter Stand holt nichts zurück, neuer besteht alle 13 Prüfungen.

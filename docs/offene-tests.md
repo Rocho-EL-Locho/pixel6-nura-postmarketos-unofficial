@@ -4,6 +4,11 @@ Stand 2026-12-19 (Überblick: [README](../README.md)). Erledigtes abhaken (`[x]`
 zusätzlich ins `logbuch.md`. Am 2026-12-17 neu geschrieben: Überholtes ist gestrichen, siehe [Was gestrichen wurde](#was-gestrichen-wurde). Die alte,
 ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 
+## Updates mit Rückweg (#9, #24)
+
+- [ ] **Systemupdate und Rückweg am Handy** mit `oriole-system` 1.9.0, erst nach der Nachtmessung zu #3, mit dem Nutzer (Neustart braucht die PIN): `oriole-upgrade`
+  (109 Pakete), Neustart, kurz prüfen, dann `oriole-upgrade --rollback`, Neustart, prüfen, danach wieder aktualisieren.
+
 ## Verschlüsselung (#10 geschlossen 2026-12-20, V9 am 2026-12-19)
 
 - [x] Strom im Schlaf mit verschlüsselter Wurzel ohne Bedienung messen – **2026-12-20 bestanden mit Kernel r329: 14 mA** in einer Stunde (WLAN im Schlaf aus, Mobilfunk an); vorher 44 mA, weil `gs101-mif` beim PIN-Warten aufgab (DRAM auf VDD2H). Mit WLAN im Heimnetz 174 mA → Issue #34; Modem ≈ 30 mW im Schlaf → #3

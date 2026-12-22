@@ -1,8 +1,8 @@
 #!/bin/sh
 # pruefung.sh basis|programm|rest|schalter|stand – Abnahme der Video-Ebene (Zweig video-plane-r337) auf dem Handy, als root.
-# Braucht /var/tmp/ebene-test. "basis" mit Vorgaben (video_ebene=0), alles andere mit CMDLINE="gs101_drm.video_ebene=1".
+# Braucht /usr/local/sbin/ebene-test. "basis" mit Vorgaben (video_ebene=0), alles andere mit CMDLINE="gs101_drm.video_ebene=1".
 # Rückgabe 0 = bestanden. Jeder Teil startet die Oberfläche am Ende wieder.
-D=/sys/kernel/debug/gs101-drm; P=/sys/module/gs101_drm/parameters; T=/var/tmp/ebene-test
+D=/sys/kernel/debug/gs101-drm; P=/sys/module/gs101_drm/parameters; T=/usr/local/sbin/ebene-test
 fehler=0
 pruef() { # pruef <Text> <Befehl …>
 	t=$1; shift
@@ -49,7 +49,7 @@ programm)
 	zaehler; oberflaeche an ;;
 rest)	# Farbkette bleibt auf der Primärebene stehen (Commit "ignore a left over colour pipeline")
 	ebene_an; oberflaeche aus
-	systemd-run --quiet --unit=rest35 --collect -p StandardOutput=file:/var/tmp/rest35.log $T --hz 60 kurve=500
+	systemd-run --quiet --unit=rest35 --collect -p StandardOutput=file:/var/log/rest35.log $T --hz 60 kurve=500
 	pruef "Video mit Kurve auf Ebene 0" warte 30 hat ebenen '^Ebene 0 +Kanal L1'
 	systemctl kill -s KILL rest35; sleep 2
 	echo "nach dem Abschuss: $(grep '^Ebene 0' $D/ebenen)"
@@ -60,19 +60,19 @@ rest)	# Farbkette bleibt auf der Primärebene stehen (Commit "ignore a left over
 schalter)	# Notschalter bei stehendem Bild, dann Tiefschlaf (Commits "let the switches … pass", "give up the clocks …")
 	ebene_an; oberflaeche aus
 	alt=$(cat /sys/power/suspend_stats/success)
-	systemd-run --quiet --unit=schalter35 --collect -p StandardOutput=file:/var/tmp/schalter35.log $T --hz 60 halten=100
-	pruef "Szene steht" warte 30 grep -q 'Szene steht' /var/tmp/schalter35.log
+	systemd-run --quiet --unit=schalter35 --collect -p StandardOutput=file:/var/log/schalter35.log $T --hz 60 halten=100
+	pruef "Szene steht" warte 30 grep -q 'Szene steht' /var/log/schalter35.log
 	sleep 5; echo 0 > $P/video_ebene; echo 1 > $P/bts; sleep 10
 	rtcwake -m no -s 30; systemctl suspend -i; sleep 45
 	pruef "geschlafen" [ "$(cat /sys/power/suspend_stats/success)" -gt "$alt" ]
 	warte 90 sh -c '! systemctl is-active -q schalter35'
-	cat /var/tmp/schalter35.log
-	pruef "alle Bilder richtig" grep -qE '^ *ok .*[1-9][0-9]* Bilder, 0 falsche' /var/tmp/schalter35.log
+	cat /var/log/schalter35.log
+	pruef "alle Bilder richtig" grep -qE '^ *ok .*[1-9][0-9]* Bilder, 0 falsche' /var/log/schalter35.log
 	echo 1 > $P/video_ebene; echo -1 > $P/bts
 	zaehler; oberflaeche an ;;
 stand)	stand; exit 0 ;;
 *)	sed -n '2,4p' "$0"; exit 2 ;;
 esac
-stand > "/var/tmp/stand35-$1.txt" 2>&1
-echo "$fehler Fehler, Stand in /var/tmp/stand35-$1.txt"
+stand > "/var/log/stand35-$1.txt" 2>&1
+echo "$fehler Fehler, Stand in /var/log/stand35-$1.txt"
 [ "$fehler" = 0 ]

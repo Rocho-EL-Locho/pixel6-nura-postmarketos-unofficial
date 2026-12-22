@@ -13,7 +13,7 @@ class Handy:
 		p = self.w + "/sys/module/p9412_charger/parameters"
 		os.makedirs(p); open(p + "/monitor", "w").write("Y"); open(p + "/min_level", "w").write("1")
 		os.makedirs(self.w + "/dev"); open(self.w + "/dev/kmsg", "w").write("6,1,1,-;alt: transfer ended\n")
-		os.makedirs(self.w + "/var/tmp")
+		os.makedirs(self.w + "/var/log")
 		self.schritt()
 		self.t = threading.Thread(target=self.lauf); self.t.start()
 	def set(self, pfad, wert):

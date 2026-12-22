@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """wlc-waechter.py – kabelloses Laden am Pixel 6 prüfen: mitschreiben, Grenzen überwachen, bei Überschreitung abschalten.
 
-Auf dem Handy, als root (Kernel mit p9412_charger):
+Auf dem Handy, als root (Kernel mit p9412_charger). Vorher dorthin legen, wo nur root schreiben darf, denn systemd startet es beim
+Beenden noch einmal: install -m 755 -o root wlc-waechter.py /usr/local/sbin/
 
   wlc-waechter.py pruefen              einmal alle Werte zeigen, nichts verändern
   wlc-waechter.py start STUFE [MIN]    als Dienst „wlc-waechter“ starten (läuft ohne SSH weiter, hält das Handy wach)
@@ -9,7 +10,7 @@ Auf dem Handy, als root (Kernel mit p9412_charger):
   wlc-waechter.py lauf STUFE [MIN]     dasselbe wie start, aber im Vordergrund
 
 STUFE: beobachten (nichts laden), 100, 250 oder 500 (mA am Eingang). MIN: Dauer in Minuten, Vorgabe 5.
-Mitlesen: tail -f /var/tmp/wlc/letzter.log      Werte: /var/tmp/wlc/<Zeit>-<Stufe>.csv
+Mitlesen: tail -f /var/log/wlc/letzter.log      Werte: /var/log/wlc/<Zeit>-<Stufe>.csv
 
 Abschalten heißt: min_level=4 (der Treiber beendet die Übertragung in höchstens 5 s und nimmt dem Empfänger den Strom)
 und monitor=1. Hilft das in 12 s nicht, wird das Modul entladen; hilft auch das nicht, meldet das Skript „VOM PAD NEHMEN“.
@@ -29,7 +30,7 @@ import time
 W = os.environ.get("WLC_WURZEL", "")		# nur für die Probe ohne Handy
 T = float(os.environ.get("WLC_ZEITRAFFER", "1"))
 PSY, PAR = W + "/sys/class/power_supply/", W + "/sys/module/p9412_charger/parameters/"
-ABLAGE = W + "/var/tmp/wlc/"
+ABLAGE = W + "/var/log/wlc/"			# nicht /var/tmp: dort könnte jeder vorher Verweise anlegen, und das Skript schreibt als root
 AUS = 4						# min_level: Empfänger aus
 STUFEN = {"beobachten": (1, 1, 0), "100": (0, 3, 100), "250": (0, 2, 250), "500": (0, 1, 500)}	# monitor, min_level, mA
 
@@ -224,8 +225,8 @@ def lauf(stufe, minuten):
 
 	signal.signal(signal.SIGTERM, lambda *_: sys.exit("beendet"))
 	protokoll, sauber, fehler, war, wechsel = Kernelprotokoll(), False, 0, None, []
-	os.makedirs(ABLAGE, exist_ok=True)
-	with open(ABLAGE + "%s-%s.csv" % (time.strftime("%m%d-%H%M%S"), stufe), "w", newline="") as f:
+	os.makedirs(ABLAGE, mode=0o755, exist_ok=True)
+	with open(ABLAGE + "%s-%s.csv" % (time.strftime("%m%d-%H%M%S"), stufe), "x", newline="") as f:
 		tab = csv.writer(f)
 		tab.writerow(["zeit"] + list(start))
 		try:
@@ -279,7 +280,7 @@ def lauf(stufe, minuten):
 
 def dienst(stufe, minuten):
 	ich = os.path.abspath(__file__)
-	os.makedirs(ABLAGE, exist_ok=True)
+	os.makedirs(ABLAGE, mode=0o755, exist_ok=True)
 	log = ABLAGE + "letzter.log"
 	if os.path.exists(log):
 		os.rename(log, log + ".vorher")

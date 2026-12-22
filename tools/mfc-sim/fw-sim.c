@@ -499,6 +499,11 @@ static void cmd_buffers(void)
 
 	if (!in)
 		return;
+	/* like the real firmware: only once after a header */
+	if (in->buffers) {
+		BUG("buffers set up twice for one header\n");
+		return reply(MFC_R2H_ERR, 13);
+	}
 	in->num_dpb = rd(MFC_D_NUM_DPB);
 	in->stride = rd(MFC_D_PLANE_STRIDE(0));
 	in->psize[0] = rd(MFC_D_PLANE_SIZE(0)); in->psize[1] = rd(MFC_D_PLANE_SIZE(1));

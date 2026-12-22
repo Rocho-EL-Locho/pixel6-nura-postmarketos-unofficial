@@ -3254,3 +3254,10 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - Ursache: Puffernummern mit Lücken nach dem Leeren, Firmware meldet `0x21`. Korrektur und Takt wie Android in linux-gs101, Zweig `mfc-loop`.
 - Firefox mit 45-Mbit/s-Clip: 39,9 → 57,7 Bilder/s, kein Stillstand mehr; Nutzer sah weiter Ruckeln, gemessen 0,6–0,8 s Lücke beim Neubeginn. Normale 1080p60-Videos flüssig.
 - Alle Codecs bitgleich, Encoder, Springen und VM-Tests gut. `docs/video/2026-12-22-mfc-treiber.md`.
+
+## 2026-12-22 09:05–09:20 (Baurechner) – r332 gebaut, im RAM abgenommen, in Slot b geschrieben
+
+- linux-gs101 `v7.3.9-r332`, pmaports-oriole 1.22.1. **Nur auf Forgejo:** Auf dem Baurechner fehlen `gh` und das GitHub-Ziel; GitHub-Push und Release vom x1 nachholen.
+- Quellarchiv selbst erzeugt: `git archive --format=tar … | gzip -n` ergibt für r331 genau GitHubs Prüfsumme (`--format=tar.gz` nicht).
+- RAM-Start mit Testschlüssel und Rettungsmarke, `abnahme.sh 332 ram --ohne ton`: 11 von 11 bestanden, WLAN-Verbindung ungeprüft. Neue Warnungen harmlos (MAC-Adressen, Modulliste).
+- `oriole-kernel-update`: r332 in Slot b (vorher r330), aktiv für den nächsten Start mit 3 Versuchen; r331 in Slot a bleibt Rückfall. Kaltstart mit PIN steht aus.

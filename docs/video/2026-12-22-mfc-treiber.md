@@ -204,14 +204,14 @@ Codec aus dem Kernelpaket statt von Hand geladen, FFmpeg r107, bcmdhd 1.2:
 - Beim ersten Einschlafen nach dem Start meldet der PCI-Kern einmal „State of device not saved by dhdpcie_pm_suspend“.
   Das kommt vom WLAN-Treiber und stand schon mit r328 im Protokoll.
 
-## Einfrieren bei Videos in Schleife (22.12., 08:30–09:05) – Ursache gefunden, Korrektur für Kernel r332
+## Einfrieren bei Videos in Schleife (22.12., 08:30–09:05) – Ursache gefunden, behoben in Kernel r332
 
 **Ursache:** Die Firmware erwartet für die Bildpuffer nach jedem Leeren (Flush) lückenlos aufsteigende Nummern ab 0. Der Treiber
 übergab die V4L2-Indizes. Hält das Programm beim Leeren noch Bilder fest (Firefox tut das), fehlen Nummern; die Firmware meldet dann
 `0x21` („kein freier Puffer“), obwohl nur 3–4 von 20 belegt sind, und verwirft alle Pakete bis zum nächsten Leeren. Android vergibt
 eigene Nummern je Puffer, immer die niedrigste freie (`mfc_queue.c`, `__mfc_assign_dpb_index`).
 
-**Korrektur** (linux-gs101, Zweig `mfc-loop`, zwei Commits, noch nicht veröffentlicht):
+**Korrektur** (linux-gs101 `v7.3.9-r332`, zwei Commits):
 
 1. Puffernummern in der Reihenfolge der ersten Benutzung, nach jedem Leeren neu.
 2. Takt wie Android: Bildrate als Median von 15 Zeitstempeln (bis dahin 240 Bilder/s, bleibt über das Leeren erhalten), dazu
@@ -234,7 +234,8 @@ Die Firefox-Werte sind je ein Lauf von 12 s; Unterschiede wie 58,8 gegen 58,5 sa
 - **Beim Neubeginn sehr datenreicher Videos ruckelt es weiter** (vom Nutzer gesehen). Der Clip beginnt mit Paketen bis über 400 KB. Der
   Decoder braucht dafür 5–7 ms, das nächste Paket kommt aber erst nach rund 30 ms; in dieser Zeit rechnet ein Thread im
   Inhaltsprozess von Firefox etwa 19 ms je Paket. Womit, ist nicht untersucht. Videos mit üblicher Datenrate sind nicht betroffen.
-- Tiefschlaf und Abnahme mit dem fertigen Kernel r332; bisher lief der Treiber nur als nachgeladenes Modul unter r331.
+- Abnahme von r332 im RAM (09:13, ohne Ton): 11 von 11 bestanden, Tiefschlaf 3 von 3; WLAN-Verbindung nicht geprüft (kein eingerichtetes
+  Netz am Arbeitsplatz). Firefox mit r332: schwerer Clip 57,9, normaler 59,9 Bilder/s. Kaltstart aus Slot b steht noch aus.
 
 **Messfallen:** `t-ff.sh`, `t-err.sh` und `t-seek.sh` brauchen `vids=` bzw. `faults=` als Kernelparameter, sonst prüfen sie nichts und
 melden trotzdem `bugs=0`. Die 10-Bit-Vergleiche in der VM weichen mit altem und neuem Treiber gleich ab (Nachbildung, nicht Treiber).

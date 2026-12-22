@@ -3239,3 +3239,11 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - r331 aus `@oriole` installiert, `/boot` bitgleich mit den im RAM abgenommenen Abbildern, `oriole-kernel-update` nach Slot a, Rücklesen gleich. r330 bleibt in Slot b. `world` davor: `/etc/apk/world.vor-slot-a-r331`.
 - Erster Start: rund 7 min an der PIN-Abfrage, wenige Sekunden nach dem Entsperren Neustart. Zweiter Start (PIN nach unter 27 s) gut, Slot a als erfolgreich markiert. `docs/2026-12-22-r331-kaltstart.md`.
 - `abnahme.sh 331 --ohne ton`: alles gut bis auf Tiefschlaf 2 von 3 (erster Versuch sofort mit -16 abgebrochen, direkt nach dem USB-Trenntest; kein Gerät genannt). WLAN-Verbindung nicht geprüft.
+
+## 2026-12-22 08:11–08:30 (Baurechner) – Kaltstart-Abbruch: Nachstellen gescheitert, älterer Fehler
+
+- 08:11 r331 im RAM mit 420 s Wartezeit: ungültig, nach 37 s entsperrt (vermutlich PIN eingegeben); Start normal.
+- 08:14 wiederholt, Eingaben wirkungslos (`fde-testschluessel.py --datei=`, eigener Hook): nach 420 s mit Testschlüssel entsperrt, Start normal, Videocodec und WLAN geladen. Nicht nachgestellt.
+- Nutzer: hat beim abgebrochenen Start nur die PIN eingegeben (so verstanden: kein Neustart von Hand).
+- Auswertung aller 30 Starts im Journal: gleiche Abbrüche schon mit r328 (19.12. 20:16) und r330 (22.12. 00:09), also nicht r331. `docs/2026-12-22-r331-kaltstart.md`.
+- Auf dem Handy geändert: journald schreibt jede Sekunde (`/etc/systemd/journald.conf.d/99-kaltstart-test.conf`), bleibt bis zum nächsten Abbruch.

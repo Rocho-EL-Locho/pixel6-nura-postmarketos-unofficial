@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""fde-testschluessel.py <vendor_boot.img> <schluesseldatei> <ausgabe.img> [--rueckfall]
+"""fde-testschluessel.py <vendor_boot.img> <schluesseldatei> <ausgabe.img> [--rueckfall] [--datei=<Pfad im Initramfs>=<Datei>]
 
 Nur für RAM-Starts (scripts/ram-boot.sh): hängt an die Ramdisk eines vendor_boot (Header v4, eine Ramdisk) ein
 zweites, unkomprimiertes cpio-Archiv mit /oriole-fde-test.key an; der Kernel entpackt verkettete Archive nacheinander.
 Der Initramfs-Hook von oriole-fde öffnet die Wurzel damit ohne PIN (mit --rueckfall erst nach 120 s ohne Eingabe).
+--datei legt eine ausführbare Datei dazu oder ersetzt eine vorhandene (z. B. den Hook mit anderer Wartezeit).
 Die Schlüsseldatei liegt nur auf x1/zweitrechner (~/.config/pixel6/fde-test.key) – so ein Abbild nie flashen."""
 import struct
 import sys
@@ -49,6 +50,10 @@ def main():
     zusatz = newc("oriole-fde-test.key", open(schluessel, "rb").read())
     if "--rueckfall" in sys.argv:
         zusatz += newc("oriole-fde-test.fallback", b"")
+    for x in sys.argv:
+        if x.startswith("--datei="):
+            name, pfad = x[8:].split("=", 1)
+            zusatz += newc(name, open(pfad, "rb").read(), 0o100755)
     zusatz += newc("TRAILER!!!", b"", 0)
     neu = rd + b"\0" * (al(len(rd), 4) - len(rd)) + zusatz
     tab[0:4] = struct.pack("<I", len(neu))

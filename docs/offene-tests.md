@@ -151,3 +151,5 @@ Je Netzteil etwa 1 Minute stecken lassen, dazwischen 10 Sekunden abziehen. Auswe
 | Strom mit/ohne WLAN, mit/ohne Bluetooth, NFC-Schiene | Schlafstrom liegt auf Androids Niveau; Bluetooth „aus“ schaltet seit r314 ganz ab |
 | BLE-Suche | gefunden 2026-12-17: je Suche 9 bis 11 Geräte, auch nach 8 Schlafzyklen |
 | Einzelbild-Versuche K.2/K.3 | vom Videobetrieb abgelöst |
+
+- [ ] **Kaltstart-Abbruch (seit 2026-12-19):** Startet das Handy nach der PIN von selbst neu, Uhrzeit melden; das Journal des Starts zeigt dann mehr als bisher (`docs/2026-12-22-r331-kaltstart.md`).

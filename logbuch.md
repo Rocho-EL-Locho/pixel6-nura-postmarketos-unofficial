@@ -3392,3 +3392,9 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - 14:52:14 `--rollback`, 27 s. Paketliste und `world` gleich, 107 546 Dateien gegen die alte Paketdatenbank geprüft (anders nur die schon vorher angepassten Einstellungen), Startabbild
   in Slot b inhaltsgleich mit dem alten. 14:55:50 Neustart, 14:56:41 wieder da, Geräteprüfung 14 von 14. Probedateien gelöscht.
 - Zustand: Pakete wie vor dem Update, Kernel r335, Slot b aktiv, Slot a mit r335 und dem Startabbild des Updates.
+
+## 2026-12-22 15:03–15:10 (Baurechner, PIN vom Nutzer) – Systemupdate dauerhaft
+
+- `oriole-system` 1.9.0 eingespielt, dann `oriole-upgrade --yes`: 119 Änderungen in 26 s (Pakete schon im Cache), 107 alte Pakete gesichert. 15:04:04 Neustart, 15:05:03 wieder da.
+  Geräteprüfung in zwei Teilen bestanden (ohne Ton). `world` steht auf `oriole-system@oriole`.
+- Zustand: Slot a (aktiv) mit r335 und dem Startabbild des Updates, Slot b mit r335 und dem Startabbild davor. r334 steht in keinem Slot mehr, nur noch als Paket in `@oriole`.

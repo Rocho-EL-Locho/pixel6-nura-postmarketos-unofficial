@@ -3442,3 +3442,8 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
   zurückgestellt, der echte Lautsprecher blieb stumm. Für die Versuche galt zeitweise `SUSPEND_ON_CABLE=yes`, wieder zurück.
 - `oriole-plasma` 1.3.0 gebaut (Baurechner), installiert (Trockenlauf: nur dieses Paket), pmaports-oriole 1.27.1, Patch 0365. Rückweg: 1.2.0 aus `@oriole`.
 - Ein Versuch zählte nicht: Das Testskript hatte das Handy selbst noch einmal schlafen gelegt.
+
+## 2026-12-22 23:20–23:30 (x1) – Hotspot-Versuch (#42) und Datensicherung zu Hause (#36)
+- Vorübergehend unter `/run`: neue WLAN-Vorgabe und `oriole-suspend` aus dem Zweig `hotspot`, Profil „Hotspottest“. Alles entfernt, `/etc/oriole-suspend.conf` zurück. NetworkManager mehrfach, `wpa_supplicant` einmal neu gestartet.
+- Danach verband sich `wlan0` nicht mit dem Heimnetz („Ziel nicht erreichbar“ in der Datensicherung). Ursache: das vom Versuch offene `wlan1`; nach `ip link set wlan1 down` sofort verbunden.
+- Sicherung danach vollständig: 66 Datenbanken, 6 s. Das Handy ist seitdem im Heimnetz.

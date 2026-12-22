@@ -44,13 +44,16 @@ Wahrscheinliche Ursache, aus der dekompilierten ACPM-Firmware (`FUN_00007c84`): 
 „qfull“ ins Protokoll und bleibt **für immer** in einer Warteschleife. Der Kernel ließ nur einen Platz frei; solange jeder auf
 seine Antwort wartete, fiel das nicht auf. Vom Absturz selbst gibt es kein Protokoll.
 
-Eine kleine Nachbildung der Schlange (je 60 Läufe, Länge 3 bis 32) stützt das:
+Nachgestellt am Rechner (`tools/acpm-sim/`): die Sendefunktionen des Treibers unverändert übersetzt, fünf Threads gegen eine
+nachgebildete Firmware, die bei „qfull“ stehen bleibt; Schlangenlänge 3, 4, 8, 16 und 32:
 
-| Regel vor dem Senden | Läufe mit „qfull“ |
-|---|---|
-| ein Platz frei, Antworten vorher abgeholt (r939) | alle 60 bei Länge 3–8, 54 bei 16, 1 bei 32 |
-| zwei Plätze frei, Antworten danach abgeholt (Android) | 0 |
-| dazu je Takt nur eine offene Anfrage (r940) | 0, höchstens 5 Plätze belegt |
+| Fassung | nicht warten | warten |
+|---|---|---|
+| r939 | steht bei **jeder** Länge, nach 37 bis 153 Wechseln | gut ab Länge 8, steht bei 3 und 4 |
+| r940 | gut, rund 19 500 Wechsel je Sekunde, höchstens 7 Antworten in der Schlange | gut |
+
+Alle Rückfragen lieferten den zuletzt gewünschten Takt, auch beim Umschalten zur Laufzeit und mit langsamer Firmware; die
+Prüfer von GCC für Wettläufe und Speicherfehler fanden im Treiber nichts. Die Länge der echten Schlange ist nicht bekannt.
 
 Korrektur in `exynos-acpm.c` (Zweig `acpm-nowait` von linux-gs101, `4d6933917`): Reihenfolge und zwei freie Plätze wie
 Androids `__acpm_ipc_send_data()`, dazu je Takt höchstens eine offene Anfrage. Der zweite Wechsel desselben Takts schläft, bis
@@ -58,7 +61,7 @@ der erste fertig ist.
 
 ## Offen
 
-1. r940 im RAM: `taktprobe.py` mit `nowait` 0 und 1, ohne Pausen und mit Zusatzlast. Hängt es wieder, war „qfull“ nicht die
+1. r940 (gebaut) im RAM: `taktprobe.py` mit `nowait` 0 und 1, ohne Pausen und mit Zusatzlast. Hängt es wieder, war „qfull“ nicht die
    Ursache; nächster Verdacht ist ein Cluster, der stromlos wird, während sein Takt noch wechselt.
 2. Danach Tiefschlaf, CPU-Leerlauf (SICD), Kerne aus/an, Temperaturregelung, Videocodec, Kamera, Funk.
 3. Firefox und Lastspitzen mit r940 neu messen.

@@ -315,6 +315,44 @@ Vollbild-Video per `waylandsink` (NV12 1920×1080, bt1886), KWin mit beiden Vari
 
 Frage 5 aus 10.2 ist damit beantwortet: KWin nimmt „Fixed Matrix → 1D LUT“ an, sobald die Tabelle den Versatz aufnehmen darf. Frage 4: Die Kurve stimmt auf höchstens 2 von 1023 (`lut`, r936).
 
+### 6.7 Gemessen: Kernel r937 mit KWin-Fork (2026-12-22)
+
+Summe der PMIC-Kanäle (ODPM), Bildschirm an, am Kabel, H.264 1080p60 im Vollbild über `waylandsink`:
+
+| Fall | mit Ebene | nur GPU |
+|---|---|---|
+| hochkant, je 3 Läufe | 810 / 920 / 819 mW | 1372 / 1395 / 1604 mW |
+| quer (links und rechts gedreht) | 1010–1045 mW | – |
+| 4K60 HEVC quer | rund 1330 mW | – |
+| 4K60 HEVC hochkant | abgelehnt, DISP bräuchte 1141 MHz (Android hat dieselbe Grenze) | rund 1600 mW |
+
+- Im Mittel 850 statt 1457 mW, also 42 % weniger. Die GPU ist während des Videos ganz aus, die CPU braucht 2,4 statt 6,6 %.
+- Die Leisten von Plasma liegen dabei auf L0 über dem Video; das kostet keine GPU-Zeit, solange sie sich nicht ändern.
+- Bei 4K quer läuft DISP mit 664 MHz, ohne Fehler.
+
+### 6.8 Firefox auf der Video-Ebene (2026-12-22)
+
+Firefox ESR 153 braucht `gfx.webrender.compositor=true` **und** `gfx.webrender.compositor.force-enabled=true`. Drei Dinge
+hoben den Gewinn zuerst auf:
+
+| Ursache | Abhilfe | Wirkung |
+|---|---|---|
+| KWin zeichnet die Oberfläche neu, obwohl sich nur das Video ändert | Fork `kwin` r105, Patch 9002 | GPU-Zeit von KWin 0 statt rund 60 ms/s |
+| `panfrost` weckt die GPU bei jedem Einblenden eines Videopuffers (rund 240×/s) | Zweig `panfrost-idle`, `6f941cddf` | GPU 50–360 statt rund 1040 ms/s an |
+| Taktwechsel warten auf die Firmware | `docs/e/2026-12-22-cpu-takt-ohne-warten.md` | 27 % weniger Gesamtstrom, noch nicht freigegeben |
+
+Hochkant im Vollbild, H.264 1080p, je zwei Läufe:
+
+| Kernel und KWin | mit Ebene | ohne Ebene |
+|---|---|---|
+| r937, KWin r103 | 2083 / 2105 mW | 2264 / 2041 mW (kein Unterschied) |
+| r937, KWin r105, eingelaufenes Profil | 1312 / 1393 mW | 1715 / 1557 mW (17 % weniger mit Ebene) |
+
+- **Messfalle:** Ein frisches Profil richtet zuerst uBlock ein (bis 45 % CPU). Vergleiche nur mit eingelaufenem Profil; die
+  beiden Zeilen oben sind untereinander deshalb nicht vergleichbar.
+- **Messfalle:** Firefox schreibt die Einstellungen nach `prefs.js`. Zum Ausschalten dort ebenfalls löschen, sonst ist „aus“
+  in Wahrheit „an“.
+
 ## 7. Umbau im Treiber
 
 | Datei | Änderung |

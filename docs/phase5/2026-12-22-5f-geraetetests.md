@@ -24,7 +24,8 @@ Testkernel r932 (`f5143aee2`), r934 (`d20c85203`), r935 (`d20c85203` + Kamera) u
 | F deep mit Farbkette | auf r936 bestanden: `ruhe=100`, `halten=165` mit 4× deep, 0 falsche (ein fünfter Versuch brach am WLAN ab, bekannt) |
 | G `takte=500`, 90 Hz | bestanden mit `bts=2`: 3000 Commits, 1014× hoch, 507× herunter, 0 Fehler, längster Wechsel 1266 µs; `--hz 90 flips=5000` 90,4/s, 0 falsche. Seit `de99c338d` Vorgabe bei `video_ebene=1` (r936: `--hz 90 flips=500` ohne Schalter, 0 falsche) |
 | I.1 (KWin unverändert) | bestanden: 20× Display aus/an, 2× deep, nichts abgelehnt |
-| I.2 bis I.5 (KWin mit Ebene) | auf r936 mit Skalierung 2,5 und im Speicher geänderter Matrix: Video über L1, 60 Bilder/s, Kurve an. Mit 2,75 abgelehnt („fractional source“), behoben in `bf89d6061`; Matrix in KWin: Fork `kwin` r103 |
+| I.2 bis I.5 (KWin mit Ebene) | bestanden auf **r937** (`6d446ab2c`) mit KWin-Fork ab r103, Skalierung 2,75, ohne Eingriffe: Vollbild-Video hochkant und quer (beide Seiten) dauerhaft über L1, 60 Bilder/s, Kurve an, GPU aus. Werte: Plan, 6.7 |
+| Nachprüfung r937 (`nv12 rand lut flips=300`, 60 Hz) | **38 ok, 0 Fehler**: gebrochene und überstehende Ausschnitte (`rand`) 10 von 10, Rundungsrauschen einer Kurve angenommen, 300 Bilder ohne ein falsches |
 | H | offen |
 
 **Zuerst mit dem neuen Kernel** (`6d446ab2c`, ohne weitere Schalter), zusammen etwa zwei Minuten:

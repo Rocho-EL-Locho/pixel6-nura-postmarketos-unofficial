@@ -158,6 +158,9 @@ Danach am Handy: alle Tests dieser Seite erneut bestanden, dazu 26 von 26 Wieder
 - Verbrauch bei 1080p60 H.264 auf dem Bildschirm (Summe der PMIC-Kanäle, je zwei Läufe): Ruhe 505 mW, MFC 1913/1851 mW
   (CPU 149/153 %), Software 2618/2623 mW (247/250 %) – rund 740 mW (28 %) weniger. Verworfene Bilder ähnlich (113–144
   gegen 112–118 von 900): die Darstellung bremst, nicht der Codec.
+- **Nachtrag 22.12.:** Diese Werte stammen von einem frischen Profil, in dem uBlock sich noch einrichtete. Der Abstand
+  MFC gegen Software ist damit nur ein Anhalt; neu zu messen mit eingelaufenem Profil. Die Video-Ebene in Firefox:
+  `docs/phase5/2026-12-22-5f-video-ebene-plan.md`, 6.8.
 - Der Rest gegenüber Android liegt am Weg über die GPU. Android legt das Video direkt auf eine Anzeige-Ebene (DPP kann
   YUV); das wäre der nächste große Schritt.
 

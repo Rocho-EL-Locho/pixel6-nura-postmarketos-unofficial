@@ -3212,3 +3212,12 @@ Alles RAM-Starts mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver 
 - **r936** (r935 + Bluetooth mit 4 Mbaud): „Bluetooth ein“ 1,95–1,99 s statt 2,36–2,42 s, `btmon` zeigt 4000000 ohne 0xfc45, Suche findet 11 Geräte.
   Video-Ebene mit der korrigierten HDR-Tabelle: Kurven auf höchstens 2 von 1023 genau, 500 Bilder bei 90 Hz, Hibernation und Display aus/an je 100×, 4× deep mit Farbkurve: 0 falsche Bilder. Ein fünfter Schlafversuch brach am WLAN ab (`Bus not IDLE`, -16, bekannt).
 - **KWin und die Video-Ebene (05:10–05:35):** Mit gdb am laufenden KWin zwei Ursachen gefunden, warum das Vollbild-Video auf der GPU blieb: KWins 1D-Tabelle nimmt keine Matrix mit Versatz (Schwarzpunkt-Ausgleich bei BT.1886), und bei Skalierung 2,75 ist das Fenster 1081 Pixel breit, das Quellrechteck wird durch das Beschneiden gebrochen. Mit ersetzter Matrix und Skalierung 2,5 läuft das Video mit 60 Bildern je Sekunde über L1. Fork `kwin` r103 im Bau, Treiberkorrektur im Zweig `video-plane`. Einzelheiten: `docs/phase5/2026-12-22-5f-video-ebene-plan.md`, 6.6.
+
+## 2026-12-22 05:35–07:00 (x1) – Firefox auf der Video-Ebene, Takt ohne Warten; Handy hängt im Dauertest
+
+Alles RAM-Starts mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bleibt b (r330).
+
+- **r937** (Video-Ebene `6d446ab2c`, OIS/Blitz, Bluetooth 4 Mbaud): Nachprüfung 38 ok, 0 Fehler. KWin-Fork r103, dann r105. Vollbild über `waylandsink` 850 statt 1457 mW im Mittel, Firefox 17 % weniger (Plan 5f, 6.7 und 6.8).
+- **r938** nur gebaut, nicht gestartet.
+- **r939** (r937 + Takt ohne Warten + Androids Heruntertakt-Grenze + GPU-Leerlauf): Firefox 995 statt 1368 mW. Androids Grenze kostet Strom, entfällt.
+- **Etwa 06:50 Handy hängt** im Lauf `taktprobe.py 300` mit `clk_acpm.nowait=1` ohne Pausen und startet in den geflashten Kernel r330; es steht seitdem an der PIN-Abfrage (Ping geht, kein SSH). Wahrscheinliche Ursache: volle Antwortschlange der ACPM-Firmware („qfull“, Endlosschleife). Korrektur geschrieben, r940 im Bau. Einzelheiten: `docs/e/2026-12-22-cpu-takt-ohne-warten.md`.

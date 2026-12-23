@@ -3474,3 +3474,7 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
   2000 Bildwechsel mit 60 und 90 Hz, 200× an und aus, Taktwechsel), Programm mit `kill -9` beendet → Oberfläche kommt zurück, Schalter im Betrieb umgelegt und 30 s deep → 99 Bilder, 0 falsche.
   Einzige gemeldete Zeile war die bekannte Warnung von bcmdhd (`pci_pm_suspend`); das Skript übergeht sie jetzt.
 - 10:00 zurückgebaut: Kernelpaket r336, libcamera r54, `world` ohne festgenagelte Einträge, Module von r336 vollständig, Modulsperren und Prüfprogramme entfernt, Neustart in Slot b.
+- 10:15 r336 nach der PIN normal gestartet, Kurzprüfung bestanden (62 Pakete aus `@oriole`, nichts festgenagelt), Datensicherung wieder an.
+- **gst-plugins-base 1.28.10 (#46) 10:16 am Handy eingespielt** (nur dieses Paket und `-lang`): Kameras und Videocodec automatisch geprüft, danach der Nutzer mit Snapshot: fünf Fotos nacheinander, ein Video
+  (H.264 1080p mit Ton, 3,6 s), vollständig dekodierbar, kein Absturz. Bis das Paket in `@oriole` liegt, stehen zwei festgenagelte Einträge in `world`; vorher: `/etc/apk/world.vor-gst`.
+  Rückweg: `apk add gst-plugins-base@oriole gst-plugins-base-lang@oriole` (1.28.9). Der Nutzer vermisst einen Blitz in der App: Snapshot und Plasma Camera haben dafür keinen Schalter.

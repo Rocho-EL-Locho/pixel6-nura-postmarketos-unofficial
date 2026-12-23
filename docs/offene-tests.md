@@ -111,12 +111,12 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 Je Netzteil etwa 1 Minute stecken lassen, dazwischen 10 Sekunden abziehen. Auswertung danach im Kernelprotokoll („Laden:“, „BC1.2:“).
 
 - [ ] **USB-A-Netzteil mit USB-A-auf-C-Kabel:** lädt, nach 3 s bis 1500 mA.
-- [ ] **Rechner mit USB-A-auf-C-Kabel:** lädt mit bis zu 500 mA, an USB 3 bis 900 mA.
+- [x] **Rechner mit USB-A-auf-C-Kabel:** lädt – 2026-12-23 mit Testkernel r945: der Anschluss meldet sich als Ladeanschluss (CDP), 1500 mA; über USB-C 3 A, achtmal an- und abgesteckt.
 - [ ] **USB-C-Netzteil mit Power Delivery:** 9 V, bis 2200 mA.
 - [ ] **Ausschalten am Kabel:** Akkusymbol mit Prozent, nach 12 s dunkel; Einschalttaste kurz = an/aus, 2 s halten = Start.
 - [ ] **Ausgeschaltet ans Netzteil stecken:** dieselbe Anzeige; Kabel ab: nach 10 s ganz aus.
 - [ ] **USB-C-Kopfhörer oder Adapter mit eigenem Wandler:** Ton im Kopfhörer.
-- [ ] **USB-Stick oder Tastatur mit Adapter:** wird erkannt; danach lädt das Handy normal.
+- [ ] **USB-Stick oder Tastatur mit Adapter:** wird erkannt; danach lädt das Handy normal. **Vor dem nächsten Kernel nötig**, der USB-C-Treiber wurde am 2026-12-23 geändert.
 
 ## Ton und Vibration
 

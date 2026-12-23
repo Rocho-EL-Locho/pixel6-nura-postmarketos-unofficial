@@ -24,7 +24,7 @@ zaehler() {
 	pruef "keine Fehler auf L1" hat dpp1 '^Fehler +0 '
 	pruef "keine gesperrte L1" hat_nicht dpp1 'gesperrt'
 	pruef "kein Bild ohne Video" hat ebenen '^Bilder ohne Video +0 '
-	journalctl -k -b --no-pager | grep -E 'L1 Fehler|L1 gesperrt|SysMMU-Seitenfehler|kein Bildstart|kein Bildende|Bild ohne Video|WARNING:' && {
+	journalctl -k -b --no-pager | grep -E 'L1 Fehler|L1 gesperrt|SysMMU-Seitenfehler|kein Bildstart|kein Bildende|Bild ohne Video|WARNING:' | grep -v 'pci_pm_suspend+' && {	# bekannte Warnung von bcmdhd
 		echo "FEHLER  Meldungen oben"; fehler=$((fehler + 1)); }
 }
 stand() { cat $D/ebenen $D/dpp1; grep -E 'Zustand|EXTRA|timeouts|Starts' $D/decon; cat /sys/module/gs101_mif/parameters/stand; }

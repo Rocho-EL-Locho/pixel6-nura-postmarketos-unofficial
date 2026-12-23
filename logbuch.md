@@ -3447,3 +3447,30 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - Vorübergehend unter `/run`: neue WLAN-Vorgabe und `oriole-suspend` aus dem Zweig `hotspot`, Profil „Hotspottest“. Alles entfernt, `/etc/oriole-suspend.conf` zurück. NetworkManager mehrfach, `wpa_supplicant` einmal neu gestartet.
 - Danach verband sich `wlan0` nicht mit dem Heimnetz („Ziel nicht erreichbar“ in der Datensicherung). Ursache: das vom Versuch offene `wlan1`; nach `ip link set wlan1 down` sofort verbunden.
 - Sicherung danach vollständig: 66 Datenbanken, 6 s. Das Handy ist seitdem im Heimnetz.
+
+## 2026-12-23 07:40 (Baurechner) – Testtag mit den Testkerneln r944 und r945 (#14, #17, #35, #42, #44), nur RAM
+- Vorbereitung: `world` nach `/etc/apk/world.vor-r944`, Module von r336 extra gesichert (`/var/lib/oriole-kernel/keep-r944test`), Zeitgeber der Datensicherung angehalten, `p9412_charger` und
+  `s2mpg11_thermal` per `/etc/modprobe.d` gesperrt. Geflasht bleibt r336 in Slot b.
+- **07:43 r944:** Abnahme 13 von 14. Tiefschlaf 1 von 3 abgebrochen (`-EBUSY`, frühes Weckereignis): der Lader meldete sich 4 ms vorher, der Akku (99 %) lud nach der USB-Trennprüfung nach. Wiederholt: 3 von 3.
+  Danach legte Plasma das Handy wie bekannt selbst schlafen, vom Nutzer mit der Einschalttaste geweckt.
+- **Fehler 1, Bildstabilisator:** Kamera schließen und innerhalb von 2,5 s wieder öffnen, dann `not ready before 0xf01f: -110`, der I²C-Bus bleibt belegt, Sensor und Fokusmotor antworten nicht, kein Bild
+  (Pausen 0 und 1,5 s; mit 2,5 und 3 s ging es). Der Chip war im eigenen Ruhezustand und hatte noch Strom. Android schickt diesen Befehl nur direkt vor dem Abschalten der Versorgung.
+- **Fehler 2, kabelloses Laden:** `p9412-charger: error -EPERM: usb-otg-supply`, der Treiber startete nicht. Der USB-C-Treiber hielt den 5-V-Regler exklusiv.
+- Ladeschutz: Werte 101, -1 und Text abgelehnt; bei 97 % und 490 mA Grenze 60 → nach 1 s „Not charging“, 0 mA, Eingang an; Grenze 100 → nach 1 s wieder 520 mA. Stufe 3 begrenzt auf 1000 mA, Stufe 4 hält an, Stufe 0 lädt weiter.
+- WLAN bei dunklem Bildschirm: `station dump` nennt 10 von 10 Mal den eigenen Zugangspunkt.
+- **08:20 r945** (beide Korrekturen): Abnahme bestanden bis auf den erwarteten Hinweis auf die Testpakete von libcamera. Kamerastart mit Pausen 0/0,5/1,5/2,5/3 s je 60 Bilder. `p9412` lädt und entlädt sechsmal ohne Meldung,
+  ohne Pad kein Interrupt, Freigabeleitung am Kabel auf 0.
+- **Fehler 3, Kamerabibliothek:** WirePlumber hielt das Stabilisierungsgerät dauernd offen, nach dem Absturz einer Kamera-App wäre die Stabilisierung angeblieben. libcamera r957 öffnet es nur während der Aufnahme;
+  `cam` mit `kill -9` beendet: sofort aus, nach 3 s stromlos. `pruefung-allein.sh`: 0 Fehler.
+- **Mit dem Nutzer (08:37–09:13):** Blitz über sysfs vom kleinsten bis zum größten Strom, 0 Fehler; ein Blitz direkt danach wird abgelehnt, nach der Ruhezeit wieder angenommen.
+  **Bildstabilisator in der Hand:** Zittern von Bild zu Bild 3,21 und 3,17 Pixel ohne, **0,37 und 0,58 mit Stabilisierung (15 %)**. Handy fest angelehnt: nach Kamerastarts mit 0,5 und 1,5 s Pause liegt das
+  Bild innerhalb von 1,2 Pixeln gleich und ist gleich scharf. Zwei Anläufe davor zählten nicht: Das Skript wartete auf ein Rohbild, das der Treiber erst mit dem nächsten Puffer herausgibt, und im Rohmodus
+  stellte niemand Belichtung und Fokus ein (nur Rauschen gemessen). `ois-aufnahme.py` macht jetzt beides selbst.
+- Kabel achtmal gewechselt, immer am Rechner (USB-C 3 A, USB-A 1,5 A als „CDP“): jedes Mal geladen, der Empfänger fürs kabellose Laden am Kabel gesperrt und ohne Kabel frei. **Kein Wandnetzteil, kein Stick.**
+- **Ladegrenze über Plasma:** `kcmshell6 kcm_powerdevilprofilesconfig`, Regler-Symbol oben rechts, 80 % → sysfs 0/80, Akku ruht. In den Einstellungen von Plasma Mobile fehlt der Punkt (nur auf der Desktop-Seite).
+- **Gehäusefühler 09:00:** Schwellen vorher alle 0xff (würden beim Einschalten sofort ausschalten), nach dem Laden des Treibers alle 0. Handy blieb an, sofort Werte für alle sieben Zonen: 33 bis 37 Grad;
+  10 Minuten beobachtet, dreimal deep, danach Schwellen weiter 0 und Werte plausibel.
+- **Video-Ebene (#35) 09:53, r945 mit `gs101_drm.video_ebene=1`:** `pruefung.sh programm`, `rest` und `schalter` bestanden: rund 90 Einzelprüfungen von `ebene-test` ohne Fehler (Bild, Drehen, Farben, Kurven,
+  2000 Bildwechsel mit 60 und 90 Hz, 200× an und aus, Taktwechsel), Programm mit `kill -9` beendet → Oberfläche kommt zurück, Schalter im Betrieb umgelegt und 30 s deep → 99 Bilder, 0 falsche.
+  Einzige gemeldete Zeile war die bekannte Warnung von bcmdhd (`pci_pm_suspend`); das Skript übergeht sie jetzt.
+- 10:00 zurückgebaut: Kernelpaket r336, libcamera r54, `world` ohne festgenagelte Einträge, Module von r336 vollständig, Modulsperren und Prüfprogramme entfernt, Neustart in Slot b.

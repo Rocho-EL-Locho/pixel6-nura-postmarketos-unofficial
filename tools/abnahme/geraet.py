@@ -218,6 +218,39 @@ def netz():
     return funk()
 
 
+def hotspot():
+    """Hotspot wie über den Knopf von Plasma (nur Name und Passwort vorgegeben) für einige Sekunden auf wlan1, ohne zweites Gerät"""
+    if "device-oriole-wlan1" not in lies("/usr/lib/NetworkManager/conf.d/90-oriole-wifi.conf"):
+        return "übersprungen (oriole-system vor 1.11)"
+    verlange(not os.path.exists("/sys/class/net/aware_nmi0"), "aware_nmi0 ist da, der Knopf von Plasma würde das falsche Gerät nehmen")
+    offen = lambda: int(lies("/sys/class/net/wlan1/flags") or "0", 16) & 1
+    verlange(warte(lambda: not offen(), 25, 1) is not None, "wlan1 ist schon offen")
+    wpa = "busctl set-property fi.w1.wpa_supplicant1 /fi/w1/wpa_supplicant1 fi.w1.wpa_supplicant1 DebugLevel s "
+    vorher = "wlan0:connected" in sh("nmcli -t -f DEVICE,STATE device")[1]
+    sh(wpa + "msgdump")
+    try:
+        sh("nmcli connection add save no type wifi ifname wlan1 con-name oriole-pruefung autoconnect no ssid Pixel6-Pruefung wifi.mode ap "
+           "wifi-sec.key-mgmt wpa-psk wifi-sec.psk %s ipv4.method shared" % os.urandom(8).hex())
+        t = time.monotonic()
+        rc, aus = sh("nmcli connection up oriole-pruefung", 40)
+        verlange(rc == 0, "startet nicht: " + aus.strip()[-160:])
+        t = time.monotonic() - t
+        verlange(warte(lambda: "WiFi hotspot" in sh("systemd-inhibit --list --no-pager")[1], 8, 1) is not None, "keine Schlafsperre")
+        verlange("masquerade" in sh("nft list ruleset")[1], "keine Adressübersetzung")
+        aus = sh("python3 %s/hotspot-ie.py wlan1" % HIER)[1]
+        chip, anmeldung = (re.search(r"^%s:\s+(.*)" % n, aus, re.M) for n in ("Chip", "wpa_supplicant"))
+        verlange(chip and anmeldung and "WPA1 dabei:     nein" in aus, "Verschlüsselung: " + aus.strip()[-200:])
+        verlange(all("CCMP" in z[1] and "TKIP" not in z[1] and "PSK+SAE" in z[1] and "SHA256" not in z[1] for z in (chip, anmeldung)),
+                 "Funksignal und Anmeldung passen nicht zusammen: " + aus.strip()[-250:])
+        verlange(not vorher or "wlan0:connected" in sh("nmcli -t -f DEVICE,STATE device")[1], "wlan0 hat die Verbindung verloren")
+    finally:
+        sh(wpa + "info")
+        sh("nmcli connection delete oriole-pruefung")
+    zu = warte(lambda: not offen(), 30, 1)
+    verlange(zu is not None, "wlan1 bleibt nach dem Hotspot offen")
+    return "an nach %.1f s, WPA2/WPA3 mit CCMP, WLAN %s, wlan1 nach %.0f s wieder zu" % (t, "blieb verbunden" if vorher else "war aus", zu)
+
+
 def usb(runden=3):
     gadget, rolle = "/sys/kernel/config/usb_gadget/g1/UDC", glob.glob("/sys/class/usb_role/*/role")
     name = lies(gadget)
@@ -361,7 +394,7 @@ def meldung():
 
 PRUEFUNGEN = [("start", "Start", start, 60), ("dienste", "Dienste", dienste, 30),
               ("kalibrierung", "Kalibrierung", kalibrierung, 30), ("pakete", "Pakete", pakete, 120), ("sitzung", "Sitzung", sitzung, 60),
-              ("netz", "Funk", netz, 150), ("ton", "Ton", ton, 45),
+              ("netz", "Funk", netz, 150), ("hotspot", "Hotspot", hotspot, 120), ("ton", "Ton", ton, 45),
               ("bluetooth", "Bluetooth", bluetooth, 90), ("anzeige", "Anzeige", anzeige, 90), ("kamera", "Kameras", kamera, 150),
               ("video", "Videocodec", video, 200), ("takt", "CPU-Takt", takt, 60), ("usb", "USB trennen", usb, 150),
               ("deep", "Tiefschlaf", deep, 400), ("meldung", "Kernelmeldungen", meldung, 300)]

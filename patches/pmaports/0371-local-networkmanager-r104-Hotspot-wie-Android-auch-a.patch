@@ -1,0 +1,264 @@
+From 7ca80b712842a05527c52a858fd13137abe00f88 Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 00:00:00 +0000
+Subject: [PATCH 371/375] =?UTF-8?q?local:=20networkmanager=20r104=20(Hotsp?=
+ =?UTF-8?q?ot=20wie=20Android,=20auch=20auf=20unverwaltetem=20WLAN-Ger?=
+ =?UTF-8?q?=C3=A4t)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ extra-repos/systemd/networkmanager/APKBUILD   | 10 ++-
+ .../systemd/networkmanager/ap-rsn-ccmp.patch  | 76 ++++++++++++++++++
+ extra-repos/systemd/networkmanager/fork.conf  |  2 +-
+ extra-repos/systemd/networkmanager/fork.diff  | 10 ++-
+ .../wifi-activate-unmanaged.patch             | 77 +++++++++++++++++++
+ 5 files changed, 169 insertions(+), 6 deletions(-)
+ create mode 100644 extra-repos/systemd/networkmanager/ap-rsn-ccmp.patch
+ create mode 100644 extra-repos/systemd/networkmanager/wifi-activate-unmanaged.patch
+
+diff --git a/extra-repos/systemd/networkmanager/APKBUILD b/extra-repos/systemd/networkmanager/APKBUILD
+index d09892453b..9bdc090ccd 100644
+--- a/extra-repos/systemd/networkmanager/APKBUILD
++++ b/extra-repos/systemd/networkmanager/APKBUILD
+@@ -1,12 +1,14 @@
+ # Forked from Alpine to build with systemd support.
+ # integrates with logind for sleepmonitor and sessionmonitor.
+-# Local change for the Pixel 6: keep-on-suspend.patch, the modem stays connected across suspend.
++# Local changes for the Pixel 6: keep-on-suspend.patch, the modem stays connected across suspend;
++# ap-rsn-ccmp.patch, a hotspot opens with RSN and CCMP only, like Android; wifi-activate-unmanaged.patch,
++# a hotspot can start on wlan1, which is unmanaged otherwise.
+ # Contributor: Achill Gilgenast <achill@achill.org>
+ maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
+ pkgname=networkmanager
+ _pkgver=1.58.0
+ pkgver=9999$_pkgver
+-pkgrel=103
++pkgrel=104
+ pkgdesc="Network Management daemon"
+ url="https://wiki.gnome.org/Projects/NetworkManager"
+ # armhf: pmb#2618
+@@ -86,6 +88,8 @@ source="$pkgname-$_pkgver.tar.gz::https://github.com/NetworkManager/NetworkManag
+ 	$pkgname.rules
+ 	2469.patch
+ 	keep-on-suspend.patch
++	ap-rsn-ccmp.patch
++	wifi-activate-unmanaged.patch
+ 	"
+ builddir="$srcdir/NetworkManager-$_pkgver"
+ 
+@@ -252,4 +256,6 @@ sha512sums="
+ 9820ed2ead0af689644842de57657bb10330a1eaff0e85b21ae9913f55e399e47d8b41b0a12956f30de80272b4424c6e55f33acbc88e156879003a260bf576f6  networkmanager.rules
+ cea8057ffec270eb25a37f00c142c76f69da062a8ab5fb40691ed14f85056c0d0b4a45adf900ddac25b518cb7e2a60c5c990c5860d9a8743d02713eee6facf28  2469.patch
+ 731270f0052ab6cd3ff11f367e2c368a1fa9217fdda42c9a5d88946629fe18a1242e641f5dfbdce884e4afaf95b78e90e2efa9306cd92bdd58773e6f44726e64  keep-on-suspend.patch
++995977add67c217f0425fd1dcf024a8e881e0243766beb52e0e41acb4294f7a6701cafc06511a12e082f2087b95dfcd05385bcc32f68b14dec77e079c152e4f1  ap-rsn-ccmp.patch
++250cff8549fbf07b49413089c94b29bb2ad1abee92be0ae4e593fa197a1cd5003ca30f296e3e520d48db517199d3ff72c2a576320b3cbff66e8537075b152be0  wifi-activate-unmanaged.patch
+ "
+diff --git a/extra-repos/systemd/networkmanager/ap-rsn-ccmp.patch b/extra-repos/systemd/networkmanager/ap-rsn-ccmp.patch
+new file mode 100644
+index 0000000000..4b8d9e9c7d
+--- /dev/null
++++ b/extra-repos/systemd/networkmanager/ap-rsn-ccmp.patch
+@@ -0,0 +1,76 @@
++From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
++From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
++Date: Thu, 24 Dec 2026 11:50:00 +0100
++Subject: [PATCH] supplicant: open a hotspot with RSN and CCMP only
++
++Without proto, pairwise and group in the profile, wpa_supplicant opens an access
++point with WPA1 and TKIP next to WPA2. Plasma creates its hotspot like that. The
++WiFi driver of the Pixel 6 builds the beacon from the first cipher only, so the
++beacon and the 4-way handshake did not match and every client left with reason 17
++(information element in 4-way handshake different).
++
++In AP mode use RSN and CCMP if the profile does not say otherwise, and offer
++WPA-PSK and SAE without WPA-PSK-SHA256, which is what Android does.
++---
++ src/core/supplicant/nm-supplicant-config.c | 25 +++++++++++++++++++++----
++ 1 file changed, 21 insertions(+), 4 deletions(-)
++
++diff --git a/src/core/supplicant/nm-supplicant-config.c b/src/core/supplicant/nm-supplicant-config.c
++index a0ffb48..a0b16fa 100644
++--- a/src/core/supplicant/nm-supplicant-config.c
+++++ b/src/core/supplicant/nm-supplicant-config.c
++@@ -1034,7 +1034,9 @@ nm_supplicant_config_add_setting_wireless_security(NMSupplicantConfig
++     } else if (nm_streq(key_mgmt, "wpa-psk")) {
++         if (pmf != NM_SETTING_WIRELESS_SECURITY_PMF_REQUIRED)
++             g_string_append(key_mgmt_conf, "WPA-PSK");
++-        if (_get_capability(priv, NM_SUPPL_CAP_TYPE_PMF))
+++        /* As an AP offer what Android offers: WPA-PSK, and SAE unless PMF is disabled */
+++        if (_get_capability(priv, NM_SUPPL_CAP_TYPE_PMF)
+++            && (!is_ap || pmf == NM_SETTING_WIRELESS_SECURITY_PMF_REQUIRED))
++             g_string_append(key_mgmt_conf, " WPA-PSK-SHA256");
++         if (!is_ap && _get_capability(priv, NM_SUPPL_CAP_TYPE_FT))
++             g_string_append(key_mgmt_conf, " FT-PSK");
++@@ -1205,7 +1207,16 @@ nm_supplicant_config_add_setting_wireless_security(NMSupplicantConfig
++ 
++     /* Only WPA-specific things when using WPA */
++     if (NM_IN_STRSET(key_mgmt, "owe", "wpa-psk", "sae", "wpa-eap", "wpa-eap-suite-b-192")) {
++-        if (!ADD_STRING_LIST_VAL(self,
+++        /* Without a setting the supplicant would open an AP with WPA1 and TKIP as well. Drivers
+++         * that build the beacon themselves (bcmdhd) announce less than that, and clients then
+++         * leave during the 4-way handshake (reason 17).
+++         */
+++        const gboolean ap_psk = is_ap && NM_IN_STRSET(key_mgmt, "wpa-psk", "sae");
+++
+++        if (ap_psk && nm_setting_wireless_security_get_num_protos(setting) == 0) {
+++            if (!nm_supplicant_config_add_option(self, "proto", "RSN", -1, NULL, error))
+++                return FALSE;
+++        } else if (!ADD_STRING_LIST_VAL(self,
++                                  setting,
++                                  wireless_security,
++                                  proto,
++@@ -1223,7 +1234,10 @@ nm_supplicant_config_add_setting_wireless_security(NMSupplicantConfig
++             if (!nm_supplicant_config_add_option(self, "group", "GCMP-256", -1, NULL, error))
++                 return FALSE;
++         } else {
++-            if (!ADD_STRING_LIST_VAL(self,
+++            if (ap_psk && nm_setting_wireless_security_get_num_pairwise(setting) == 0) {
+++                if (!nm_supplicant_config_add_option(self, "pairwise", "CCMP", -1, NULL, error))
+++                    return FALSE;
+++            } else if (!ADD_STRING_LIST_VAL(self,
++                                      setting,
++                                      wireless_security,
++                                      pairwise,
++@@ -1234,7 +1248,10 @@ nm_supplicant_config_add_setting_wireless_security(NMSupplicantConfig
++                                      NULL,
++                                      error))
++                 return FALSE;
++-            if (!ADD_STRING_LIST_VAL(self,
+++            if (ap_psk && nm_setting_wireless_security_get_num_groups(setting) == 0) {
+++                if (!nm_supplicant_config_add_option(self, "group", "CCMP", -1, NULL, error))
+++                    return FALSE;
+++            } else if (!ADD_STRING_LIST_VAL(self,
++                                      setting,
++                                      wireless_security,
++                                      group,
++-- 
++2.55.0
+diff --git a/extra-repos/systemd/networkmanager/fork.conf b/extra-repos/systemd/networkmanager/fork.conf
+index 10dbe25682..112492e6f3 100644
+--- a/extra-repos/systemd/networkmanager/fork.conf
++++ b/extra-repos/systemd/networkmanager/fork.conf
+@@ -1,3 +1,3 @@
+ # upstream recipe this fork follows, and our own files kept as they are (see tools/refresh-fork.py)
+ upstream=pmaports:extra-repos/systemd/networkmanager
+-ours=keep-on-suspend.patch
++ours=keep-on-suspend.patch ap-rsn-ccmp.patch wifi-activate-unmanaged.patch
+diff --git a/extra-repos/systemd/networkmanager/fork.diff b/extra-repos/systemd/networkmanager/fork.diff
+index 637bfe5e4a..5d3d563f3b 100644
+--- a/extra-repos/systemd/networkmanager/fork.diff
++++ b/extra-repos/systemd/networkmanager/fork.diff
+@@ -1,17 +1,21 @@
+ --- a/APKBUILD
+ +++ b/APKBUILD
+-@@ -1,5 +1,6 @@
++@@ -1,5 +1,8 @@
+  # Forked from Alpine to build with systemd support.
+  # integrates with logind for sleepmonitor and sessionmonitor.
+-+# Local change for the Pixel 6: keep-on-suspend.patch, the modem stays connected across suspend.
+++# Local changes for the Pixel 6: keep-on-suspend.patch, the modem stays connected across suspend;
+++# ap-rsn-ccmp.patch, a hotspot opens with RSN and CCMP only, like Android; wifi-activate-unmanaged.patch,
+++# a hotspot can start on wlan1, which is unmanaged otherwise.
+  pkgname=networkmanager
+  _pkgver=1.58.0
+  pkgver=9999$_pkgver
+-@@ -81,6 +82,7 @@
++@@ -81,6 +84,9 @@
+  	$pkgname.conf
+  	$pkgname.rules
+  	2469.patch
+ +	keep-on-suspend.patch
+++	ap-rsn-ccmp.patch
+++	wifi-activate-unmanaged.patch
+  	"
+  builddir="$srcdir/NetworkManager-$_pkgver"
+  
+diff --git a/extra-repos/systemd/networkmanager/wifi-activate-unmanaged.patch b/extra-repos/systemd/networkmanager/wifi-activate-unmanaged.patch
+new file mode 100644
+index 0000000000..bc6c732768
+--- /dev/null
++++ b/extra-repos/systemd/networkmanager/wifi-activate-unmanaged.patch
+@@ -0,0 +1,77 @@
++From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
++From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
++Date: Thu, 24 Dec 2026 12:10:00 +0100
++Subject: [PATCH] device: activate a profile on an unmanaged Wi-Fi device
++
++A Wi-Fi device that is unmanaged by configuration has no supplicant interface, so
++it counted as not available and could not be activated, although other devices
++become managed when the user activates a profile on them. Take the request, let
++the device become managed and start once it has its supplicant interface.
++
++The Pixel 6 uses it for wlan1, which only serves as an access point next to
++wlan0 and should not show up as a second client.
++---
++ src/core/devices/nm-device.c           | 13 +++++++++++--
++ src/core/devices/wifi/nm-device-wifi.c |  9 +++++++--
++ 2 files changed, 18 insertions(+), 4 deletions(-)
++
++diff --git a/src/core/devices/nm-device.c b/src/core/devices/nm-device.c
++index e3457e3..9c41695 100644
++--- a/src/core/devices/nm-device.c
+++++ b/src/core/devices/nm-device.c
++@@ -15535,6 +15535,7 @@ nm_device_queue_activation(NMDevice *self, NMActRequest *req)
++ {
++     NMDevicePrivate *priv;
++     gboolean         must_queue;
+++    gboolean         wait_wifi;
++ 
++     g_return_if_fail(NM_IS_DEVICE(self));
++     g_return_if_fail(NM_IS_ACT_REQUEST(req));
++@@ -15555,7 +15556,13 @@ nm_device_queue_activation(NMDevice *self, NMActRequest *req)
++ 
++     must_queue = _carrier_wait_check_act_request_must_queue(self, req);
++ 
++-    if (!priv->act_request.obj && !must_queue && nm_device_is_real(self)) {
+++    /* A Wi-Fi device that was unmanaged until now still waits for its supplicant interface. The
+++     * request starts when the device gets disconnected. */
+++    wait_wifi = nm_device_get_device_type(self) == NM_DEVICE_TYPE_WIFI
+++                && priv->state == NM_DEVICE_STATE_UNAVAILABLE
+++                && !nm_device_is_available(self, NM_DEVICE_CHECK_DEV_AVAILABLE_FOR_USER_REQUEST);
+++
+++    if (!priv->act_request.obj && !must_queue && !wait_wifi && nm_device_is_real(self)) {
++         _device_activate(self, req);
++         return;
++     }
++@@ -15567,7 +15574,9 @@ nm_device_queue_activation(NMDevice *self, NMActRequest *req)
++ 
++     _LOGD(LOGD_DEVICE,
++           "queue activation request waiting for %s",
++-          must_queue ? "carrier" : "currently active connection to disconnect");
+++          must_queue  ? "carrier"
+++          : wait_wifi ? "the supplicant"
+++                      : "currently active connection to disconnect");
++ 
++     /* Deactivate existing activation request first */
++     if (priv->act_request.obj) {
++diff --git a/src/core/devices/wifi/nm-device-wifi.c b/src/core/devices/wifi/nm-device-wifi.c
++index b836c1e..db402ad 100644
++--- a/src/core/devices/wifi/nm-device-wifi.c
+++++ b/src/core/devices/wifi/nm-device-wifi.c
++@@ -1339,8 +1339,13 @@ is_available(NMDevice *device, NMDeviceCheckDevAvailableFlags flags)
++     if (!priv->enabled)
++         return FALSE;
++ 
++-    if (!priv->sup_iface)
++-        return FALSE;
+++    if (!priv->sup_iface) {
+++        /* An unmanaged device has no supplicant interface yet. If the user activates a profile
+++         * on it, nm_device_queue_activation() waits until it has one.
+++         */
+++        return NM_FLAGS_HAS(flags, NM_DEVICE_CHECK_DEV_AVAILABLE_FOR_USER_REQUEST)
+++               && nm_device_get_state(device) == NM_DEVICE_STATE_UNMANAGED;
+++    }
++ 
++     supplicant_state = nm_supplicant_interface_get_state(priv->sup_iface);
++     if (supplicant_state <= NM_SUPPLICANT_INTERFACE_STATE_STARTING
++-- 
++2.55.0
+-- 
+2.56.1
+

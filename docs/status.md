@@ -4,6 +4,8 @@ Ausführlicher Stand je Phase: Befunde, Ursachen, Patches, Abbilder, Zwischenst�
 
 Die Einträge bis 2026-10-25 sind unverändert aus der früheren `CLAUDE.md` übernommen (Umbau 2026-11-10). Angaben wie „geflasht noch rXX“ oder „Handy-Zustand“ beschreiben den damaligen Zwischenstand, nicht den heutigen.
 
+- **2026-12-24 12:29 – Kernel r338 geflasht (Slot b), r337 bleibt in Slot a.** Im RAM alles bestanden, der Kaltstart kommt bis zur PIN-Abfrage; die Geräteprüfung danach steht noch aus. Fassung mit libcamera r56, `plasma-camera` r104,
+  `oriole-system` 1.11.0, `oriole-modem` 1.3.0, `networkmanager` r104, `powerdevil` r101. Noch nicht veröffentlicht. Die SIM-PIN ist nicht dabei (Zweig `sim-pin`), weil sie sich gerade nicht prüfen lässt.
 - **2026-12-24 12:05 – Hotspot und Schalter für die Ladegrenze fertig, beide mit dem Nutzer geprüft; noch nicht veröffentlicht** (Kernel r950 im RAM, geflasht bleibt r337).
   - **Hotspot (#42):** geht über den Knopf von Plasma Mobile, neben dem WLAN (`wlan1`) oder ohne (`wlan0`), mit WPA2 und WPA3 wie Android; das Internet kommt über WLAN oder Mobilfunk, auch im laufenden Wechsel.
     Vier Fehler standen im Weg: WPA1/TKIP in NetworkManagers Vorgabe (`bcmdhd` baut das Funksignal selbst, Geräte brachen mit Grund 17 ab), `aware_nmi0` als vermeintlich freies Gerät

@@ -1,0 +1,53 @@
+From baea011174b2854a2dfc4ff2aea7b14b6d791401 Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 00:00:00 +0000
+Subject: [PATCH 373/375] local: oriole-system 1.11.0, oriole-modem 1.3.0
+ (Hotspot)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ device/testing/oriole-modem/APKBUILD  | 4 ++--
+ device/testing/oriole-system/APKBUILD | 4 ++--
+ 2 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/device/testing/oriole-modem/APKBUILD b/device/testing/oriole-modem/APKBUILD
+index 822e6786cb..e5f9759cd3 100644
+--- a/device/testing/oriole-modem/APKBUILD
++++ b/device/testing/oriole-modem/APKBUILD
+@@ -1,6 +1,6 @@
+ # Telephony of the Google Pixel 6, built from https://github.com/Rocho-EL-Locho/oriole-modem
+ pkgname=oriole-modem
+-pkgver=1.2.0
++pkgver=1.3.0
+ pkgrel=0
+ pkgdesc="Google Pixel 6: modem start, ModemManager-compatible service, LTE data, SMS, VoLTE calls, eSIM, headset"
+ url="https://github.com/Rocho-EL-Locho/oriole-modem"
+@@ -17,5 +17,5 @@ package() {
+ }
+ 
+ sha512sums="
+-d622cb7ce2db3039a9b189423fa1a25c7600c5bad87a163e0332c4556eb13421175c5986cf5f023f864ed1d703304a4c528bff447190d233d9824135d3def575  oriole-modem-1.2.0.tar.gz
++075d0d71870244225e4ebc6afabafb632b93b2c0d4ccd054f68df309d1c119533881fd89cf4390517ea2bbb07cec36fe71df09141eb431cb9d233425757ecda1  oriole-modem-1.3.0.tar.gz
+ "
+diff --git a/device/testing/oriole-system/APKBUILD b/device/testing/oriole-system/APKBUILD
+index 36724ba834..52efa46283 100644
+--- a/device/testing/oriole-system/APKBUILD
++++ b/device/testing/oriole-system/APKBUILD
+@@ -1,6 +1,6 @@
+ # System services of the Google Pixel 6, built from https://github.com/Rocho-EL-Locho/oriole-system
+ pkgname=oriole-system
+-pkgver=1.10.0
++pkgver=1.11.0
+ pkgrel=0
+ pkgdesc="Google Pixel 6: suspend like Android, Wi-Fi recovery, charging display, boot marker, haptics calibration"
+ url="https://github.com/Rocho-EL-Locho/oriole-system"
+@@ -18,5 +18,5 @@ package() {
+ }
+ 
+ sha512sums="
+-d776f8f1faa5d83b5c9e0d8821223551aefca846f78d1899ea29bc6fa5951d4fa6d87403462b215d84b96532b370e7ca37433bad883d77bc3532e970fbbb5612  oriole-system-1.10.0.tar.gz
++ed697d8e18361f79b94d649b02cc2437bcf4ed1530a4a77aa472b50b088fdcc4ca815f5ac6aa932f3890808115f08255d19cc778b3b91ce9fb28fa943b854f7c  oriole-system-1.11.0.tar.gz
+ "
+-- 
+2.56.1
+

@@ -1,0 +1,39 @@
+From 5686c1c50392776864decb2d445b6df0da708158 Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 00:00:00 +0000
+Subject: [PATCH] =?UTF-8?q?local:=20gst-plugins-base=201.28.10=20(nachgezo?=
+ =?UTF-8?q?gen,=20schon=20ver=C3=B6ffentlicht)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ temp/gst-plugins-base/APKBUILD | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/temp/gst-plugins-base/APKBUILD b/temp/gst-plugins-base/APKBUILD
+index 57f5c56b30..3020db3daf 100644
+--- a/temp/gst-plugins-base/APKBUILD
++++ b/temp/gst-plugins-base/APKBUILD
+@@ -3,7 +3,7 @@
+ # Contributor: team/alpine-desktop <achill@achill.org>
+ maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
+ pkgname=gst-plugins-base
+-pkgver=1.28.9
++pkgver=1.28.10
+ pkgrel=100
+ # NOTE: Upgrade together with the whole GStreamer suite &
+ # only to even-numbered versions (e.g. 1.18.x, 1.20.x)!
+@@ -105,7 +105,7 @@ doc() {
+ }
+ 
+ sha512sums="
+-b1e7dacefd085365e4a94f12c90739806ab04f36663425ca487685aa2316759c411099713a41acb55860005b5f79dc890ef9b22e3c75c4f357dd728cb616ac1a  gst-plugins-base-1.28.9.tar.xz
++55c6bd3bba5d0e49f48386b9ed2b875d13443bd98cc94e812e7685bdba97609477b6782a7bf21b278a61f3ca6dca31a21643cac684e58839427c4e6651edacf1  gst-plugins-base-1.28.10.tar.xz
+ 60bc5a524bdc30d45a2e84ecd8f69a9f3a3746e334a61e5b3e3a2bdd840f95b98a22ae53c0e318264121570419a957d9549a0dd3e26aeafeb192d06e6532424e  loongarch.patch
+ 4fabd8e46ada93f72a0e3bf858096736d2cc702b4f952c7f89a293d05ea6704acb0c6ee189f40daa26f405e2ca0a75ed6a3da9055d6bc3d836821c401918e741  0001-gl-egl-keep-the-EGLDisplay-of-a-foreign-wl_display.patch
+ "
+-- 
+2.56.1
+

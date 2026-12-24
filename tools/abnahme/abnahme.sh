@@ -27,8 +27,8 @@ if [ "$1" = ram ]; then
 fi
 L=$($S $H uname -r) || { echo "Handy nicht erreichbar"; exit 2; }
 case $L in *-r$R) ;; *) echo "Es läuft $L, nicht r$R"; exit 2 ;; esac
-scp -q -i ~/.ssh/pixel6 "$HIER/geraet.py" "$WURZEL/tools/cputakt/taktprobe.py" $H:/tmp/ || exit 2
-su_ "install -d /var/tmp/abnahme-r$R && install -m 644 /tmp/geraet.py /tmp/taktprobe.py /var/tmp/abnahme-r$R/ && rm /tmp/geraet.py /tmp/taktprobe.py; systemctl stop abnahme 2>/dev/null; systemctl reset-failed abnahme 2>/dev/null
+scp -q -i ~/.ssh/pixel6 "$HIER/geraet.py" "$WURZEL/tools/cputakt/taktprobe.py" "$WURZEL/tools/wlan/hotspot-ie.py" $H:/tmp/ || exit 2
+su_ "install -d /var/tmp/abnahme-r$R && install -m 644 /tmp/geraet.py /tmp/taktprobe.py /tmp/hotspot-ie.py /var/tmp/abnahme-r$R/ && rm /tmp/geraet.py /tmp/taktprobe.py /tmp/hotspot-ie.py; systemctl stop abnahme 2>/dev/null; systemctl reset-failed abnahme 2>/dev/null
      rm -f /var/tmp/abnahme-r$R/lauf.log /var/tmp/abnahme-r$R/bericht.md /var/tmp/abnahme-r$R/bericht.json; sync   # sonst gilt das ENDE des vorigen Laufs
      systemd-run -q --unit=abnahme -p StandardOutput=file:/var/tmp/abnahme-r$R/lauf.log -p StandardError=inherit \
        systemd-inhibit --what=sleep:idle --who=abnahme --why=Kernelpruefung python3 -u /var/tmp/abnahme-r$R/geraet.py --ziel /var/tmp/abnahme-r$R/bericht $*" || exit 2

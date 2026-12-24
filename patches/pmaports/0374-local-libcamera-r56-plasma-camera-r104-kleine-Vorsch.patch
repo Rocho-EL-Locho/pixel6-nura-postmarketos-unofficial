@@ -1,0 +1,449 @@
+From c543cc47f56f4c8c6f6f16c9ab6af33a56a17b98 Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 00:00:00 +0000
+Subject: [PATCH 374/375] local: libcamera r56, plasma-camera r104 (kleine
+ Vorschau, Fotos auf Anforderung, Autofokus)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ temp/libcamera/APKBUILD                    |   6 +-
+ temp/plasma-camera/9010-photo-stream.patch | 289 +++++++++++++++++++++
+ temp/plasma-camera/APKBUILD                |   9 +-
+ temp/plasma-camera/fork.conf               |   2 +-
+ temp/plasma-camera/fork.diff               |  16 +-
+ 5 files changed, 308 insertions(+), 14 deletions(-)
+ create mode 100644 temp/plasma-camera/9010-photo-stream.patch
+
+diff --git a/temp/libcamera/APKBUILD b/temp/libcamera/APKBUILD
+index bbf90112dc..afce09e2d1 100644
+--- a/temp/libcamera/APKBUILD
++++ b/temp/libcamera/APKBUILD
+@@ -4,7 +4,7 @@ maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
+ pkgname=libcamera
+ _pkgver=0.8.0
+ pkgver=9999$_pkgver
+-pkgrel=55
++pkgrel=56
+ pkgdesc="Linux camera framework"
+ url="https://libcamera.org/"
+ arch="all"
+@@ -62,7 +62,7 @@ _tuning_files="
+ 	s5kjn1.yaml
+ 	"
+ # libcamera 0.8.0 with our changes, one commit each: https://github.com/Rocho-EL-Locho/libcamera-gs101
+-_gs101_tag="$_pkgver-r55"
++_gs101_tag="$_pkgver-r56"
+ # PipeWire's libcamera SPA plugin is built here against this libcamera (subpackage pipewire-spa-libcamera):
+ # postmarketOS ships only an empty placeholder of that package, and Alpine's is built against Alpine's libcamera.
+ # Keep _pw_ver at the PipeWire version on the phone.
+@@ -204,7 +204,7 @@ py3() {
+ 
+ 
+ sha512sums="
+-cf2575069ad093030245dbde73a51229daded602114ac3b0d29f73d242e188ac47fadb68140eb8ed8fa8b4ca3218e4f3caad4cab0c38a401749aca82cd2b7b9d  libcamera-gs101-0.8.0-r55.tar.gz
++d23402b852315d5d5c9b7b6a1cb29a8ed10bea3fa357df098e68b26feea6525925e7eea5dc4edeacbd92e46d1fefd586749a5f281ab1f17f3b7868a31c5f8488  libcamera-gs101-0.8.0-r56.tar.gz
+ 4dc757e8d7538f5d7845f85ba2267943c849f4acec4af049127f2f690b0a97b6c81802277782d548b9143511b4b24732e61bcdd867d0fc10fe7196b8eb999533  pipewire-1.6.12.tar.gz
+ 22167a4eceb6d1b40b0b7c45fdf116c71684f5340de7f767535cb8e160ad9d2ae0f00cb3d461f73a344520a48a4641cf46226841d78bee06bfbfd2a91337f754  qcam.desktop
+ 2ee566653b17d565d2c0de67cbe6ebad25df5aac6051cad78e6bae52016fa2ca0247e964d735ac776b3e0bd447ead9c4fcb26cd7629228cdba3ceb91b46f378f  hi846.yaml
+diff --git a/temp/plasma-camera/9010-photo-stream.patch b/temp/plasma-camera/9010-photo-stream.patch
+new file mode 100644
+index 0000000000..9bf4b392b6
+--- /dev/null
++++ b/temp/plasma-camera/9010-photo-stream.patch
+@@ -0,0 +1,289 @@
++From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
++From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
++Date: Thu, 24 Dec 2026 10:30:00 +0100
++Subject: [PATCH] A stream of its own for photos
++
++The view finder had the full size of the sensor, 12.5 megapixels for a screen
++that shows 1.5, only because photos were taken from it. On the Pixel 6 the
++camera and the GPU needed 5 W for that and heated up the phone.
++
++Ask the camera for two streams, a view finder in the size of the screen and
++photos in the full size. Only the request of a photo has a buffer for the
++second one, so it costs nothing in between. A few requests before it ask for
++noise reduction in high quality, the camera then combines these frames for the
++photo. If the autofocus has started a search in the meantime, the photo is taken
++again after it. Cameras that cannot do that and videos work as before.
++---
++ src/plasmacamera/worker.cpp | 141 ++++++++++++++++++++++++++++++++++++++++----
++ src/plasmacamera/worker.h   |  25 ++++++++
++ 2 files changed, 155 insertions(+), 11 deletions(-)
++
++diff --git a/src/plasmacamera/worker.cpp b/src/plasmacamera/worker.cpp
++index e72595a..878d591 100644
++--- a/src/plasmacamera/worker.cpp
+++++ b/src/plasmacamera/worker.cpp
++@@ -95,6 +95,11 @@ void Worker::capture(int flash)
++     m_flashRequest = nullptr;
++     m_flashTimer.start();
++ 
+++    // More frames for a scene with noise: exposure time in ms times gain
+++    constexpr double noisyScene = 60.0;
+++    const bool highQuality = m_photoStream && m_camera->controls().count(&libcamera::controls::draft::NoiseReductionMode);
+++    m_photoLead = !highQuality ? 0 : m_totalExposure > noisyScene ? 4 : 2;
+++
++     setMode(CaptureMode::StillImage);
++ }
++ 
++@@ -268,7 +273,7 @@ void Worker::requestNextFrame()
++     }
++ 
++     // Clear request for usage
++-    request->reuse(libcamera::Request::ReuseBuffers);
+++    reuseRequest(request);
++ 
++     // Load our settings onto the camera request's controls
++     m_settings.set(request->controls());
++@@ -278,6 +283,43 @@ void Worker::requestNextFrame()
++     m_camera->queueRequest(request);
++ }
++ 
+++bool Worker::waitForFocus() const
+++{
+++    constexpr qint64 focusTimeout = 1500;
+++    return m_focusState == libcamera::controls::AfStateScanning && !m_flashTimer.hasExpired(focusTimeout);
+++}
+++
+++void Worker::reuseRequest(libcamera::Request *request)
+++{
+++    if (!m_photoStream) {
+++        request->reuse(libcamera::Request::ReuseBuffers);
+++        return;
+++    }
+++
+++    libcamera::FrameBuffer *buffer = request->buffers().at(m_stream);
+++    request->reuse();
+++    request->addBuffer(m_stream, buffer);
+++
+++    // With flash the photo is the request that fires it, otherwise the first one with the autofocus at rest
+++    const bool photo = m_mode == CaptureMode::StillImage && !m_photoRequest
+++        && (m_flashStep == FlashStep::Fire || (m_flashStep == FlashStep::None && !waitForFocus()));
+++    if (!photo) {
+++        return;
+++    }
+++
+++    if (m_flashStep == FlashStep::None && m_camera->controls().count(&libcamera::controls::draft::NoiseReductionMode)) {
+++        request->controls().set(libcamera::controls::draft::NoiseReductionMode, libcamera::controls::draft::NoiseReductionModeHighQuality);
+++        if (m_photoLead > 0) {
+++            m_photoLead--;
+++            return;
+++        }
+++    }
+++
+++    if (request->addBuffer(m_photoStream, m_photoBuffer) == 0) {
+++        m_photoRequest = request;
+++    }
+++}
+++
++ void Worker::requestComplete(libcamera::Request *request)
++ {
++     // This is a slot that is run in libcamera thread, when a request completes.
++@@ -311,21 +353,21 @@ void Worker::processRequestDataAndEmit()
++         }
++ 
++         // The first image is the photo, so wait for the autofocus if it is at work. With flash the camera has done that.
++-        constexpr qint64 focusTimeout = 1500;
++-        const bool wait = !m_imageIsFlashPhoto && m_stillCaptureFrames.isEmpty() && m_focusState == libcamera::controls::AfStateScanning
++-            && !m_flashTimer.hasExpired(focusTimeout);
+++        const bool wait = !m_imageIsFlashPhoto && m_stillCaptureFrames.isEmpty() && waitForFocus();
++ 
++         // Add image to frames used for shot, with flash only the one that was lit by it
++-        if (m_flashStep == FlashStep::None && !wait) {
+++        const bool ready = m_photoStream ? !m_photo.isNull() : m_flashStep == FlashStep::None && !wait;
+++        if (ready) {
+++            QImage image = m_photoStream ? std::exchange(m_photo, QImage()) : m_image.copy();
++             if (m_stillCaptureFrames.isEmpty()) {
++-                qDebug() << "Photo after" << m_flashTimer.elapsed() << "ms, flash" << m_imageIsFlashPhoto << "focus state" << m_focusState << "lens"
++-                         << m_lensPosition << "exposure" << m_totalExposure;
+++                qDebug() << "Photo after" << m_flashTimer.elapsed() << "ms, size" << image.size() << "flash" << m_imageIsFlashPhoto << "focus state"
+++                         << m_focusState << "lens" << m_lensPosition << "exposure" << m_totalExposure;
++             }
++-            m_stillCaptureFrames.enqueue(m_image.copy());
+++            m_stillCaptureFrames.enqueue(std::move(image));
++         }
++ 
++-        // Once we reach 5 frames, emit the photo
++-        if (m_stillCaptureFrames.length() == 5 || m_imageIsFlashPhoto) {
+++        // Once we reach 5 frames, emit the photo. The photo stream delivers just the one.
+++        if (m_stillCaptureFrames.length() == 5 || (ready && (m_imageIsFlashPhoto || m_photoStream))) {
++             setMode(CaptureMode::ViewFinder);
++             Q_EMIT stillCaptureFrames(m_stillCaptureFrames);
++         }
++@@ -369,8 +411,23 @@ void Worker::processRequestData()
++     m_focusState = request->metadata().get(libcamera::controls::AfState).value_or(libcamera::controls::AfStateIdle);
++     m_lensPosition = request->metadata().get(libcamera::controls::LensPosition).value_or(0.0f);
++ 
+++    const libcamera::Request *flashRequest = m_flashRequest;
++     updateFlash(request);
++ 
+++    if (m_photoRequest == request && request != flashRequest && waitForFocus()) {
+++        // The autofocus has started a search in the meantime, take the photo after that
+++        m_photoRequest = nullptr;
+++    } else if (m_photoRequest == request) {
+++        m_photoRequest = nullptr;
+++        const libcamera::StreamConfiguration &config = m_photoStream->configuration();
+++        m_photo = QImage(m_mappedBuffers[m_photoBuffer]->data(0).data(),
+++                         m_photoSize.width(),
+++                         m_photoSize.height(),
+++                         static_cast<qsizetype>(config.stride),
+++                         NATIVE_FORMATS[config.pixelFormat])
+++                      .copy();
+++    }
+++
++     // Load frame into m_image
++     size_t size = buffer->metadata().planes()[0].bytesused;
++     if (getNativeFormats().contains(m_format)) {
++@@ -408,7 +465,22 @@ void Worker::startViewFinder()
++      * the Viewfinder config because it appears that the higher resource usage of StillCapture
++      * makes app more unstable (it could also be related to the demands of restarting the camera)
++      */
++-    m_config = m_camera->generateConfiguration({libcamera::StreamRole::Viewfinder});
+++    m_photoStream = nullptr;
+++    m_photoBuffer = nullptr;
+++    m_photoRequest = nullptr;
+++    m_photo = QImage();
+++
+++    // Photos in the full size next to a smaller view finder, see worker.h
+++    m_config.reset();
+++    if (!m_videoSize.isValid()) {
+++        m_config = m_camera->generateConfiguration({libcamera::StreamRole::Viewfinder, libcamera::StreamRole::StillCapture});
+++        if (m_config && !setUpPhotoStream()) {
+++            m_config.reset();
+++        }
+++    }
+++    if (!m_config) {
+++        m_config = m_camera->generateConfiguration({libcamera::StreamRole::Viewfinder});
+++    }
++ 
++     configure();
++ 
++@@ -577,6 +649,34 @@ void Worker::setMode(CaptureMode mode)
++     }
++ }
++ 
+++bool Worker::setUpPhotoStream()
+++{
+++    if (m_config->size() != 2) {
+++        return false;
+++    }
+++
+++    libcamera::StreamConfiguration &viewFinder = m_config->at(0);
+++    libcamera::StreamConfiguration &photo = m_config->at(1);
+++
+++    // The width of the screen of a phone is the height of the image
+++    constexpr unsigned int viewFinderHeight = 1080;
+++    const libcamera::Size full = photo.size;
+++    if (full.height <= viewFinderHeight) {
+++        return false;
+++    }
+++    viewFinder.size = libcamera::Size((full.width * viewFinderHeight / full.height) & ~3U, viewFinderHeight);
+++
+++    for (const libcamera::PixelFormat &format : photo.formats().pixelformats()) {
+++        if (getNativeFormats().contains(format)) {
+++            viewFinder.pixelFormat = photo.pixelFormat = format;
+++            break;
+++        }
+++    }
+++    photo.bufferCount = 1;
+++
+++    return m_config->validate() != libcamera::CameraConfiguration::Invalid && photo.size == full && getNativeFormats().contains(photo.pixelFormat);
+++}
+++
++ void Worker::configure()
++ {
++     if (!m_config || !m_camera) {
++@@ -634,6 +734,11 @@ void Worker::configure()
++     }
++ 
++     m_stream = m_config->at(0).stream();
+++    if (m_config->size() == 2) {
+++        m_photoStream = m_config->at(1).stream();
+++        m_photoSize = QSize(static_cast<int>(m_config->at(1).size.width), static_cast<int>(m_config->at(1).size.height));
+++        qDebug() << "Photos from their own stream:" << m_config->at(1).toString();
+++    }
++ 
++     ret = setFormat(QSize(static_cast<int>(streamConfig.size.width), static_cast<int>(streamConfig.size.height)),
++                     streamConfig.pixelFormat,
++@@ -693,6 +798,20 @@ int Worker::createRequests()
++         return ret;
++     }
++ 
+++    if (m_photoStream) {
+++        ret = m_allocator->allocate(m_photoStream);
+++        if (ret < 0) {
+++            qWarning() << "Can't allocate the buffer for photos";
+++            return ret;
+++        }
+++        m_photoBuffer = m_allocator->buffers(m_photoStream).front().get();
+++        m_mappedBuffers[m_photoBuffer] = Image::fromFrameBuffer(m_photoBuffer, Image::MapMode::ReadOnly);
+++        if (!m_mappedBuffers[m_photoBuffer]) {
+++            qWarning() << "Can't map the buffer for photos";
+++            return -ENOMEM;
+++        }
+++    }
+++
++     const size_t allocated = m_allocator->buffers(m_stream).size();
++     qDebug() << "Allocated" << allocated << "buffers for stream";
++ 
++diff --git a/src/plasmacamera/worker.h b/src/plasmacamera/worker.h
++index cce55b6..18bfd9c 100644
++--- a/src/plasmacamera/worker.h
+++++ b/src/plasmacamera/worker.h
++@@ -133,6 +133,7 @@ private:
++     void setState(State state);
++     void setMode(CaptureMode mode);
++ 
+++    bool setUpPhotoStream();
++     void configure();
++ 
++     static const QList<libcamera::PixelFormat> &getNativeFormats();
++@@ -148,6 +149,10 @@ private:
++      */
++     int createRequests();
++ 
+++    // Prepare a finished request for its next use, with the buffer for the photo if one is wanted
+++    void reuseRequest(libcamera::Request *request);
+++    bool waitForFocus() const;
+++
++     void requestComplete(libcamera::Request *request);
++     void processRequestData(); // convert buffers to QImage stored at m_image
++ 
++@@ -188,6 +193,26 @@ private:
++     QQueue<QImage> m_stillCaptureFrames;
++ 
++     libcamera::Stream *m_stream{};
+++
+++    /*
+++     * Second stream with photos in the full size. The stream above only needs
+++     * the size of the screen then, which takes much less power. The camera
+++     * renders the second one only for a request with a buffer for it. Null if
+++     * the camera cannot do that and while recording: photos come from the
+++     * stream above then.
+++     */
+++    libcamera::Stream *m_photoStream{};
+++    libcamera::FrameBuffer *m_photoBuffer{};
+++    const libcamera::Request *m_photoRequest{}; // the one with that buffer
+++    QSize m_photoSize;
+++    QImage m_photo;
+++    /*
+++     * The camera only computes the noise reduction of the full size for photos
+++     * and combines several frames for it. Ask for that in some requests before
+++     * the photo.
+++     */
+++    int m_photoLead = 0;
+++
++     libcamera::FrameBufferAllocator *m_allocator{};
++     std::map<libcamera::FrameBuffer *, std::unique_ptr<Image>> m_mappedBuffers;
++     std::vector<std::unique_ptr<libcamera::Request>> m_requests;
++
++-- 
++2.55.0
+diff --git a/temp/plasma-camera/APKBUILD b/temp/plasma-camera/APKBUILD
+index f4903f654b..9799b0f874 100644
+--- a/temp/plasma-camera/APKBUILD
++++ b/temp/plasma-camera/APKBUILD
+@@ -7,9 +7,10 @@
+ # patch 9004 writes the rotation of videos to the file,
+ # patch 9005 records sound as AAC instead of MP3,
+ # patch 9006 asks PulseAudio for a larger recording buffer (videos lost sound),
+-# patch 9007 adds photos with flash (needs the flash controls of libcamera r55),
++# patch 9007 adds photos with flash (needs the flash controls of libcamera r55 or later),
+ # patch 9008 switches the camera off in the background and behind the lock screen,
+-# patch 9009 waits for the autofocus before a photo.
++# patch 9009 waits for the autofocus before a photo,
++# patch 9010 uses a small stream for the view finder and a second one for photos (needs libcamera r56).
+ # The OpenMP values only matter for our cross build (pmbootstrap): CMake's OpenMP test fails there, and
+ # Kirigami's CMake config needs OpenMP.
+ # Contributor: Bart Ribbers <bribbers@disroot.org>
+@@ -27,7 +28,7 @@ depends="
+ 	gst-plugins-good
+ 	kirigami
+ 	kirigami-addons
+-	!libcamera<99990.8.0-r55
++	!libcamera<99990.8.0-r56
+ 	libcamera
+ 	qt6-qtmultimedia
+ 	qt6-qtsensors
+@@ -60,6 +61,7 @@ source="https://download.kde.org/stable/release-service/$pkgver/src/plasma-camer
+ 	9007-flash.patch
+ 	9008-off-in-the-background.patch
+ 	9009-wait-for-focus.patch
++	9010-photo-stream.patch
+ 	"
+ 
+ build() {
+@@ -94,4 +96,5 @@ b2d60058568ececfe4931dd7f3a5d47593a45782be7f7a1f53b24b44511a4fe68fdca3ff3ab442e1
+ 1a0455208345b6c6ddba6f0f77d88a2580a79dee39a274367a48b9ef4a1f1da4b68a74ef9a1635c6a6b1eb81fb02f5dfe252a57541b479bab97a2ba38af4f9df  9007-flash.patch
+ 615fe35adcec4a4a438474ad6f4bf4d086701206a33804ca3567c78d4889c349dd71b7c7051667c5ae7245a35941e66c8192b59fe4114bfdc3456714b57252a0  9008-off-in-the-background.patch
+ b7f97298be388f5f596686fdc4940dc3f7e26fc31584c476c0d96ab0962e60f87a54a0f1daec91bd90b761cb8a15f43e941ec3c1c8fbb2eac09d2ce342be4a12  9009-wait-for-focus.patch
++4f3f51f0fde9a31c36deb7b2a8303ffe8036dfefaffd886790b8c863bbc0b8a0f0b386dfed2c5c22347772ab658e554103188ca2dc471094f35992b43795370a  9010-photo-stream.patch
+ "
+diff --git a/temp/plasma-camera/fork.conf b/temp/plasma-camera/fork.conf
+index cd92c83813..a1c1c1a7d5 100644
+--- a/temp/plasma-camera/fork.conf
++++ b/temp/plasma-camera/fork.conf
+@@ -1,3 +1,3 @@
+ # upstream recipe this fork follows, and our own files kept as they are (see tools/refresh-fork.py)
+ upstream=alpine:community/plasma-camera
+-ours=9001-video-size-stream.patch 9002-record-camera-frames.patch 9003-hardware-encoder.patch 9004-video-rotation.patch 9005-aac.patch 9006-keep-the-sound.patch 9007-flash.patch 9008-off-in-the-background.patch 9009-wait-for-focus.patch
++ours=9001-video-size-stream.patch 9002-record-camera-frames.patch 9003-hardware-encoder.patch 9004-video-rotation.patch 9005-aac.patch 9006-keep-the-sound.patch 9007-flash.patch 9008-off-in-the-background.patch 9009-wait-for-focus.patch 9010-photo-stream.patch
+diff --git a/temp/plasma-camera/fork.diff b/temp/plasma-camera/fork.diff
+index ccd1c658b6..855af6a237 100644
+--- a/temp/plasma-camera/fork.diff
++++ b/temp/plasma-camera/fork.diff
+@@ -1,6 +1,6 @@
+ --- a/APKBUILD
+ +++ b/APKBUILD
+-@@ -1,5 +1,17 @@
++@@ -1,5 +1,18 @@
+  # The group tag is just to easily find this APKBUILD by some scripts for automation
+  # group=kde-applications
+ +# Fork of Alpine community/plasma-camera (local change for the Pixel 6, not for upstream):
+@@ -10,23 +10,24 @@
+ +# patch 9004 writes the rotation of videos to the file,
+ +# patch 9005 records sound as AAC instead of MP3,
+ +# patch 9006 asks PulseAudio for a larger recording buffer (videos lost sound),
+-+# patch 9007 adds photos with flash (needs the flash controls of libcamera r55),
+++# patch 9007 adds photos with flash (needs the flash controls of libcamera r55 or later),
+ +# patch 9008 switches the camera off in the background and behind the lock screen,
+-+# patch 9009 waits for the autofocus before a photo.
+++# patch 9009 waits for the autofocus before a photo,
+++# patch 9010 uses a small stream for the view finder and a second one for photos (needs libcamera r56).
+ +# The OpenMP values only matter for our cross build (pmbootstrap): CMake's OpenMP test fails there, and
+ +# Kirigami's CMake config needs OpenMP.
+  pkgname=plasma-camera
+  pkgver=26.08.3
+  pkgdesc="Camera application for Plasma Mobile"
+-@@ -18,6 +30,7 @@
++@@ -18,6 +31,7 @@
+  	gst-plugins-good
+  	kirigami
+  	kirigami-addons
+-+	!libcamera<99990.8.0-r55
+++	!libcamera<99990.8.0-r56
+  	libcamera
+  	qt6-qtmultimedia
+  	qt6-qtsensors
+-@@ -39,6 +52,15 @@
++@@ -39,6 +53,16 @@
+  _repo_url="https://invent.kde.org/plasma-mobile/plasma-camera.git"
+  source="https://download.kde.org/stable/release-service/$pkgver/src/plasma-camera-$pkgver.tar.xz
+  	0001-Libcamera-0.8-support.patch
+@@ -39,10 +40,11 @@
+ +	9007-flash.patch
+ +	9008-off-in-the-background.patch
+ +	9009-wait-for-focus.patch
+++	9010-photo-stream.patch
+  	"
+  
+  build() {
+-@@ -46,7 +68,10 @@
++@@ -46,7 +70,10 @@
+  		-DCMAKE_BUILD_TYPE=RelWithDebInfo \
+  		-DCMAKE_INSTALL_PREFIX=/usr \
+  		-DCMAKE_INSTALL_LIBDIR=lib \
+-- 
+2.56.1
+

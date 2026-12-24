@@ -1,0 +1,342 @@
+From f4d38fdc1b2310e92756b90e904968ccb3e72c6f Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 00:00:00 +0000
+Subject: [PATCH 372/375] =?UTF-8?q?local:=20powerdevil=20r101=20(Schalter?=
+ =?UTF-8?q?=20f=C3=BCr=20die=20Ladegrenze)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ .../0002-kcm_mobile-add-a-charge-limit.patch  | 238 ++++++++++++++++++
+ temp/powerdevil/APKBUILD                      |   7 +-
+ temp/powerdevil/fork.conf                     |   2 +-
+ temp/powerdevil/fork.diff                     |   8 +-
+ 4 files changed, 249 insertions(+), 6 deletions(-)
+ create mode 100644 temp/powerdevil/0002-kcm_mobile-add-a-charge-limit.patch
+
+diff --git a/temp/powerdevil/0002-kcm_mobile-add-a-charge-limit.patch b/temp/powerdevil/0002-kcm_mobile-add-a-charge-limit.patch
+new file mode 100644
+index 0000000000..742d4c0bce
+--- /dev/null
++++ b/temp/powerdevil/0002-kcm_mobile-add-a-charge-limit.patch
+@@ -0,0 +1,238 @@
++From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
++From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
++Date: Thu, 24 Dec 2026 11:45:00 +0100
++Subject: [PATCH] kcm_mobile: add a charge limit
++
++The settings for desktops have a charge limit, those for phones did not. Add a
++switch like the one of Android that limits charging to 80 %. It is only shown
++if the battery has charge_control_end_threshold.
++
++It uses the helper of the desktop settings. That one asked for the password of
++an administrator to set the limit, now the user in the active session may do
++that.
++---
++ daemon/chargethreshold_helper_actions.actions |  3 +-
++ kcm_mobile/CMakeLists.txt                     |  1 +
++ kcm_mobile/mobilepower.cpp                    | 56 +++++++++++++++++++++++++++
++ kcm_mobile/mobilepower.h                      | 10 +++++
++ kcm_mobile/ui/main.qml                        | 24 ++++++++++++
++ po/de/kcm_mobile_power.po                     | 22 +++++++++++
++ 6 files changed, 114 insertions(+), 2 deletions(-)
++
++diff --git a/daemon/chargethreshold_helper_actions.actions b/daemon/chargethreshold_helper_actions.actions
++index 4f3dfd3..9b6aa71 100644
++--- a/daemon/chargethreshold_helper_actions.actions
+++++ b/daemon/chargethreshold_helper_actions.actions
++@@ -272,8 +272,7 @@ Description[ug]=توكداننىڭ توكلاش چېكىنى تەڭشەشتە ك
++ Description[uk]=Пройдіть розпізнавання для встановлення обмеження рівня заряду акумулятора.
++ Description[zh_CN]=请进行身份验证以设置电池充电限制。
++ Description[zh_TW]=認證以設定電池充電限制。
++-Policy=auth_admin
++-Persistence=session
+++Policy=yes
++ 
++ [org.kde.powerdevil.chargethresholdhelper.getconservationmode]
++ Name=Check battery conservation mode
++diff --git a/kcm_mobile/CMakeLists.txt b/kcm_mobile/CMakeLists.txt
++index 2c7759b..9f43867 100644
++--- a/kcm_mobile/CMakeLists.txt
+++++ b/kcm_mobile/CMakeLists.txt
++@@ -14,6 +14,7 @@ target_sources(kcm_mobile_power PRIVATE
++ target_link_libraries(kcm_mobile_power PRIVATE
++     Qt::DBus
++     Qt::Core
+++    KF6::AuthCore
++     KF6::CoreAddons
++     KF6::I18n
++     KF6::Kirigami
++diff --git a/kcm_mobile/mobilepower.cpp b/kcm_mobile/mobilepower.cpp
++index 08c448e..744f602 100644
++--- a/kcm_mobile/mobilepower.cpp
+++++ b/kcm_mobile/mobilepower.cpp
++@@ -7,6 +7,8 @@
++ 
++ #include "qqml.h"
++ 
+++#include <KAuth/Action>
+++#include <KAuth/ExecuteJob>
++ #include <KConfigGroup>
++ #include <KLocalizedString>
++ #include <KPluginFactory>
++@@ -96,6 +98,60 @@ void MobilePower::load()
++     m_suspendSessionTime = m_settingsAC->autoSuspendIdleTimeoutSec();
++ 
++     m_powerProfile = m_settingsAC->powerProfile();
+++
+++    loadChargeLimit();
+++}
+++
+++static KAuth::ExecuteJob *chargeThresholdJob(const QString &name, const QVariantMap &arguments = {})
+++{
+++    KAuth::Action action(QStringLiteral("org.kde.powerdevil.chargethresholdhelper.%1").arg(name));
+++    action.setHelperId(QStringLiteral("org.kde.powerdevil.chargethresholdhelper"));
+++    action.setArguments(arguments);
+++    return action.execute();
+++}
+++
+++void MobilePower::loadChargeLimit()
+++{
+++    KAuth::ExecuteJob *job = chargeThresholdJob(QStringLiteral("getthreshold"));
+++    connect(job, &KJob::result, this, [this, job] {
+++        // Fails if the device has no such limit
+++        const QVariantMap data = job->error() ? QVariantMap() : job->data();
+++        m_chargeLimit = data.value(QStringLiteral("chargeStopThreshold"), -1).toInt();
+++        m_hasChargeStart = data.value(QStringLiteral("chargeStartThreshold"), -1).toInt() != -1;
+++        Q_EMIT chargeLimitChanged();
+++    });
+++    job->start();
+++}
+++
+++int MobilePower::chargeLimit() const
+++{
+++    return m_chargeLimit;
+++}
+++
+++void MobilePower::setChargeLimit(int percent)
+++{
+++    if (percent == m_chargeLimit) {
+++        return;
+++    }
+++
+++    // Move the switch right away
+++    m_chargeLimit = percent;
+++    Q_EMIT chargeLimitChanged();
+++
+++    // A start threshold of 0 means that the battery is always charged up to the limit
+++    KAuth::ExecuteJob *job = chargeThresholdJob(QStringLiteral("setthreshold"),
+++                                                {
+++                                                    {QStringLiteral("chargeStartThreshold"), m_hasChargeStart ? 0 : -1},
+++                                                    {QStringLiteral("chargeStopThreshold"), percent},
+++                                                });
+++    connect(job, &KJob::result, this, [this, job] {
+++        if (job->error()) {
+++            qWarning() << "Could not set the charge limit:" << job->errorText();
+++        }
+++        // Show what is really set, also after an error
+++        loadChargeLimit();
+++    });
+++    job->start();
++ }
++ 
++ void MobilePower::save()
++diff --git a/kcm_mobile/mobilepower.h b/kcm_mobile/mobilepower.h
++index ce00ca3..5ea64da 100644
++--- a/kcm_mobile/mobilepower.h
+++++ b/kcm_mobile/mobilepower.h
++@@ -23,6 +23,8 @@ class MobilePower : public KQuickConfigModule
++     Q_PROPERTY(QObject *powerProfileModel READ powerProfileModel CONSTANT)
++     Q_PROPERTY(int powerProfileIdx READ powerProfileIdx WRITE setPowerProfileIdx NOTIFY powerProfileIdxChanged)
++     Q_PROPERTY(bool isPowerProfileSupported READ isPowerProfileSupported NOTIFY isPowerProfileSupportedChanged)
+++    // Percentage at which charging stops, 100 without a limit, -1 if the device has no such limit
+++    Q_PROPERTY(int chargeLimit READ chargeLimit WRITE setChargeLimit NOTIFY chargeLimitChanged)
++ 
++ public:
++     MobilePower(QObject *parent, const KPluginMetaData &metaData);
++@@ -41,6 +43,9 @@ public:
++     int powerProfileIdx() const;
++     bool isPowerProfileSupported() const;
++ 
+++    int chargeLimit() const;
+++    void setChargeLimit(int percent);
+++
++     BatteryModel *batteries();
++ 
++     Q_SIGNAL void dimScreenIdxChanged();
++@@ -48,6 +53,7 @@ public:
++     Q_SIGNAL void suspendSessionIdxChanged();
++     Q_SIGNAL void powerProfileIdxChanged();
++     Q_SIGNAL void isPowerProfileSupportedChanged();
+++    Q_SIGNAL void chargeLimitChanged();
++ 
++     QString stringForValue(int value);
++ 
++@@ -55,6 +61,8 @@ public:
++     void save() override;
++ 
++ private:
+++    void loadChargeLimit();
+++
++     BatteryModel *m_batteries;
++     PowerProfileModel *m_powerProfileModel;
++ 
++@@ -69,4 +77,6 @@ private:
++     int m_screenOffTime;
++     bool m_screenOff;
++     QString m_powerProfile;
+++    int m_chargeLimit = -1;
+++    bool m_hasChargeStart = false;
++ };
++diff --git a/kcm_mobile/ui/main.qml b/kcm_mobile/ui/main.qml
++index 2c0f6e7..b475297 100644
++--- a/kcm_mobile/ui/main.qml
+++++ b/kcm_mobile/ui/main.qml
++@@ -111,6 +111,30 @@ SimpleKCM {
++             }
++         }
++ 
+++        FormCard.FormHeader {
+++            title: i18nc("@title:group", "Battery Protection")
+++            visible: kcm.chargeLimit !== -1
+++        }
+++
+++        FormCard.FormCard {
+++            visible: kcm.chargeLimit !== -1
+++
+++            FormCard.FormSwitchDelegate {
+++                id: chargeLimitSwitch
+++
+++                // Another limit can have been set elsewhere
+++                readonly property int limit: kcm.chargeLimit > 0 && kcm.chargeLimit < 100 ? kcm.chargeLimit : 80
+++
+++                text: i18nc("@option:check %1 is a percentage, % is the percent sign", "Limit charging to %1%", limit)
+++                description: i18nc("@info", "The battery keeps its capacity for longer. Turn this off for a day when you need the full charge.")
+++                checked: kcm.chargeLimit < 100
+++                onToggled: {
+++                    kcm.chargeLimit = checked ? 80 : 100;
+++                    checked = Qt.binding(() => kcm.chargeLimit < 100);
+++                }
+++            }
+++        }
+++
++         FormCard.FormHeader {
++             title: i18n("Screen")
++         }
++diff --git a/po/de/kcm_mobile_power.po b/po/de/kcm_mobile_power.po
++index f8892f7..4f57459 100644
++--- a/po/de/kcm_mobile_power.po
+++++ b/po/de/kcm_mobile_power.po
++@@ -312,6 +312,28 @@ msgctxt "@label:combobox Power Save, Balanced or Performance profile"
++ msgid "Power profile"
++ msgstr "Energieprofil"
++ 
+++#: ui/main.qml
+++#, kde-format
+++msgctxt "@title:group"
+++msgid "Battery Protection"
+++msgstr "Akkuschutz"
+++
+++#: ui/main.qml
+++#, kde-kuit-format
+++msgctxt "@option:check %1 is a percentage, % is the percent sign"
+++msgid "Limit charging to %1%"
+++msgstr "Laden auf %1 % begrenzen"
+++
+++#: ui/main.qml
+++#, kde-kuit-format
+++msgctxt "@info"
+++msgid ""
+++"The battery keeps its capacity for longer. Turn this off for a day when you "
+++"need the full charge."
+++msgstr ""
+++"Der Akku behält seine Kapazität länger. Schalten Sie dies für einen Tag aus, "
+++"an dem Sie die volle Ladung brauchen."
+++
++ #~ msgid "%"
++ #~ msgstr "%"
++ 
++-- 
++2.55.0
+diff --git a/temp/powerdevil/APKBUILD b/temp/powerdevil/APKBUILD
+index cc860f0a56..3671248a30 100644
+--- a/temp/powerdevil/APKBUILD
++++ b/temp/powerdevil/APKBUILD
+@@ -1,14 +1,15 @@
+ # The group tag is just to easily find this APKBUILD by some scripts for automation
+ # group=kde-plasma
+ # Fork of Alpine community/powerdevil (local change for the Pixel 6, not for upstream):
+-# patch 0001 keeps the display off when a suspend was aborted (no wakeup source counted), like Android.
++# patch 0001 keeps the display off when a suspend was aborted (no wakeup source counted), like Android,
++# patch 0002 adds a charge limit to the energy settings of phones.
+ # The OpenMP values only matter for our cross build (pmbootstrap): CMake's OpenMP test fails there, and
+ # Kirigami's CMake config needs OpenMP.
+ # Contributor: team/kde <bribbers@disroot.org>
+ maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
+ pkgname=powerdevil
+ pkgver=6.8.4
+-pkgrel=100
++pkgrel=101
+ pkgdesc="Manages the power consumption settings of a Plasma Shell"
+ # armhf blocked by qt6-qtdeclarative -> ki18n
+ arch="all !armhf"
+@@ -63,6 +64,7 @@ subpackages="
+ _repo_url="https://invent.kde.org/plasma/powerdevil.git"
+ source="https://download.kde.org/$_rel/plasma/$pkgver/powerdevil-$pkgver.tar.xz
+ 	0001-dpms-keep-the-display-off-when-a-suspend-was-aborted.patch
++	0002-kcm_mobile-add-a-charge-limit.patch
+ 	"
+ 
+ build() {
+@@ -87,4 +89,5 @@ package() {
+ sha512sums="
+ 16f7a6bc23abea6e01a9ab5f5e70f19e268d7d37903be381371a002c45afe8b1231dbfc5958ada8c5a86a782540e204ec5c7d8569b226833a5a08e0d3661209b  powerdevil-6.8.4.tar.xz
+ 228e02c21256364263d225529721d7a2d4cbabb7990efda83685121f867094ce0a8be5cab4551f2fa964be7be992aacac73413e377dca0938f768fe73ac67edd  0001-dpms-keep-the-display-off-when-a-suspend-was-aborted.patch
++82e01e76d9c26a80a735101d2e5f24d38b5ae56fb8814b7261501b8b59824e24a1d2e0f4afd82d49ff2044f0eeab5e40794b18a1ee18ab4a3a77365c6bb3735a  0002-kcm_mobile-add-a-charge-limit.patch
+ "
+diff --git a/temp/powerdevil/fork.conf b/temp/powerdevil/fork.conf
+index 103a969fb5..0f9c105ef4 100644
+--- a/temp/powerdevil/fork.conf
++++ b/temp/powerdevil/fork.conf
+@@ -1,3 +1,3 @@
+ # upstream recipe this fork follows, and our own files kept as they are (see tools/refresh-fork.py)
+ upstream=alpine:community/powerdevil
+-ours=0001-dpms-keep-the-display-off-when-a-suspend-was-aborted.patch
++ours=0001-dpms-keep-the-display-off-when-a-suspend-was-aborted.patch 0002-kcm_mobile-add-a-charge-limit.patch
+diff --git a/temp/powerdevil/fork.diff b/temp/powerdevil/fork.diff
+index 00ed4681cf..26f6b6372e 100644
+--- a/temp/powerdevil/fork.diff
++++ b/temp/powerdevil/fork.diff
+@@ -1,22 +1,24 @@
+ --- a/APKBUILD
+ +++ b/APKBUILD
+-@@ -1,5 +1,9 @@
++@@ -1,5 +1,10 @@
+  # The group tag is just to easily find this APKBUILD by some scripts for automation
+  # group=kde-plasma
+ +# Fork of Alpine community/powerdevil (local change for the Pixel 6, not for upstream):
+-+# patch 0001 keeps the display off when a suspend was aborted (no wakeup source counted), like Android.
+++# patch 0001 keeps the display off when a suspend was aborted (no wakeup source counted), like Android,
+++# patch 0002 adds a charge limit to the energy settings of phones.
+ +# The OpenMP values only matter for our cross build (pmbootstrap): CMake's OpenMP test fails there, and
+ +# Kirigami's CMake config needs OpenMP.
+  pkgname=powerdevil
+  pkgver=6.8.4
+  pkgdesc="Manages the power consumption settings of a Plasma Shell"
+-@@ -54,13 +58,18 @@
++@@ -54,13 +59,19 @@
+  	$pkgname-lang
+  	"
+  _repo_url="https://invent.kde.org/plasma/powerdevil.git"
+ -source="https://download.kde.org/$_rel/plasma/$pkgver/powerdevil-$pkgver.tar.xz"
+ +source="https://download.kde.org/$_rel/plasma/$pkgver/powerdevil-$pkgver.tar.xz
+ +	0001-dpms-keep-the-display-off-when-a-suspend-was-aborted.patch
+++	0002-kcm_mobile-add-a-charge-limit.patch
+ +	"
+  
+  build() {
+-- 
+2.56.1
+

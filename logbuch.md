@@ -3602,3 +3602,13 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - **Danach alles gut:** neben der WLAN-Verbindung auf `wlan1`; laufend auf Mobilfunk umgeschaltet (WLAN getrennt), das Pixel 10 blieb verbunden; ohne WLAN neu eingeschaltet, dann läuft er auf
   `wlan0`, das Pixel 10 war nach einer Sekunde von selbst zurück. Etwa 20 MB über Mobilfunk, keine Abbrüche, in der Weiterleitung nichts verworfen.
 - Nicht geprüft: Abschalten nach 10 Minuten ohne Gerät mit dem fertigen Paket (am 2026-12-22 mit 45 s geprüft), 5 GHz, Hotspot bei ausgeschaltetem WLAN-Schalter.
+
+## 2026-12-24 12:11–12:29 (Baurechner) – gebündelte Fassung: Kernel r338 im RAM geprüft und in Slot b geflasht
+- Endgültige Pakete aus Dateien: libcamera r56, `plasma-camera` r104, `oriole-camera-android` r4, `oriole-system` 1.11.0, `oriole-modem` 1.3.0 (ohne die SIM-PIN, die der Nutzer gerade nicht prüfen kann),
+  `networkmanager` r104, `powerdevil` r101. Die Testdatei `/etc/libcamera/ipa/softisp/s5kgn1.yaml` ist weg, das Paket bringt dieselbe.
+- **Hotspot ohne Gerät:** nach 601 s von selbst aus, `wlan1` 17 s später zu.
+- Geräteprüfung r338 im RAM: elf Prüfungen bestanden, die neue Prüfung „Hotspot“ zuerst gescheitert, weil `abnahme.sh` das Hilfsskript nicht mitkopierte; berichtigt, dann bestanden (an nach 1,3 s).
+  Ultraweit- und Frontkamera mit 15 statt 30 Bildern/s: wenig Licht (Frontkamera 67 ms Belichtung bei höchster Verstärkung), wie in früheren Läufen.
+- **`oriole-kernel-update --help` hat geflasht**, statt die Hilfe zu zeigen: Jede unbekannte Option startete das Schreiben. Gewollt war der Schritt ohnehin, Slot b stimmt mit den geprüften Abbildern überein.
+  Behoben in `oriole-system` 1.11.0.
+- Neustart 12:29 in Slot b: Der neue Kernel kommt bis zur PIN-Abfrage.

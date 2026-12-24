@@ -3618,6 +3618,7 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - **Ergebnis:** alle 14 Prüfungen bestanden, auch der Hotspot (an nach 1,4 s). Slot b ist als erfolgreich markiert, Ladegrenze 80, Governor `gs101_quickstep`. Frontkamera mit 15 Bildern/s (wenig Licht).
 - **Befund, nicht von r338:** `Akkumodell: Pack-EEPROM nicht lesbar (-517)`, danach „kein Modell“. Der Treiber gibt nach 60 Versuchen im Abstand von 1 s auf (`M5_EEPROM_VERSUCHE`), `at24` ist aber ein Modul
   auf der verschlüsselten Wurzel. Dieser Start wartete rund 27 min auf die PIN. Seit dem 2026-12-20 8 von 54 Starts (bei den 7 älteren die Wartezeit nicht nachgesehen). Folge bis zum nächsten Start: Der Treiber
-  sichert Lernwerte und Zyklen nicht in den Akku; Akkustand und Laden laufen mit dem Modell im Chip weiter. Derselbe Fehler wie früher bei `gs101-mif`.
+  sichert Lernwerte und Zyklen nicht in den Akku, und `cycle_count` ist hundertfach zu hoch (47987 statt 479). Der Lader zieht darum für die Alterung 90 statt 30 mV von der Endspannung ab, der Akku wird
+  etwas weniger voll. Der Akkustand läuft mit dem Modell im Chip weiter. Derselbe Fehler wie früher bei `gs101-mif`.
 - **Boot-Stufe:** 4 Rootfs/SSH
 - **Nächster Schritt:** `CONFIG_EEPROM_AT24=y` oder im Treiber weiter warten, in der nächsten Kernelfassung.

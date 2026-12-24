@@ -3530,4 +3530,5 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
   | 40,9 fallend | Stufe 2 | frei | frei |
   | 37,9 | frei | frei | frei |
 - Mit echter Hitze noch nicht geprüft.
-- libcamera r958 und Plasma Camera r103 (mit Patch 9009) eingespielt, Kameratest mit dem Nutzer steht aus.
+- libcamera r958 und Plasma Camera r103 (mit Patch 9009) eingespielt. 08:34 vom Nutzer geprüft: zwei Fotos ohne Blitz scharf (529 und 75 ms nach dem Auslöser, eines hat auf den Autofokus gewartet),
+  „Auto“ im Dunkeln mit Blitz nach 4,28 s gespeichert (vorher über 7 s und verloren). Sperren bei offener Kamera noch offen.

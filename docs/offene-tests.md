@@ -13,8 +13,8 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 ## Kamera mit Blitz (#14) und Wärmeschutz (#44), Testkernel r948, libcamera r958, Plasma Camera r103
 
 - [x] **Blitz „On“ und „Auto“ im Hellen** – 2026-12-24 mit dem Nutzer bestanden.
-- [ ] **Blitz „Auto“ im Dunkeln:** Motiv in 1 bis 2 m, Licht aus. Erwartet: erst schwaches Licht, dann der Blitz, Foto nach höchstens etwa 5 Sekunden gespeichert.
-- [ ] **Schärfe ohne Blitz:** Handy schwenken und sofort auslösen, mehrmals. Erwartet: scharf, dafür bis zu 1,5 Sekunden Wartezeit.
+- [x] **Blitz „Auto“ im Dunkeln** – 2026-12-24 08:34 bestanden: Blitz, Foto nach 4,3 s gespeichert (Motiv in etwa 15 cm, Autofokus dabei an der Zeitgrenze).
+- [x] **Schärfe ohne Blitz** – 2026-12-24 08:34 bestanden: zwei Fotos scharf, eines hat 0,5 s auf den Autofokus gewartet.
 - [ ] **Sperren bei offener Kamera:** Einschalttaste, 10 Sekunden warten, entsperren. Erwartet: Bild wieder da, gleiche Kamera.
 - [x] **Wärmebremse** mit vorgegebener Temperatur – 2026-12-24 bestanden.
 - [ ] **Wärmebremse im Alltag:** Bleibt das Handy bei langem Filmen oder Spielen spürbar kühler, und läuft es dabei noch flüssig genug?

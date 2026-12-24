@@ -10,6 +10,13 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
   14 von 14; `--rollback` in 27 s, alle 107 546 Paketdateien wie vorher, Neustart, wieder 14 von 14.
 - [x] Dasselbe Update dauerhaft eingespielt mit `oriole-system` 1.9.0 – 2026-12-22 15:05, Geräteprüfung bestanden.
 
+## Hotspot (#42) und SIM-PIN (#37), Pakete der nächsten Fassung
+
+- [x] Hotspot über den Knopf, neben WLAN und nur über Mobilfunk, mit einem zweiten Handy (2026-12-24)
+- [x] Ladegrenze in den Einstellungen unter „Energie“ (2026-12-24)
+- [ ] Hotspot anlassen und das zweite Gerät trennen: Nach 10 Minuten muss er von selbst ausgehen
+- [ ] SIM-PIN mit PIN und PUK griffbereit: Abfrage einschalten, neu starten, PIN am Handy eingeben, Netz und Daten prüfen, Abfrage wieder ausschalten. Die PIN nie über die Kommandozeile
+
 ## Kamera mit Blitz (#14) und Wärmeschutz (#44), Testkernel r948, libcamera r958, Plasma Camera r103
 
 - [x] **Blitz „On“ und „Auto“ im Hellen** – 2026-12-24 mit dem Nutzer bestanden.

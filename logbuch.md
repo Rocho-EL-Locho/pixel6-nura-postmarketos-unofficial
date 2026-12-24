@@ -3580,3 +3580,25 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - **Bedienung:** je 14 nachgeahmte Wischgesten zur App-Übersicht. Bilder je Geste 23,7 (`simple_ondemand`) und 24,3 (neu), längste Lücke 19 bis 25 und 15 bis 25 ms, Takt 289 und 181 MHz. Also nicht schlechter.
 - Fotos mit dem Nutzer: vier von fünf scharf, eines mitten im Schwenk ausgelöst. Blitzfoto jetzt 1,2 s nach dem Auslöser (vorher 2,2 bis 2,9 s).
 - Verteilung der App auf andere CPU-Kerne geprüft: keine Ersparnis, nur kleine Kerne kosten mehr.
+
+## 2026-12-24 11:20–11:44 (Baurechner) – Schalter für die Ladegrenze, Hotspot mit dem Pixel 10
+- **Ladegrenze (#44):** `powerdevil` r101 zeigt unter „Energie“ den Schalter „Laden auf 80 % begrenzen“. Vom Nutzer eingeschaltet: ohne Passwort, sysfs 0/80, von `oriole-charge-limit` gespeichert.
+- **Hotspot (#42), zwei Fehlversuche:** Das Pixel 10 brach nach Nachricht 3 des Handschlags ab, Grund 17 (Sicherheitsangaben im Funksignal und in der Anmeldung verschieden). Ursache: Ohne Vorgabe öffnet
+  `wpa_supplicant` den Zugangspunkt mit WPA1, WPA2, TKIP und CCMP; `bcmdhd` baut das Funksignal nur aus dem ersten Verfahren. Gruppe laut Handschlag TKIP (`00 0f ac 02`).
+- **Mit Androids Angaben** (nur RSN und CCMP, `WPA-PSK SAE`, PMF wahlweise) beim ersten Versuch verbunden, auch im gemischten Modus WPA2/WPA3. Dafür lief der Zugangspunkt über ein eigenes Skript
+  neben NetworkManager; die Adressübersetzung fehlte darin zuerst („kein Internet“), von Hand nachgeladen.
+- Datenverkehr nur über Mobilfunk, etwa 30 MB, Spitze 7,2 MB in 5 s, bei ausgeschaltetem Bildschirm ohne Abbruch. `modem_guard` mit der neuen Regel lässt die Pakete durch, verworfen 0.
+
+## 2026-12-24 11:46 (Baurechner) – Testkernel r950 im RAM (bcmdhd ohne `aware_nmi0`)
+- Geräteprüfung ohne Ton und Pakete: alles bestanden, Tiefschlaf 3 von 3.
+- NetworkManager zeigt nur noch `wlan0` und `wlan1`. Vorher hätte der Hotspot-Knopf von Plasma `aware_nmi0` genommen und wäre gescheitert.
+- `oriole-modem` aus dem Zweig mit SIM-PIN und Firewall: SIM bereit, PIN-Abfrage aus, Versuche 3 und 10. Nur gelesen, keine PIN gesendet. Netz, Daten und IMS wie vorher, kein neues Profil.
+- Ein unverwaltetes WLAN-Gerät lässt sich in NetworkManager nicht aktivieren („No suitable device“). Dass es um 11:26 ging, lag am Neuladen der Einstellungen, das `wlan1` nebenbei freigab.
+
+## 2026-12-24 11:55–12:05 (Baurechner) – Hotspot über den Knopf von Plasma, Pixel 10 als Gerät (Kernel r950)
+- `networkmanager` r104 mit zwei Patches: Zugangspunkt nur mit RSN und CCMP; ein unverwaltetes WLAN-Gerät lässt sich aktivieren (die Anfrage wartet, bis `wpa_supplicant` das Gerät hat).
+  `oriole-suspend` gibt `wlan1` 15 s nach dem Hotspot zurück. Vorab ohne zweites Gerät geprüft: Start, Verschlüsselung, Adressübersetzung, Schlafsperre, Rückgabe.
+- **Erster Druck auf den Schalter scheiterte** mit „no-secrets“: Das Passwort hatte 4 Zeichen, WPA verlangt 8. Plasma prüft das nicht und meldet nichts.
+- **Danach alles gut:** neben der WLAN-Verbindung auf `wlan1`; laufend auf Mobilfunk umgeschaltet (WLAN getrennt), das Pixel 10 blieb verbunden; ohne WLAN neu eingeschaltet, dann läuft er auf
+  `wlan0`, das Pixel 10 war nach einer Sekunde von selbst zurück. Etwa 20 MB über Mobilfunk, keine Abbrüche, in der Weiterleitung nichts verworfen.
+- Nicht geprüft: Abschalten nach 10 Minuten ohne Gerät mit dem fertigen Paket (am 2026-12-22 mit 45 s geprüft), 5 GHz, Hotspot bei ausgeschaltetem WLAN-Schalter.

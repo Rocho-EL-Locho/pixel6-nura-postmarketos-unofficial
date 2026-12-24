@@ -4,6 +4,13 @@ Ausführlicher Stand je Phase: Befunde, Ursachen, Patches, Abbilder, Zwischenst�
 
 Die Einträge bis 2026-10-25 sind unverändert aus der früheren `CLAUDE.md` übernommen (Umbau 2026-11-10). Angaben wie „geflasht noch rXX“ oder „Handy-Zustand“ beschreiben den damaligen Zwischenstand, nicht den heutigen.
 
+- **2026-12-24 12:05 – Hotspot und Schalter für die Ladegrenze fertig, beide mit dem Nutzer geprüft; noch nicht veröffentlicht** (Kernel r950 im RAM, geflasht bleibt r337).
+  - **Hotspot (#42):** geht über den Knopf von Plasma Mobile, neben dem WLAN (`wlan1`) oder ohne (`wlan0`), mit WPA2 und WPA3 wie Android; das Internet kommt über WLAN oder Mobilfunk, auch im laufenden Wechsel.
+    Vier Fehler standen im Weg: WPA1/TKIP in NetworkManagers Vorgabe (`bcmdhd` baut das Funksignal selbst, Geräte brachen mit Grund 17 ab), `aware_nmi0` als vermeintlich freies Gerät
+    (im Treiber abgeschaltet), kein Start auf unverwalteten WLAN-Geräten, `modem_guard` sperrte weitergeleitete Pakete. Prüfen: `tools/wlan/hotspot-ie.py`.
+    Ist das WLAN in Plasma ganz ausgeschaltet, geht der Hotspot nicht (bei Android schon).
+  - **Ladegrenze (#44):** Schalter „Laden auf 80 % begrenzen“ unter „Energie“ (`powerdevil` r101), ohne Passwort, bleibt nach dem Neustart.
+  - **SIM-PIN (#37):** im selben Modem-Paket, bisher nur lesend geprüft (SIM bereit, 3 und 10 Versuche).
 - **2026-12-24 11:15 – Kamera sparsamer und schneller scharf, GPU-Takt wie Android (Testkernel r949, libcamera r960, plasma-camera r104), noch nicht veröffentlicht.** Geflasht bleibt r337. Wird mit weiteren Änderungen gebündelt.
   - **Vorschau in Bildschirmgröße, Foto in voller Größe nur auf Anforderung:** libcamera (Zweig `preview-stream`) liefert zwei Bilder aus einer Aufnahme, die Rauschminderung läuft für die Vorschau in halber Größe. GPU in der offenen App 2,3 → 1,0 W, zusammen mit dem neuen Takt.
   - **GPU-Takt nach Androids Tabelle** (linux-gs101, Zweig `gpu-dvfs`): Vorher sprang er schon bei 45 % Auslastung auf die höchste Stufe. Bedienung nachgemessen gleich flüssig. Zurück: `echo simple_ondemand > /sys/class/devfreq/1c500000.gpu/governor`.

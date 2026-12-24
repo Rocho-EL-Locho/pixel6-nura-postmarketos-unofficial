@@ -10,6 +10,15 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
   14 von 14; `--rollback` in 27 s, alle 107 546 Paketdateien wie vorher, Neustart, wieder 14 von 14.
 - [x] Dasselbe Update dauerhaft eingespielt mit `oriole-system` 1.9.0 – 2026-12-22 15:05, Geräteprüfung bestanden.
 
+## Kamera mit Blitz (#14) und Wärmeschutz (#44), Testkernel r948, libcamera r958, Plasma Camera r103
+
+- [x] **Blitz „On“ und „Auto“ im Hellen** – 2026-12-24 mit dem Nutzer bestanden.
+- [ ] **Blitz „Auto“ im Dunkeln:** Motiv in 1 bis 2 m, Licht aus. Erwartet: erst schwaches Licht, dann der Blitz, Foto nach höchstens etwa 5 Sekunden gespeichert.
+- [ ] **Schärfe ohne Blitz:** Handy schwenken und sofort auslösen, mehrmals. Erwartet: scharf, dafür bis zu 1,5 Sekunden Wartezeit.
+- [ ] **Sperren bei offener Kamera:** Einschalttaste, 10 Sekunden warten, entsperren. Erwartet: Bild wieder da, gleiche Kamera.
+- [x] **Wärmebremse** mit vorgegebener Temperatur – 2026-12-24 bestanden.
+- [ ] **Wärmebremse im Alltag:** Bleibt das Handy bei langem Filmen oder Spielen spürbar kühler, und läuft es dabei noch flüssig genug?
+
 ## Verschlüsselung (#10 geschlossen 2026-12-20, V9 am 2026-12-19)
 
 - [x] Strom im Schlaf mit verschlüsselter Wurzel ohne Bedienung messen – **2026-12-20 bestanden mit Kernel r329: 14 mA** in einer Stunde (WLAN im Schlaf aus, Mobilfunk an); vorher 44 mA, weil `gs101-mif` beim PIN-Warten aufgab (DRAM auf VDD2H). Mit WLAN im Heimnetz 174 mA → Issue #34; Modem ≈ 30 mW im Schlaf → #3

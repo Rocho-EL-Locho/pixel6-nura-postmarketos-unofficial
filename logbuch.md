@@ -3478,3 +3478,56 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - **gst-plugins-base 1.28.10 (#46) 10:16 am Handy eingespielt** (nur dieses Paket und `-lang`): Kameras und Videocodec automatisch geprüft, danach der Nutzer mit Snapshot: fünf Fotos nacheinander, ein Video
   (H.264 1080p mit Ton, 3,6 s), vollständig dekodierbar, kein Absturz. Bis das Paket in `@oriole` liegt, stehen zwei festgenagelte Einträge in `world`; vorher: `/etc/apk/world.vor-gst`.
   Rückweg: `apk add gst-plugins-base@oriole gst-plugins-base-lang@oriole` (1.28.9). Der Nutzer vermisst einen Blitz in der App: Snapshot und Plasma Camera haben dafür keinen Schalter.
+
+## 2026-12-23 10:46 (Baurechner) – Schlafstrom mit den neuen Treibern (#17, #44), Testkernel r945 im RAM
+- `p9412_charger` (nur beobachten) und `s2mpg11_thermal` beim Start von selbst geladen. Kabel wirklich abgezogen, `alltag-kabel.sh deep 3600` ohne Eingriff in den Lader, WLAN auf der Arbeit, Mobilfunk an:
+  10:52–11:52 **26 mAh in 3602 s = 26 mA**, 3584 s geschlafen in 3 Phasen (die lange 51 min mit 23,4 mA), kein gescheiterter Versuch. Gestern ohne die Treiber 24,5/28 und 26,2/26 mA, also kein Unterschied (±2 mA).
+
+## 2026-12-23 11:59 (Baurechner) – Testkernel r946 im RAM: Wärmeregel und Dienst für die Ladegrenze (#44)
+- Abnahme ohne Ton bestanden. Wärmeregel mit vorgegebener Temperatur (`emul_temp`) am Fühler `quiet-thermal`: 41 Grad → Stufe 2, 44 → 3 (1 A), 47 → 4 (Laden aus), beim Abkühlen in denselben Schritten zurück bis 0.
+- Ladegrenze über einen Neustart (oriole-system, Zweig `charge-limit`): 20 Tests mit BusyBox am Handy bestanden; Änderung selbst gemerkt („0 80“) und nach einem nachgestellten Neustart wieder gesetzt. Testaufbau entfernt.
+
+## 2026-12-23 12:03 (Baurechner) – Handy sehr heiß: Kamera lief 85 Minuten durch (#44)
+- **Auslöser war ich:** Plasma Camera für den Blitztest über SSH gestartet und laufen lassen, bis der Nutzer Zeit hatte, dazu eine Schlafsperre. 13:28 meldete der Nutzer, das Handy sei sehr warm: Akku 49,9 Grad, `quiet-thermal` 50,3,
+  `qi-thermal` 59,9, GPU 96, CPU 89–92. Kamera beendet und Bildschirm aus: GPU nach 20 s 68 Grad, Akku nach 4 min 45,9.
+- **Was gewirkt hat:** Die Wärmeregel aus r946 senkte den Ladestrom ab 40 Grad und hielt das Laden dann an (12:16 noch 1 A erlaubt, 13:28 aus). Der Akku entlud sich dabei am Kabel von 99 auf 73 %.
+- **Was fehlt:** Die Zonen des Chips greifen erst um 90 Grad, eine Dauerlast darunter heizt das ganze Handy auf. Android bremst CPU und GPU auch nach der Gehäusetemperatur und hätte bei diesen Werten längst eingegriffen.
+  Außerdem lässt Plasma Camera die Kamera hinter dem Sperrbildschirm und im Hintergrund weiterlaufen (kein einziger Bezug auf den Zustand der App im Quelltext).
+- **Fühlersprünge:** `quiet-thermal` und `qi-thermal` zeigten dreimal für genau eine Messung (6 bis 8 s) 43 bis 45 Grad zu viel (13:29:11, 13:31:35, 13:32:31). Zurückgerechnet fällt der Rohwert beider Fühler jedes Mal auf denselben
+  Anteil von 0,287. Kein Lesefehler: Der GPL-Treiber für den Nachfolger des Chips kennt solche Werte („spurious reading“) und schaltet dort den Filter der Fühler ab. Hier ist der Filter schon aus
+  (`NTC_LPF_C0` = 0x80 auf allen Kanälen, um 14:04 gelesen), er ist also nicht die Ursache. Weiter am 2026-12-24.
+
+## 2026-12-24 08:04 (Baurechner) – Blitz in Plasma Camera mit dem Nutzer (#14), Testkernel r946 im RAM
+- Plasma Camera r103 (Blitzschalter, Kamera aus im Hintergrund), libcamera r957. Zwei Läufe mit Laufzeitgrenze (2 und 1 Minute), Akku 22 → 24 und 28 → 29 Grad.
+- **Blitz „On“:** vier Fotos, alle mit Blitz, gut belichtet, ohne Streifen, drei scharf (beim vierten lag etwas direkt vor der Linse). Vom Auslöser bis zum Foto 2,2 bis 2,9 s, beim unscharfen 5,1 s.
+- **„Auto“:** im hellen Raum ohne Blitz, im Dunkeln mit Blitz angefordert. Die Weitwinkel-Kamera bietet keinen Blitz an.
+- **Fehler gefunden:** Das Foto im Dunkeln ging verloren. Die Messung vor dem Blitz lief nach 7 s noch, da wurde die App geschlossen. Die Grenzen im Blitzcode zählten Bilder und waren für 30 Bilder/s gedacht, ausgewertet
+  werden bei voller Auflösung etwa 14: im schlimmsten Fall 13 s. Jetzt Grenzen in Millisekunden (libcamera r958, noch nicht am Handy).
+- **Zweiter Fehler:** Zwei von drei Fotos ohne Blitz unscharf, obwohl die Szene stillstand. Die App nimmt das erste Bild nach dem Auslöser, auch während der Autofokus sucht. Patch 9009 wartet darauf, noch nicht am Handy.
+- **Kamera aus im Hintergrund:** App verlassen → nach 5 s aus, beim Zurückkehren sofort wieder da, gleiche Kamera. Sperren mit der Einschalttaste noch nicht geprüft (nach 3 s wieder entsperrt).
+- Die Auswahl des Blitzes merkt sich die App beim normalen Schließen.
+
+## 2026-12-24 08:29 (Baurechner) – Fühlersprünge geklärt: Der Leistungsmesser im selben Chip stört (#44)
+- **Muster:** 38 Minuten lang jede Sekunde alle Rohwerte gelesen (2026-12-23 14:04–14:42, r946). Die Sprünge kommen auf die Sekunde regelmäßig, zwei Reihen mit je 204,8 s Abstand und 57 s Versatz. Jedes Mal fallen
+  alle sieben Fühler gleichzeitig auf Anteil 0,287, genau eine Messperiode lang (6,4 s). Bei 27 Grad ergibt das 70 Grad.
+- **Ursache, mit Gegenprobe (2026-12-24, r946):** Der Bootloader lässt den Leistungsmesser des S2MPG11 mit 125 Messungen je Sekunde laufen (`METER_CTRL1` = 0x31), bei uns liest ihn niemand.
+  An (08:09–08:15): 4 Sprünge. Aus (08:15–08:22): keiner, 4 waren fällig. Wieder an (ab 08:22): 08:24:50 und 08:25:48. Die Fühler messen ohne ihn normal weiter.
+- Android lässt ihn mit derselben Rate laufen und dürfte die Sprünge auch haben; der GPL-Treiber für einen Nachfolger verwirft einzelne unglaubwürdige Werte.
+- **Abhilfe:** `s2mpg11_thermal` schaltet den Leistungsmesser beim Start aus (linux-gs101 `charge-limit`, `bea1f831f`), Testkernel r948. Messungen mit `tools/odpm/odpm.py` schalten ihn wieder ein: danach immer `odpm.py aus`
+  (neu), sonst lädt und bremst das Handy nach falschen Werten.
+
+## 2026-12-24 08:29 (Baurechner) – Testkernel r948 im RAM: Wärmebremse für CPU und GPU, Leistungsmesser aus (#44)
+- Geräteprüfung ohne Ton und Pakete bestanden (12 von 12, `stock/haupt-r948/`), auch nach drei Tiefschlaf-Zyklen ist der Leistungsmesser noch aus (`METER_CTRL1` = 0x30). Die eine „neue Warnung“ ist ein abgerissenes Stück einer WLAN-Zeile.
+- **Wärmebremse** mit vorgegebener Temperatur an `quiet-thermal` (`emul_temp`), gelesen an den Kühlgeräten und an den erlaubten Takten:
+
+  | Temperatur | Laden | kleine / mittlere / große Kerne bis MHz | GPU bis MHz |
+  |---|---|---|---|
+  | unter 40 | frei | 1803 / 2253 / 2802 | 848 |
+  | 41 | Stufe 2 | unverändert | unverändert |
+  | 43 bis 43,2 steigend | Stufe 3 | 1803 / 1024 / 1277 | 400 |
+  | 46 bis 46,1 steigend | aus | 930 / 799 / 1106 | 251 |
+  | 43,8 fallend | Stufe 3 | 1803 / 2130 / 2252 | 762 |
+  | 40,9 fallend | Stufe 2 | frei | frei |
+  | 37,9 | frei | frei | frei |
+- Mit echter Hitze noch nicht geprüft.
+- libcamera r958 und Plasma Camera r103 (mit Patch 9009) eingespielt, Kameratest mit dem Nutzer steht aus.

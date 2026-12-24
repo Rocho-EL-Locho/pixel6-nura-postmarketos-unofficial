@@ -17,6 +17,8 @@ Der Zähler hat 20 Bit: bei 125 Hz Überlauf nach ~2,3 h – Messfenster kürzer
 Strommodus: Kanalname mit "~I" (z. B. s:B9,B9~I – Leistung und Strom derselben Schiene ⇒ U = P/I).
 Externe Kanäle (Shunt an VSYS): m:VC1–VC3 (C2 Modem, C3 RFFE), s:VC4–VC6 (C4 Display, C5 auf O6 WLAN-BT, C6 mmWave).
   odpm.py saetze                        die vordefinierten Sätze zeigen
+  odpm.py aus                           Messer beider PMICs aus – nach jeder Messung aufrufen: der laufende Messer des
+                                        S2MPG11 verfälscht zweimal je 205 s alle Gehäusefühler (+43 Grad, 2026-12-24)
 Abweichung von Android: der Offset-Abgleich (DSM_TRIM, "w/a powermeter offset rising") wird
 nicht geschrieben – Absolutwerte kleiner Lasten können dadurch etwas abweichen.
 """
@@ -195,6 +197,12 @@ def lies():
     print("Summe der Kanäle %.1f mW, Fenster %.1f s (Uhr)" % (summe, jetzt - z.get("t0", jetzt)))
     z["t0"] = jetzt; json.dump(z, open(ZUSTAND, "w"))
 
+def aus():
+    for p in ("m", "s"):
+        c = PMIC[p]; ctrl1 = lesen(p, c["ctrl1"])[0]
+        schreiben(p, c["ctrl1"], ctrl1 & ~0x03)                       # Messer und externe Kanäle
+        print("%s: CTRL1 %02x -> %02x" % (p, ctrl1, lesen(p, c["ctrl1"])[0]))
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     if not a: sys.exit(__doc__)
@@ -207,4 +215,5 @@ if __name__ == "__main__":
     elif a[0] == "setze": setze(a[1:])
     elif a[0] == "start": start()
     elif a[0] == "lies": lies()
+    elif a[0] == "aus": aus()
     else: sys.exit(__doc__)

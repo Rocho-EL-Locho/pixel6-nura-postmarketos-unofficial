@@ -57,7 +57,7 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 ## Datensicherung (#36, 2026-12-22)
 
 - [x] **Lauf zu Hause**, von Hand ausgelöst: vollständig (2026-12-22 23:28).
-- [ ] **Selbsttätiger Lauf:** ab dem 23.12. abends das Handy zu Hause im WLAN laden, danach zeigt `sudo oriole-sicherung stand` einen neuen Stand.
+- [x] **Selbsttätiger Lauf** (2026-12-24 15:03 bestanden, Testmeldung auf dem Sperrbildschirm vom Nutzer gesehen): ab dem 23.12. abends das Handy zu Hause im WLAN laden, danach zeigt `sudo oriole-sicherung stand` einen neuen Stand.
 - [ ] **Hinweis nach 4 Tagen ohne Sicherung** erscheint auf dem Bildschirm.
 
 ## Wischen am Startbildschirm (2026-12-21)

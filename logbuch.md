@@ -3636,3 +3636,10 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
   der Treiber gibt nach 60 s auf. Bis zum nächsten Start gilt also wieder der größte Alterungsabzug.
 - **Boot-Stufe:** 4 Rootfs/SSH
 - **Nächster Schritt:** Korrektur im Akkutreiber mit der nächsten Kernelfassung.
+
+## 2026-12-24 17:03 – Testkernel r952 (Linux 7.3.11) im RAM (am x1)
+- **Befehl:** Rettungsmarke, `KVER=7.3.11 scripts/ram-boot.sh 952`, ohne Testschlüssel; der Nutzer wartete absichtlich lange mit der PIN
+- **Ergebnis:** startet. Akkumodell trotz 384 s bis zur offenen Wurzel erkannt (480 Zyklen, −30 mV Alterungsabzug). Bootconfig abgelehnt („Unexpected data after null character at 32748“),
+  `/proc/bootconfig` leer, `oriole-kernel-update` kennt den laufenden Slot nicht. Abgebrochen, keine weitere Geräteprüfung.
+- **Boot-Stufe:** 4 Rootfs/SSH
+- **Nächster Schritt:** Korrektur in `init/main.c`, neuer Testkernel. r338 liegt unverändert in Slot b, seine Module sind zurückgelegt; installiert ist das Paket r952.

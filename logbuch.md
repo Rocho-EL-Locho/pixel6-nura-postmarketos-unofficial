@@ -3560,3 +3560,23 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - Notschalter der Wärmebremse geprüft: `policy` = `user_space` und `mode` = `disabled` lassen bei 44 Grad alles frei.
 - Testmodule r944 bis r948 und Testreste vom Handy entfernt.
 - 09:43 Pakete auf `@oriole` umgestellt, nachdem der x1 sie hochgeladen hat (elf Einträge, auch gst-plugins-base 1.28.10). Kein Paket wurde ausgetauscht, nichts ist mehr festgenagelt. Testbauten aus dem apk-Zwischenspeicher gelöscht.
+
+## 2026-12-24 10:09 (Baurechner) – Kamera-Vorschau: Verbrauch gemessen und gesenkt, Autofokus nach Schwenks (Testbauten libcamera r959/r960, plasma-camera r104)
+- **Ausgangslage:** Die App ließ jedes Vorschaubild in 12,5 Megapixeln berechnen, weil sie auch die Fotos daraus nahm. Nur die Bildberechnung (`cam`, 15 Bilder/s): 5,0 W, davon 3,4 W GPU.
+- **Zweiter Bildweg (r959):** kleine Vorschau (1428×1080) und das große Bild nur auf Anforderung in derselben Aufnahme. Geht auf Anhieb mit allen drei Kameras, Ausschnitt und Helligkeit gleich (RMSE 0,006 bis 0,015).
+- **Zwei alte Fehler dabei behoben:** Bei kleineren Ausgaben (auch Videoaufnahmen) maßen Belichtung, Weißabgleich und Autofokus nur einen Ausschnitt ab der oberen linken Ecke in der Größe der Ausgabe; und 16:9 war nicht mittig, unten fehlte ein Viertel.
+- **Rauschminderung in halber Größe für die Vorschau (r960):** In der App mit der Frontkamera bei 30 Bildern/s GPU 3,2 → 1,1 W, Speicher 1,05 → 0,6 W, 703 → 286 Mio Takte/s. Mit der Hauptkamera im Vordergrund 2,3 → 1,6 W.
+  Irrweg unterwegs: `cam` mit nur einem kleinen Stream schaltet den Sensor in seinen kleinen Modus und misst damit etwas anderes als die App.
+- **GPU-Takt:** steht in der App dauernd auf 848 MHz bei 44 bis 57 % Auslastung. `simple_ondemand` springt ab 45 % auf die höchste Stufe, Androids Tabelle erst bei 67 bis 100 %. Kernelzweig `gpu-dvfs`.
+- **Autofokus:** Nach einem Schwenk wartete er 1,7 bis 4,6 s auf ein ruhiges Bild und meldete dabei weiter „scharf“; ein Foto in dieser Zeit war völlig unscharf. Jetzt entscheidet gleich die Phasenmessung: neu scharf nach etwa 0,25 s.
+  Mit Androids Schwellen (Abschnitt `gaf:`) vier Schwenk-Fotos mit dem Nutzer: drei scharf, eines in der Bewegung ausgelöst und verwischt; die App nimmt das Bild jetzt neu auf, wenn der Autofokus gerade sucht.
+- Auslösezeit ohne Blitz jetzt 0,4 bis 0,6 s (vorher 0,24 s), weil für das Foto zwei bis vier Bilder in voller Größe zusammengerechnet werden.
+
+## 2026-12-24 10:59 (Baurechner) – Testkernel r949 im RAM: GPU-Takt wie Android, Kamerabild ohne Umkopieren
+- Zweig `gpu-dvfs` auf r337: Regler `gs101_quickstep` mit Androids Tabelle (hoch erst ab 67 bis 100 % Auslastung je Stufe, runter nach mehreren Abfragen), Abfrage alle 20 ms; Kameratreiber übernimmt die gewünschte Zeilenlänge
+  (28 KUnit-Prüfungen bestanden). Der GPU-Speicherimport klappt damit, libcamera kopiert die Rohbilder nicht mehr um.
+- Geräteprüfung ohne Ton und Pakete: alles bestanden bis auf einen von drei Schlafversuchen („Resource busy“, Weckereignis im selben Moment, vorher auch mit r337 gesehen). Danach zweimal wiederholt, sechs von sechs gut.
+- **Verbrauch der offenen App, Hauptkamera, 30 Bilder/s:** GPU 2,3 (r337, r959) → 1,6 (r960) → **1,0 W** (r949), Takt 848 → 498 MHz. Frontkamera ohne Anzeige: 3,2 → 1,1 → 0,7 W.
+- **Bedienung:** je 14 nachgeahmte Wischgesten zur App-Übersicht. Bilder je Geste 23,7 (`simple_ondemand`) und 24,3 (neu), längste Lücke 19 bis 25 und 15 bis 25 ms, Takt 289 und 181 MHz. Also nicht schlechter.
+- Fotos mit dem Nutzer: vier von fünf scharf, eines mitten im Schwenk ausgelöst. Blitzfoto jetzt 1,2 s nach dem Auslöser (vorher 2,2 bis 2,9 s).
+- Verteilung der App auf andere CPU-Kerne geprüft: keine Ersparnis, nur kleine Kerne kosten mehr.

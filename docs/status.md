@@ -4,6 +4,11 @@ Ausführlicher Stand je Phase: Befunde, Ursachen, Patches, Abbilder, Zwischenst�
 
 Die Einträge bis 2026-10-25 sind unverändert aus der früheren `CLAUDE.md` übernommen (Umbau 2026-11-10). Angaben wie „geflasht noch rXX“ oder „Handy-Zustand“ beschreiben den damaligen Zwischenstand, nicht den heutigen.
 
+- **2026-12-24 11:15 – Kamera sparsamer und schneller scharf, GPU-Takt wie Android (Testkernel r949, libcamera r960, plasma-camera r104), noch nicht veröffentlicht.** Geflasht bleibt r337. Wird mit weiteren Änderungen gebündelt.
+  - **Vorschau in Bildschirmgröße, Foto in voller Größe nur auf Anforderung:** libcamera (Zweig `preview-stream`) liefert zwei Bilder aus einer Aufnahme, die Rauschminderung läuft für die Vorschau in halber Größe. GPU in der offenen App 2,3 → 1,0 W, zusammen mit dem neuen Takt.
+  - **GPU-Takt nach Androids Tabelle** (linux-gs101, Zweig `gpu-dvfs`): Vorher sprang er schon bei 45 % Auslastung auf die höchste Stufe. Bedienung nachgemessen gleich flüssig. Zurück: `echo simple_ondemand > /sys/class/devfreq/1c500000.gpu/governor`.
+  - **Autofokus** stellt nach einem Schwenk in etwa 0,25 statt 1,7 bis 4,6 Sekunden neu scharf und meldet bis dahin „sucht“; die App wartet darauf.
+  - **Videos:** Belichtung, Farben und Fokus richten sich jetzt nach dem ganzen Bild statt nach der oberen linken Ecke, und 16:9 zeigt die Mitte.
 - **2026-12-24 09:05 – Kernel r337 geflasht (Slot a), dazu libcamera r55, plasma-camera r103, `oriole-system` 1.10.0 (#14, #44, #35, #17).** Rückweg: r336 in Slot b.
   - **Veröffentlicht am 2026-12-24:** linux-gs101 7.3.10-r337, bcmdhd-gs101 1.3, libcamera-gs101 0.8.0-r55, oriole-system 1.10.0, pmaports-oriole 1.28.0; Pakete in `@oriole` und (ohne `oriole-camera-android`) in oriole-packages. Dazu gst-plugins-base 1.28.10-r100 in `@oriole` (#46).
   - Neu im Alltag: Bildstabilisator, Blitz, Ladegrenze (bleibt nach dem Neustart), Wärmeschutz am Gehäuse. Vorbereitet, aber noch aus: Video-Ebene (braucht einen geänderten KWin) und kabelloses Laden (Treiber beobachtet nur, bis er mit einem Ladepad geprüft ist).

@@ -3622,3 +3622,10 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
   etwas weniger voll. Der Akkustand läuft mit dem Modell im Chip weiter. Derselbe Fehler wie früher bei `gs101-mif`.
 - **Boot-Stufe:** 4 Rootfs/SSH
 - **Nächster Schritt:** `CONFIG_EEPROM_AT24=y` oder im Treiber weiter warten, in der nächsten Kernelfassung.
+
+## 2026-12-24 14:23 – Systemupdate mit 41 Änderungen (am x1)
+- **Befehl:** `oriole-upgrade --yes` als Dienst mit Schlafsperre, vorher `--check`
+- **Ergebnis:** „upgrade done, checks passed“. Unter anderem libgcc/libstdc++ 16.2.0, apk-tools 3.0.15, `postmarketos-base-ui` 72, `plasma-dialer` und `spacebar` 6.8.4-r2; keines unserer Pakete, Kernel und Initramfs unverändert.
+  Kurze Geräteprüfung danach (Start, Dienste, Pakete, Sitzung, Funk, Kernelmeldungen) bestanden. Noch nicht neu gestartet.
+- **Boot-Stufe:** –
+- **Nächster Schritt:** Neustart mit dem Nutzer (PIN). Rückweg: `oriole-upgrade --rollback`.

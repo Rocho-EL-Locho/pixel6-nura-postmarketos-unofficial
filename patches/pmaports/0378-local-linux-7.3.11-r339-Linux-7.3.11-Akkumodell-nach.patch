@@ -1,0 +1,47 @@
+From 7556313cb535a803abbed5a3eea0baf09546f470 Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 00:00:00 +0000
+Subject: [PATCH] local: linux 7.3.11-r339 (Linux 7.3.11, Akkumodell nach
+ langer PIN-Wartezeit, Bootconfig)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ device/testing/linux-postmarketos-gs101/APKBUILD | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
+index 7df6fb00d2..f8c731f403 100644
+--- a/device/testing/linux-postmarketos-gs101/APKBUILD
++++ b/device/testing/linux-postmarketos-gs101/APKBUILD
+@@ -2,8 +2,8 @@
+ # Contributor: Ingo Reitz <9l@9lo.re>
+ maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
+ pkgname=linux-postmarketos-gs101
+-pkgver=7.3.10
+-pkgrel=338
++pkgver=7.3.11
++pkgrel=339
+ pkgdesc="Google gs101 (Pixel 6 Series) close-to-mainline kernel"
+ arch="aarch64"
+ _carch="arm64"
+@@ -38,7 +38,7 @@ makedepends="
+ # bcmdhd-gs101 and Google's cpif (modem) from cpif-gs101, each with our changes.
+ _config="config-$_flavor.$arch"
+ # tag of linux-gs101 the code comes from (pkgrel can be higher for packaging changes)
+-_tag="7.3.10-r338"
++_tag="7.3.11-r339"
+ _bcmdhd_ver="1.4"
+ _cpif_ver="1.1"
+ source="
+@@ -108,7 +108,7 @@ package() {
+ }
+ 
+ sha512sums="
+-8c1ad971f9e6b538044fae92132d430f7088de997e27d4c506f1b110559a1cb85fa88f8214f4dc78b741eea41034a5b28fece3481c92c2ad491fe083f29dbcb3  linux-gs101-7.3.10-r338.tar.gz
++d04ff33ca937acd6631622336ad4e69031cf4935464218b796702e327a9187311901701c5aaefed3616bf23889d781d5eb88063fbd41d5fea644d97d0c5bc8e9  linux-gs101-7.3.11-r339.tar.gz
+ 975e531ee10dc8cabafc41a1a0e7a1091ec1c3323c2c994d1635fe059e43be37f5d2bbd3ade06dcda3fb6de390490ddb9a2f79725235b6ee879b397abb9c2cba  bcmdhd-gs101-1.4.tar.gz
+ b99d072c4e6220c881246320274e0d3764fb9dc71bc22c569eef18e9027f1e355282d5e7884c8cd7eaf155ee71516e60727adbdc6723d2120372d005618b8d55  cpif-gs101-1.1.tar.gz
+ 9a3afd6daadb65f24df13b631378a6d41b1f76fc0436108a99ff90b273b89c3d6b1d80f87a5592ecb70e55aec18bd08f2bc4b8a1511d901102487408529a60a0  config-postmarketos-gs101.aarch64
+-- 
+2.56.1
+

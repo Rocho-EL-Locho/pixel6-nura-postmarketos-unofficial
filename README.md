@@ -22,7 +22,7 @@ Linux instead of Android on the Google Pixel 6 (`google-oriole`, Tensor gs101), 
 
 ## How far is it?
 
-As of December 24, 2026, kernel r337, device package r74. ✅ works · 🟡 works partly or is barely tested · ❌ does not work
+As of December 24, 2026, kernel r338, device package r74. ✅ works · 🟡 works partly or is barely tested · ❌ does not work
 
 | | Area | What works today |
 |---|---|---|
@@ -31,6 +31,7 @@ As of December 24, 2026, kernel r337, device package r74. ✅ works · 🟡 work
 | ✅ | Display | 90 Hz, saves power when idle, screen rotation; automatic brightness under Plasma Mobile |
 | ✅ | Graphics | full GPU acceleration, up to 848 MHz |
 | ✅ | Wi-Fi | connects on its own, even after the Wi-Fi chip crashes, stays connected while asleep, messages wake the phone |
+| ✅ | WiFi hotspot | from the button of Plasma Mobile, next to a WiFi connection or over mobile data, with WPA2 and WPA3; switches itself off after 10 minutes without a device. WiFi has to be switched on for it |
 | ✅ | Mobile data and SMS | LTE with eSIM, IPv4 and IPv6, switches between Wi-Fi and mobile data by itself, messages wake the phone even without Wi-Fi |
 | ✅ | Battery | in deep sleep about 12 mA without the modem like on Android, about 24 mA with mobile data and Wi-Fi; correct charge level |
 | ✅ | Cameras | main, ultra-wide and front camera; the main camera focuses in about 0.4 seconds, with image stabilizer and flash (flash in Plasma Camera) |
@@ -41,7 +42,7 @@ As of December 24, 2026, kernel r337, device package r74. ✅ works · 🟡 work
 | 🟡 | Warning messages | cell broadcast (DE-Alert) with tone and display is installed, no real warning received yet |
 | ✅ | GPS | finds your location, in under a minute at a window, with assistance data from the network |
 | 🟡 | Bluetooth | pairing, music and call audio work (tested with a laptop), real headsets and keyboards not tested yet |
-| 🟡 | Charging | works, shows a charging screen while powered off like Android; charge limit (for example 80 %) and slower charging when the phone is warm; fast charging and different chargers not yet tested, wireless not yet |
+| 🟡 | Charging | works, shows a charging screen while powered off like Android; switch for a charge limit of 80 % and slower charging when the phone is warm; fast charging and different chargers not yet tested, wireless not yet |
 | ✅ | Proximity sensor | the screen turns off at the ear during calls and back on afterwards |
 | 🟡 | Headphones and devices on the USB-C port | the phone supplies 5 V to attached devices and can act as USB host (tested with a second phone); headphones and sticks not yet tested |
 | ✅ | Fingerprint | enrol a finger in the settings and unlock the screen with it; matching runs in the isolated part of the processor, as on Android |
@@ -85,6 +86,10 @@ The codes in the first column are the names of the phases used throughout the do
 
 | Phase | Result | Done | Documentation |
 |---|---|---|---|
+| C.2, M | WiFi hotspot as on Android: next to WiFi or over mobile data, WPA2 and WPA3, tested with a second phone (kernel r338, `networkmanager` r104, `oriole-system` 1.11.0, `oriole-modem` 1.3.0) | 2026-12-24 | [history](docs/status.md) |
+| K.6 | Camera with less power and faster: the GPU needs 1.0 instead of 2.3 W with the app open, the autofocus is sharp about 0.25 seconds after a pan, videos show the middle of the picture (kernel r338, libcamera r56, `plasma-camera` r104) | 2026-12-24 | [history](docs/status.md) |
+| 4 | GPU level by Android's table instead of jumping to the highest one, swiping just as smooth (kernel r338) | 2026-12-24 | [history](docs/status.md) |
+| – | Switch "Limit charging to 80%" in the energy settings of Plasma Mobile (`powerdevil` r101) | 2026-12-24 | [history](docs/status.md) |
 | K.6 | Main camera with optical image stabilizer (only about 15 % of the shake is left in the hand) and flash for photos: Plasma Camera has a switch for off, on and auto (kernel r337, libcamera r55) | 2026-12-24 | [implementation](docs/kamera/k6/2026-12-22-ois-blitz-r337.md) |
 | – | Protection for battery and case: charge limit that also stays after a restart; from 40 degrees at the case the phone charges slower, from 43 degrees CPU and GPU slow down as well (kernel r337, `oriole-system` 1.10.0) | 2026-12-24 | [history](docs/status.md) |
 | M | Incoming calls wake the phone from deep sleep: it rings about one second after waking up (one real call after 30 s of sleep; text messages over the same connection also wake it after 12 minutes) | 2026-12-22 | [Evaluation](docs/telefonie/2026-12-16-modem-dienst.md) |

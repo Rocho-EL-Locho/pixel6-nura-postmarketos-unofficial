@@ -10,6 +10,13 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
   14 von 14; `--rollback` in 27 s, alle 107 546 Paketdateien wie vorher, Neustart, wieder 14 von 14.
 - [x] Dasselbe Update dauerhaft eingespielt mit `oriole-system` 1.9.0 – 2026-12-22 15:05, Geräteprüfung bestanden.
 
+## Linux 7.3.11 (#47) und mesa 26.3.3 (#48), Testkernel r952
+
+- [ ] **Bootconfig, gleich nach dem RAM-Start:** `journalctl -k -b | grep -i bootconfig` zeigt „Load bootconfig“, `grep slot_suffix /proc/bootconfig` den Slot. Bei „Failed to parse bootconfig“ nicht flashen.
+- [ ] Geräteprüfung im RAM: `KVER=7.3.11 tools/abnahme/abnahme.sh 952 ram --ohne ton,pakete`
+- [ ] **Akkumodell nach langer PIN-Wartezeit** (RAM-Start ohne `FDE_TESTKEY`, gut eine Minute länger warten): debugfs `max77759-fg` „Erkennung: fertig“, rund 480 Zyklen, Endspannung −30 mV
+- [ ] mesa 26.3.3: Oberfläche, Kamera und Firefox ohne Bildfehler (alte Kacheln wären der Fehler, den unser Patch verhindert)
+
 ## Hotspot (#42) und SIM-PIN (#37), Pakete der nächsten Fassung
 
 - [x] Hotspot über den Knopf, neben WLAN und nur über Mobilfunk, mit einem zweiten Handy (2026-12-24)

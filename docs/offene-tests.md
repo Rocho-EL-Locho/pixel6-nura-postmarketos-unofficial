@@ -15,7 +15,9 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 - [x] **Bootconfig, gleich nach dem RAM-Start:** `journalctl -k -b | grep -i bootconfig` zeigt „Load bootconfig“, `grep slot_suffix /proc/bootconfig` den Slot. Bei „Failed to parse bootconfig“ nicht flashen (so bei r952 am 2026-12-24, in r953 korrigiert). – bestanden 2026-12-24
 - [x] Geräteprüfung im RAM: `KVER=7.3.11 tools/abnahme/abnahme.sh 953 ram --ohne ton,pakete` – bestanden 2026-12-24
 - [x] **Akkumodell nach langer PIN-Wartezeit** (2026-12-24 17:03 mit r952 bestanden, Wurzel erst nach 384 s offen; RAM-Start ohne `FDE_TESTKEY`, gut eine Minute länger warten): debugfs `max77759-fg` „Erkennung: fertig“, rund 480 Zyklen, Endspannung −30 mV
-- [ ] mesa 26.3.3: Oberfläche, Kamera und Firefox ohne Bildfehler (alte Kacheln wären der Fehler, den unser Patch verhindert)
+- [x] Kernel r339 nach dem ersten Kaltstart: `tools/abnahme/abnahme.sh jetzt --ohne ton` – bestanden 2026-12-24 20:35
+- [x] mesa 26.3.3: Oberfläche sieht gut aus (Nutzer, 2026-12-24)
+- [ ] mesa 26.3.3: im Alltag auf Bildfehler in Kamera und Firefox achten (alte Kacheln wären der Fehler, den unser Patch verhindert)
 
 ## Hotspot (#42) und SIM-PIN (#37), Pakete der nächsten Fassung
 

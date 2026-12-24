@@ -3650,3 +3650,10 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
   seitdem beim Einspielen Schlafsperre (`systemd-inhibit`) und Dienst statt offener SSH-Sitzung.
 - **Boot-Stufe:** 4 Rootfs/SSH
 - **Nächster Schritt:** Sichtprüfung durch den Nutzer, dann Freigabe von r339 und mesa.
+
+## 2026-12-24 20:34 – Erster Kaltstart mit r339 aus Slot a (am x1)
+- **Befehl:** `systemctl reboot`, PIN durch den Nutzer, `tools/abnahme/abnahme.sh jetzt --ohne ton`
+- **Ergebnis:** bestanden, alle 15 Punkte ohne Befund. Slot a als erfolgreich markiert, Bootconfig 123 Knoten, OpenGL über Panfrost.
+  `plasmashell` stürzte beim Abschalten des Test-Hotspots einmal ab und startete neu; denselben Absturz gab es seit 12:00 schon sechsmal mit r338 und Testkerneln.
+- **Boot-Stufe:** 5 Oberfläche
+- **Nächster Schritt:** Absturz von `plasmashell` nach dem Hotspot beheben.

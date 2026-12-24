@@ -3532,3 +3532,15 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - Mit echter Hitze noch nicht geprüft.
 - libcamera r958 und Plasma Camera r103 (mit Patch 9009) eingespielt. 08:34 vom Nutzer geprüft: zwei Fotos ohne Blitz scharf (529 und 75 ms nach dem Auslöser, eines hat auf den Autofokus gewartet),
   „Auto“ im Dunkeln mit Blitz nach 4,28 s gespeichert (vorher über 7 s und verloren). Sperren bei offener Kamera noch offen.
+
+## 2026-12-24 08:34 (Baurechner) – Wärmebremse bei echter Hitze, Kontrolle der Fühler (#44), Testkernel r948 im RAM
+- Der Nutzer ließ Plasma Camera im Vordergrund offen (08:34 bis 08:38). Gehäuse 37,2 → 43,7 Grad; ab 43 Grad Laden auf Stufe 3, große Kerne bis Stufe 11, mittlere 3, GPU 5. App verlassen um 08:38:17, Kamera nach 5 s aus.
+  Danach 41,8 (08:39), 38,5 (08:41), 35,2 Grad (08:45); die Bremse löste sich in Schritten, ab etwa 38 Grad war alles frei.
+- Fühler 13 Minuten lang jede Sekunde gelesen: kein Sprung mehr (vorher wären es etwa 8 gewesen).
+
+## 2026-12-24 08:39 (Baurechner) – 5 V und USB-Host an einem zweiten Handy (#5, #17), Testkernel r948 im RAM
+- Zweck: Seit der Änderung für kabelloses Laden teilt sich der USB-C-Treiber den 5-V-Regler. Gegenstelle ist ein Pixel 10 des Nutzers, Kabel mit USB-C an beiden Enden, Ablauf allein auf dem Handy (`usbc-test.sh`, stumme Hinweise).
+- **Erster Versuch falsch aufgebaut:** `port_type` = `source` erkennt mit unserem Treiber kein Gerät. tcpm bleibt in `SRC_UNATTACHED`, obwohl die Gegenstelle da ist und selbst Strom anbietet. Im Alltag steht der Anschluss auf `dual`.
+- **Zweiter Versuch bestanden** (`dual`, `preferred_role` = `source`): 08:46:15 USB-PD ausgehandelt, Pixel 6 gibt Strom ab und ist Host, `usb-otg-vbus` an (MAX20339 meldet 5 V), Lader in Betriebsart 0, Akku −0,9 bis −1,4 A.
+  Das Pixel 10 lud laut Nutzer und erschien als USB-Gerät mit 480 Mbit/s. Nach dem Abziehen 5 V aus, am Rechner wieder Laden und USB-Netz.
+- Anschluss zurückgestellt (`dual`, `preferred_role` wieder `sink` wie ab Start).

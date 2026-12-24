@@ -17,6 +17,7 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 - [x] **Schärfe ohne Blitz** – 2026-12-24 08:34 bestanden: zwei Fotos scharf, eines hat 0,5 s auf den Autofokus gewartet.
 - [ ] **Sperren bei offener Kamera:** Einschalttaste, 10 Sekunden warten, entsperren. Erwartet: Bild wieder da, gleiche Kamera.
 - [x] **Wärmebremse** mit vorgegebener Temperatur – 2026-12-24 bestanden.
+- [x] **Wärmebremse bei echter Hitze** – 2026-12-24 08:38 bestanden: griff mit offener Kamera-App ab 43 Grad und löste sich beim Abkühlen.
 - [ ] **Wärmebremse im Alltag:** Bleibt das Handy bei langem Filmen oder Spielen spürbar kühler, und läuft es dabei noch flüssig genug?
 
 ## Verschlüsselung (#10 geschlossen 2026-12-20, V9 am 2026-12-19)
@@ -125,7 +126,7 @@ Je Netzteil etwa 1 Minute stecken lassen, dazwischen 10 Sekunden abziehen. Auswe
 - [ ] **Ausschalten am Kabel:** Akkusymbol mit Prozent, nach 12 s dunkel; Einschalttaste kurz = an/aus, 2 s halten = Start.
 - [ ] **Ausgeschaltet ans Netzteil stecken:** dieselbe Anzeige; Kabel ab: nach 10 s ganz aus.
 - [ ] **USB-C-Kopfhörer oder Adapter mit eigenem Wandler:** Ton im Kopfhörer.
-- [ ] **USB-Stick oder Tastatur mit Adapter:** wird erkannt; danach lädt das Handy normal. **Vor dem nächsten Kernel nötig**, der USB-C-Treiber wurde am 2026-12-23 geändert.
+- [ ] **USB-Stick oder Tastatur mit Adapter:** wird erkannt; danach lädt das Handy normal. Mit einem zweiten Handy am 2026-12-24 bestanden (Testkernel r948: lädt am Pixel 6, wird als USB-Gerät erkannt), die Änderung am USB-C-Treiber vom 2026-12-23 ist damit geprüft.
 
 ## Ton und Vibration
 

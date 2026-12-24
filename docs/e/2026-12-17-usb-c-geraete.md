@@ -22,5 +22,8 @@ Spannungswandler (GPIO 5 des MAX77759, Spannungswahl und Betriebsart an GPIO 3 u
 | Rollentausch beim Strom mit dem x1 (`echo source > /sys/class/typec/port0/power_role`) | x1 meldet 5 V/900 mA vom Handy, Lader in Betriebsart 0, Rücktausch in Ordnung |
 | Rolle Host von Hand (`/sys/class/usb_role/*/role`) | xHCI mit USB 2 und USB 3, Wachsperre aktiv, danach Netz zum x1 wieder da |
 | Laden, USB-Netz, Tiefschlaf danach | unverändert |
+| Zweites Handy (Pixel 10) am C-auf-C-Kabel, 2026-12-24, Testkernel r948 mit geteiltem 5-V-Regler | lädt am Pixel 6 (USB-PD), erscheint dort als USB-Gerät; danach alles wie vorher |
+
+**Einschränkung:** `port_type` = `source` erkennt kein Gerät (tcpm bleibt in `SRC_UNATTACHED`); nur `dual` benutzen, bei Bedarf mit `preferred_role` = `source`.
 
 **Offen:** USB-C-Kopfhörer oder Adapter mit eigenem Wandler (Pixel 6 kann keine analogen), Stick, Hub, Umschalten des Tons auf den Kopfhörer.

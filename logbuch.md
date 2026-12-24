@@ -3629,3 +3629,10 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
   Kurze Geräteprüfung danach (Start, Dienste, Pakete, Sitzung, Funk, Kernelmeldungen) bestanden. Noch nicht neu gestartet.
 - **Boot-Stufe:** –
 - **Nächster Schritt:** Neustart mit dem Nutzer (PIN). Rückweg: `oriole-upgrade --rollback`.
+
+## 2026-12-24 14:34 – Neustart nach dem Systemupdate (am x1)
+- **Befehl:** `systemctl reboot`, danach `tools/abnahme/abnahme.sh jetzt --nur start,dienste,pakete,sitzung,netz,meldung`
+- **Ergebnis:** r338 aus Slot b, alle sechs Prüfungen bestanden, beide Slots als erfolgreich markiert. Das Akkumodell wurde wieder nicht erkannt: Die Wurzel war erst rund 243 s nach dem Kernelstart offen,
+  der Treiber gibt nach 60 s auf. Bis zum nächsten Start gilt also wieder der größte Alterungsabzug.
+- **Boot-Stufe:** 4 Rootfs/SSH
+- **Nächster Schritt:** Korrektur im Akkutreiber mit der nächsten Kernelfassung.

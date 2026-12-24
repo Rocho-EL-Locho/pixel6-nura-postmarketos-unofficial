@@ -3559,3 +3559,4 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
   RTC-Alarm aus dem Tiefschlaf: 14,2 s bei 14 s. (Eine Messreihe davor war ungültig: das `rtcwake` auf dem Handy kennt kein `-q`, der Alarm wurde nie gestellt.)
 - Notschalter der Wärmebremse geprüft: `policy` = `user_space` und `mode` = `disabled` lassen bei 44 Grad alles frei.
 - Testmodule r944 bis r948 und Testreste vom Handy entfernt.
+- 09:43 Pakete auf `@oriole` umgestellt, nachdem der x1 sie hochgeladen hat (elf Einträge, auch gst-plugins-base 1.28.10). Kein Paket wurde ausgetauscht, nichts ist mehr festgenagelt. Testbauten aus dem apk-Zwischenspeicher gelöscht.

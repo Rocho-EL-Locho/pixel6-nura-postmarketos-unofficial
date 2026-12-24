@@ -3643,3 +3643,10 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
   `/proc/bootconfig` leer, `oriole-kernel-update` kennt den laufenden Slot nicht. Abgebrochen, keine weitere Geräteprüfung.
 - **Boot-Stufe:** 4 Rootfs/SSH
 - **Nächster Schritt:** Korrektur in `init/main.c`, neuer Testkernel. r338 liegt unverändert in Slot b, seine Module sind zurückgelegt; installiert ist das Paket r952.
+
+## 2026-12-24 17:23 – Testkernel r953 im RAM, danach mesa 26.3.3 (am x1)
+- **Befehl:** `ram-boot.sh 953` mit Rettungsmarke, `abnahme.sh 953 --ram --ohne ton,pakete`; mesa 26.3.3-r100 und Kernelpaket r338 eingespielt, `systemctl reboot`, `abnahme.sh jetzt --nur start,dienste,sitzung,netz,anzeige,kamera,meldung`
+- **Ergebnis:** beide Prüfungen bestanden. Bootconfig wieder vollständig (123 Knoten, `_b`). Nach der ersten Prüfung schlief das Handy am Kabel ein, der erste Versuch mit mesa lief ins Leere;
+  seitdem beim Einspielen Schlafsperre (`systemd-inhibit`) und Dienst statt offener SSH-Sitzung.
+- **Boot-Stufe:** 4 Rootfs/SSH
+- **Nächster Schritt:** Sichtprüfung durch den Nutzer, dann Freigabe von r339 und mesa.

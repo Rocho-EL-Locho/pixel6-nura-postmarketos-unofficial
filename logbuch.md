@@ -3657,3 +3657,9 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
   `plasmashell` stürzte beim Abschalten des Test-Hotspots einmal ab und startete neu; denselben Absturz gab es seit 12:00 schon sechsmal mit r338 und Testkerneln.
 - **Boot-Stufe:** 5 Oberfläche
 - **Nächster Schritt:** Absturz von `plasmashell` nach dem Hotspot beheben.
+
+## 2026-12-24 22:04 – plasma-nm 6.8.4-r100 gegen den Absturz nach dem Hotspot (am x1)
+- **Befehl:** `apk add` der beiden Pakete aus Dateien (Trockenlauf vorher: nur diese zwei), `systemctl --user restart plasma-plasmashell`, Hotspot fünfmal an und aus, `abnahme.sh jetzt --nur sitzung,hotspot,absturz`
+- **Ergebnis:** kein Absturz, `plasmashell` läuft durch; Sitzung und Hotspot bestanden. Der neue Punkt `absturz` meldet wie erwartet noch den Absturz von 20:35:52 aus demselben Start.
+- **Boot-Stufe:** 5 Oberfläche
+- **Nächster Schritt:** Hotspot über den Knopf durch den Nutzer, danach mit der nächsten Fassung veröffentlichen.

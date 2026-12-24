@@ -25,6 +25,8 @@ DIENSTE = ["bluetooth", "NetworkManager", "oriole-modem", "oriole-sensors", "ori
 BEKANNT_FEHLER = {"plymouth-start.service", "systemd-firstboot.service", "systemd-suspend.service"}
 # doppelter Autostart: beide laufen schon als mmsd-tng.service und vvmd.service, der zweite Start endet mit „Lost Dbus Connection“
 BEKANNT_FEHLER_NUTZER = {"app-mmsd@autostart.service", "app-vvmd@autostart.service"}
+# plymouthd stürzt bei jedem Start ab (console=null)
+BEKANNT_ABSTURZ = {"plymouthd"}
 # Kernelmeldungen, die nie vorkommen dürfen
 SCHLIMM = re.compile(r"WARNING:|BUG:|Oops|Internal error|external abort|Power domain .* failed|kein Link|TRAP type|"
                      r"rcu.*stall|no answer to request|sequence number pool|can not keep up|TX queue is full|Timeout! ch:")
@@ -392,12 +394,28 @@ def meldung():
     return text + "".join("\n  - `%s`" % z[:180].replace("`", "'") for z in list(neu.values())[:25])
 
 
+def absturz():
+    """abgestürzte Programme seit dem Start (Speicherabbilder im Journal), auch die der Prüfung selbst; systemd startet z. B. plasmashell still neu"""
+    rc, aus = sh("journalctl -b -o json --no-pager MESSAGE_ID=fc2e22bc6ee647b6b90729ab34a250b1", 60)
+    verlange(rc == 0, "Journal nicht lesbar: " + aus.strip()[-160:])
+    neu = []
+    for z in aus.splitlines():
+        if not z.startswith("{"):
+            continue
+        e = json.loads(z)
+        if e.get("COREDUMP_COMM") not in BEKANNT_ABSTURZ:
+            neu.append("%s (%s, %s)" % (e.get("COREDUMP_COMM"), e.get("COREDUMP_SIGNAL_NAME"),
+                                        time.strftime("%H:%M:%S", time.localtime(int(e["__REALTIME_TIMESTAMP"]) / 1e6))))
+    verlange(not neu, "%d Abstürze seit dem Start: %s" % (len(neu), ", ".join(neu[:6])))
+    return "kein Programm abgestürzt"
+
+
 PRUEFUNGEN = [("start", "Start", start, 60), ("dienste", "Dienste", dienste, 30),
               ("kalibrierung", "Kalibrierung", kalibrierung, 30), ("pakete", "Pakete", pakete, 120), ("sitzung", "Sitzung", sitzung, 60),
               ("netz", "Funk", netz, 150), ("hotspot", "Hotspot", hotspot, 120), ("ton", "Ton", ton, 45),
               ("bluetooth", "Bluetooth", bluetooth, 90), ("anzeige", "Anzeige", anzeige, 90), ("kamera", "Kameras", kamera, 150),
               ("video", "Videocodec", video, 200), ("takt", "CPU-Takt", takt, 60), ("usb", "USB trennen", usb, 150),
-              ("deep", "Tiefschlaf", deep, 400), ("meldung", "Kernelmeldungen", meldung, 300)]
+              ("deep", "Tiefschlaf", deep, 400), ("meldung", "Kernelmeldungen", meldung, 300), ("absturz", "Abstürze", absturz, 70)]
 
 
 def schreibe(ziel, kopf, erg):

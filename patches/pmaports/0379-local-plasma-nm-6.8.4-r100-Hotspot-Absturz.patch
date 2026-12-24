@@ -1,0 +1,262 @@
+From e2df5fecf4c030cac191d06e8fdcb92e4b0f1f4f Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 00:00:00 +0000
+Subject: [PATCH] =?UTF-8?q?local:=20plasma-nm=206.8.4-r100=20(Plasma-Oberf?=
+ =?UTF-8?q?l=C3=A4che=20=C3=BCbersteht=20das=20Ausschalten=20des=20Hotspot?=
+ =?UTF-8?q?s)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: (entfernt)
+---
+ ...sstatus-survive-a-removed-connection.patch |  54 +++++++++
+ temp/plasma-nm/APKBUILD                       | 106 ++++++++++++++++++
+ temp/plasma-nm/fork.conf                      |   3 +
+ temp/plasma-nm/fork.diff                      |  49 ++++++++
+ 4 files changed, 212 insertions(+)
+ create mode 100644 temp/plasma-nm/0001-wirelessstatus-survive-a-removed-connection.patch
+ create mode 100644 temp/plasma-nm/APKBUILD
+ create mode 100644 temp/plasma-nm/fork.conf
+ create mode 100644 temp/plasma-nm/fork.diff
+
+diff --git a/temp/plasma-nm/0001-wirelessstatus-survive-a-removed-connection.patch b/temp/plasma-nm/0001-wirelessstatus-survive-a-removed-connection.patch
+new file mode 100644
+index 0000000000..0b233aab58
+--- /dev/null
++++ b/temp/plasma-nm/0001-wirelessstatus-survive-a-removed-connection.patch
+@@ -0,0 +1,54 @@
++From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
++From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
++Date: Thu, 24 Dec 2026 21:05:00 +0100
++Subject: [PATCH] wirelessstatus: survive a removed connection
++
++plasmashell crashed whenever the hotspot was switched off. Its connection is
++volatile: NetworkManager removes it when it goes down, NetworkManagerQt then
++empties the settings, and the change of the state comes after that.
++stateChanged() used the wireless setting without checking that it exists.
++
++Without the setting, clear the name that belongs to the connection. Also
++connect only once per connection, the slot was added again with every change of
++the active connections.
++---
++--- a/libs/wirelessstatus.cpp
+++++ b/libs/wirelessstatus.cpp
++@@ -30,7 +30,7 @@
++ void WirelessStatus::activeConnectionsChanged()
++ {
++     for (const NetworkManager::ActiveConnection::Ptr &active : NetworkManager::activeConnections()) {
++-        connect(active.data(), &NetworkManager::ActiveConnection::stateChanged, this, &WirelessStatus::stateChanged);
+++        connect(active.data(), &NetworkManager::ActiveConnection::stateChanged, this, &WirelessStatus::stateChanged, Qt::UniqueConnection);
++ 
++         Q_EMIT active.data()->stateChanged(active->state());
++     }
++@@ -41,11 +41,26 @@
++     auto connection = qobject_cast<NetworkManager::ActiveConnection *>(QObject::sender());
++ 
++     if (connection->type() == NetworkManager::ConnectionSettings::ConnectionType::Wireless) {
++-        NetworkManager::WirelessSetting::Ptr wifiSetting =
++-            connection->connection()->settings()->setting(NetworkManager::Setting::Wireless).dynamicCast<NetworkManager::WirelessSetting>();
+++        NetworkManager::WirelessSetting::Ptr wifiSetting;
+++        if (const NetworkManager::Connection::Ptr settingsConnection = connection->connection()) {
+++            wifiSetting = settingsConnection->settings()->setting(NetworkManager::Setting::Wireless).dynamicCast<NetworkManager::WirelessSetting>();
+++        }
++ 
++         bool connected = connection->state() == NetworkManager::ActiveConnection::Activated;
++ 
+++        // A volatile connection such as the hotspot is removed when it goes down, and its settings are
+++        // empty from then on, while the state still changes. Only the name tells which one it was.
+++        if (!wifiSetting) {
+++            if (!connected && !m_hotspotSSID.isEmpty() && connection->id() == m_hotspotSSID) {
+++                m_hotspotSSID.clear();
+++                Q_EMIT hotspotSSIDChanged(m_hotspotSSID);
+++            } else if (!connected && !m_wifiSSID.isEmpty() && connection->id() == m_wifiSSID) {
+++                m_wifiSSID.clear();
+++                Q_EMIT wifiSSIDChanged(m_wifiSSID);
+++            }
+++            return;
+++        }
+++
++         if (wifiSetting->mode() == NetworkManager::WirelessSetting::Ap || wifiSetting->mode() == NetworkManager::WirelessSetting::Adhoc) {
++             if (connected) {
++                 m_hotspotSSID = connection->connection()->name();
+diff --git a/temp/plasma-nm/APKBUILD b/temp/plasma-nm/APKBUILD
+new file mode 100644
+index 0000000000..3f3efa644f
+--- /dev/null
++++ b/temp/plasma-nm/APKBUILD
+@@ -0,0 +1,106 @@
++# The group tag is just to easily find this APKBUILD by some scripts for automation
++# group=kde-plasma
++# Fork of Alpine community/plasma-nm (local change for the Pixel 6, not for upstream):
++# patch 0001 keeps plasmashell from crashing when the hotspot is switched off.
++# The OpenMP values only matter for our cross build (pmbootstrap): CMake's OpenMP test fails there, and
++# Kirigami's CMake config needs OpenMP. pmbootstrap does not evaluate the case around the packages for the
++# OpenConnect plugin, so they are listed directly.
++# Contributor: team/kde <bribbers@disroot.org>
++maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
++pkgname=plasma-nm
++pkgver=6.8.4
++pkgrel=100
++pkgdesc="Plasma applet written in QML for managing network connections"
++# armhf blocked by qt6-qtdeclarative
++arch="all !armhf"
++url="https://kde.org/plasma-desktop/"
++license="(LGPL-2.1-only OR LGPL-3.0-only) AND LGPL-2.0-or-later"
++depends="
++	kirigami
++	kirigami-addons
++	networkmanager
++	"
++makedepends="
++	extra-cmake-modules
++	kcmutils-dev
++	kcompletion-dev
++	kconfigwidgets-dev
++	kcoreaddons-dev
++	kdbusaddons-dev
++	kdeclarative-dev
++	ki18n-dev
++	kiconthemes-dev
++	kio-dev
++	knotifications-dev
++	kservice-dev
++	ksvg-dev
++	kwallet-dev
++	kwidgetsaddons-dev
++	kwindowsystem-dev
++	libplasma-dev
++	mobile-broadband-provider-info
++	modemmanager-qt-dev
++	networkmanager-qt-dev
++	openconnect-dev
++	prison-dev
++	qca-qt6-dev
++	qcoro-dev
++	qt6-qtbase-dev
++	qt6-qtdeclarative-dev
++	qt6-qtdeclarative-private-dev
++	qt6-qtwebengine-dev
++	qtkeychain-dev
++	samurai
++	solid-dev
++	"
++checkdepends="xwayland-run"
++# openconnect VPN plugin
++case "$CARCH" in
++	s390x|riscv64|loongarch64) ;; # missing qt6-qtwebengine-dev
++	x86|armv7) ;; # missing Qt6WebEngineWidgetsConfig.cmake
++	*) makedepends="$makedepends qt6-qtwebengine-dev openconnect-dev";;
++esac
++
++case "$pkgver" in
++	*.*.9*) _rel=unstable;;
++	*) _rel=stable;;
++esac
++
++subpackages="$pkgname-lang"
++_repo_url="https://invent.kde.org/plasma/plasma-nm.git"
++source="https://download.kde.org/$_rel/plasma/$pkgver/plasma-nm-$pkgver.tar.xz
++	0001-wirelessstatus-survive-a-removed-connection.patch
++	"
++
++build() {
++	cmake -B build -G Ninja \
++		-DCMAKE_BUILD_TYPE=RelWithDebInfo \
++		-DCMAKE_INSTALL_PREFIX=/usr \
++		-DCMAKE_INSTALL_LIBDIR=lib \
++		-DOpenMP_C_FLAGS=-fopenmp -DOpenMP_CXX_FLAGS=-fopenmp \
++		-DOpenMP_C_LIB_NAMES=gomp -DOpenMP_CXX_LIB_NAMES=gomp \
++		-DOpenMP_gomp_LIBRARY=/usr/lib/libgomp.so
++	cmake --build build
++}
++
++check() {
++	# smoketests fail to find their own QML modules
++	wlheadless-run -- ctest --test-dir build -E "mobileproviderstest|kcm_(cellular_network|mobile_(hotspot|wifi|wired))_smoketest"
++}
++
++package() {
++	DESTDIR="$pkgdir" cmake --install build
++}
++
++mobile() {
++	pkgdesc="$pkgdesc (mobile KCM's)"
++	depends="$depends $pkgname"
++
++	amove usr/share/kpackage
++	amove usr/lib/qt6/plugins/kcms
++}
++
++sha512sums="
++b9432314b5ca33cfd5ffd28058d360776646cdf5a95f744a1940cd50d23e9503148353968280d04906914078c8b9ea3097a0ce5f2f2b62300f1b05a0ade97165  plasma-nm-6.8.4.tar.xz
++2a258621f952eeb5b1924c53ed6266e0c0d2fe5e174d72015647d20976f9da1f3cfd54e7b8c64e70fa2621487a39d02ea365302f32f77aa0bf4dd287739e9c78  0001-wirelessstatus-survive-a-removed-connection.patch
++"
+diff --git a/temp/plasma-nm/fork.conf b/temp/plasma-nm/fork.conf
+new file mode 100644
+index 0000000000..0286e248ee
+--- /dev/null
++++ b/temp/plasma-nm/fork.conf
+@@ -0,0 +1,3 @@
++# upstream recipe this fork follows, and our own files kept as they are (see tools/refresh-fork.py)
++upstream=alpine:community/plasma-nm
++ours=0001-wirelessstatus-survive-a-removed-connection.patch
+diff --git a/temp/plasma-nm/fork.diff b/temp/plasma-nm/fork.diff
+new file mode 100644
+index 0000000000..6a488c30f1
+--- /dev/null
++++ b/temp/plasma-nm/fork.diff
+@@ -0,0 +1,49 @@
++--- a/APKBUILD
+++++ b/APKBUILD
++@@ -1,5 +1,10 @@
++ # The group tag is just to easily find this APKBUILD by some scripts for automation
++ # group=kde-plasma
+++# Fork of Alpine community/plasma-nm (local change for the Pixel 6, not for upstream):
+++# patch 0001 keeps plasmashell from crashing when the hotspot is switched off.
+++# The OpenMP values only matter for our cross build (pmbootstrap): CMake's OpenMP test fails there, and
+++# Kirigami's CMake config needs OpenMP. pmbootstrap does not evaluate the case around the packages for the
+++# OpenConnect plugin, so they are listed directly.
++ pkgname=plasma-nm
++ pkgver=6.8.4
++ pkgdesc="Plasma applet written in QML for managing network connections"
++@@ -33,12 +38,14 @@
++ 	mobile-broadband-provider-info
++ 	modemmanager-qt-dev
++ 	networkmanager-qt-dev
+++	openconnect-dev
++ 	prison-dev
++ 	qca-qt6-dev
++ 	qcoro-dev
++ 	qt6-qtbase-dev
++ 	qt6-qtdeclarative-dev
++ 	qt6-qtdeclarative-private-dev
+++	qt6-qtwebengine-dev
++ 	qtkeychain-dev
++ 	samurai
++ 	solid-dev
++@@ -58,13 +65,18 @@
++ 
++ subpackages="$pkgname-lang"
++ _repo_url="https://invent.kde.org/plasma/plasma-nm.git"
++-source="https://download.kde.org/$_rel/plasma/$pkgver/plasma-nm-$pkgver.tar.xz"
+++source="https://download.kde.org/$_rel/plasma/$pkgver/plasma-nm-$pkgver.tar.xz
+++	0001-wirelessstatus-survive-a-removed-connection.patch
+++	"
++ 
++ build() {
++ 	cmake -B build -G Ninja \
++ 		-DCMAKE_BUILD_TYPE=RelWithDebInfo \
++ 		-DCMAKE_INSTALL_PREFIX=/usr \
++-		-DCMAKE_INSTALL_LIBDIR=lib
+++		-DCMAKE_INSTALL_LIBDIR=lib \
+++		-DOpenMP_C_FLAGS=-fopenmp -DOpenMP_CXX_FLAGS=-fopenmp \
+++		-DOpenMP_C_LIB_NAMES=gomp -DOpenMP_CXX_LIB_NAMES=gomp \
+++		-DOpenMP_gomp_LIBRARY=/usr/lib/libgomp.so
++ 	cmake --build build
++ }
++ 
+-- 
+2.56.1
+

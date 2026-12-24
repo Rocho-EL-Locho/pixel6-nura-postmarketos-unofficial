@@ -4,6 +4,9 @@ Ausführlicher Stand je Phase: Befunde, Ursachen, Patches, Abbilder, Zwischenst�
 
 Die Einträge bis 2026-10-25 sind unverändert aus der früheren `CLAUDE.md` übernommen (Umbau 2026-11-10). Angaben wie „geflasht noch rXX“ oder „Handy-Zustand“ beschreiben den damaligen Zwischenstand, nicht den heutigen.
 
+- **2026-12-24 22:07 – Absturz der Oberfläche beim Ausschalten des Hotspots behoben (#49), noch nicht veröffentlicht.** Ursache in `plasma-nm`, `WirelessStatus::stateChanged()`: NetworkManager entfernt die flüchtige Hotspot-Verbindung, NetworkManagerQt leert deren Einstellungen, danach trifft die Zustandsmeldung ein, und `mode()` wird über einen Nullzeiger aufgerufen. In KDEs Hauptzweig steht es noch genauso.
+  Neuer Fork `plasma-nm` 6.8.4-r100 (Zweig `plasma-nm` von pmaports-oriole, nur Forgejo), Abhängigkeiten und Dateiliste wie Alpines r0. Am Handy: fünfmal an und aus, dazu der Hotspot der Geräteprüfung, `plasmashell` behielt seine Prozessnummer, kein Speicherabbild. Vorher stürzte es dabei jedes Mal ab.
+  Die Geräteprüfung hat den neuen Punkt `absturz`; Gegenprobe: Er meldet den Absturz von 20:35:52.
 - **2026-12-24 20:40 – Kernel r339 (Linux 7.3.11) und mesa 26.3.3 geprüft und veröffentlicht (#47, #48).** r339 läuft aus Slot a, r338 bleibt in Slot b. Geräteprüfung nach dem Kaltstart ohne Ton vollständig bestanden, keine neue Kernelwarnung, Bootconfig vollständig (123 Knoten, `_a`), 480 Zyklen gelesen.
   Veröffentlicht: linux-gs101 7.3.11-r339, pmaports-oriole 1.30.0, Pakete in `@oriole` und oriole-packages.
   **Dabei gefunden, älter als r339:** Geht der Hotspot aus, stürzt `plasmashell` ab und startet neu (SIGSEGV in `NetworkManager::WirelessSetting::mode()`, aufgerufen aus `libplasmanm_internal`, als die Verbindung schon entfernt war). Siebenmal am 2026-12-24 seit 12:00, immer derselbe Ablauf, auch mit r338 und mesa 26.3.2. Die Geräteprüfung bemerkt es nicht.

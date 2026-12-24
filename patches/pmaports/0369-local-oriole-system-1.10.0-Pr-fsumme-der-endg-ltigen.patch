@@ -1,0 +1,27 @@
+From 3150549dfd31ee6c7d6828c03d9a00699f14159d Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 00:00:00 +0000
+Subject: [PATCH] =?UTF-8?q?local:=20oriole-system=201.10.0,=20Pr=C3=BCfsum?=
+ =?UTF-8?q?me=20der=20endg=C3=BCltigen=20Fassung?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ device/testing/oriole-system/APKBUILD | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/device/testing/oriole-system/APKBUILD b/device/testing/oriole-system/APKBUILD
+index d0e9987de3..36724ba834 100644
+--- a/device/testing/oriole-system/APKBUILD
++++ b/device/testing/oriole-system/APKBUILD
+@@ -18,5 +18,5 @@ package() {
+ }
+ 
+ sha512sums="
+-b523c4cdec289190403b429f5428449dbf7e3e01ce7c94a0986433e9099182eb1ddc5df71a56f92c93d575f10693499f1a2a5eb4db051f5003d85d2c3fdcd196  oriole-system-1.10.0.tar.gz
++d776f8f1faa5d83b5c9e0d8821223551aefca846f78d1899ea29bc6fa5951d4fa6d87403462b215d84b96532b370e7ca37433bad883d77bc3532e970fbbb5612  oriole-system-1.10.0.tar.gz
+ "
+-- 
+2.56.1
+

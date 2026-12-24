@@ -4,7 +4,10 @@ Ausführlicher Stand je Phase: Befunde, Ursachen, Patches, Abbilder, Zwischenst�
 
 Die Einträge bis 2026-10-25 sind unverändert aus der früheren `CLAUDE.md` übernommen (Umbau 2026-11-10). Angaben wie „geflasht noch rXX“ oder „Handy-Zustand“ beschreiben den damaligen Zwischenstand, nicht den heutigen.
 
-- **2026-12-24 08:29 – Wärmeschutz für das ganze Handy, Fühlersprünge behoben, Blitz in Plasma Camera (#44, #14), Testkernel r948 im RAM.** Geflasht bleibt r336.
+- **2026-12-24 09:05 – Kernel r337 geflasht (Slot a), dazu libcamera r55, plasma-camera r103, `oriole-system` 1.10.0 (#14, #44, #35, #17).** Rückweg: r336 in Slot b.
+  - Neu im Alltag: Bildstabilisator, Blitz, Ladegrenze (bleibt nach dem Neustart), Wärmeschutz am Gehäuse. Vorbereitet, aber noch aus: Video-Ebene (braucht einen geänderten KWin) und kabelloses Laden (Treiber beobachtet nur, bis er mit einem Ladepad geprüft ist).
+  - Der erste echte Neustart deckte einen Fehler auf, den die RAM-Starts nicht zeigen konnten: Die Dienste der Ladegrenze bildeten eine Ordnungsschleife, systemd ließ deshalb `paths.target` weg. Behoben, mit neuem Test in `oriole-system`.
+- **2026-12-24 08:29 – Wärmeschutz für das ganze Handy, Fühlersprünge behoben, Blitz in Plasma Camera (#44, #14), Testkernel r948 im RAM.**
   - **Anlass:** Am 2026-12-23 lief die Kamera-App 85 Minuten unbeaufsichtigt durch, das Handy wurde 50 Grad heiß. Die Wärmeregel hatte das Laden da schon angehalten, CPU und GPU liefen aber ungebremst weiter, weil die Zonen im Chip erst um 90 Grad eingreifen.
   - **Wärmebremse:** Ab 43 Grad am Gehäuse werden GPU, große und mittlere Kerne schrittweise langsamer, ab 46 Grad alle Kerne; beim Abkühlen geht es in Schritten zurück. Am Handy mit vorgegebener Temperatur und mit offener Kamera-App bestätigt (griff ab 43 Grad, das Gehäuse erreichte 43,7). Die Schwellen sind eigene, Android rechnet mit mehreren Fühlern.
   - **Kamera-App:** schaltet die Kamera fünf Sekunden nach dem Verlassen aus und beim Zurückkehren wieder an.

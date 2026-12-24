@@ -22,7 +22,7 @@ Linux instead of Android on the Google Pixel 6 (`google-oriole`, Tensor gs101), 
 
 ## How far is it?
 
-As of December 22, 2026, kernel r336, device package r74. ✅ works · 🟡 works partly or is barely tested · ❌ does not work
+As of December 24, 2026, kernel r337, device package r74. ✅ works · 🟡 works partly or is barely tested · ❌ does not work
 
 | | Area | What works today |
 |---|---|---|
@@ -33,7 +33,7 @@ As of December 22, 2026, kernel r336, device package r74. ✅ works · 🟡 work
 | ✅ | Wi-Fi | connects on its own, even after the Wi-Fi chip crashes, stays connected while asleep, messages wake the phone |
 | ✅ | Mobile data and SMS | LTE with eSIM, IPv4 and IPv6, switches between Wi-Fi and mobile data by itself, messages wake the phone even without Wi-Fi |
 | ✅ | Battery | in deep sleep about 12 mA without the modem like on Android, about 24 mA with mobile data and Wi-Fi; correct charge level |
-| ✅ | Cameras | main, ultra-wide and front camera; the main camera focuses in about 0.4 seconds |
+| ✅ | Cameras | main, ultra-wide and front camera; the main camera focuses in about 0.4 seconds, with image stabilizer and flash (flash in Plasma Camera) |
 | ✅ | Videos | play and record in 1080p with the chip's video codec; AV1 (YouTube's own choice) only on the processor, so Firefox takes H.264 |
 | ✅ | Sound | stereo speakers with Android's sound tuning and factory calibration, all three microphones |
 | ✅ | Vibration, flashlight, thermal control | as in Android |
@@ -41,9 +41,9 @@ As of December 22, 2026, kernel r336, device package r74. ✅ works · 🟡 work
 | 🟡 | Warning messages | cell broadcast (DE-Alert) with tone and display is installed, no real warning received yet |
 | ✅ | GPS | finds your location, in under a minute at a window, with assistance data from the network |
 | 🟡 | Bluetooth | pairing, music and call audio work (tested with a laptop), real headsets and keyboards not tested yet |
-| 🟡 | Charging | works, shows a charging screen while powered off like Android; fast charging and different chargers not yet tested |
+| 🟡 | Charging | works, shows a charging screen while powered off like Android; charge limit (for example 80 %) and slower charging when the phone is warm; fast charging and different chargers not yet tested, wireless not yet |
 | ✅ | Proximity sensor | the screen turns off at the ear during calls and back on afterwards |
-| 🟡 | Headphones and devices on the USB-C port | the phone supplies 5 V to attached devices and can act as USB host, not yet tested with real devices |
+| 🟡 | Headphones and devices on the USB-C port | the phone supplies 5 V to attached devices and can act as USB host (tested with a second phone); headphones and sticks not yet tested |
 | ✅ | Fingerprint | enrol a finger in the settings and unlock the screen with it; matching runs in the isolated part of the processor, as on Android |
 | ❌ | NFC | no driver yet |
 | ⚠️ | **Emergency calls** | **never tested** |
@@ -85,6 +85,8 @@ The codes in the first column are the names of the phases used throughout the do
 
 | Phase | Result | Done | Documentation |
 |---|---|---|---|
+| K.6 | Main camera with optical image stabilizer (only about 15 % of the shake is left in the hand) and flash for photos: Plasma Camera has a switch for off, on and auto (kernel r337, libcamera r55) | 2026-12-24 | [implementation](docs/kamera/k6/2026-12-22-ois-blitz-r337.md) |
+| – | Protection for battery and case: charge limit that also stays after a restart; from 40 degrees at the case the phone charges slower, from 43 degrees CPU and GPU slow down as well (kernel r337, `oriole-system` 1.10.0) | 2026-12-24 | [history](docs/status.md) |
 | M | Incoming calls wake the phone from deep sleep: it rings about one second after waking up (one real call after 30 s of sleep; text messages over the same connection also wake it after 12 minutes) | 2026-12-22 | [Evaluation](docs/telefonie/2026-12-16-modem-dienst.md) |
 | M | Calls: volume keys in 7 steps, louder speakerphone with Android's voice processing, screen off at the ear ([oriole-modem](https://github.com/Rocho-EL-Locho/oriole-modem)). Also fixed: after a fresh install the speaker was about 6.5 dB too quiet ([oriole-audio](https://github.com/Rocho-EL-Locho/oriole-audio) 1.0.1) | 2026-12-22 | [Call volume](docs/telefonie/2026-12-17-gespraechslautstaerke.md) |
 | M | Warning messages of the mobile networks (cell broadcast, DE-Alert) with tone, vibration and display by Android's rules; no real warning received yet | 2026-12-22 | [State and tests](docs/telefonie/2026-12-22-warnmeldungen.md) |

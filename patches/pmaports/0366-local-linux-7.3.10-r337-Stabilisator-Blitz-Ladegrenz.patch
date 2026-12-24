@@ -1,0 +1,74 @@
+From 0866332988f13b412ba4d761d99dde93f60c57e4 Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 00:00:00 +0000
+Subject: [PATCH 366/368] =?UTF-8?q?local:=20linux=207.3.10-r337=20(Stabili?=
+ =?UTF-8?q?sator,=20Blitz,=20Ladegrenze,=20W=C3=A4rmeschutz,=20P9412,=20Vi?=
+ =?UTF-8?q?deo-Ebene)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ device/testing/linux-postmarketos-gs101/APKBUILD     | 12 ++++++------
+ .../config-postmarketos-gs101.aarch64                |  2 ++
+ 2 files changed, 8 insertions(+), 6 deletions(-)
+
+diff --git a/device/testing/linux-postmarketos-gs101/APKBUILD b/device/testing/linux-postmarketos-gs101/APKBUILD
+index ba0badf88b..6663c2dee7 100644
+--- a/device/testing/linux-postmarketos-gs101/APKBUILD
++++ b/device/testing/linux-postmarketos-gs101/APKBUILD
+@@ -3,7 +3,7 @@
+ maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
+ pkgname=linux-postmarketos-gs101
+ pkgver=7.3.10
+-pkgrel=336
++pkgrel=337
+ pkgdesc="Google gs101 (Pixel 6 Series) close-to-mainline kernel"
+ arch="aarch64"
+ _carch="arm64"
+@@ -38,8 +38,8 @@ makedepends="
+ # bcmdhd-gs101 and Google's cpif (modem) from cpif-gs101, each with our changes.
+ _config="config-$_flavor.$arch"
+ # tag of linux-gs101 the code comes from (pkgrel can be higher for packaging changes)
+-_tag="7.3.10-r335"
+-_bcmdhd_ver="1.2"
++_tag="7.3.10-r337"
++_bcmdhd_ver="1.3"
+ _cpif_ver="1.1"
+ source="
+ 	linux-gs101-$_tag.tar.gz::https://github.com/Rocho-EL-Locho/linux-gs101/archive/refs/tags/v$_tag.tar.gz
+@@ -108,8 +108,8 @@ package() {
+ }
+ 
+ sha512sums="
+-4583c6e7258ee9203591b00d22bc4443c70751f63ee47605878c37dfeddfbbcc24f50e8a1436bfc72fe56a91dfee7997d96b47a9a07a0e9a51fa4bb848ed2a8d  linux-gs101-7.3.10-r335.tar.gz
+-fb2fd21b21fdc6886e58cdfd3b3139cb7155a0f17f7090ff5f5179d43fe381cc204465c91a172c825325dcb0301df0925cdfe7f0174931d5247a7cb9124ab311  bcmdhd-gs101-1.2.tar.gz
++b6750d34bd7bc5a8e6bfb0d8a958d7e406ab916300e8eb3b148a4256e3246f289d5c36df0ae4b245990fa585c5b67bc5da9c741c2e3463f2a6aabfe86f54888f  linux-gs101-7.3.10-r337.tar.gz
++97b5b2903b92d5ec78231e92304724f73f6544343ca137fa58bcac511c21758a39a6aff594b153263a8ede9a2e7fbde438737c4c0e0f94c657add96517fd3b2e  bcmdhd-gs101-1.3.tar.gz
+ b99d072c4e6220c881246320274e0d3764fb9dc71bc22c569eef18e9027f1e355282d5e7884c8cd7eaf155ee71516e60727adbdc6723d2120372d005618b8d55  cpif-gs101-1.1.tar.gz
+-fc31eeabe8c4f902e430acf9d8253026fd645fbd8856234f5b0d6b11617eabcdeb28208bc46de12f195abd476325f85ef9bcab178dafc90bcbc7f4b1e105f02a  config-postmarketos-gs101.aarch64
++9a3afd6daadb65f24df13b631378a6d41b1f76fc0436108a99ff90b273b89c3d6b1d80f87a5592ecb70e55aec18bd08f2bc4b8a1511d901102487408529a60a0  config-postmarketos-gs101.aarch64
+ "
+diff --git a/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64 b/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
+index d14bcdbd06..501893377c 100644
+--- a/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
++++ b/device/testing/linux-postmarketos-gs101/config-postmarketos-gs101.aarch64
+@@ -3193,6 +3193,7 @@ CONFIG_BATTERY_MAX17042=y
+ CONFIG_BATTERY_MAX77759_FG_MODEL=y
+ CONFIG_BATTERY_MAX1720X=y
+ CONFIG_CHARGER_MAX77759=y
++CONFIG_CHARGER_P9412=m
+ # CONFIG_CHARGER_ISP1704 is not set
+ # CONFIG_CHARGER_MAX8903 is not set
+ # CONFIG_CHARGER_LP8727 is not set
+@@ -3408,6 +3409,7 @@ CONFIG_THERMAL=y
+ CONFIG_THERMAL_EMERGENCY_POWEROFF_DELAY_MS=0
+ CONFIG_THERMAL_HWMON=y
+ CONFIG_THERMAL_OF=y
++CONFIG_S2MPG11_THERMAL=m
+ CONFIG_THERMAL_DEFAULT_GOV_STEP_WISE=y
+ # CONFIG_THERMAL_DEFAULT_GOV_FAIR_SHARE is not set
+ # CONFIG_THERMAL_DEFAULT_GOV_USER_SPACE is not set
+-- 
+2.56.1
+

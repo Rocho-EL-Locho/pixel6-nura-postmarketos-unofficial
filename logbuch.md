@@ -3544,3 +3544,18 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - **Zweiter Versuch bestanden** (`dual`, `preferred_role` = `source`): 08:46:15 USB-PD ausgehandelt, Pixel 6 gibt Strom ab und ist Host, `usb-otg-vbus` an (MAX20339 meldet 5 V), Lader in Betriebsart 0, Akku −0,9 bis −1,4 A.
   Das Pixel 10 lud laut Nutzer und erschien als USB-Gerät mit 480 Mbit/s. Nach dem Abziehen 5 V aus, am Rechner wieder Laden und USB-Netz.
 - Anschluss zurückgestellt (`dual`, `preferred_role` wieder `sink` wie ab Start).
+
+## 2026-12-24 09:00 (Baurechner) – Kernel r337 geflasht (#14, #44, #35, #17)
+- r337 = r335 mit `camera-r337`, `video-plane-r337` (aus), `charge-limit`, `wireless-charging-r337` und bcmdhd 1.3. Gegenüber dem Testkernel r948 nur eigene Grenzwerte für den Blitz und eine Testdatei weniger.
+- RAM-Abnahme ohne Ton und Pakete: 12 von 12, keine neue Warnung (`stock/haupt-r337/`). Die Hauptkamera lief mit 15 statt 30 Bildern/s: Es war dunkel, Belichtung 67 ms bei Verstärkung 16.
+- Dazu eingespielt: libcamera r55, `oriole-camera-android` r3, plasma-camera r103, `oriole-system` 1.10.0. Eigene Testdatei `/etc/libcamera/ipa/softisp/s5kgn1.yaml` entfernt.
+- 09:04 mit `oriole-kernel-update` in Slot a geschrieben und zurückgelesen, 09:05 erster Start mit PIN: Slot a erfolgreich markiert, r336 bleibt in Slot b.
+- **Ladegrenze über einen echten Neustart:** 80 % gesetzt, nach dem Start wieder da.
+- **Fehler dabei gefunden:** `oriole-charge-limit-save.path` und `oriole-charge-limit.service` bildeten eine Ordnungsschleife mit `basic.target`; systemd ließ `paths.target` weg. Pfad-Einheiten hängen von selbst vor `basic.target`,
+  Dienste danach. Am Rechner mit `systemd-analyze verify` nachgestellt, behoben (`DefaultDependencies=no`), als Test in `make check`. Die Fassung 1.10.0 enthält die Korrektur.
+- Geräteprüfung vom geflashten Kernel aus: alles bestanden bis auf „Pakete“ (die neuen Pakete kommen noch aus Dateien statt aus `@oriole`).
+- 09:24 zweiter Neustart mit der korrigierten Fassung: kein Kreis mehr, `paths.target` und alle fünf Pfad-Einheiten laufen, eine geänderte Ladegrenze wird sofort gespeichert. Ladegrenze danach wieder 100 %.
+- **Schlaf mit Ladegrenze 80 % am Kabel:** 378 und 170 s am Stück bis zum Tastendruck, die Grenze weckt nicht. Die kurzen Phasen der Geräteprüfung (3, 3 und 5 s) kamen vom WLAN-Verkehr nach dem Start (`WAKEUP_STAT` 0x20).
+  RTC-Alarm aus dem Tiefschlaf: 14,2 s bei 14 s. (Eine Messreihe davor war ungültig: das `rtcwake` auf dem Handy kennt kein `-q`, der Alarm wurde nie gestellt.)
+- Notschalter der Wärmebremse geprüft: `policy` = `user_space` und `mode` = `disabled` lassen bei 44 Grad alles frei.
+- Testmodule r944 bis r948 und Testreste vom Handy entfernt.

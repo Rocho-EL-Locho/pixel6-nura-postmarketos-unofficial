@@ -1,0 +1,809 @@
+From 7d1ac90b08c648208efa11c906d03f05a22a45b1 Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 00:00:00 +0000
+Subject: [PATCH 368/368] local: libcamera r55, plasma-camera r103
+ (Stabilisator, Blitz, Autofokus, Kamera aus im Hintergrund)
+
+---
+ temp/libcamera/APKBUILD                       |   6 +-
+ temp/plasma-camera/9007-flash.patch           | 471 ++++++++++++++++++
+ .../9008-off-in-the-background.patch          |  91 ++++
+ temp/plasma-camera/9009-wait-for-focus.patch  |  63 +++
+ temp/plasma-camera/APKBUILD                   |  14 +-
+ temp/plasma-camera/fork.conf                  |   2 +-
+ temp/plasma-camera/fork.diff                  |  22 +-
+ 7 files changed, 659 insertions(+), 10 deletions(-)
+ create mode 100644 temp/plasma-camera/9007-flash.patch
+ create mode 100644 temp/plasma-camera/9008-off-in-the-background.patch
+ create mode 100644 temp/plasma-camera/9009-wait-for-focus.patch
+
+diff --git a/temp/libcamera/APKBUILD b/temp/libcamera/APKBUILD
+index 518c268448..bbf90112dc 100644
+--- a/temp/libcamera/APKBUILD
++++ b/temp/libcamera/APKBUILD
+@@ -4,7 +4,7 @@ maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
+ pkgname=libcamera
+ _pkgver=0.8.0
+ pkgver=9999$_pkgver
+-pkgrel=54
++pkgrel=55
+ pkgdesc="Linux camera framework"
+ url="https://libcamera.org/"
+ arch="all"
+@@ -62,7 +62,7 @@ _tuning_files="
+ 	s5kjn1.yaml
+ 	"
+ # libcamera 0.8.0 with our changes, one commit each: https://github.com/Rocho-EL-Locho/libcamera-gs101
+-_gs101_tag="$_pkgver-r54"
++_gs101_tag="$_pkgver-r55"
+ # PipeWire's libcamera SPA plugin is built here against this libcamera (subpackage pipewire-spa-libcamera):
+ # postmarketOS ships only an empty placeholder of that package, and Alpine's is built against Alpine's libcamera.
+ # Keep _pw_ver at the PipeWire version on the phone.
+@@ -204,7 +204,7 @@ py3() {
+ 
+ 
+ sha512sums="
+-0b48ba3723dc635b1357d8a60e33f5b7f79e09501e5d29c46f5a3fcd7821b445d08bcc29dcb870acc090c59850205bd301ac0262c9724c195865105ebe2e72ec  libcamera-gs101-0.8.0-r54.tar.gz
++cf2575069ad093030245dbde73a51229daded602114ac3b0d29f73d242e188ac47fadb68140eb8ed8fa8b4ca3218e4f3caad4cab0c38a401749aca82cd2b7b9d  libcamera-gs101-0.8.0-r55.tar.gz
+ 4dc757e8d7538f5d7845f85ba2267943c849f4acec4af049127f2f690b0a97b6c81802277782d548b9143511b4b24732e61bcdd867d0fc10fe7196b8eb999533  pipewire-1.6.12.tar.gz
+ 22167a4eceb6d1b40b0b7c45fdf116c71684f5340de7f767535cb8e160ad9d2ae0f00cb3d461f73a344520a48a4641cf46226841d78bee06bfbfd2a91337f754  qcam.desktop
+ 2ee566653b17d565d2c0de67cbe6ebad25df5aac6051cad78e6bae52016fa2ca0247e964d735ac776b3e0bd447ead9c4fcb26cd7629228cdba3ceb91b46f378f  hi846.yaml
+diff --git a/temp/plasma-camera/9007-flash.patch b/temp/plasma-camera/9007-flash.patch
+new file mode 100644
+index 0000000000..9376249609
+--- /dev/null
++++ b/temp/plasma-camera/9007-flash.patch
+@@ -0,0 +1,471 @@
++From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
++From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
++Date: Wed, 23 Dec 2026 11:30:00 +0100
++Subject: [PATCH] Photos with flash
++
++Add a button for the flash: off, on, or only in dark scenes. It is shown if the
++camera has the controls FlashMode and AePrecaptureTrigger (libcamera-gs101,
++main camera of the Pixel 6), and the setting is remembered.
++
++A photo with flash takes a few seconds: the camera first measures the scene and
++focuses with a weak light, then one request is lit by the flash. The photo is
++the image of that request instead of the first of five preview images.
++
++"Auto" uses the flash if exposure time times gain of the preview reaches a
++limit of our own.
++---
++ src/camerasettings.kcfg                        |   3 +
++ src/contents/ui/camera/CameraExtraControls.qml |  35 +++++++++
++ src/contents/ui/camera/CameraPage.qml          |   3 +
++ src/plasmacamera.cpp                           |  25 +++++-
++ src/plasmacamera.h                             |  22 ++++++
++ src/plasmacamera/worker.cpp                    | 102 ++++++++++++++++++++++++-
++ src/plasmacamera/worker.h                      |  33 +++++++-
++ 7 files changed, 217 insertions(+), 6 deletions(-)
++
++diff --git a/src/camerasettings.kcfg b/src/camerasettings.kcfg
++index c4d0b0c..195bbe3 100644
++--- a/src/camerasettings.kcfg
+++++ b/src/camerasettings.kcfg
++@@ -13,6 +13,9 @@
++         <entry key="cameraDeviceId" type="string"></entry>
++         <entry key="cameraPosition" type="int"></entry> <!-- Unused -->
++         <entry key="whiteBalanceMode" type="int"></entry> <!-- Unused -->
+++        <entry key="flashMode" type="int">
+++            <default>0</default> <!-- PlasmaCamera::FlashOff -->
+++        </entry>
++         <entry key="videoRecordingFps" type="int">
++             <default>30</default>
++         </entry>
++diff --git a/src/contents/ui/camera/CameraExtraControls.qml b/src/contents/ui/camera/CameraExtraControls.qml
++index 697e782..b7d9d41 100644
++--- a/src/contents/ui/camera/CameraExtraControls.qml
+++++ b/src/contents/ui/camera/CameraExtraControls.qml
++@@ -16,9 +16,12 @@ Rectangle {
++     required property bool audioRecordingEnabled
++     required property bool audioRecordingEnabledShown
++     required property bool exposureValueEnabled
+++    required property bool flashShown
+++    required property int flashMode
++ 
++     signal audioEnabledChangeRequested(enabled: bool)
++     signal exposureValueRequested(value: real)
+++    signal flashModeRequested(flashMode: int)
++ 
++     height: controlsLayout.implicitHeight
++     color: Qt.rgba(0, 0, 0, 0.3)
++@@ -56,6 +59,38 @@ Rectangle {
++                 QQC2.ToolTip.text: text
++             }
++ 
+++            QQC2.ToolButton {
+++                id: flashButton
+++                icon.name: flash-symbolic
+++                icon.color: white
+++                text: {
+++                    switch (root.flashMode) {
+++                    case PlasmaCamera.FlashOn:
+++                        return i18nc("@action:button The flash is used for every photo", "On");
+++                    case PlasmaCamera.FlashAuto:
+++                        return i18nc("@action:button The flash is used in dark scenes", "Auto");
+++                    default:
+++                        return i18nc("@action:button The flash is not used", "Off");
+++                    }
+++                }
+++                display: QQC2.ToolButton.TextBesideIcon
+++                visible: root.flashShown
+++                Accessible.name: i18nc("@action:button", "Flash: %1", text)
+++                onClicked: {
+++                    switch (root.flashMode) {
+++                    case PlasmaCamera.FlashOff:
+++                        root.flashModeRequested(PlasmaCamera.FlashOn);
+++                        break;
+++                    case PlasmaCamera.FlashOn:
+++                        root.flashModeRequested(PlasmaCamera.FlashAuto);
+++                        break;
+++                    default:
+++                        root.flashModeRequested(PlasmaCamera.FlashOff);
+++                        break;
+++                    }
+++                }
+++            }
+++
++             QQC2.ToolButton {
++                 id: exposureControlsButton
++                 icon.name: 'lighttable' // TODO: find better icon
++diff --git a/src/contents/ui/camera/CameraPage.qml b/src/contents/ui/camera/CameraPage.qml
++index e01c15e..aa31d84 100644
++--- a/src/contents/ui/camera/CameraPage.qml
+++++ b/src/contents/ui/camera/CameraPage.qml
++@@ -122,8 +122,11 @@ Kirigami.Page {
++             audioRecordingEnabled: root.captureSession.audioRecordingEnabled
++             audioRecordingEnabledShown: root.captureMode === CameraPage.CaptureMode.Video && !root.captureSession.isRecordingVideo && !root.captureSession.isSavingVideo
++             exposureValueEnabled: root.camera.exposureValueAvailable
+++            flashShown: root.captureMode === CameraPage.CaptureMode.Photo && root.camera.flashAvailable
+++            flashMode: root.camera.flashMode
++ 
++             onExposureValueRequested: (value) => root.camera.exposureValue = value;
+++            onFlashModeRequested: (flashMode) => root.camera.flashMode = flashMode;
++             onAudioEnabledChangeRequested: (enabled) => root.captureSession.audioRecordingEnabled = enabled;
++         }
++ 
++diff --git a/src/plasmacamera.cpp b/src/plasmacamera.cpp
++index 259565b..a1f2ec4 100644
++--- a/src/plasmacamera.cpp
+++++ b/src/plasmacamera.cpp
++@@ -7,10 +7,13 @@
++ #include <sys/mman.h>
++ #include <plasmacameramanager.h>
++ 
+++#include "camerasettings.h"
++ #include "plasmacamera.h"
++ 
++ PlasmaCamera::PlasmaCamera(QObject *parent) : QObject(parent)
++ {
+++    m_flashMode = static_cast<FlashMode>(qBound<int>(FlashOff, CameraSettings::self()->flashMode(), FlashAuto));
+++
++     // Initialize camera manager
++     m_cameraManager = std::make_unique<libcamera::CameraManager>();
++     if (const int ret = m_cameraManager->start(); ret != 0) {
++@@ -182,7 +185,7 @@ bool PlasmaCamera::captureImage()
++     }
++ 
++     setBusy(true);
++-    QMetaObject::invokeMethod(m_cameraWorker, "capture", Qt::QueuedConnection);
+++    QMetaObject::invokeMethod(m_cameraWorker, "capture", Qt::QueuedConnection, Q_ARG(int, static_cast<int>(m_flashMode)));
++ 
++     return true;
++ }
++@@ -202,6 +205,16 @@ int PlasmaCamera::exposureTime() const
++     return m_settings.getExposureTime();
++ }
++ 
+++bool PlasmaCamera::flashAvailable() const
+++{
+++    return m_camera && m_camera->controls().count(&libcamera::controls::draft::FlashMode);
+++}
+++
+++PlasmaCamera::FlashMode PlasmaCamera::flashMode() const
+++{
+++    return m_flashMode;
+++}
+++
++ bool PlasmaCamera::exposureValueAvailable() const
++ {
++     return m_settings.canSetExposureValue();
++@@ -372,6 +385,16 @@ void PlasmaCamera::resetExposureTime()
++     Q_EMIT settingsChanged(m_settings);
++ }
++ 
+++void PlasmaCamera::setFlashMode(FlashMode flashMode)
+++{
+++    if (flashMode == m_flashMode) {
+++        return;
+++    }
+++    m_flashMode = flashMode;
+++    CameraSettings::self()->setFlashMode(flashMode);
+++    Q_EMIT flashModeChanged();
+++}
+++
++ void PlasmaCamera::setExposureValue(const float exposureValue)
++ {
++     if (m_settings.canSetExposureValue() && m_settings.trySetExposureValue(exposureValue)) {
++diff --git a/src/plasmacamera.h b/src/plasmacamera.h
++index ad67ada..bc9a06e 100644
++--- a/src/plasmacamera.h
+++++ b/src/plasmacamera.h
++@@ -61,6 +61,8 @@ class PlasmaCamera : public QObject
++     // Brightness
++     // Q_PROPERTY(int iso READ iso WRITE setIso RESET resetIso NOTIFY settingsChanged)
++     // Q_PROPERTY(int exposureTime READ exposureTime WRITE setExposureTime RESET resetExposureTime NOTIFY settingsChanged)
+++    Q_PROPERTY(bool flashAvailable READ flashAvailable NOTIFY settingsChanged)
+++    Q_PROPERTY(FlashMode flashMode READ flashMode WRITE setFlashMode NOTIFY flashModeChanged)
++     Q_PROPERTY(bool exposureValueAvailable READ exposureValueAvailable NOTIFY settingsChanged)
++     Q_PROPERTY(float exposureValue READ exposureValue WRITE setExposureValue RESET resetExposureValue NOTIFY settingsChanged)
++ 
++@@ -73,6 +75,16 @@ class PlasmaCamera : public QObject
++     // Q_PROPERTY(int saturation READ saturation WRITE setSaturation RESET resetSaturation NOTIFY settingsChanged)
++ 
++ public:
+++    /*!
+++     * Use of the flash for photos.
+++     */
+++    enum FlashMode {
+++        FlashOff,
+++        FlashOn,
+++        FlashAuto, // only in dark scenes
+++    };
+++    Q_ENUM(FlashMode)
+++
++     explicit PlasmaCamera(QObject *parent = nullptr);
++     ~PlasmaCamera() override;
++ 
++@@ -149,6 +161,12 @@ public:
++     int iso() const;
++     int exposureTime() const;
++     bool exposureValueAvailable() const;
+++
+++    /*!
+++     * Whether the current camera can take photos with flash.
+++     */
+++    bool flashAvailable() const;
+++    FlashMode flashMode() const;
++     float exposureValue() const;
++ 
++     // White balance
++@@ -190,6 +208,7 @@ Q_SIGNALS:
++     // Settings
++     void settingsChanged(const Settings &settings);
++     void fpsChanged(float fps);
+++    void flashModeChanged();
++ 
++ public Q_SLOTS:
++     // Camera state
++@@ -204,6 +223,7 @@ public Q_SLOTS:
++     void setIso(int iso);
++     void setExposureTime(int exposureTime);
++     void setExposureValue(float exposureValue);
+++    void setFlashMode(FlashMode flashMode);
++     void resetIso();
++     void resetExposureTime();
++     void resetExposureValue();
++@@ -293,6 +313,8 @@ private:
++ 
++     Settings m_settings;
++ 
+++    FlashMode m_flashMode = FlashOff;
+++
++     // Whether the camera has been requested to be active (see state for the actual camera state).
++     bool m_active = false;
++ 
++diff --git a/src/plasmacamera/worker.cpp b/src/plasmacamera/worker.cpp
++index 33d7b40..5deebb6 100644
++--- a/src/plasmacamera/worker.cpp
+++++ b/src/plasmacamera/worker.cpp
++@@ -3,6 +3,8 @@
++ 
++ #include "worker.h"
++ 
+++#include "../plasmacamera.h"
+++
++ static const QMap<libcamera::PixelFormat, QImage::Format> NATIVE_FORMATS{
++     {libcamera::formats::ABGR8888, QImage::Format_RGBX8888},
++     {libcamera::formats::XBGR8888, QImage::Format_RGBX8888},
++@@ -84,9 +86,15 @@ void Worker::unsetCamera()
++     }
++ }
++ 
++-void Worker::capture()
+++void Worker::capture(int flash)
++ {
++     m_stillCaptureFrames.clear();
+++
+++    const bool useFlash = flash == PlasmaCamera::FlashOn || (flash == PlasmaCamera::FlashAuto && sceneNeedsFlash());
+++    m_flashStep = useFlash && hasFlash() ? FlashStep::StartMetering : FlashStep::None;
+++    m_flashRequest = nullptr;
+++    m_flashTimer.start();
+++
++     setMode(CaptureMode::StillImage);
++ }
++ 
++@@ -173,6 +181,75 @@ void Worker::unsetError()
++     m_errorString.clear();
++ }
++ 
+++bool Worker::hasFlash() const
+++{
+++    // Only cameras next to a flash that is set up for them have this control
+++    return m_camera && m_camera->controls().count(&libcamera::controls::draft::FlashMode)
+++        && m_camera->controls().count(&libcamera::controls::draft::AePrecaptureTrigger);
+++}
+++
+++bool Worker::sceneNeedsFlash() const
+++{
+++    // The darker the scene, the longer the exposure and the higher the gain: 800 ms are 1/20 s with a gain of 16
+++    constexpr double darkScene = 800.0;
+++    return m_totalExposure >= darkScene;
+++}
+++
+++void Worker::setFlashControls(libcamera::Request *request)
+++{
+++    namespace draft = libcamera::controls::draft;
+++
+++    switch (m_flashStep) {
+++    case FlashStep::StartMetering:
+++        request->controls().set(draft::AePrecaptureTrigger, draft::AePrecaptureTriggerStart);
+++        m_flashStep = FlashStep::WaitForMetering;
+++        break;
+++    case FlashStep::Fire:
+++        request->controls().set(draft::FlashMode, draft::FlashModeSingle);
+++        m_flashRequest = request;
+++        m_flashStep = FlashStep::WaitForPhoto;
+++        break;
+++    default:
+++        break;
+++    }
+++}
+++
+++void Worker::updateFlash(const libcamera::Request *request)
+++{
+++    namespace draft = libcamera::controls::draft;
+++
+++    // The measurement ends by itself after a few seconds, this is only for a camera that does not answer
+++    constexpr qint64 startTimeout = 2000;
+++    constexpr qint64 meteringTimeout = 15000;
+++
+++    switch (m_flashStep) {
+++    case FlashStep::WaitForMetering:
+++    case FlashStep::Metering: {
+++        // Requests that were already on their way still report idle
+++        const auto state = request->metadata().get(draft::AePrecaptureTrigger);
+++        const bool active = state && *state != draft::AePrecaptureTriggerIdle;
+++        if (m_flashStep == FlashStep::WaitForMetering && active) {
+++            m_flashStep = FlashStep::Metering;
+++        } else if (m_flashStep == FlashStep::Metering && !active) {
+++            m_flashStep = FlashStep::Fire;
+++        } else if (m_flashTimer.hasExpired(m_flashStep == FlashStep::Metering ? meteringTimeout : startTimeout)) {
+++            qWarning() << "No measurement for the flash";
+++            m_flashStep = FlashStep::Fire;
+++        }
+++        break;
+++    }
+++    case FlashStep::WaitForPhoto:
+++        if (request == m_flashRequest) {
+++            m_flashRequest = nullptr;
+++            m_flashStep = FlashStep::None;
+++            m_imageIsFlashPhoto = true;
+++        }
+++        break;
+++    default:
+++        break;
+++    }
+++}
+++
++ void Worker::requestNextFrame()
++ {
++     if (!m_camera) {
++@@ -195,6 +272,7 @@ void Worker::requestNextFrame()
++ 
++     // Load our settings onto the camera request's controls
++     m_settings.set(request->controls());
+++    setFlashControls(request);
++ 
++     // Queue request in camera for frame
++     m_camera->queueRequest(request);
++@@ -221,6 +299,7 @@ void Worker::requestComplete(libcamera::Request *request)
++ void Worker::processRequestDataAndEmit()
++ {
++     // Populates m_image
+++    m_imageIsFlashPhoto = false;
++     processRequestData();
++ 
++     // Implement photo capture
++@@ -231,11 +310,13 @@ void Worker::processRequestDataAndEmit()
++             return;
++         }
++ 
++-        // Add image to frames used for shot
++-        m_stillCaptureFrames.enqueue(m_image.copy());
+++        // Add image to frames used for shot, with flash only the one that was lit by it
+++        if (m_flashStep == FlashStep::None) {
+++            m_stillCaptureFrames.enqueue(m_image.copy());
+++        }
++ 
++         // Once we reach 5 frames, emit the photo
++-        if (m_stillCaptureFrames.length() == 5) {
+++        if (m_stillCaptureFrames.length() == 5 || m_imageIsFlashPhoto) {
++             setMode(CaptureMode::ViewFinder);
++             Q_EMIT stillCaptureFrames(m_stillCaptureFrames);
++         }
++@@ -271,6 +352,13 @@ void Worker::processRequestData()
++     const auto sensorTimestamp = request->metadata().get(libcamera::controls::SensorTimestamp);
++     m_imageTimestamp = sensorTimestamp.value_or(buffer->metadata().timestamp) / 1000;
++ 
+++    const auto exposureTime = request->metadata().get(libcamera::controls::ExposureTime);
+++    const auto analogueGain = request->metadata().get(libcamera::controls::AnalogueGain);
+++    const auto digitalGain = request->metadata().get(libcamera::controls::DigitalGain);
+++    m_totalExposure = exposureTime && analogueGain ? *exposureTime / 1000.0 * *analogueGain * digitalGain.value_or(1.0f) : 0.0;
+++
+++    updateFlash(request);
+++
++     // Load frame into m_image
++     size_t size = buffer->metadata().planes()[0].bytesused;
++     if (getNativeFormats().contains(m_format)) {
++@@ -295,6 +383,12 @@ void Worker::startViewFinder()
++ 
++     qDebug() << "Starting view finder in worker";
++ 
+++    // A photo that was not finished is lost with the old stream
+++    m_flashStep = FlashStep::None;
+++    m_flashRequest = nullptr;
+++    m_imageIsFlashPhoto = false;
+++    m_totalExposure = 0.0;
+++
++     /*
++      * https://libcamera.org/api-html/namespacelibcamera.html#a295d1f5e7828d95c0b0aabc0a8baac03
++      * The StillCapture and Viewfinder roles both generate a config that uses the same resolution
++diff --git a/src/plasmacamera/worker.h b/src/plasmacamera/worker.h
++index f95bd1c..3b33f11 100644
++--- a/src/plasmacamera/worker.h
+++++ b/src/plasmacamera/worker.h
++@@ -3,6 +3,7 @@
++ 
++ #pragma once
++ 
+++#include <QElapsedTimer>
++ #include <QTimer>
++ #include <QDebug>
++ #include <QImage>
++@@ -67,7 +68,11 @@ public Q_SLOTS:
++     void unsetCamera();
++ 
++     // Photo capture
++-    void capture();
+++    /*!
+++     * Take a photo.
+++     * \param flash - PlasmaCamera::FlashMode, ignored if the camera has no flash
+++     */
+++    void capture(int flash);
++ 
++     void setSettings(const Settings &settings);
++ 
++@@ -104,6 +109,24 @@ private:
++         Video,
++     };
++ 
+++    /*
+++     * Steps of a photo with flash. The camera measures the scene with a weak
+++     * light first (precapture), then one request is lit by the flash.
+++     */
+++    enum class FlashStep {
+++        None,
+++        StartMetering, // the next request starts the measurement
+++        WaitForMetering, // started, but not seen in the metadata yet
+++        Metering,
+++        Fire, // the next request is the photo
+++        WaitForPhoto,
+++    };
+++
+++    bool hasFlash() const;
+++    bool sceneNeedsFlash() const;
+++    void setFlashControls(libcamera::Request *request);
+++    void updateFlash(const libcamera::Request *request);
+++
++     void startViewFinder();
++     void stopViewFinder();
++ 
++@@ -148,6 +171,14 @@ private:
++     Converter m_converter;
++     libcamera::PixelFormat m_format;
++ 
+++    // Photo with flash
+++    FlashStep m_flashStep = FlashStep::None;
+++    QElapsedTimer m_flashTimer;
+++    const libcamera::Request *m_flashRequest = nullptr;
+++    bool m_imageIsFlashPhoto = false;
+++    // Exposure time in ms times gains of the last frame, 0 if unknown
+++    double m_totalExposure = 0.0;
+++
++     // Queue of images for capturing a photo
++     QMutex m_stillCaptureFramesMutex;
++     QQueue<QImage> m_stillCaptureFrames;
+diff --git a/temp/plasma-camera/9008-off-in-the-background.patch b/temp/plasma-camera/9008-off-in-the-background.patch
+new file mode 100644
+index 0000000000..66ab3be34e
+--- /dev/null
++++ b/temp/plasma-camera/9008-off-in-the-background.patch
+@@ -0,0 +1,91 @@
++From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
++From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
++Date: Wed, 23 Dec 2026 13:50:00 +0100
++Subject: [PATCH] Switch the camera off in the background
++
++The camera kept running while the app was in the background or behind the lock
++screen. Sensor and GPU then heat up the phone for as long as the app is open.
++Switch the camera off after five seconds without focus and on again when the
++app is back. Recordings, photos and the timer are never interrupted.
++
++setActive(true) called startCamera(), which calls setActive(true) again and
++returns, so a stopped camera never started again. A paused camera also stays
++the selected one.
++---
++ src/contents/ui/main.qml | 28 +++++++++++++++++++++++++++-
++ src/plasmacamera.cpp     |  8 +++++---
++ 2 files changed, 32 insertions(+), 4 deletions(-)
++
++diff --git a/src/contents/ui/main.qml b/src/contents/ui/main.qml
++index 2b29017..757a2e0 100644
++--- a/src/contents/ui/main.qml
+++++ b/src/contents/ui/main.qml
++@@ -30,6 +30,31 @@ Kirigami.ApplicationWindow {
++         settingsDialog.open();
++     }
++ 
+++    // The camera and the GPU heat up the phone, so switch them off while nobody can see the picture:
+++    // the app is in the background or behind the lock screen. Never interrupt a recording or a photo.
+++    readonly property bool cameraWanted: Qt.application.state === Qt.ApplicationActive
+++        || mainCamera.busy
+++        || cameraPage.captureController.captureTimerRunning
+++        || cameraPage.captureSession.isRecordingVideo
+++        || cameraPage.captureSession.isSavingVideo
+++
+++    function updateCamera() {
+++        if (cameraWanted) {
+++            backgroundTimer.stop();
+++            mainCamera.startCamera();
+++        } else {
+++            backgroundTimer.restart();
+++        }
+++    }
+++
+++    onCameraWantedChanged: updateCamera()
+++
+++    Timer {
+++        id: backgroundTimer
+++        interval: 5000
+++        onTriggered: mainCamera.stopCamera()
+++    }
+++
++     PlasmaCamera {
++         id: mainCamera
++ 
++@@ -39,8 +64,9 @@ Kirigami.ApplicationWindow {
++             if (cameraId.length > 0) {
++                 cameraDevice = cameraId;
++             }
++-            // Start camera
+++            // Start camera, for a moment even if the app opens behind the lock screen
++             mainCamera.startCamera();
+++            root.updateCamera();
++         }
++ 
++         // Returns which camera to select from settings, and nothing if the camera can't be found.
++diff --git a/src/plasmacamera.cpp b/src/plasmacamera.cpp
++index a1f2ec4..71a5465 100644
++--- a/src/plasmacamera.cpp
+++++ b/src/plasmacamera.cpp
++@@ -292,7 +292,7 @@ void PlasmaCamera::setActive(const bool active)
++             return;
++         }
++ 
++-        startCamera();
+++        startCameraInternal();
++ 
++     } else {
++         // If we are currently not in Running, then wait until we setState to Running to stop the camera.
++@@ -558,8 +558,10 @@ void PlasmaCamera::stopCameraInternal()
++ {
++     setState(State::Stopping);
++ 
++-    // Clear the current camera
++-    m_cameraId.clear();
+++    // Clear the current camera, but remember which one it was if it is only paused
+++    if (m_active) {
+++        m_cameraId.clear();
+++    }
++     m_camera.reset();
++ 
++     // After the camera is stopped, the worker will set this state to Ready
+diff --git a/temp/plasma-camera/9009-wait-for-focus.patch b/temp/plasma-camera/9009-wait-for-focus.patch
+new file mode 100644
+index 0000000000..0e8b9ab78d
+--- /dev/null
++++ b/temp/plasma-camera/9009-wait-for-focus.patch
+@@ -0,0 +1,63 @@
++From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
++From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
++Date: Thu, 24 Dec 2026 08:25:00 +0100
++Subject: [PATCH] Wait for the autofocus before a photo
++
++The photo was the first image after the shutter button, also while the
++autofocus was still searching. Wait until it is done, 1.5 seconds at most.
++Photos with flash already wait for it. Also log how each photo was taken.
++---
++ src/plasmacamera/worker.cpp | 14 +++++++++++++-
++ src/plasmacamera/worker.h   |  4 ++++
++ 2 files changed, 17 insertions(+), 1 deletion(-)
++
++diff --git a/src/plasmacamera/worker.cpp b/src/plasmacamera/worker.cpp
++index 5deebb6..e72595a 100644
++--- a/src/plasmacamera/worker.cpp
+++++ b/src/plasmacamera/worker.cpp
++@@ -310,8 +310,17 @@ void Worker::processRequestDataAndEmit()
++             return;
++         }
++ 
+++        // The first image is the photo, so wait for the autofocus if it is at work. With flash the camera has done that.
+++        constexpr qint64 focusTimeout = 1500;
+++        const bool wait = !m_imageIsFlashPhoto && m_stillCaptureFrames.isEmpty() && m_focusState == libcamera::controls::AfStateScanning
+++            && !m_flashTimer.hasExpired(focusTimeout);
+++
++         // Add image to frames used for shot, with flash only the one that was lit by it
++-        if (m_flashStep == FlashStep::None) {
+++        if (m_flashStep == FlashStep::None && !wait) {
+++            if (m_stillCaptureFrames.isEmpty()) {
+++                qDebug() << "Photo after" << m_flashTimer.elapsed() << "ms, flash" << m_imageIsFlashPhoto << "focus state" << m_focusState << "lens"
+++                         << m_lensPosition << "exposure" << m_totalExposure;
+++            }
++             m_stillCaptureFrames.enqueue(m_image.copy());
++         }
++ 
++@@ -357,6 +366,9 @@ void Worker::processRequestData()
++     const auto digitalGain = request->metadata().get(libcamera::controls::DigitalGain);
++     m_totalExposure = exposureTime && analogueGain ? *exposureTime / 1000.0 * *analogueGain * digitalGain.value_or(1.0f) : 0.0;
++ 
+++    m_focusState = request->metadata().get(libcamera::controls::AfState).value_or(libcamera::controls::AfStateIdle);
+++    m_lensPosition = request->metadata().get(libcamera::controls::LensPosition).value_or(0.0f);
+++
++     updateFlash(request);
++ 
++     // Load frame into m_image
++diff --git a/src/plasmacamera/worker.h b/src/plasmacamera/worker.h
++index 3b33f11..cce55b6 100644
++--- a/src/plasmacamera/worker.h
+++++ b/src/plasmacamera/worker.h
++@@ -176,6 +176,10 @@ private:
++     QElapsedTimer m_flashTimer;
++     const libcamera::Request *m_flashRequest = nullptr;
++     bool m_imageIsFlashPhoto = false;
+++
+++    // Autofocus of the last frame
+++    int m_focusState = 0; // libcamera::controls::AfStateEnum
+++    float m_lensPosition = 0.0f; // dioptres
++     // Exposure time in ms times gains of the last frame, 0 if unknown
++     double m_totalExposure = 0.0;
++ 
++-- 
++2.55.0
+diff --git a/temp/plasma-camera/APKBUILD b/temp/plasma-camera/APKBUILD
+index 447753d66d..1afebec0b6 100644
+--- a/temp/plasma-camera/APKBUILD
++++ b/temp/plasma-camera/APKBUILD
+@@ -6,14 +6,17 @@
+ # patch 9003 uses the hardware encoder (driver gs101-mfc),
+ # patch 9004 writes the rotation of videos to the file,
+ # patch 9005 records sound as AAC instead of MP3,
+-# patch 9006 asks PulseAudio for a larger recording buffer (videos lost sound).
++# patch 9006 asks PulseAudio for a larger recording buffer (videos lost sound),
++# patch 9007 adds photos with flash (needs the flash controls of libcamera r55),
++# patch 9008 switches the camera off in the background and behind the lock screen,
++# patch 9009 waits for the autofocus before a photo.
+ # The OpenMP values only matter for our cross build (pmbootstrap): CMake's OpenMP test fails there, and
+ # Kirigami's CMake config needs OpenMP.
+ # Contributor: Bart Ribbers <bribbers@disroot.org>
+ maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
+ pkgname=plasma-camera
+ pkgver=26.08.3
+-pkgrel=102
++pkgrel=103
+ pkgdesc="Camera application for Plasma Mobile"
+ # armhf blocked by qt6-qtdeclarative
+ arch="all !armhf"
+@@ -24,6 +27,7 @@ depends="
+ 	gst-plugins-good
+ 	kirigami
+ 	kirigami-addons
++	!libcamera<99990.8.0-r55
+ 	libcamera
+ 	qt6-qtmultimedia
+ 	qt6-qtsensors
+@@ -53,6 +57,9 @@ source="https://download.kde.org/stable/release-service/$pkgver/src/plasma-camer
+ 	9004-video-rotation.patch
+ 	9005-aac.patch
+ 	9006-keep-the-sound.patch
++	9007-flash.patch
++	9008-off-in-the-background.patch
++	9009-wait-for-focus.patch
+ 	"
+ 
+ build() {
+@@ -84,4 +91,7 @@ a3393dde177ca8ba505702140920cc6b3c70981b56a3ae06dd0cc04b4bb8ac206b1034254ed3edfb
+ 459f32279af23d51d5129b4e1fe3a7d53317d642b0a4c1cb07dfc1176a1f478fa0117f910359679869ea523a64ce4eed39bef463855ffb1a33c00aec23ba6dd1  9004-video-rotation.patch
+ dd906a97d93a1d69a59b94e7eb33defc5a255a21ac80b2f7269f9cb6c1345865b12af0f4a374f190e8730b1085707764f0ce16f1805bcd806dadad44b7fe0638  9005-aac.patch
+ b2d60058568ececfe4931dd7f3a5d47593a45782be7f7a1f53b24b44511a4fe68fdca3ff3ab442e1dee4ecb9780e830070e6413a9d911a7add6ab7b0735bedfe  9006-keep-the-sound.patch
++03a09f1765e9d27ede8619dc434ebca7935812f676a4dc1e185b86e461686f939cc84972da2130bed37619d52c4afc2a208616edbe376ca36d56475562cc5ff5  9007-flash.patch
++615fe35adcec4a4a438474ad6f4bf4d086701206a33804ca3567c78d4889c349dd71b7c7051667c5ae7245a35941e66c8192b59fe4114bfdc3456714b57252a0  9008-off-in-the-background.patch
++b7f97298be388f5f596686fdc4940dc3f7e26fc31584c476c0d96ab0962e60f87a54a0f1daec91bd90b761cb8a15f43e941ec3c1c8fbb2eac09d2ce342be4a12  9009-wait-for-focus.patch
+ "
+diff --git a/temp/plasma-camera/fork.conf b/temp/plasma-camera/fork.conf
+index 67dfc86952..cd92c83813 100644
+--- a/temp/plasma-camera/fork.conf
++++ b/temp/plasma-camera/fork.conf
+@@ -1,3 +1,3 @@
+ # upstream recipe this fork follows, and our own files kept as they are (see tools/refresh-fork.py)
+ upstream=alpine:community/plasma-camera
+-ours=9001-video-size-stream.patch 9002-record-camera-frames.patch 9003-hardware-encoder.patch 9004-video-rotation.patch 9005-aac.patch 9006-keep-the-sound.patch
++ours=9001-video-size-stream.patch 9002-record-camera-frames.patch 9003-hardware-encoder.patch 9004-video-rotation.patch 9005-aac.patch 9006-keep-the-sound.patch 9007-flash.patch 9008-off-in-the-background.patch 9009-wait-for-focus.patch
+diff --git a/temp/plasma-camera/fork.diff b/temp/plasma-camera/fork.diff
+index 830e575c0f..ccd1c658b6 100644
+--- a/temp/plasma-camera/fork.diff
++++ b/temp/plasma-camera/fork.diff
+@@ -1,6 +1,6 @@
+ --- a/APKBUILD
+ +++ b/APKBUILD
+-@@ -1,5 +1,14 @@
++@@ -1,5 +1,17 @@
+  # The group tag is just to easily find this APKBUILD by some scripts for automation
+  # group=kde-applications
+ +# Fork of Alpine community/plasma-camera (local change for the Pixel 6, not for upstream):
+@@ -9,13 +9,24 @@
+ +# patch 9003 uses the hardware encoder (driver gs101-mfc),
+ +# patch 9004 writes the rotation of videos to the file,
+ +# patch 9005 records sound as AAC instead of MP3,
+-+# patch 9006 asks PulseAudio for a larger recording buffer (videos lost sound).
+++# patch 9006 asks PulseAudio for a larger recording buffer (videos lost sound),
+++# patch 9007 adds photos with flash (needs the flash controls of libcamera r55),
+++# patch 9008 switches the camera off in the background and behind the lock screen,
+++# patch 9009 waits for the autofocus before a photo.
+ +# The OpenMP values only matter for our cross build (pmbootstrap): CMake's OpenMP test fails there, and
+ +# Kirigami's CMake config needs OpenMP.
+  pkgname=plasma-camera
+  pkgver=26.08.3
+  pkgdesc="Camera application for Plasma Mobile"
+-@@ -39,6 +48,12 @@
++@@ -18,6 +30,7 @@
++ 	gst-plugins-good
++ 	kirigami
++ 	kirigami-addons
+++	!libcamera<99990.8.0-r55
++ 	libcamera
++ 	qt6-qtmultimedia
++ 	qt6-qtsensors
++@@ -39,6 +52,15 @@
+  _repo_url="https://invent.kde.org/plasma-mobile/plasma-camera.git"
+  source="https://download.kde.org/stable/release-service/$pkgver/src/plasma-camera-$pkgver.tar.xz
+  	0001-Libcamera-0.8-support.patch
+@@ -25,10 +36,13 @@
+ +	9004-video-rotation.patch
+ +	9005-aac.patch
+ +	9006-keep-the-sound.patch
+++	9007-flash.patch
+++	9008-off-in-the-background.patch
+++	9009-wait-for-focus.patch
+  	"
+  
+  build() {
+-@@ -46,7 +61,10 @@
++@@ -46,7 +68,10 @@
+  		-DCMAKE_BUILD_TYPE=RelWithDebInfo \
+  		-DCMAKE_INSTALL_PREFIX=/usr \
+  		-DCMAKE_INSTALL_LIBDIR=lib \
+-- 
+2.56.1
+

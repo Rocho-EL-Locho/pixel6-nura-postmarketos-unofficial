@@ -4,6 +4,8 @@ Ausführlicher Stand je Phase: Befunde, Ursachen, Patches, Abbilder, Zwischenst�
 
 Die Einträge bis 2026-10-25 sind unverändert aus der früheren `CLAUDE.md` übernommen (Umbau 2026-11-10). Angaben wie „geflasht noch rXX“ oder „Handy-Zustand“ beschreiben den damaligen Zwischenstand, nicht den heutigen.
 
+- **2026-12-25 12:06 – Erste Nacht ohne Kabel mit r339, mesa 26.3.3 und `plasma-nm` r100.** 23:17 bis 06:52 von 96 auf 91 %, im Mittel rund 27 mA (28 mA am 2026-12-22, #3); 12:06 noch 88 %. 89 % der Zeit seit dem Start geschlafen, 193 Schlafvorgänge, kein Absturz.
+  Offen, beides älter als r339 (im Journal seit mindestens 2026-12-20): einzelne Schlafversuche scheitern („Resource busy“, „Not supported“, seit dem Start 11, das Handy versucht es danach erneut), und `rtkit-daemon` wird manchmal direkt nach dem Aufwachen mit SIGKILL beendet (20., 24. und 25.12.) und bleibt bis zum Neustart aus. Ursachen nicht untersucht.
 - **2026-12-24 22:07 – Absturz der Oberfläche beim Ausschalten des Hotspots behoben (#49), noch nicht veröffentlicht.** Ursache in `plasma-nm`, `WirelessStatus::stateChanged()`: NetworkManager entfernt die flüchtige Hotspot-Verbindung, NetworkManagerQt leert deren Einstellungen, danach trifft die Zustandsmeldung ein, und `mode()` wird über einen Nullzeiger aufgerufen. In KDEs Hauptzweig steht es noch genauso.
   Neuer Fork `plasma-nm` 6.8.4-r100 (Zweig `plasma-nm` von pmaports-oriole, nur Forgejo), Abhängigkeiten und Dateiliste wie Alpines r0. Am Handy: fünfmal an und aus, dazu der Hotspot der Geräteprüfung, `plasmashell` behielt seine Prozessnummer, kein Speicherabbild. Vorher stürzte es dabei jedes Mal ab.
   Die Geräteprüfung hat den neuen Punkt `absturz`; Gegenprobe: Er meldet den Absturz von 20:35:52.

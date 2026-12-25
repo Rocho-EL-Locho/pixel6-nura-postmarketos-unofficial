@@ -3663,3 +3663,9 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - **Ergebnis:** kein Absturz, `plasmashell` läuft durch; Sitzung und Hotspot bestanden. Der neue Punkt `absturz` meldet wie erwartet noch den Absturz von 20:35:52 aus demselben Start.
 - **Boot-Stufe:** 5 Oberfläche
 - **Nächster Schritt:** Hotspot über den Knopf durch den Nutzer, danach mit der nächsten Fassung veröffentlichen.
+
+## 2026-12-25 12:06 – Nacht ohne Kabel (am x1 ausgelesen)
+- **Befehl:** nur gelesen: upower-Verlauf, `suspend_stats`, `coredumpctl`, Journal
+- **Ergebnis:** 96 → 91 % in 7 h 35 min, rund 27 mA im Mittel, kein Absturz. 11 von 204 Schlafversuchen gescheitert, `rtkit-daemon` um 05:47:42 beendet.
+- **Boot-Stufe:** 5 Oberfläche
+- **Nächster Schritt:** Ursache der gescheiterten Schlafversuche und des Endes von `rtkit-daemon` suchen.

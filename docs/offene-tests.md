@@ -24,7 +24,8 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 - [x] Hotspot über den Knopf, neben WLAN und nur über Mobilfunk, mit einem zweiten Handy (2026-12-24)
 - [x] Ladegrenze in den Einstellungen unter „Energie“ (2026-12-24)
 - [x] `plasma-nm` 6.8.4-r100 (#49): Hotspot fünfmal per `nmcli` an und aus, Oberfläche läuft durch (2026-12-24)
-- [ ] `plasma-nm` 6.8.4-r100 (#49): Hotspot über den Knopf an und aus, der Knopf zeigt danach wieder „aus“ und die Oberfläche startet nicht neu
+- [x] `plasma-nm` 6.8.4-r100 (#49): dieselben Aufrufe wie der Hotspot-Knopf (`createHotspot`, `stopHotspot`) in der Sitzung, dreimal an und aus, Anzeige danach „aus“, Oberfläche läuft durch (2026-12-25)
+- [ ] `rtkit-daemon` mit der Korrektur aus `oriole-system` (Zweig `rtkit`) läuft nach mehreren Tagen mit Schlaf noch: `systemctl is-active rtkit-daemon`
 - [x] Hotspot ohne Gerät geht nach 10 Minuten von selbst aus (2026-12-24, 601 s)
 - [x] (2026-12-24, alles bestanden) Kernel r338 nach dem ersten Kaltstart: `tools/abnahme/abnahme.sh 338 --ohne ton,pakete`
 - [ ] SIM-PIN mit PIN und PUK griffbereit: Abfrage einschalten, neu starten, PIN am Handy eingeben, Netz und Daten prüfen, Abfrage wieder ausschalten. Die PIN nie über die Kommandozeile

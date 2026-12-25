@@ -3669,3 +3669,9 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - **Ergebnis:** 96 → 91 % in 7 h 35 min, rund 27 mA im Mittel, kein Absturz. 11 von 204 Schlafversuchen gescheitert, `rtkit-daemon` um 05:47:42 beendet.
 - **Boot-Stufe:** 5 Oberfläche
 - **Nächster Schritt:** Ursache der gescheiterten Schlafversuche und des Endes von `rtkit-daemon` suchen.
+
+## 2026-12-25 12:28 – rtkit-Korrektur und Hotspot-Knopf (am x1)
+- **Befehl:** Drop-in für `rtkit-daemon` unter `/run`, Lasttest über D-Bus alt gegen korrigiert; `createHotspot()`/`stopHotspot()` per `qmlscene` in der Benutzersitzung
+- **Ergebnis:** alt nach 418 Anfragen mit SIGKILL beendet, korrigiert 1589 ohne Fehler. Hotspot dreimal an und aus, `plasmashell` läuft durch. Der erste Versuch außerhalb der Sitzung scheiterte an fehlenden Rechten („Not authorized to control networking“).
+- **Boot-Stufe:** 5 Oberfläche
+- **Nächster Schritt:** beide Korrekturen gebündelt veröffentlichen, wenn der Nutzer zustimmt.

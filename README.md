@@ -22,7 +22,7 @@ Linux instead of Android on the Google Pixel 6 (`google-oriole`, Tensor gs101), 
 
 ## How far is it?
 
-As of December 24, 2026, kernel r339, device package r74. ✅ works · 🟡 works partly or is barely tested · ❌ does not work
+As of December 25, 2026, kernel r339, device package r74. ✅ works · 🟡 works partly or is barely tested · ❌ does not work
 
 | | Area | What works today |
 |---|---|---|
@@ -86,6 +86,7 @@ The codes in the first column are the names of the phases used throughout the do
 
 | Phase | Result | Done | Documentation |
 |---|---|---|---|
+| – | The shell no longer crashes when the hotspot is switched off (`plasma-nm` r100), and the helper service for smooth sound (`rtkit`) no longer dies after many suspends (`oriole-system` 1.12.0) | 2026-12-25 | [history](docs/status.md) |
 | – | Kernel on Linux 7.3.11 (r339) and graphics driver mesa 26.3.3. The battery is now also recognized when the PIN is entered minutes after the start | 2026-12-24 | [history](docs/status.md) |
 | C.2, M | WiFi hotspot as on Android: next to WiFi or over mobile data, WPA2 and WPA3, tested with a second phone (kernel r338, `networkmanager` r104, `oriole-system` 1.11.0, `oriole-modem` 1.3.0) | 2026-12-24 | [history](docs/status.md) |
 | K.6 | Camera with less power and faster: the GPU needs 1.0 instead of 2.3 W with the app open, the autofocus is sharp about 0.25 seconds after a pan, videos show the middle of the picture (kernel r338, libcamera r56, `plasma-camera` r104) | 2026-12-24 | [history](docs/status.md) |

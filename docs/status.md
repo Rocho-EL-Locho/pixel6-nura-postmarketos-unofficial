@@ -4,6 +4,8 @@ Ausführlicher Stand je Phase: Befunde, Ursachen, Patches, Abbilder, Zwischenst�
 
 Die Einträge bis 2026-10-25 sind unverändert aus der früheren `CLAUDE.md` übernommen (Umbau 2026-11-10). Angaben wie „geflasht noch rXX“ oder „Handy-Zustand“ beschreiben den damaligen Zwischenstand, nicht den heutigen.
 
+- **2026-12-25 15:20 – Gebündelt veröffentlicht: Hotspot-Absturz (#49), `rtkit`, Wecker.** `oriole-system` 1.12.0 (Drop-in für `rtkit-daemon`), pmaports-oriole 1.31.0 mit dem Fork `plasma-nm` 6.8.4-r100, Pakete in `@oriole` und oriole-packages; dort jetzt auch `oriole-plasma` 1.3.0 (bisher 1.2.0).
+  Auf dem Handy eingespielt, ohne Neustart: `plasma-nm` wieder aus `@oriole` statt aus Dateien, `rtkit-daemon` läuft mit dem Drop-in aus dem Paket. Teilprüfung (Dienste, Pakete, Sitzung, Funk, Hotspot) bestanden; der Punkt `absturz` meldet nur den alten Absturz vom 2026-12-24 20:35:52, bis zum nächsten Neustart.
 - **2026-12-25 12:35 – `rtkit-daemon` und gescheiterte Schlafversuche geklärt.**
   - **`rtkit-daemon` (SIGKILL):** Er begrenzt sich selbst auf 200 ms Echtzeit (`RLIMIT_RTTIME`). Der Kernel setzt den Zähler nur zurück, wenn ein Thread im Echtzeitmodus aufwacht; `rtkit` schläft aber immer im normalen Modus. Die Zeit der Herab- und Heraufstufungen bei jedem Schlaf summiert sich, nach rund 1000 bis 2000 davon tötet ihn der Kernel (20., 24., 25.12.).
     Am Handy im Zeitraffer: alt nach 418 Anfragen tot, korrigiert 1589 ohne Fehler. Korrektur als Drop-in in `oriole-system` (Zweig `rtkit`, `291d138`, nur Forgejo): `--no-limit-resources`, die übrigen Grenzen setzt systemd, dazu `Restart=on-failure`. Auf dem Handy bis zum Neustart unter `/run/systemd/system/rtkit-daemon.service.d/`.

@@ -3675,3 +3675,9 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - **Ergebnis:** alt nach 418 Anfragen mit SIGKILL beendet, korrigiert 1589 ohne Fehler. Hotspot dreimal an und aus, `plasmashell` läuft durch. Der erste Versuch außerhalb der Sitzung scheiterte an fehlenden Rechten („Not authorized to control networking“).
 - **Boot-Stufe:** 5 Oberfläche
 - **Nächster Schritt:** beide Korrekturen gebündelt veröffentlichen, wenn der Nutzer zustimmt.
+
+## 2026-12-25 15:13 – oriole-system 1.12.0 und plasma-nm aus der Paketquelle (am x1)
+- **Befehl:** Trockenlauf (nur `oriole-system` 1.11.0 → 1.12.0), `apk add plasma-nm@oriole plasma-nm-lang@oriole`, `apk upgrade oriole-system`, `rtkit-daemon` neu gestartet, `abnahme.sh jetzt --nur dienste,pakete,sitzung,netz,hotspot,absturz`
+- **Ergebnis:** alles bestanden bis auf `absturz`, der den alten Absturz vom 2026-12-24 20:35:52 aus demselben Start meldet; beim Hotspot der Prüfung kein neuer.
+- **Boot-Stufe:** 5 Oberfläche
+- **Nächster Schritt:** nach einigen Tagen mit Schlaf prüfen, ob `rtkit-daemon` noch läuft.

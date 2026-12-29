@@ -30,6 +30,18 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 - [x] (2026-12-24, alles bestanden) Kernel r338 nach dem ersten Kaltstart: `tools/abnahme/abnahme.sh 338 --ohne ton,pakete`
 - [ ] SIM-PIN mit PIN und PUK griffbereit: Abfrage einschalten, neu starten, PIN am Handy eingeben, Netz und Daten prüfen, Abfrage wieder ausschalten. Die PIN nie über die Kommandozeile
 
+## Zweiter Anruf, 2G, USSD, Mailbox, Kartenschacht (#37, #38, #41), `oriole-modem` Zweig `sim-slot`
+
+Nur am PC geprüft. Reihenfolge, Befehle und Rückweg: [Anleitung](telefonie/2026-12-29-zweiter-anruf-2g-ussd.md#prüfung-am-handy).
+
+- [ ] Ohne Anruf: `tools/probes/telephony-check.py` (Repo `oriole-modem`) zeigt nach dem Neustart überall `ok`
+- [ ] Normaler Anruf in beide Richtungen wie bisher
+- [ ] Zweiter Anruf: ablehnen, halten und annehmen, wechseln, auflegen und annehmen; der erste geht nie verloren
+- [ ] Anruf nur über 2G in beide Richtungen, beide Seiten hören sich
+- [ ] `*100#` über LTE
+- [ ] Mailbox-Hinweis nach einem verpassten Anruf mit Nachricht
+- [ ] Kartenschacht mit einer SIM-Karte
+
 ## Kamera mit Blitz (#14) und Wärmeschutz (#44), Testkernel r948, libcamera r958, Plasma Camera r103
 
 - [x] **Blitz „On“ und „Auto“ im Hellen** – 2026-12-24 mit dem Nutzer bestanden.

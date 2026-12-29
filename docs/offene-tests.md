@@ -62,6 +62,19 @@ Nur am PC geprüft. Reihenfolge, Befehle und Rückweg: [Anleitung](telefonie/202
 - [ ] Gesten, App-Satz, Kontakte und Termine: [Schritte](bedienung/2026-12-29-gesten-und-apps.md#prüfung-am-handy)
 - [ ] Energieseite zeigt das aktive Profil; Hotspot bei ausgeschaltetem WLAN einschalten, danach ist das WLAN wieder aus
 
+## Android-Apps (#8), drei Pakete vom 2026-12-30
+
+Vorher prüfen: `apk add --simulate` mit den drei Dateien darf nur ATL, `bionic_translation`, `art_standalone` und `libandroidfw` ändern. Bericht und Rückweg:
+[Android-Apps](2026-12-30-android-apps.md). Nur Apps aus F-Droid oder vom Hersteller, denn sie sehen das ganze Home-Verzeichnis.
+
+- [ ] F-Droid startet noch und installiert eine App
+- [ ] Signal (Datei von signal.org) startet bis zur Seite „Telefonnummer“; Tippen, Tastatur und Zurück-Geste gehen. **Anmelden nur, wenn der Nutzer das will:** mit derselben Nummer meldet es das Signal auf dem anderen Handy ab
+- [ ] Molly (Datei von molly.im): „No thanks“, „Link your account“, der QR-Code erscheint. **Verknüpfen nur, wenn der Nutzer das will:** Signal auf dem anderen
+  Handy → Einstellungen → Verknüpfte Geräte. Danach: Nachricht in beide Richtungen, Benachrichtigung, Neustart der App
+- [ ] Nur nach dem Verknüpfen: kommt eine Nachricht bei dunklem Bildschirm an? Vermutlich nicht (kein Push eingerichtet), dann ist `kunifiedpush` der nächste Schritt
+- [ ] Bedienung flüssig? Die Zeichenfläche läuft über GTK mit panfrost, im Container war es die Grafik des PCs
+- [ ] Strom: App offen, Bildschirm aus. Das Handy muss trotzdem einschlafen
+
 ## Kamera mit Blitz (#14) und Wärmeschutz (#44), Testkernel r948, libcamera r958, Plasma Camera r103
 
 - [x] **Blitz „On“ und „Auto“ im Hellen** – 2026-12-24 mit dem Nutzer bestanden.

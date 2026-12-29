@@ -42,6 +42,12 @@ Nur am PC geprüft. Reihenfolge, Befehle und Rückweg: [Anleitung](telefonie/202
 - [ ] Mailbox-Hinweis nach einem verpassten Anruf mit Nachricht
 - [ ] Kartenschacht mit einer SIM-Karte
 
+## Ton bei dunklem Bildschirm und Internetanrufe (#43), `oriole-system` Zweig `sound-awake`
+
+- [ ] Alter Stand: Musik an, Kabel ab, Bildschirm aus, 90 s – bricht sie ab? Neuer Stand: läuft 10 Minuten weiter, danach schläft das Handy
+- [ ] [Selbsttest](2026-12-29-internetanrufe.md#selbsttest): kurz, Bildschirm aus, 20 Minuten; Echo nur nach Absprache (laut)
+- [ ] Schlafstrom über Nacht unverändert
+
 ## Linux 7.4, Testkernel r955
 
 - [ ] [Sieben Schritte](2026-12-29-kernel-7.4.md#prüfung-am-handy), besonders GPS, Fingerabdruck und Tiefschlaf

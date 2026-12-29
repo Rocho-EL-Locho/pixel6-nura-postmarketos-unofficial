@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Anruftest</title>
+<style>
+:root{color-scheme:light dark}
+body{font:17px/1.45 system-ui,sans-serif;margin:0 auto;max-width:44rem;padding:1rem}
+button{font:inherit;padding:.8rem 1rem;margin:.3rem .3rem .3rem 0;border-radius:.6rem;border:1px solid #8888;min-height:3rem}
+video{width:100%;max-height:45vh;background:#000;border-radius:.6rem}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:.35rem .5rem;border-bottom:1px solid #8884;vertical-align:top}
+.gut{color:#1a7f37}.schlecht{color:#c4320a}#jetzt{font-weight:600;min-height:3rem}small{opacity:.8}
+@media(prefers-color-scheme:dark){.gut{color:#4ac26b}.schlecht{color:#ff8a65}}
+</style>
+<h1>Anruftest</h1>
+<p>Prüft Kamera, Mikrofon, Lautsprecher und Videocodec zusammen. Es geht nichts ins Netz.</p>
+<div id="knoepfe">
+<button data-t="kurz">Alles kurz prüfen (3 Minuten)</button>
+<button data-t="echo">Nur Echo (mit Ton!)</button>
+<button data-t="dunkel">Bildschirm aus während des Anrufs</button>
+<button data-t="lang">20 Minuten Videoanruf</button>
+</div>
+<p id="jetzt" aria-live="polite"></p><p id="frage"></p>
+<video id="v" autoplay playsinline muted></video><video id="fern" autoplay playsinline muted hidden></video>
+<table><tbody id="t"></tbody></table>
+<script>
+"use strict";
+const $=i=>document.getElementById(i),warte=ms=>new Promise(r=>setTimeout(r,ms)),bericht={browser:navigator.userAgent,start:new Date().toISOString(),werte:{},fehler:[]};
+const auto=new URLSearchParams(location.search).get("auto");
+const jetzt=t=>{$("jetzt").textContent=t};
+function zeile(name,wert,gut){bericht.werte[name]=wert;const r=$("t").insertRow();r.insertCell().textContent=name;const c=r.insertCell();
+ c.textContent=typeof wert==="object"?JSON.stringify(wert):wert;if(gut!==undefined)c.className=gut?"gut":"schlecht"}
+async function zustand(){try{return await(await fetch("/zustand")).json()}catch{return{}}}
+function frage(t){if(auto)return Promise.resolve(null);return new Promise(r=>{$("frage").textContent=t+" ";for(const w of["Ja","Nein"]){const b=document.createElement("button");b.textContent=w;
+ b.onclick=()=>{$("frage").textContent="";r(w==="Ja")};$("frage").append(b)}})}
+const stopp=s=>s&&s.getTracks().forEach(t=>t.stop());
+async function schritt(name,f){try{return await f()}catch(e){bericht.fehler.push(name+": "+e.name+" "+e.message);zeile(name,"Fehler: "+e.name+" "+e.message,false)}}
+
+async function bildrate(v,s){let n=0,a=null,b=0;const ende=performance.now()+s*1000;
+ return new Promise(r=>{const f=t=>{if(a===null)a=t;else n++;b=t;if(performance.now()<ende)v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f);
+ setTimeout(()=>r(b>a?+(n*1000/(b-a)).toFixed(1):0),s*1000+500)})}
+
+async function kameras(){jetzt("Kameras suchen …");let s=await navigator.mediaDevices.getUserMedia({video:true,audio:true});stopp(s);
+ const g=await navigator.mediaDevices.enumerateDevices(),k=g.filter(d=>d.kind==="videoinput");
+ zeile("Kameras",k.map(d=>d.label),k.length>=3);zeile("Mikrofone",g.filter(d=>d.kind==="audioinput").map(d=>d.label));
+ zeile("Ausgänge",g.filter(d=>d.kind==="audiooutput").map(d=>d.label));
+ for(const d of k)await schritt("Kamera "+d.label,async()=>{jetzt("Kamera: "+d.label);const t0=performance.now();
+  s=await navigator.mediaDevices.getUserMedia({video:{deviceId:{exact:d.deviceId},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}});
+  $("v").srcObject=s;await new Promise(r=>$("v").onloadeddata=r);const an=Math.round(performance.now()-t0),fps=await bildrate($("v"),4),e=s.getVideoTracks()[0].getSettings();
+  zeile(d.label,{nach_ms:an,bild:$("v").videoWidth+"x"+$("v").videoHeight,bilder_je_s:fps,richtung:e.facingMode},fps>=24);
+  const j=await frage("Steht das Bild aufrecht?");if(j!==null)zeile(d.label+" aufrecht",j?"ja":"nein",j);stopp(s)});
+ $("v").srcObject=null}
+
+async function anruf(richtung,ton){const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:richtung,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}},audio:true});
+ const a=new RTCPeerConnection(),b=new RTCPeerConnection();a.onicecandidate=e=>b.addIceCandidate(e.candidate);b.onicecandidate=e=>a.addIceCandidate(e.candidate);
+ const fern=new MediaStream();b.ontrack=e=>{fern.addTrack(e.track);$("fern").srcObject=fern};$("fern").hidden=false;$("fern").muted=!ton;$("v").srcObject=s;
+ s.getTracks().forEach(t=>a.addTrack(t,s));const k=RTCRtpSender.getCapabilities("video").codecs,h=k.filter(c=>c.mimeType==="video/H264");
+ a.getTransceivers().forEach(t=>{if(t.sender.track&&t.sender.track.kind==="video"&&h.length)t.setCodecPreferences([...h,...k.filter(c=>c.mimeType!=="video/H264")])});
+ await a.setLocalDescription();await b.setRemoteDescription(a.localDescription);await b.setLocalDescription();await a.setRemoteDescription(b.localDescription);
+ return{a,b,s,ende(){a.close();b.close();stopp(s);$("fern").hidden=true;$("fern").srcObject=$("v").srcObject=null}}}
+async function messen(c){const w={};for(const p of[c.a,c.b])(await p.getStats()).forEach(r=>{
+ if(r.type==="outbound-rtp"&&r.kind==="video"){Object.assign(w,{gesendet:r.framesEncoded,bild:r.frameWidth+"x"+r.frameHeight,encoder:r.encoderImplementation,grenze:r.qualityLimitationReason,
+  kbit:r.bytesSent*8/1000,rechenzeit:r.totalEncodeTime});w.codecId=r.codecId}
+ if(r.type==="inbound-rtp"&&r.kind==="video")Object.assign(w,{empfangen:r.framesDecoded,verloren:r.framesDropped});
+ if(r.type==="inbound-rtp"&&r.kind==="audio")w.tonpakete=r.packetsReceived;
+ if(r.type==="codec"&&r.mimeType.startsWith("video"))w.codec=r.mimeType});return w}
+
+async function lauf(s,richtung,alle,name){const c=await anruf(richtung,false),reihe=[];await warte(3000);let v=await messen(c),t0=performance.now();
+ while(performance.now()-t0<s*1000){const t=performance.now();await warte(alle*1000);const n=await messen(c),d=(performance.now()-t)/1000,z=await zustand();
+  reihe.push({s:Math.round((performance.now()-t0)/1000),bilder_je_s:+((n.empfangen-v.empfangen)/d).toFixed(1),kbit_je_s:Math.round((n.kbit-v.kbit)/d),bild:n.bild,grenze:n.grenze,
+   temperatur:z.temperatur,mA:z.akku&&z.akku.mA,codec:z.codec});v=n;jetzt(name+": noch "+Math.max(0,Math.round(s-(performance.now()-t0)/1000))+" s, "+reihe.at(-1).bilder_je_s+" Bilder/s")}
+ const z=await zustand();bericht[name]=reihe;bericht[name+" Ton"]=z.ton;c.ende();const f=reihe.map(r=>r.bilder_je_s).sort((x,y)=>x-y),hw=reihe.some(r=>r.codec&&r.codec.length);
+ zeile(name,{bilder_je_s_mitte:f[f.length>>1],wenigste:f[0],bild:v.bild,codec:v.codec,encoder:v.encoder,grenze:v.grenze},f[f.length>>1]>=24);
+ zeile(name+": Videocodec im Chip benutzt",hw?"ja":"nein",hw);return reihe}
+
+// Echo: Rauschen im Takt von Sprache abspielen und messen, wie viel davon mit und ohne Echounterdrückung im Mikrofon ankommt
+async function pegel(an,ctx,spielen,s){const m=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:an,noiseSuppression:false,autoGainControl:false}});
+ const q=ctx.createMediaStreamSource(m),z=ctx.createAnalyser();z.fftSize=2048;q.connect(z);const p=new Float32Array(z.fftSize);let summe=0,n=0;
+ if(spielen)spielen.gain.setTargetAtTime(.5,ctx.currentTime,.05);await warte(3000);const ende=performance.now()+s*1000;
+ while(performance.now()<ende){z.getFloatTimeDomainData(p);for(const x of p)summe+=x*x;n+=p.length;await warte(40)}
+ if(spielen)spielen.gain.setTargetAtTime(0,ctx.currentTime,.05);q.disconnect();const e=m.getAudioTracks()[0].getSettings().echoCancellation;stopp(m);await warte(500);
+ return{db:+(10*Math.log10(summe/n+1e-12)).toFixed(1),wirklich:e}}
+async function echo(){const ctx=new AudioContext();await ctx.resume();const l=ctx.sampleRate*4,b=ctx.createBuffer(1,l,ctx.sampleRate),d=b.getChannelData(0);let y=0;
+ for(let i=0;i<l;i++){y=.93*y+.07*(Math.random()*2-1);const t=i/ctx.sampleRate,h=Math.max(0,Math.sin(2*Math.PI*3.1*t))*(Math.sin(2*Math.PI*.4*t)>-.5?1:0);d[i]=y*3*h}
+ const q=ctx.createBufferSource(),g=ctx.createGain();q.buffer=b;q.loop=true;g.gain.value=0;q.connect(g).connect(ctx.destination);q.start();
+ jetzt("Echo: Stille messen, bitte leise sein …");const still=await pegel(false,ctx,null,4);jetzt("Echo: ohne Unterdrückung …");const ohne=await pegel(false,ctx,g,6);
+ bericht["Echo Ton"]=(await zustand()).ton;jetzt("Echo: mit Unterdrückung …");const mit=await pegel(true,ctx,g,6);q.stop();ctx.close();
+ const da=+(ohne.db-mit.db).toFixed(1),rest=+(mit.db-still.db).toFixed(1);
+ zeile("Echo",{stille_dB:still.db,ohne_dB:ohne.db,mit_dB:mit.db,daempfung_dB:da,rest_ueber_stille_dB:rest},ohne.db-still.db<6?undefined:da>=20||rest<3);
+ if(ohne.db-still.db<6)zeile("Echo Hinweis","Der Testton kam kaum im Mikrofon an: Lautstärke höher stellen und wiederholen",false)}
+
+async function dunkel(){const c=await anruf("user",false);await warte(2000);const luecken=[];let letzte=performance.now();const uhr=setInterval(()=>{const t=performance.now();if(t-letzte>1500)luecken.push(Math.round(t-letzte));letzte=t},250);
+ const v=await messen(c),t0=Date.now();const bild=[];
+ for(let i=0;i<(auto?8:90);i+=2){jetzt("Jetzt den Bildschirm mit der Einschalttaste ausschalten und nach einer Minute wieder einschalten. Noch "+(90-i)+" s");await warte(2000);bild.push((await zustand()).bildschirm)}
+ clearInterval(uhr);const n=await messen(c),s=(Date.now()-t0)/1000;c.ende();const ton=+((n.tonpakete-v.tonpakete)/s).toFixed(1);
+ zeile("Bildschirm aus",{war_aus:bild.includes("Off"),tonpakete_je_s:ton,luecken_ms:luecken,verbindung:"gehalten"},ton>40&&!luecken.some(l=>l>3000))}
+
+async function start(was){document.querySelectorAll("#knoepfe button").forEach(b=>b.disabled=true);$("t").textContent="";bericht.test=was;bericht.vorher=await zustand();
+ if(was==="kurz"){await schritt("Kameras",kameras);for(const r of["user","environment"])await schritt("Anruf "+r,()=>lauf(auto?6:30,r,auto?2:5,"Videoanruf "+(r==="user"?"vorn":"hinten")))}
+ if(was==="echo"||was==="kurz"&&auto)await schritt("Echo",echo);if(was==="dunkel")await schritt("Bildschirm aus",dunkel);if(was==="lang")await schritt("lang",()=>lauf(1200,"user",10,"20 Minuten"));
+ bericht.nachher=await zustand();bericht.ende=new Date().toISOString();try{const r=await fetch("/bericht",{method:"POST",body:JSON.stringify(bericht)});jetzt("Fertig. Bericht: "+await r.text())}catch(e){jetzt("Fertig, Bericht nicht gespeichert: "+e.message)}
+ document.querySelectorAll("#knoepfe button").forEach(b=>b.disabled=false)}
+document.querySelectorAll("#knoepfe button").forEach(b=>b.onclick=()=>start(b.dataset.t));if(auto)start(auto);
+</script></html>

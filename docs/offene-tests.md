@@ -42,6 +42,12 @@ Nur am PC geprüft. Reihenfolge, Befehle und Rückweg: [Anleitung](telefonie/202
 - [ ] Mailbox-Hinweis nach einem verpassten Anruf mit Nachricht
 - [ ] Kartenschacht mit einer SIM-Karte
 
+## Wischen (#39), Gesten (#16), App-Satz und Abgleich (#40), Pakete vom 2026-12-29
+
+- [ ] Wischen mit `plasma-mobile` r102: [Schritte](bedienung/2026-12-29-verlorene-wische.md#prüfung-am-handy)
+- [ ] Gesten, App-Satz, Kontakte und Termine: [Schritte](bedienung/2026-12-29-gesten-und-apps.md#prüfung-am-handy)
+- [ ] Energieseite zeigt das aktive Profil; Hotspot bei ausgeschaltetem WLAN einschalten, danach ist das WLAN wieder aus
+
 ## Kamera mit Blitz (#14) und Wärmeschutz (#44), Testkernel r948, libcamera r958, Plasma Camera r103
 
 - [x] **Blitz „On“ und „Auto“ im Hellen** – 2026-12-24 mit dem Nutzer bestanden.

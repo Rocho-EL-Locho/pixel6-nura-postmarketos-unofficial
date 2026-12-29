@@ -4,6 +4,8 @@ Ausführlicher Stand je Phase: Befunde, Ursachen, Patches, Abbilder, Zwischenst�
 
 Die Einträge bis 2026-10-25 sind unverändert aus der früheren `CLAUDE.md` übernommen (Umbau 2026-11-10). Angaben wie „geflasht noch rXX“ oder „Handy-Zustand“ beschreiben den damaligen Zwischenstand, nicht den heutigen.
 
+- **2026-12-29 22:30 – Startbildschirm reagiert nicht aufs Wischen (#39): am PC nachgestellt und korrigiert.** Nach der Widget-Liste sperrte eine unsichtbar aktive Liste alle Wische; dazu fünf Fälle, in denen einzelne Wische oder Tipper verloren gingen. Fork `plasma-mobile` 6.8.4-r102 gebaut, am Handy ungeprüft. `docs/bedienung/2026-12-29-verlorene-wische.md`.
+  Dazu Gesten (#16), Werkzeuge für einen App-Satz und den Abgleich mit einem Server (#40): `docs/bedienung/2026-12-29-gesten-und-apps.md`. `powerdevil` r102, `plasma-nm` r101.
 - **2026-12-29 22:00 – Telefonie: zweiter Anruf, Anrufe ohne LTE, USSD über LTE, Mailbox-Hinweis, Kartenschacht, SIM-PIN auf 1.3.0 (#37, #38, #41).** Nur am PC, Zweig `sim-slot` von `oriole-modem` (Forgejo). Aufbau der Nachrichten aus Androids Bibliotheken, 32 Abläufe gegen ein nachgebildetes Modem.
   Dabei behoben: Eine SMS ging verloren, wenn die App im Moment des Abholens endete (1 von 40 Testläufen unter Last). Einschätzung zu WLAN-Anrufen und Prüfschritte: `docs/telefonie/2026-12-29-zweiter-anruf-2g-ussd.md`.
 - **2026-12-25 15:20 – Gebündelt veröffentlicht: Hotspot-Absturz (#49), `rtkit`, Wecker.** `oriole-system` 1.12.0 (Drop-in für `rtkit-daemon`), pmaports-oriole 1.31.0 mit dem Fork `plasma-nm` 6.8.4-r100, Pakete in `@oriole` und oriole-packages; dort jetzt auch `oriole-plasma` 1.3.0 (bisher 1.2.0).

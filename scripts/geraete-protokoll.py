@@ -15,7 +15,8 @@ import sys
 import time
 
 W = os.environ.get("GERAETE_WURZEL", "")
-DATEI = os.environ.get("GERAETE_DATEI", "/var/lib/geraete-protokoll.jsonl")
+DATEI = os.environ.get("GERAETE_DATEI", "/var/lib/geraete-protokoll/protokoll.jsonl")
+KOPIE = "/usr/local/libexec/geraete-protokoll.py"
 PS = W + "/sys/class/power_supply/"
 ERWARTET = {        # Art: (kleinster Eingang in mA, kleinste Spannung in V)
     "USB-PD": (1500, 8.5), "Typ-C 3 A": (2500, 4.5), "Typ-C 1,5 A": (1400, 4.5), "USB-A-Netzteil (DCP)": (1400, 4.5),
@@ -24,10 +25,15 @@ ERWARTET = {        # Art: (kleinster Eingang in mA, kleinste Spannung in V)
 
 def lies(p, vorgabe=""):
     try:
-        with open(p) as f:
+        with open(p, errors="replace") as f:
             return f.read().strip()
     except OSError:
         return vorgabe
+
+
+def sauber(t):
+    """Namen kommen von fremden Geräten: keine Steuerzeichen ins Protokoll und ins Terminal"""
+    return "".join(c if c.isprintable() else "?" for c in t)[:80]
 
 
 def zahl(p):
@@ -70,20 +76,20 @@ def usb():
         if ":" in n:
             continue
         k = sorted({KLASSEN.get(lies(i + "/bInterfaceClass"), "anderes") for i in glob.glob(p + "/" + n + ":*")})
-        aus[n] = {"name": (lies(p + "/manufacturer") + " " + lies(p + "/product")).strip() or lies(p + "/idVendor") + ":" + lies(p + "/idProduct"),
+        aus[n] = {"name": sauber((lies(p + "/manufacturer") + " " + lies(p + "/product")).strip()) or lies(p + "/idVendor") + ":" + lies(p + "/idProduct"),
                   "art": ", ".join(k), "tempo": lies(p + "/speed")}
     return aus
 
 
 def bluetooth():
     try:
-        r = subprocess.run(["bluetoothctl", "devices", "Connected"], capture_output=True, text=True, timeout=4).stdout
+        r = subprocess.run(["bluetoothctl", "devices", "Connected"], capture_output=True, text=True, errors="replace", timeout=4).stdout
         aus = {}
         for z in r.split("\n"):
             m = re.match(r"Device (\S+) (.+)", z)
             if m:
-                i = subprocess.run(["bluetoothctl", "info", m[1]], capture_output=True, text=True, timeout=4).stdout
-                aus[m[2]] = {"name": m[2], "art": (re.findall(r"Icon: (.+)", i) or ["?"])[0], "akku": (re.findall(r"Battery Percentage: .*\((\d+)\)", i) or [None])[0]}
+                i = subprocess.run(["bluetoothctl", "info", m[1]], capture_output=True, text=True, errors="replace", timeout=4).stdout
+                aus[m[2]] = {"name": sauber(m[2]), "art": sauber((re.findall(r"Icon: (.+)", i) or ["?"])[0]), "akku": (re.findall(r"Battery Percentage: .*\((\d+)\)", i) or [None])[0]}
         return aus
     except (OSError, subprocess.SubprocessError):
         return {}
@@ -163,7 +169,7 @@ def zeigen():
         else:
             z += "%s: %s (%s)" % ({"usb": "USB", "bt": "Bluetooth"}[e["was"]], e["name"], e["art"])
             gesehen.add(e["was"] + " " + e["art"])
-        print(z + (" – " + warum if warum else ""))
+        print("".join(c if c.isprintable() else "?" for c in z + (" – " + warum if warum else "")))
     fehlt = [a for a in ("USB-A-Netzteil (DCP)", "USB-PD") if a not in gesehen]
     fehlt += [t for t, k in (("USB-C-Kopfhörer oder Wandler", "usb Ton"), ("USB-Stick", "usb Speicher"), ("USB-Tastatur", "usb Eingabe"), ("Bluetooth-Kopfhörer", "bt audio-"))
               if not any(k.split()[0] == g.split()[0] and k.split()[1] in g and not (k == "usb Eingabe" and "Ton" in g) for g in gesehen)]
@@ -195,8 +201,12 @@ def main():
     if b == "lauf":
         lauf()
     elif b == "start":
-        subprocess.run(["systemd-run", "--unit=geraete-protokoll", "--description=Ladegeräte und Geräte mitschreiben", "-p", "Restart=on-failure",
-                        sys.executable, os.path.abspath(__file__), "lauf"], check=True)
+        # eine Kopie, die nur root ändern kann, in einem Dienst, der nur lesen darf
+        subprocess.run(["install", "-D", "-o", "root", "-g", "root", "-m", "755", os.path.abspath(__file__), KOPIE], check=True)
+        subprocess.run(["systemd-run", "--unit=geraete-protokoll", "--description=Ladegeräte und Geräte mitschreiben",
+                        *("--property=" + x for x in ("Restart=on-failure", "StateDirectory=geraete-protokoll", "ProtectSystem=strict", "ProtectHome=yes", "PrivateTmp=yes",
+                                                      "NoNewPrivileges=yes", "CapabilityBoundingSet=", "RestrictAddressFamilies=AF_UNIX AF_NETLINK")),
+                        "/usr/bin/python3", "-I", KOPIE, "lauf"], check=True)
         print("Läuft bis zum Neustart oder bis: geraete-protokoll.py stopp")
     elif b == "stopp":
         subprocess.run(["systemctl", "stop", "geraete-protokoll"])

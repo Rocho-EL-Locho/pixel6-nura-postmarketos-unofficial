@@ -4,6 +4,7 @@ Ausführlicher Stand je Phase: Befunde, Ursachen, Patches, Abbilder, Zwischenst�
 
 Die Einträge bis 2026-10-25 sind unverändert aus der früheren `CLAUDE.md` übernommen (Umbau 2026-11-10). Angaben wie „geflasht noch rXX“ oder „Handy-Zustand“ beschreiben den damaligen Zwischenstand, nicht den heutigen.
 
+- **2026-12-29 23:50 – NFC (#45): fertig vorbereitet, am Handy ungeprüft.** Treiber auf r339 umgesetzt und zum ersten Mal ausgeführt, gegen ein Modell des Chips. Dabei fünf Fehler gefunden, darunter ein Stillstand im NFC-Kern von Linux, der das Handy beim Einschlafen aufgehängt hätte. Testkernel r954, Fork `neard` 0.20-r100 (stürzte ab, wenn eine Karte beim Lesen verschwindet), Dienst `oriole-nfc`. `docs/nfc/2026-12-29-nfc.md`.
 - **2026-12-29 22:30 – Startbildschirm reagiert nicht aufs Wischen (#39): am PC nachgestellt und korrigiert.** Nach der Widget-Liste sperrte eine unsichtbar aktive Liste alle Wische; dazu fünf Fälle, in denen einzelne Wische oder Tipper verloren gingen. Fork `plasma-mobile` 6.8.4-r102 gebaut, am Handy ungeprüft. `docs/bedienung/2026-12-29-verlorene-wische.md`.
   Dazu Gesten (#16), Werkzeuge für einen App-Satz und den Abgleich mit einem Server (#40): `docs/bedienung/2026-12-29-gesten-und-apps.md`. `powerdevil` r102, `plasma-nm` r101.
 - **2026-12-29 22:00 – Telefonie: zweiter Anruf, Anrufe ohne LTE, USSD über LTE, Mailbox-Hinweis, Kartenschacht, SIM-PIN auf 1.3.0 (#37, #38, #41).** Nur am PC, Zweig `sim-slot` von `oriole-modem` (Forgejo). Aufbau der Nachrichten aus Androids Bibliotheken, 32 Abläufe gegen ein nachgebildetes Modem.

@@ -42,6 +42,10 @@ Nur am PC geprüft. Reihenfolge, Befehle und Rückweg: [Anleitung](telefonie/202
 - [ ] Mailbox-Hinweis nach einem verpassten Anruf mit Nachricht
 - [ ] Kartenschacht mit einer SIM-Karte
 
+## NFC (#45), Testkernel r954
+
+- [ ] [Zehn Schritte](nfc/2026-12-29-nfc.md#prüfung-am-handy), braucht eine NFC-Karte (NTAG) und USB
+
 ## Wischen (#39), Gesten (#16), App-Satz und Abgleich (#40), Pakete vom 2026-12-29
 
 - [ ] Wischen mit `plasma-mobile` r102: [Schritte](bedienung/2026-12-29-verlorene-wische.md#prüfung-am-handy)

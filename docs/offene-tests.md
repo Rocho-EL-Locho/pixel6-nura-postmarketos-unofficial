@@ -170,6 +170,9 @@ Nur am PC geprüft. Reihenfolge, Befehle und Rückweg: [Anleitung](telefonie/202
 
 ## Laden und USB-C
 
+**Nebenbei prüfen lassen:** `sudo ./geraete-protokoll.py start` (aus `scripts/`, nach jedem Neustart einmal). Es schreibt jedes Ladegerät, USB- und Bluetooth-Gerät mit,
+das im Alltag angesteckt oder verbunden wird, und `zeigen` sagt zu jedem, ob es passt und was noch nie dran war. Es weckt das Handy nicht.
+
 Je Netzteil etwa 1 Minute stecken lassen, dazwischen 10 Sekunden abziehen. Auswertung danach im Kernelprotokoll („Laden:“, „BC1.2:“).
 
 - [ ] **USB-A-Netzteil mit USB-A-auf-C-Kabel:** lädt, nach 3 s bis 1500 mA.

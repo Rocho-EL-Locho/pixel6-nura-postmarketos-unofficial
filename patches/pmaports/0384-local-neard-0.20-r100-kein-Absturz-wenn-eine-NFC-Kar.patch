@@ -1,0 +1,407 @@
+From 72d9f2476898bf75900f92e56361eadeafaf2c51 Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 00:00:00 +0000
+Subject: [PATCH] local: neard 0.20-r100 (kein Absturz, wenn eine NFC-Karte
+ beim Lesen verschwindet)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: (entfernt)
+---
+ ...d-open-requests-when-a-tag-goes-away.patch | 202 ++++++++++++++++++
+ ...002-tag-answer-Write-when-it-is-done.patch |  30 +++
+ temp/neard/APKBUILD                           |  77 +++++++
+ temp/neard/fork.conf                          |   3 +
+ temp/neard/fork.diff                          |  20 ++
+ temp/neard/neard.initd                        |  13 ++
+ 6 files changed, 345 insertions(+)
+ create mode 100644 temp/neard/0001-adapter-end-open-requests-when-a-tag-goes-away.patch
+ create mode 100644 temp/neard/0002-tag-answer-Write-when-it-is-done.patch
+ create mode 100644 temp/neard/APKBUILD
+ create mode 100644 temp/neard/fork.conf
+ create mode 100644 temp/neard/fork.diff
+ create mode 100644 temp/neard/neard.initd
+
+diff --git a/temp/neard/0001-adapter-end-open-requests-when-a-tag-goes-away.patch b/temp/neard/0001-adapter-end-open-requests-when-a-tag-goes-away.patch
+new file mode 100644
+index 0000000000..e139780542
+--- /dev/null
++++ b/temp/neard/0001-adapter-end-open-requests-when-a-tag-goes-away.patch
+@@ -0,0 +1,202 @@
++From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
++From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
++Date: Tue, 29 Dec 2026 23:40:00 +0100
++Subject: [PATCH] adapter: end the open requests when a tag goes away
++
++A request to a tag that was taken away stayed in the list of the adapter. The
++first answer of the next tag was then handed to it, together with a pointer to
++the freed tag. neard, which runs as root, read and wrote freed memory and
++crashed; valgrind counts hundreds of such accesses if a simulated tag comes
++and goes while it is read. The link to the tag also stayed behind if the
++kernel reported the tag as lost.
++
++End the requests with an error before the tag is freed. Also treat an answer
++shorter than its header, or a failed read, as an error: the callbacks subtract
++the header from the length.
++---
++--- a/src/adapter.c
+++++ b/src/adapter.c
++@@ -77,6 +77,7 @@ struct near_adapter {
++ 	GIOChannel *channel;
++ 	guint watch;
++ 	GList *ioreq_list;
+++	GList *answered_list;
++ 
++ 	guint presence_timeout;
++ 	guint dep_timer;
++@@ -86,8 +87,12 @@ struct near_adapter_ioreq {
++ 	uint32_t target_idx;
++ 	near_recv cb;
++ 	unsigned char buf[1024];
++-	size_t len;
+++	ssize_t len;
++ 	void *data;
+++
+++	/* answered, the callback has not run yet */
+++	struct near_adapter *adapter;
+++	guint idle;
++ };
++ 
++ /* HACK HACK */
++@@ -95,6 +100,8 @@ struct near_adapter_ioreq {
++ #define AF_NFC 39
++ #endif
++ 
+++static void adapter_unlink_tag(struct near_adapter *adapter);
+++
++ static void free_adapter(gpointer data)
++ {
++ 	struct near_adapter *adapter = data;
++@@ -105,6 +112,8 @@ static void free_adapter(gpointer data)
++ 	if (adapter->dep_timer > 0)
++ 		g_source_remove(adapter->dep_timer);
++ 
+++	adapter_unlink_tag(adapter);
+++
++ 	g_free(adapter->name);
++ 	g_free(adapter->path);
++ 	g_hash_table_destroy(adapter->tags);
++@@ -160,6 +169,7 @@ int __near_adapter_start_poll(struct near_adapter *adapter)
++ 	if (g_hash_table_size(adapter->tags) > 0) {
++ 		DBG("Clearing tags");
++ 
+++		adapter_unlink_tag(adapter);
++ 		g_hash_table_remove_all(adapter->tags);
++ 	}
++ 
++@@ -849,6 +859,53 @@ int __near_adapter_add_target(uint32_t idx, uint32_t target_idx,
++ 	return ret;
++ }
++ 
+++/*
+++ * End the requests that are still open. Their callbacks hold on to the tag, and
+++ * the next tag must not get its answers delivered to them.
+++ */
+++static void adapter_flush_rx(struct near_adapter *adapter, int error)
+++{
+++	GList *open = g_list_concat(adapter->answered_list, adapter->ioreq_list);
+++	GList *list;
+++
+++	adapter->answered_list = NULL;
+++	adapter->ioreq_list = NULL;
+++
+++	for (list = open; list; list = list->next) {
+++		struct near_adapter_ioreq *req = list->data;
+++
+++		if (!req)
+++			continue;
+++
+++		if (req->idle > 0)
+++			g_source_remove(req->idle);
+++
+++		req->cb(NULL, error, req->data);
+++		g_free(req);
+++	}
+++
+++	g_list_free(open);
+++}
+++
+++/* The tag is about to be freed, let go of everything that points to it. */
+++static void adapter_unlink_tag(struct near_adapter *adapter)
+++{
+++	if (adapter->watch > 0) {
+++		g_source_remove(adapter->watch);
+++		adapter->watch = 0;
+++	}
+++
+++	if (adapter->channel) {
+++		g_io_channel_unref(adapter->channel);
+++		adapter->channel = NULL;
+++	}
+++
+++	adapter->tag_sock = -1;
+++	adapter->tag_link = NULL;
+++
+++	adapter_flush_rx(adapter, -ENOLINK);
+++}
+++
++ int __near_adapter_remove_target(uint32_t idx, uint32_t target_idx)
++ {
++ 	struct near_adapter *adapter;
++@@ -862,6 +919,10 @@ int __near_adapter_remove_target(uint32_t idx, uint32_t target_idx)
++ 	adapter->rf_mode = NEAR_ADAPTER_RF_MODE_IDLE;
++ 	rf_mode_changed(adapter);
++ 
+++	if (adapter->tag_link &&
+++	    near_tag_get_target_idx(adapter->tag_link) == target_idx)
+++		adapter_unlink_tag(adapter);
+++
++ 	if (g_hash_table_remove(adapter->tags, GINT_TO_POINTER(target_idx)))
++ 		return 0;
++ 
++@@ -965,31 +1026,21 @@ int __near_adapter_remove_device(uint32_t idx)
++ 	return 0;
++ }
++ 
++-static void adapter_flush_rx(struct near_adapter *adapter, int error)
++-{
++-	GList *list;
++-
++-	for (list = adapter->ioreq_list; list; list = list->next) {
++-		struct near_adapter_ioreq *req = list->data;
++-
++-		if (!req)
++-			continue;
++-
++-		req->cb(NULL, error, req->data);
++-		g_free(req);
++-	}
++-
++-	g_list_free(adapter->ioreq_list);
++-	adapter->ioreq_list = NULL;
++-}
++ 
++ static gboolean execute_recv_cb(gpointer user_data)
++ {
++ 	struct near_adapter_ioreq *req = user_data;
+++	struct near_adapter *adapter = req->adapter;
++ 
++ 	DBG("data %p", req->data);
++ 
++-	req->cb(req->buf, req->len, req->data);
+++	adapter->answered_list = g_list_remove(adapter->answered_list, req);
+++
+++	/* the callbacks take a length of at least the header for granted */
+++	if (req->len < NFC_HEADER_SIZE)
+++		req->cb(NULL, -EIO, req->data);
+++	else
+++		req->cb(req->buf, req->len, req->data);
++ 
++ 	g_free(req);
++ 
++@@ -1029,7 +1080,9 @@ static gboolean adapter_recv_event(GIOChannel *channel, GIOCondition condition,
++ 
++ 	adapter->ioreq_list = g_list_remove(adapter->ioreq_list, req);
++ 
++-	g_idle_add(execute_recv_cb, req);
+++	req->adapter = adapter;
+++	adapter->answered_list = g_list_append(adapter->answered_list, req);
+++	req->idle = g_idle_add(execute_recv_cb, req);
++ 
++ 	return TRUE;
++ }
++@@ -1113,19 +1166,6 @@ int near_adapter_disconnect(uint32_t idx)
++ 
++ 	__near_adapter_remove_target(adapter->idx, target_idx);
++ 
++-	if (adapter->tag_sock == -1)
++-		return -ENOLINK;
++-
++-	if (adapter->watch > 0) {
++-		g_source_remove(adapter->watch);
++-		adapter->watch = 0;
++-	}
++-
++-	g_io_channel_unref(adapter->channel);
++-	adapter->channel = NULL;
++-	adapter->tag_sock = -1;
++-	adapter->tag_link = NULL;
++-
++ 	return 0;
++ }
++ 
+diff --git a/temp/neard/0002-tag-answer-Write-when-it-is-done.patch b/temp/neard/0002-tag-answer-Write-when-it-is-done.patch
+new file mode 100644
+index 0000000000..38bb0e483c
+--- /dev/null
++++ b/temp/neard/0002-tag-answer-Write-when-it-is-done.patch
+@@ -0,0 +1,30 @@
++From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
++From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
++Date: Tue, 29 Dec 2026 23:40:00 +0100
++Subject: [PATCH] tag: answer Write when it is done
++
++The method answered as soon as the first block was on its way. Whoever took the
++tag away then had half a message on it, and errors were never reported. The
++callback already sends the real answer.
++
++Also forget the message if writing could not start, or every later attempt
++ends in "In progress".
++---
++--- a/src/tag.c
+++++ b/src/tag.c
++@@ -519,11 +519,14 @@ static DBusMessage *write_ndef(DBusConnection *conn,
++ 	if (err < 0) {
++ 		g_free(ndef_with_header->data);
++ 		g_free(ndef_with_header);
+++		dbus_message_unref(tag->write_msg);
+++		tag->write_msg = NULL;
++ 
++ 		return __near_error_failed(msg, -err);
++ 	}
++ 
++-	return g_dbus_create_reply(msg, DBUS_TYPE_INVALID);
+++	/* write_cb() answers when it is done; the tag has to stay until then */
+++	return NULL;
++ 
++ fail:
++ 	dbus_message_unref(tag->write_msg);
+diff --git a/temp/neard/APKBUILD b/temp/neard/APKBUILD
+new file mode 100644
+index 0000000000..ad2c845e99
+--- /dev/null
++++ b/temp/neard/APKBUILD
+@@ -0,0 +1,77 @@
++# Contributor: Minecrell <minecrell@minecrell.net>
++# Contributor: Achill Gilgenast <achill@achill.org>
++maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
++pkgname=neard
++# Fork of Alpine community/neard (local change for the Pixel 6, not for upstream):
++# 0001: does not use freed memory any more when a tag is taken away while it is read (crash).
++# 0002: a program that writes a tag learns when it is really done.
++pkgver=0.20
++pkgrel=100
++pkgdesc="Near Field Communication manager"
++url="https://01.org/linux-nfc/"
++arch="all"
++license="GPL-2.0-only"
++makedepends="
++	autoconf
++	autoconf-archive
++	automake
++	dbus-dev
++	glib-dev
++	libnl3-dev
++	libtool
++	"
++subpackages="
++	$pkgname-dev
++	$pkgname-doc
++	$pkgname-openrc
++	$pkgname-systemd
++	"
++source="
++	https://git.kernel.org/pub/scm/network/nfc/neard.git/snapshot/neard-$pkgver.tar.gz
++	neard.initd
++	0001-adapter-end-open-requests-when-a-tag-goes-away.patch
++	0002-tag-answer-Write-when-it-is-done.patch
++	"
++
++prepare() {
++	default_prepare
++	./bootstrap
++}
++
++build() {
++	./configure \
++		--build=$CBUILD \
++		--host=$CHOST \
++		--prefix=/usr \
++		--sysconfdir=/etc \
++		--mandir=/usr/share/man \
++		--localstatedir=/var \
++		--enable-systemd \
++		--with-systemdsystemunitdir=/usr/lib/systemd/system \
++		--with-systemduserunitdir=/usr/lib/systemd/user \
++		--enable-tools
++	make
++}
++
++check() {
++	make check
++}
++
++package() {
++	make DESTDIR="$pkgdir" install
++
++	# Avoid conflicts with other packages
++	mv "$pkgdir"/usr/include/version.h "$pkgdir"/usr/include/near/version.h
++
++	install -m755 -D "$srcdir"/$pkgname.initd "$pkgdir"/etc/init.d/$pkgname
++
++	mkdir -p "$pkgdir"/usr/share/dbus-1/system.d/
++	mv "$pkgdir"/etc/dbus-1/system.d/* "$pkgdir"/usr/share/dbus-1/system.d/
++}
++
++sha512sums="
++5048a618be096753ef7f22b57770a7e1c0450878f0b75632668c72935f9e1b2945041cfd5733e824e8883cf9e4e2bc83c6c2597430cc356858f6de60947a47b9  neard-0.20.tar.gz
++6e28ffa74687cc409856d8966d9e794e523254781133e61adb81007ed00b7f057122ca8dfa967684312a613e9a3898865844320e4302990046d871a0a9b66eb5  neard.initd
++dfd8322e10b7319d2c7374a8d9cfd0463abda5207f3205d2df39609630f6b91f19dd49d68aa18ed4c08f52c6b02cafcc57628256905ec6ce0207e60a5598e9fb  0001-adapter-end-open-requests-when-a-tag-goes-away.patch
++715196b478122c81afc8a7973a01f05207e014f1b79e2e5c3a1128d64400e66a4d1cf9ad4c5ddd202aa72f7965e0510282c7b82fff75d6f6c6c4e2b3290fdc8c  0002-tag-answer-Write-when-it-is-done.patch
++"
+diff --git a/temp/neard/fork.conf b/temp/neard/fork.conf
+new file mode 100644
+index 0000000000..c366e201ca
+--- /dev/null
++++ b/temp/neard/fork.conf
+@@ -0,0 +1,3 @@
++# upstream recipe this fork follows, and our own files kept as they are (see tools/refresh-fork.py)
++upstream=alpine:community/neard
++ours=0001-adapter-end-open-requests-when-a-tag-goes-away.patch 0002-tag-answer-Write-when-it-is-done.patch
+diff --git a/temp/neard/fork.diff b/temp/neard/fork.diff
+new file mode 100644
+index 0000000000..615359252c
+--- /dev/null
++++ b/temp/neard/fork.diff
+@@ -0,0 +1,20 @@
++--- a/APKBUILD
+++++ b/APKBUILD
++@@ -1,5 +1,8 @@
++ # Contributor: Minecrell <minecrell@minecrell.net>
++ maintainer="Achill Gilgenast <achill@achill.org>"
+++# Fork of Alpine community/neard (local change for the Pixel 6, not for upstream):
+++# 0001: does not use freed memory any more when a tag is taken away while it is read (crash).
+++# 0002: a program that writes a tag learns when it is really done.
++ pkgname=neard
++ pkgver=0.20
++ pkgrel=0
++@@ -25,6 +28,8 @@
++ source="
++ 	https://git.kernel.org/pub/scm/network/nfc/neard.git/snapshot/neard-$pkgver.tar.gz
++ 	neard.initd
+++	0001-adapter-end-open-requests-when-a-tag-goes-away.patch
+++	0002-tag-answer-Write-when-it-is-done.patch
++ 	"
++ 
++ prepare() {
+diff --git a/temp/neard/neard.initd b/temp/neard/neard.initd
+new file mode 100644
+index 0000000000..8a7e032bd1
+--- /dev/null
++++ b/temp/neard/neard.initd
+@@ -0,0 +1,13 @@
++#!/sbin/openrc-run
++supervisor=supervise-daemon
++
++name="NFC"
++description="Near Field Communication manager daemon"
++
++command="/usr/libexec/nfc/neard"
++command_args_foreground="--nodaemon"
++
++depend() {
++	after coldplug
++	need dbus
++}
+-- 
+2.56.1
+

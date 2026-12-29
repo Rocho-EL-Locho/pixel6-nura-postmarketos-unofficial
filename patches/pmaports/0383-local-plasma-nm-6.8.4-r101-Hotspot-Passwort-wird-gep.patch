@@ -1,0 +1,289 @@
+From 00c86314d56b5c7d7d8a4357fdbd09d5f757e37c Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 00:00:00 +0000
+Subject: [PATCH] =?UTF-8?q?local:=20plasma-nm=206.8.4-r101=20(Hotspot:=20P?=
+ =?UTF-8?q?asswort=20wird=20gepr=C3=BCft,=20geht=20auch=20bei=20ausgeschal?=
+ =?UTF-8?q?tetem=20WLAN)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: (entfernt)
+---
+ ...the-password-and-work-with-wi-fi-off.patch | 172 ++++++++++++++++++
+ temp/plasma-nm/APKBUILD                       |   7 +-
+ temp/plasma-nm/fork.conf                      |   2 +-
+ temp/plasma-nm/fork.diff                      |  10 +-
+ 4 files changed, 184 insertions(+), 7 deletions(-)
+ create mode 100644 temp/plasma-nm/0002-hotspot-check-the-password-and-work-with-wi-fi-off.patch
+
+diff --git a/temp/plasma-nm/0002-hotspot-check-the-password-and-work-with-wi-fi-off.patch b/temp/plasma-nm/0002-hotspot-check-the-password-and-work-with-wi-fi-off.patch
+new file mode 100644
+index 0000000000..90fd2b36d4
+--- /dev/null
++++ b/temp/plasma-nm/0002-hotspot-check-the-password-and-work-with-wi-fi-off.patch
+@@ -0,0 +1,172 @@
++From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
++From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
++Date: Tue, 29 Dec 2026 22:30:00 +0100
++Subject: [PATCH] hotspot: check the password and work with Wi-Fi off
++
++- The dialog accepted passwords and names that no hotspot can have; the hotspot
++  then failed with a message from NetworkManager that explains nothing. Say what
++  is needed and keep the save button off until then.
++- With Wi-Fi switched off the hotspot failed. Like on Android, switch the radio
++  on for it and off again afterwards, unless it is used for a network by then.
++---
++--- a/kcms/kcm_hotspot/ui/main.qml
+++++ b/kcms/kcm_hotspot/ui/main.qml
++@@ -33,9 +33,27 @@ SimpleKCM {
++             title: i18n("Configure Hotspot")
++             standardButtons: Kirigami.PromptDialog.Save | Kirigami.PromptDialog.Cancel
++ 
+++            // Neither the network nor other devices accept anything else (IEEE 802.11: 32 bytes; WPA: 8 to 63 characters)
+++            readonly property bool ssidValid: {
+++                const bytes = unescape(encodeURIComponent(hotspotSsidField.text)).length;
+++                return bytes > 0 && bytes <= 32;
+++            }
+++            readonly property bool passwordValid: hotspotPasswordField.text.length === 0 || /^[\x20-\x7e]{8,63}$/.test(hotspotPasswordField.text)
+++
+++            onSsidValidChanged: updateSaveButton()
+++            onPasswordValidChanged: updateSaveButton()
+++
+++            function updateSaveButton() {
+++                const button = standardButton(Kirigami.PromptDialog.Save);
+++                if (button) {
+++                    button.enabled = ssidValid && passwordValid;
+++                }
+++            }
+++
++             onOpened: {
++                 hotspotSsidField.text = PlasmaNM.Configuration.hotspotName;
++                 hotspotPasswordField.text = PlasmaNM.Configuration.hotspotPassword;
+++                updateSaveButton();
++             }
++ 
++             onAccepted: {
++@@ -64,6 +82,21 @@ SimpleKCM {
++                     Layout.fillWidth: true
++                     id: hotspotPasswordField
++                 }
+++                Controls.Label {
+++                    Layout.fillWidth: true
+++                    visible: !hotspotDialog.passwordValid
+++                    text: i18n("The password needs 8 to 63 characters, without umlauts or other special letters.")
+++                    textFormat: Text.PlainText
+++                    wrapMode: Text.Wrap
+++                    color: Kirigami.Theme.negativeTextColor
+++                }
+++                Controls.Label {
+++                    Layout.fillWidth: true
+++                    visible: hotspotPasswordField.text.length === 0
+++                    text: i18n("Without a password everyone nearby can use the hotspot.")
+++                    textFormat: Text.PlainText
+++                    wrapMode: Text.Wrap
+++                }
++             }
++         }
++     ]
++--- a/libs/handler.cpp
+++++ b/libs/handler.cpp
++@@ -43,8 +43,12 @@
++ #include <KX11Extras>
++ 
++ #include <QCoroDBus>
+++#include <QCoroTimer>
++ #include <nm-client.h>
++ 
+++#include <algorithm>
+++#include <chrono>
+++
++ #define AGENT_SERVICE "org.kde.kded6"
++ #define AGENT_PATH "/modules/networkmanagement"
++ #define AGENT_IFACE "org.kde.plasmanetworkmanagement"
++@@ -780,6 +784,43 @@ QCoro::Task<> Handler::createHotspotInternal()
++     bool useApMode = false;
++     NetworkManager::WirelessDevice::Ptr wifiDev;
++ 
+++    // Like on Android the hotspot also works while Wi-Fi is switched off. The devices need a moment.
+++    const bool wirelessWasOff = !NetworkManager::isWirelessEnabled();
+++    if (wirelessWasOff) {
+++        if (!NetworkManager::isWirelessHardwareEnabled()) {
+++            qCWarning(PLASMA_NM_LIBS_LOG) << "Failed to create hotspot: wireless is switched off in hardware";
+++            co_return;
+++        }
+++        QPointer<Handler> thisGuard(this);
+++        NetworkManager::setWirelessEnabled(true);
+++        const auto unavailable = [] {
+++            const auto devices = NetworkManager::networkInterfaces();
+++            return std::ranges::any_of(devices, [](const NetworkManager::Device::Ptr &device) {
+++                return device->type() == NetworkManager::Device::Wifi && device->state() == NetworkManager::Device::Unavailable;
+++            });
+++        };
+++        for (int i = 0; i < 40 && (!NetworkManager::isWirelessEnabled() || unavailable()); ++i) {
+++            co_await QCoro::sleepFor(std::chrono::milliseconds(250));
+++            if (!thisGuard) {
+++                co_return;
+++            }
+++        }
+++    }
+++
+++    // Switch it off again when the hotspot ends, unless it is used for a network by then
+++    const auto restoreWireless = [wirelessWasOff] {
+++        if (!wirelessWasOff) {
+++            return;
+++        }
+++        const auto active = NetworkManager::activeConnections();
+++        const bool used = std::ranges::any_of(active, [](const NetworkManager::ActiveConnection::Ptr &connection) {
+++            return connection->type() == NetworkManager::ConnectionSettings::Wireless && connection->state() <= NetworkManager::ActiveConnection::Activated;
+++        });
+++        if (!used) {
+++            NetworkManager::setWirelessEnabled(false);
+++        }
+++    };
+++
++     NetworkManager::ConnectionSettings::Ptr connectionSettings;
++     connectionSettings = NetworkManager::ConnectionSettings::Ptr(new NetworkManager::ConnectionSettings(NetworkManager::ConnectionSettings::Wireless));
++ 
++@@ -815,6 +856,7 @@ QCoro::Task<> Handler::createHotspotInternal()
++ 
++     if (!wifiDev) {
++         qCWarning(PLASMA_NM_LIBS_LOG) << "Failed to create hotspot: missing wireless device";
+++        restoreWireless();
++         co_return;
++     }
++ 
++@@ -866,6 +908,7 @@ QCoro::Task<> Handler::createHotspotInternal()
++         notification->setText(reply.error().message());
++         notification->setIconName(QStringLiteral("dialog-warning"));
++         notification->sendEvent();
+++        restoreWireless();
++     } else {
++         const QString activeConnectionPath = reply.argumentAt(1).value<QDBusObjectPath>().path();
++ 
++@@ -881,11 +924,12 @@ QCoro::Task<> Handler::createHotspotInternal()
++             co_return;
++         }
++ 
++-        connect(hotspot.data(), &NetworkManager::ActiveConnection::stateChanged, [this](NetworkManager::ActiveConnection::State state) {
+++        connect(hotspot.data(), &NetworkManager::ActiveConnection::stateChanged, this, [this, restoreWireless](NetworkManager::ActiveConnection::State state) {
++             if (state > NetworkManager::ActiveConnection::Activated) {
++                 Configuration::self().setHotspotConnectionPath(QString());
++                 m_hotspotActive = false;
++                 Q_EMIT hotspotActiveChanged(m_hotspotActive);
+++                restoreWireless();
++             }
++         });
++ 
++--- a/po/de/kcm_mobile_hotspot.po
+++++ b/po/de/kcm_mobile_hotspot.po
++@@ -83,3 +83,17 @@ msgstr "Einrichten"
++ 
++ #~ msgid "Tobias Fella"
++ #~ msgstr "Tobias Fella"
+++
+++#: ui/main.qml:81
+++#, kde-format
+++msgid ""
+++"The password needs 8 to 63 characters, without umlauts or other special "
+++"letters."
+++msgstr ""
+++"Das Passwort braucht 8 bis 63 Zeichen, ohne Umlaute und andere "
+++"Sonderbuchstaben."
+++
+++#: ui/main.qml:89
+++#, kde-format
+++msgid "Without a password everyone nearby can use the hotspot."
+++msgstr "Ohne Passwort kann jeder in der Nähe den Hotspot benutzen."
+diff --git a/temp/plasma-nm/APKBUILD b/temp/plasma-nm/APKBUILD
+index 3f3efa644f..04123b15ad 100644
+--- a/temp/plasma-nm/APKBUILD
++++ b/temp/plasma-nm/APKBUILD
+@@ -1,7 +1,8 @@
+ # The group tag is just to easily find this APKBUILD by some scripts for automation
+ # group=kde-plasma
+ # Fork of Alpine community/plasma-nm (local change for the Pixel 6, not for upstream):
+-# patch 0001 keeps plasmashell from crashing when the hotspot is switched off.
++# patch 0001 keeps plasmashell from crashing when the hotspot is switched off, patch 0002 checks the password of the
++# hotspot and lets it work while Wi-Fi is switched off.
+ # The OpenMP values only matter for our cross build (pmbootstrap): CMake's OpenMP test fails there, and
+ # Kirigami's CMake config needs OpenMP. pmbootstrap does not evaluate the case around the packages for the
+ # OpenConnect plugin, so they are listed directly.
+@@ -9,7 +10,7 @@
+ maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
+ pkgname=plasma-nm
+ pkgver=6.8.4
+-pkgrel=100
++pkgrel=101
+ pkgdesc="Plasma applet written in QML for managing network connections"
+ # armhf blocked by qt6-qtdeclarative
+ arch="all !armhf"
+@@ -70,6 +71,7 @@ subpackages="$pkgname-lang"
+ _repo_url="https://invent.kde.org/plasma/plasma-nm.git"
+ source="https://download.kde.org/$_rel/plasma/$pkgver/plasma-nm-$pkgver.tar.xz
+ 	0001-wirelessstatus-survive-a-removed-connection.patch
++	0002-hotspot-check-the-password-and-work-with-wi-fi-off.patch
+ 	"
+ 
+ build() {
+@@ -103,4 +105,5 @@ mobile() {
+ sha512sums="
+ b9432314b5ca33cfd5ffd28058d360776646cdf5a95f744a1940cd50d23e9503148353968280d04906914078c8b9ea3097a0ce5f2f2b62300f1b05a0ade97165  plasma-nm-6.8.4.tar.xz
+ 2a258621f952eeb5b1924c53ed6266e0c0d2fe5e174d72015647d20976f9da1f3cfd54e7b8c64e70fa2621487a39d02ea365302f32f77aa0bf4dd287739e9c78  0001-wirelessstatus-survive-a-removed-connection.patch
++5c7dd2f6ad1f40468781c02d99a39549ad5b8c27a919c4e6ce7967a0037d7efd159604c94ed73f5a2bf3fc4710de094f1dc4703458a2fada92a7fd7e169a221c  0002-hotspot-check-the-password-and-work-with-wi-fi-off.patch
+ "
+diff --git a/temp/plasma-nm/fork.conf b/temp/plasma-nm/fork.conf
+index 0286e248ee..37ece729b4 100644
+--- a/temp/plasma-nm/fork.conf
++++ b/temp/plasma-nm/fork.conf
+@@ -1,3 +1,3 @@
+ # upstream recipe this fork follows, and our own files kept as they are (see tools/refresh-fork.py)
+ upstream=alpine:community/plasma-nm
+-ours=0001-wirelessstatus-survive-a-removed-connection.patch
++ours=0001-wirelessstatus-survive-a-removed-connection.patch 0002-hotspot-check-the-password-and-work-with-wi-fi-off.patch
+diff --git a/temp/plasma-nm/fork.diff b/temp/plasma-nm/fork.diff
+index 6a488c30f1..8d469feb4f 100644
+--- a/temp/plasma-nm/fork.diff
++++ b/temp/plasma-nm/fork.diff
+@@ -1,17 +1,18 @@
+ --- a/APKBUILD
+ +++ b/APKBUILD
+-@@ -1,5 +1,10 @@
++@@ -1,5 +1,11 @@
+  # The group tag is just to easily find this APKBUILD by some scripts for automation
+  # group=kde-plasma
+ +# Fork of Alpine community/plasma-nm (local change for the Pixel 6, not for upstream):
+-+# patch 0001 keeps plasmashell from crashing when the hotspot is switched off.
+++# patch 0001 keeps plasmashell from crashing when the hotspot is switched off, patch 0002 checks the password of the
+++# hotspot and lets it work while Wi-Fi is switched off.
+ +# The OpenMP values only matter for our cross build (pmbootstrap): CMake's OpenMP test fails there, and
+ +# Kirigami's CMake config needs OpenMP. pmbootstrap does not evaluate the case around the packages for the
+ +# OpenConnect plugin, so they are listed directly.
+  pkgname=plasma-nm
+  pkgver=6.8.4
+  pkgdesc="Plasma applet written in QML for managing network connections"
+-@@ -33,12 +38,14 @@
++@@ -33,12 +39,14 @@
+  	mobile-broadband-provider-info
+  	modemmanager-qt-dev
+  	networkmanager-qt-dev
+@@ -26,13 +27,14 @@
+  	qtkeychain-dev
+  	samurai
+  	solid-dev
+-@@ -58,13 +65,18 @@
++@@ -58,13 +66,19 @@
+  
+  subpackages="$pkgname-lang"
+  _repo_url="https://invent.kde.org/plasma/plasma-nm.git"
+ -source="https://download.kde.org/$_rel/plasma/$pkgver/plasma-nm-$pkgver.tar.xz"
+ +source="https://download.kde.org/$_rel/plasma/$pkgver/plasma-nm-$pkgver.tar.xz
+ +	0001-wirelessstatus-survive-a-removed-connection.patch
+++	0002-hotspot-check-the-password-and-work-with-wi-fi-off.patch
+ +	"
+  
+  build() {
+-- 
+2.56.1
+

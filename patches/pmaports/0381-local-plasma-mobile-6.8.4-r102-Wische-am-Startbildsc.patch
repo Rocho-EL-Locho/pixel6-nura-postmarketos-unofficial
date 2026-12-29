@@ -1,0 +1,833 @@
+From 051f429462d2a24865f86ad1b94817812cce6503 Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 00:00:00 +0000
+Subject: [PATCH] local: plasma-mobile 6.8.4-r102 (Wische am Startbildschirm
+ gehen nicht mehr verloren)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: (entfernt)
+---
+ ...t-prevents-taskswitcher-from-loading.patch |  26 +++
+ ...id-shadowing-the-quick-settings-enab.patch |  93 +++++++++
+ ...ow-the-finger-that-started-the-swipe.patch | 180 ++++++++++++++++++
+ ...t-swipes-and-recognize-diagonal-ones.patch | 153 +++++++++++++++
+ ...o-not-lose-swipes-on-the-home-screen.patch | 121 ++++++++++++
+ temp/plasma-mobile/99-flashlight.rules        |   2 +
+ temp/plasma-mobile/APKBUILD                   | 137 +++++++++++++
+ temp/plasma-mobile/fork.conf                  |   3 +
+ temp/plasma-mobile/fork.diff                  |  32 ++++
+ 9 files changed, 747 insertions(+)
+ create mode 100644 temp/plasma-mobile/0001-plasma-mobile-Work-around-Qt6.12-change-that-prevents-taskswitcher-from-loading.patch
+ create mode 100644 temp/plasma-mobile/0002-actiondrawer-Avoid-shadowing-the-quick-settings-enab.patch
+ create mode 100644 temp/plasma-mobile/1001-swipearea-only-follow-the-finger-that-started-the-swipe.patch
+ create mode 100644 temp/plasma-mobile/1002-swipearea-end-lost-swipes-and-recognize-diagonal-ones.patch
+ create mode 100644 temp/plasma-mobile/1003-folio-do-not-lose-swipes-on-the-home-screen.patch
+ create mode 100644 temp/plasma-mobile/99-flashlight.rules
+ create mode 100644 temp/plasma-mobile/APKBUILD
+ create mode 100644 temp/plasma-mobile/fork.conf
+ create mode 100644 temp/plasma-mobile/fork.diff
+
+diff --git a/temp/plasma-mobile/0001-plasma-mobile-Work-around-Qt6.12-change-that-prevents-taskswitcher-from-loading.patch b/temp/plasma-mobile/0001-plasma-mobile-Work-around-Qt6.12-change-that-prevents-taskswitcher-from-loading.patch
+new file mode 100644
+index 0000000000..6eb25c1cbf
+--- /dev/null
++++ b/temp/plasma-mobile/0001-plasma-mobile-Work-around-Qt6.12-change-that-prevents-taskswitcher-from-loading.patch
+@@ -0,0 +1,26 @@
++From 8e8ad172b10c64f989dff50c34435a0c4988a819 Mon Sep 17 00:00:00 2001
++From: John Ericson <john@snurr.nu>
++Date: Fri, 4 Dec 2026 20:38:45 +0100
++Subject: [PATCH] Work around Qt 6.12 change that prevents taskswitcher from
++ loading
++
++---
++ kwin/mobiletaskswitcher/package/contents/ui/TaskList.qml | 2 +-
++ 1 file changed, 1 insertion(+), 1 deletion(-)
++
++diff --git a/kwin/mobiletaskswitcher/package/contents/ui/TaskList.qml b/kwin/mobiletaskswitcher/package/contents/ui/TaskList.qml
++index 812bee5dd..127670f02 100644
++--- a/kwin/mobiletaskswitcher/package/contents/ui/TaskList.qml
+++++ b/kwin/mobiletaskswitcher/package/contents/ui/TaskList.qml
++@@ -126,7 +126,7 @@ MouseArea {
++     property bool setOffsetDurationImmediately: true
++ 
++     // set the task offset value with an animation unless specified otherwise
++-    function setTaskOffsetValue(value: int, immediately = false, taskEasing = ((taskSwitcherHelpers.notHomeScreenState || (value != 0)) && (baseTaskOffset != taskSwitcherHelpers.taskOffsetValue)) ? Easing.InOutQuart : Easing.OutQuart): void {
+++    function setTaskOffsetValue(value, immediately = false, taskEasing = ((taskSwitcherHelpers.notHomeScreenState || (value != 0)) && (baseTaskOffset != taskSwitcherHelpers.taskOffsetValue)) ? Easing.InOutQuart : Easing.OutQuart): void {
++         if (baseTaskOffset == value && immediately) {
++             baseTaskOffset = value + 1;
++         }
++-- 
++GitLab
++
+diff --git a/temp/plasma-mobile/0002-actiondrawer-Avoid-shadowing-the-quick-settings-enab.patch b/temp/plasma-mobile/0002-actiondrawer-Avoid-shadowing-the-quick-settings-enab.patch
+new file mode 100644
+index 0000000000..d959b56b59
+--- /dev/null
++++ b/temp/plasma-mobile/0002-actiondrawer-Avoid-shadowing-the-quick-settings-enab.patch
+@@ -0,0 +1,93 @@
++From 74d455c8702c542261c399ee7f6ef9f2c1f16be8 Mon Sep 17 00:00:00 2001
++From: Frederic Laing <dev@fredfunk.tech>
++Date: Tue, 1 Dec 2026 22:32:45 +0100
++Subject: [PATCH] actiondrawer: Avoid shadowing the quick settings enabled
++ property
++
++Link: https://invent.kde.org/plasma/plasma-mobile/-/merge_requests/985
++---
++ .../mobileshell/qml/actiondrawer/private/QuickSettings.qml    | 4 ++--
++ .../qml/actiondrawer/private/QuickSettingsDelegate.qml        | 4 ++--
++ .../qml/actiondrawer/private/QuickSettingsFullDelegate.qml    | 4 ++--
++ .../actiondrawer/private/QuickSettingsMinimizedDelegate.qml   | 4 ++--
++ 4 files changed, 8 insertions(+), 8 deletions(-)
++
++diff --git a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml
++index f9b5536ee..7f31eeca2 100644
++--- a/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml
+++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettings.qml
++@@ -102,7 +102,7 @@ Item {
++                     text: modelData.text
++                     status: modelData.status
++                     icon: modelData.icon
++-                    enabled: modelData.enabled
+++                    toggleEnabled: modelData.enabled
++                     settingsCommand: modelData.settingsCommand
++                     toggleFunction: modelData.toggle
++ 
++@@ -167,7 +167,7 @@ Item {
++                                     text: modelData.text
++                                     status: modelData.status
++                                     icon: modelData.icon
++-                                    enabled: modelData.enabled
+++                                    toggleEnabled: modelData.enabled
++                                     settingsCommand: modelData.settingsCommand
++                                     toggleFunction: modelData.toggle
++ 
++diff --git a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDelegate.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDelegate.qml
++index 10912ef16..dc3c97d0a 100644
++--- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsDelegate.qml
+++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsDelegate.qml
++@@ -25,7 +25,7 @@ MobileShell.BaseItem {
++     required property string text
++     required property string status
++     required property string icon
++-    required property bool enabled
+++    required property bool toggleEnabled
++     required property string settingsCommand
++     required property var toggleFunction
++ 
++@@ -34,7 +34,7 @@ MobileShell.BaseItem {
++     // set by children
++     property var iconItem
++ 
++-    readonly property string statusText: root.status ? root.status : (root.enabled ? i18nc("@info:status quick setting is on", "On") : i18nc("@info:status quick setting is off", "Off"))
+++    readonly property string statusText: root.status ? root.status : (root.toggleEnabled ? i18nc("@info:status quick setting is on", "On") : i18nc("@info:status quick setting is off", "Off"))
++ 
++     Accessible.role: Accessible.Button
++     Accessible.name: root.text
++diff --git a/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml
++index da08c5608..7b14e6bda 100644
++--- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml
+++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsFullDelegate.qml
++@@ -45,9 +45,9 @@ QuickSettingsDelegate {
++             radius: Kirigami.Units.cornerRadius
++             border.pixelAligned: false
++             border.width: 1
++-            border.color: root.enabled ? root.enabledButtonBorderColor : root.disabledButtonBorderColor
+++            border.color: root.toggleEnabled ? root.enabledButtonBorderColor : root.disabledButtonBorderColor
++             color: {
++-                if (root.enabled) {
+++                if (root.toggleEnabled) {
++                     return mouseArea.pressed ? root.enabledButtonPressedColor : root.enabledButtonColor
++                 } else {
++                     return mouseArea.pressed ? root.disabledButtonPressedColor : root.disabledButtonColor
++diff --git a/components/mobileshell/qml/actiondrawer/private/QuickSettingsMinimizedDelegate.qml b/components/mobileshell/qml/actiondrawer/private/QuickSettingsMinimizedDelegate.qml
++index d92533116..b1a9770a7 100644
++--- a/components/mobileshell/qml/actiondrawer/private/QuickSettingsMinimizedDelegate.qml
+++++ b/components/mobileshell/qml/actiondrawer/private/QuickSettingsMinimizedDelegate.qml
++@@ -42,9 +42,9 @@ QuickSettingsDelegate {
++             radius: Kirigami.Units.cornerRadius
++             border.pixelAligned: false
++             border.width: 1
++-            border.color: root.enabled ? root.enabledButtonBorderColor : root.disabledButtonBorderColor
+++            border.color: root.toggleEnabled ? root.enabledButtonBorderColor : root.disabledButtonBorderColor
++             color: {
++-                if (root.enabled) {
+++                if (root.toggleEnabled) {
++                     return mouseArea.pressed ? root.enabledButtonPressedColor : root.enabledButtonColor
++                 } else {
++                     return mouseArea.pressed ? root.disabledButtonPressedColor : root.disabledButtonColor
++-- 
++2.56.1
++
+diff --git a/temp/plasma-mobile/1001-swipearea-only-follow-the-finger-that-started-the-swipe.patch b/temp/plasma-mobile/1001-swipearea-only-follow-the-finger-that-started-the-swipe.patch
+new file mode 100644
+index 0000000000..0a590aca67
+--- /dev/null
++++ b/temp/plasma-mobile/1001-swipearea-only-follow-the-finger-that-started-the-swipe.patch
+@@ -0,0 +1,180 @@
++From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
++From: Master Que <masterq@mutemail.de>
++Date: Mon, 30 Nov 2026 22:19:44 +0100
++Subject: [PATCH] SwipeArea: Only follow the finger that started the swipe
++
++SwipeArea took the first point of every event as the point of the
++swipe. When a second finger touched while the first one was still down,
++e.g. typing fast with two thumbs on the lock screen keypad, the second
++finger moved the swipe. After the first finger lifted, the position of
++the second one was taken as a move of the first. A tap on the next key
++row turned into a swipe, the key was cancelled and the keypad closed,
++which clears the PIN.
++
++Remember the id of the point that started the swipe. Only that point
++moves and ends it. Other fingers are left to the children, unless a
++swipe is in progress: then they are swallowed, so they cannot activate
++elements under the swipe. A press starts a new swipe whenever none is
++in progress, so a missed release cannot block the area.
++
++(backport of f156027dd561b46fc9cd0e3cb15c85032ed8f983 from the master branch to 6.8)
++---
++--- a/components/mobileshell/components/swipearea.cpp
+++++ b/components/mobileshell/components/swipearea.cpp
++@@ -81,9 +81,16 @@
++         return false;
++     }
++ 
++-    const auto &firstPoint = event->points().first();
+++    const QEventPoint *point = interactionPoint(event);
+++    if (!point) {
+++        if (m_stealMouse) {
+++            event->setAccepted(true);
+++            return true;
+++        }
+++        return false;
+++    }
++ 
++-    if (event->pointCount() == 1 && event->exclusiveGrabber(firstPoint) == this) {
+++    if (event->pointCount() == 1 && event->exclusiveGrabber(*point) == this) {
++         // We have an exclusive grab (since we're e.g dragging), but at the same time, we have
++         // a child with a passive grab (which is why this filter is being called). And because
++         // of that, we end up getting the same pointer events twice; First in our own event
++@@ -94,7 +101,7 @@
++         return true;
++     }
++ 
++-    QPointF localPos = mapFromScene(firstPoint.scenePosition());
+++    QPointF localPos = mapFromScene(point->scenePosition());
++     bool receiverDisabled = receiver && !receiver->isEnabled();
++     bool receiverKeepsGrab = receiver && (receiver->keepMouseGrab() || receiver->keepTouchGrab());
++ 
++@@ -104,11 +111,12 @@
++         QPointerEvent *localizedEvent = event->clone();
++         localizedEvent->setAccepted(false);
++ 
++-        switch (firstPoint.state()) {
+++        switch (point->state()) {
++         case QEventPoint::State::Updated:
++             handleMoveEvent(localizedEvent, localPos);
++             break;
++         case QEventPoint::State::Pressed:
+++            m_pointId = point->id();
++             handlePressEvent(localizedEvent, localPos);
++             break;
++         case QEventPoint::State::Released:
++@@ -120,7 +128,7 @@
++         }
++ 
++         if ((receiver && m_stealMouse && !receiverKeepsGrab && receiver != this) || receiverDisabled) {
++-            event->setExclusiveGrabber(firstPoint, this);
+++            event->setExclusiveGrabber(*point, this);
++         }
++ 
++         bool filtered = m_stealMouse || receiverDisabled;
++@@ -131,7 +139,7 @@
++         return filtered;
++     }
++ 
++-    if (firstPoint.state() == QEventPoint::State::Released || (receiverKeepsGrab && !receiverDisabled)) {
+++    if (point->state() == QEventPoint::State::Released || (receiverKeepsGrab && !receiverDisabled)) {
++         // mouse released, or another item has claimed the grab
++         resetSwipe();
++     }
++@@ -152,6 +160,9 @@
++ void SwipeArea::mousePressEvent(QMouseEvent *event)
++ {
++     if (m_interactive) {
+++        if (!m_pressed) {
+++            m_pointId = event->points().first().id();
+++        }
++         handlePressEvent(event, event->points().first().position());
++         event->accept();
++     } else {
++@@ -177,26 +188,27 @@
++ void SwipeArea::touchEvent(QTouchEvent *event)
++ {
++     bool unhandled = true;
++-    const auto &firstPoint = event->points().first();
+++    const QEventPoint *point = interactionPoint(event);
++ 
++-    switch (firstPoint.state()) {
+++    switch (point ? point->state() : QEventPoint::State::Unknown) {
++     case QEventPoint::State::Pressed:
++         if (m_interactive) {
++-            handlePressEvent(event, firstPoint.position());
+++            m_pointId = point->id();
+++            handlePressEvent(event, point->position());
++             event->accept();
++             unhandled = false;
++         }
++         break;
++     case QEventPoint::State::Updated:
++         if (m_interactive) {
++-            handleMoveEvent(event, firstPoint.position());
+++            handleMoveEvent(event, point->position());
++             event->accept();
++             unhandled = false;
++         }
++         break;
++     case QEventPoint::State::Released:
++         if (m_interactive) {
++-            handleReleaseEvent(event, firstPoint.position());
+++            handleReleaseEvent(event, point->position());
++             event->accept();
++             unhandled = false;
++         }
++@@ -262,6 +274,23 @@
++     event->accept();
++ }
++ 
+++const QEventPoint *SwipeArea::interactionPoint(const QPointerEvent *event) const
+++{
+++    // Returns the point of the finger that started the interaction (m_pointId),
+++    // or a newly pressed point if none is in progress. A second finger must not
+++    // take over the interaction.
+++    for (const QEventPoint &point : event->points()) {
+++        if (point.state() == QEventPoint::State::Pressed) {
+++            if (!m_pressed || point.id() == m_pointId) {
+++                return &point;
+++            }
+++        } else if (point.id() == m_pointId) {
+++            return &point;
+++        }
+++    }
+++    return nullptr;
+++}
+++
++ void SwipeArea::setMoving(bool moving)
++ {
++     m_moving = moving;
++@@ -276,6 +305,7 @@
++ 
++ void SwipeArea::resetSwipe()
++ {
+++    m_pointId = -1;
++     m_skipSwipeThreshold = false;
++     m_stealMouse = false;
++     if (m_pressed) {
++--- a/components/mobileshell/components/swipearea.h
+++++ b/components/mobileshell/components/swipearea.h
++@@ -79,6 +79,9 @@
++ 
++     bool filterPointerEvent(QQuickItem *receiver, QPointerEvent *event);
++ 
+++    // the point of the event that drives the interaction, or nullptr
+++    const QEventPoint *interactionPoint(const QPointerEvent *event) const;
+++
++     void handlePressEvent(QPointerEvent *event, QPointF point);
++     void handleReleaseEvent(QPointerEvent *event, QPointF point);
++     void handleMoveEvent(QPointerEvent *event, QPointF point);
++@@ -94,6 +97,9 @@
++     // whether on this current flick, we want to steal the mouse/touch event from children
++     bool m_stealMouse = false;
++ 
+++    // id of the point that started the interaction; moves and releases of other points are ignored
+++    int m_pointId = -1;
+++
++     // the point where the user pressed down on at the start of the interaction
++     QPointF m_pressPos;
++ 
+diff --git a/temp/plasma-mobile/1002-swipearea-end-lost-swipes-and-recognize-diagonal-ones.patch b/temp/plasma-mobile/1002-swipearea-end-lost-swipes-and-recognize-diagonal-ones.patch
+new file mode 100644
+index 0000000000..ce91c9b8ce
+--- /dev/null
++++ b/temp/plasma-mobile/1002-swipearea-end-lost-swipes-and-recognize-diagonal-ones.patch
+@@ -0,0 +1,153 @@
++From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
++From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
++Date: Tue, 29 Dec 2026 22:30:00 +0100
++Subject: [PATCH] swipearea: end lost swipes and recognize diagonal ones
++
++- A touch that is taken away (screen switched off, gesture of the compositor)
++  never ended the swipe. The app drawer stayed half open, and the next tap was
++  swallowed as a swipe, because its distance was measured from the old position.
++- In BothAxis mode a swipe up to the right or down to the left was not
++  recognized at all: the difference of the two manhattan lengths is 0 there.
++- A finger that merely rests, or whose release got lost, no longer blocks the
++  others. Only during a swipe other fingers are ignored.
++---
++--- a/components/mobileshell/components/swipearea.cpp
+++++ b/components/mobileshell/components/swipearea.cpp
++@@ -116,8 +116,7 @@
++             handleMoveEvent(localizedEvent, localPos);
++             break;
++         case QEventPoint::State::Pressed:
++-            m_pointId = point->id();
++-            handlePressEvent(localizedEvent, localPos);
+++            handlePressEvent(localizedEvent, localPos, point->id());
++             break;
++         case QEventPoint::State::Released:
++             handleReleaseEvent(localizedEvent, localPos);
++@@ -160,10 +159,7 @@
++ void SwipeArea::mousePressEvent(QMouseEvent *event)
++ {
++     if (m_interactive) {
++-        if (!m_pressed) {
++-            m_pointId = event->points().first().id();
++-        }
++-        handlePressEvent(event, event->points().first().position());
+++        handlePressEvent(event, event->points().first().position(), event->points().first().id());
++         event->accept();
++     } else {
++         QQuickItem::mousePressEvent(event);
++@@ -182,19 +178,24 @@
++ 
++ void SwipeArea::mouseUngrabEvent()
++ {
+++    interactionLost();
++     QQuickItem::mouseUngrabEvent();
++ }
++ 
++ void SwipeArea::touchEvent(QTouchEvent *event)
++ {
+++    if (event->type() == QEvent::TouchCancel) {
+++        interactionLost();
+++        return;
+++    }
+++
++     bool unhandled = true;
++     const QEventPoint *point = interactionPoint(event);
++ 
++     switch (point ? point->state() : QEventPoint::State::Unknown) {
++     case QEventPoint::State::Pressed:
++         if (m_interactive) {
++-            m_pointId = point->id();
++-            handlePressEvent(event, point->position());
+++            handlePressEvent(event, point->position(), point->id());
++             event->accept();
++             unhandled = false;
++         }
++@@ -225,6 +226,7 @@
++ 
++ void SwipeArea::touchUngrabEvent()
++ {
+++    interactionLost();
++     QQuickItem::touchUngrabEvent();
++ }
++ 
++@@ -277,11 +279,12 @@
++ const QEventPoint *SwipeArea::interactionPoint(const QPointerEvent *event) const
++ {
++     // Returns the point of the finger that started the interaction (m_pointId),
++-    // or a newly pressed point if none is in progress. A second finger must not
++-    // take over the interaction.
+++    // or a newly pressed point if no swipe is in progress. A second finger must not
+++    // take over a swipe, but a finger that merely rests somewhere (or whose release got
+++    // lost) must not block the others either.
++     for (const QEventPoint &point : event->points()) {
++         if (point.state() == QEventPoint::State::Pressed) {
++-            if (!m_pressed || point.id() == m_pointId) {
+++            if (!m_moving || point.id() == m_pointId) {
++                 return &point;
++             }
++         } else if (point.id() == m_pointId) {
++@@ -316,15 +319,27 @@
++     }
++ }
++ 
++-void SwipeArea::handlePressEvent(QPointerEvent *event, QPointF point)
+++void SwipeArea::interactionLost()
+++{
+++    // The touch was taken away without a release, e.g. the screen was switched off, or
+++    // a gesture of the compositor took over. After a release there is nothing left to do.
+++    if (m_moving) {
+++        Q_EMIT swipeEnded();
+++    }
+++    if (m_pressed || m_moving) {
+++        resetSwipe();
+++    }
+++}
+++
+++void SwipeArea::handlePressEvent(QPointerEvent *event, QPointF point, int pointId)
++ {
++     Q_UNUSED(event)
++ 
++-    // ignore more touch events
++-    if (m_pressed) {
++-        return;
++-    }
+++    // a new press although one is in progress: another finger, or the end of the old one
+++    // got lost (e.g. a touch on a child was cancelled by the compositor)
+++    interactionLost();
++ 
+++    m_pointId = pointId;
++     setPressed(true);
++     m_stealMouse = false;
++     m_pressPos = point;
++@@ -355,7 +370,7 @@
++                 return;
++             } else if (m_mode == Mode::HorizontalOnly && qAbs(point.x() - m_pressPos.x()) < SWIPE_REGISTER_THRESHOLD) {
++                 return;
++-            } else if (m_mode == Mode::BothAxis && qAbs(point.manhattanLength() - m_pressPos.manhattanLength()) < SWIPE_REGISTER_THRESHOLD) {
+++            } else if (m_mode == Mode::BothAxis && (point - m_pressPos).manhattanLength() < SWIPE_REGISTER_THRESHOLD) {
++                 return;
++             }
++         }
++--- a/components/mobileshell/components/swipearea.h
+++++ b/components/mobileshell/components/swipearea.h
++@@ -82,7 +82,10 @@
++     // the point of the event that drives the interaction, or nullptr
++     const QEventPoint *interactionPoint(const QPointerEvent *event) const;
++ 
++-    void handlePressEvent(QPointerEvent *event, QPointF point);
+++    // ends an interaction whose release never came
+++    void interactionLost();
+++
+++    void handlePressEvent(QPointerEvent *event, QPointF point, int pointId);
++     void handleReleaseEvent(QPointerEvent *event, QPointF point);
++     void handleMoveEvent(QPointerEvent *event, QPointF point);
++ 
++@@ -110,7 +113,7 @@
++     QPointF m_lastPos;
++ 
++     // whether to skip trying to measure the swipe threshold
++-    bool m_skipSwipeThreshold;
+++    bool m_skipSwipeThreshold = false;
++ 
++     // the total amount of distance scrolled
++     QPointF m_totalScrollDelta;
+diff --git a/temp/plasma-mobile/1003-folio-do-not-lose-swipes-on-the-home-screen.patch b/temp/plasma-mobile/1003-folio-do-not-lose-swipes-on-the-home-screen.patch
+new file mode 100644
+index 0000000000..0e0e5fb872
+--- /dev/null
++++ b/temp/plasma-mobile/1003-folio-do-not-lose-swipes-on-the-home-screen.patch
+@@ -0,0 +1,121 @@
++From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
++From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
++Date: Tue, 29 Dec 2026 22:30:00 +0100
++Subject: [PATCH] folio: do not lose swipes on the home screen
++
++- Going home from the widget list left the list active out of sight, and an
++  active list blocks all swipes on the home screen. Tapping still worked, only
++  a restart of plasmashell helped. Close the list with the settings view.
++- The direction at the end of a swipe came from the last event, also if that
++  had no movement on the axis. If Qt compresses a quick swipe into one update,
++  this is always so: a swipe down did not close the app drawer, and a swipe to
++  the right went to the wrong page.
++- A swipe counted as horizontal as soon as it went 10 pixels sideways, even if
++  it went much farther up. The larger movement decides now. While the app grid
++  is scrolled down, vertical movements still belong to the grid.
++---
++--- a/containments/homescreens/folio/homescreenstate.cpp
+++++ b/containments/homescreens/folio/homescreenstate.cpp
++@@ -1186,7 +1186,15 @@
++ 
++ void HomeScreenState::swipeMoved(qreal totalDeltaX, qreal totalDeltaY, qreal deltaX, qreal deltaY)
++ {
++-    m_movingUp = deltaY > 0;
+++    // The direction at the end decides where the view goes. An event without movement on an
+++    // axis says nothing about it: SwipeArea sends one right after swipeStarted(), and it is the
+++    // only one if Qt compressed the whole swipe into a single update (busy system, quick flick).
+++    if (deltaY != 0) {
+++        m_movingUp = deltaY > 0;
+++    }
+++    if (deltaX != 0) {
+++        m_movingRight = deltaX > 0;
+++    }
++ 
++     switch (m_swipeState) {
++     case SwipeState::DeterminingSwipeType:
++@@ -1205,15 +1213,12 @@
++         Q_EMIT appDrawerGridYChanged(deltaY);
++         break;
++     case SwipeState::SwipingAppDrawerPage:
++-        m_movingRight = deltaX > 0;
++         setAppDrawerPageX(m_appDrawerPageX + deltaX);
++         break;
++     case SwipeState::SwipingPages:
++-        m_movingRight = deltaX > 0;
++         setPageViewX(m_pageViewX + deltaX);
++         break;
++     case SwipeState::SwipingFolderPages:
++-        m_movingRight = deltaX > 0;
++         setFolderViewX(m_folderViewX + deltaX);
++         break;
++     case SwipeState::AwaitingDraggingDelegate:
++@@ -1234,22 +1239,24 @@
++ void HomeScreenState::determineSwipeTypeAfterThreshold(qreal totalDeltaX, qreal totalDeltaY)
++ {
++     // we check if the x or y movement has passed a certain threshold before determining the swipe type
+++    // the larger one counts: a thumb never moves straight up, and a quick swipe is long before it is seen here first
+++    const bool horizontal = qAbs(totalDeltaX) >= DETERMINE_SWIPE_THRESHOLD && qAbs(totalDeltaX) >= qAbs(totalDeltaY);
++ 
++-    if (qAbs(totalDeltaX) >= DETERMINE_SWIPE_THRESHOLD && (m_viewState == ViewState::PageView || m_viewState == ViewState::SettingsView)) {
+++    if (horizontal && (m_viewState == ViewState::PageView || m_viewState == ViewState::SettingsView)) {
++         // select horizontal swipe mode (only if in page view)
++         setSwipeState(SwipeState::SwipingPages);
++ 
++         // ensure no animations are running when starting a swipe
++         m_pageAnim->stop();
++ 
++-    } else if (qAbs(totalDeltaX) >= DETERMINE_SWIPE_THRESHOLD && m_viewState == ViewState::FolderView) {
+++    } else if (horizontal && m_viewState == ViewState::FolderView) {
++         // select horizontal swipe mode (only if in page view)
++         setSwipeState(SwipeState::SwipingFolderPages);
++ 
++         // ensure no animations are running when starting a swipe
++         m_folderPageAnim->stop();
++ 
++-    } else if (qAbs(totalDeltaX) >= DETERMINE_SWIPE_THRESHOLD && m_viewState == ViewState::AppDrawerView) {
+++    } else if (horizontal && m_viewState == ViewState::AppDrawerView) {
++         // select horizontal swipe mode (only if in page view)
++         setSwipeState(SwipeState::SwipingAppDrawerPage);
++ 
++--- a/containments/homescreens/folio/qml/FolioHomeScreen.qml
+++++ b/containments/homescreens/folio/qml/FolioHomeScreen.qml
++@@ -147,7 +147,8 @@
++ 
++             onSwipeStarted: (currentPos, startPos) => {
++                 const deltaX = currentPos.x - startPos.x;
++-                const deltaY = currentPos.y - startPos.y;
+++                // while the app grid is scrolled down, vertical movements belong to the grid
+++                const deltaY = swipeArea.mode === MobileShell.SwipeArea.HorizontalOnly ? 0 : currentPos.y - startPos.y;
++                 homeScreenState.swipeStarted(deltaX, deltaY);
++             }
++             onSwipeEnded: {
++@@ -159,6 +160,10 @@
++                     homeScreenState.swipeCancelled();
++                     return;
++                 }
+++                if (swipeArea.mode === MobileShell.SwipeArea.HorizontalOnly) {
+++                    homeScreenState.swipeMoved(totalDeltaX, 0, deltaX, 0);
+++                    return;
+++                }
++                 homeScreenState.swipeMoved(totalDeltaX, totalDeltaY, deltaX, deltaY);
++             }
++ 
++--- a/containments/homescreens/folio/qml/settings/SettingsComponent.qml
+++++ b/containments/homescreens/folio/qml/settings/SettingsComponent.qml
++@@ -155,4 +155,16 @@
++         folio: root.folio
++         homeScreen: root.homeScreen
++     }
+++
+++    // The settings view can be left without closing the widget list, e.g. by going home. It would
+++    // stay active out of sight, and homeScreenInteractive would block all swipes on the home screen.
+++    Connections {
+++        target: root.folio.HomeScreenState
+++
+++        function onViewStateChanged() {
+++            if (root.folio.HomeScreenState.viewState !== Folio.HomeScreenState.SettingsView) {
+++                appletListViewer.requestClose();
+++            }
+++        }
+++    }
++ }
+diff --git a/temp/plasma-mobile/99-flashlight.rules b/temp/plasma-mobile/99-flashlight.rules
+new file mode 100644
+index 0000000000..59e04269c3
+--- /dev/null
++++ b/temp/plasma-mobile/99-flashlight.rules
+@@ -0,0 +1,2 @@
++# Allow everyone to set brightness of flashlight (Required for plasma-mobile flashlightplugin)
++SUBSYSTEMS=="leds", KERNEL=="*:flash|*:torch", RUN+="/bin/chmod 666 %S%p/brightness"
+diff --git a/temp/plasma-mobile/APKBUILD b/temp/plasma-mobile/APKBUILD
+new file mode 100644
+index 0000000000..159db9ea9c
+--- /dev/null
++++ b/temp/plasma-mobile/APKBUILD
+@@ -0,0 +1,137 @@
++# The group tag is just to easily find this APKBUILD by some scripts for automation
++# group=kde-plasma
++# Fork of Alpine community/plasma-mobile (local change for the Pixel 6, not for upstream):
++# patches 1001 to 1003 keep swipes on the home screen from getting lost.
++# The OpenMP values only matter for our cross build (pmbootstrap): CMake's OpenMP test fails there, and
++# Kirigami's CMake config needs OpenMP.
++# Contributor: team/kde <bribbers@disroot.org>
++maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
++pkgname=plasma-mobile
++pkgver=6.8.4
++pkgrel=102
++pkgdesc="Modules providing phone functionality for Plasma"
++# armhf blocked by qt6-qtdeclarative
++arch="all !armhf"
++url="https://www.plasma-mobile.org/"
++license="GPL-2.0-or-later AND LGPL-2.1-or-later"
++depends="
++	bluez-qt
++	breeze-icons
++	dbus-x11
++	feedbackd
++	kpipewire
++	kquickcharts
++	plasma-activities
++	plasma-keyboard
++	plasma-nano
++	plasma-nm
++	plasma-pa
++	plasma-settings
++	plasma-workspace
++	qqc2-breeze-style
++	"
++makedepends="
++	extra-cmake-modules
++	kauth-dev
++	kbookmarks-dev
++	kcodecs-dev
++	kcompletion-dev
++	kconfig-dev
++	kconfigwidgets-dev
++	kcoreaddons-dev
++	kdbusaddons-dev
++	kdeclarative-dev
++	ki18n-dev
++	kio-dev
++	kirigami-addons-dev
++	kitemviews-dev
++	kjobwidgets-dev
++	knotifications-dev
++	kpackage-dev
++	kpeople-dev
++	kservice-dev
++	kwayland-dev
++	kwidgetsaddons-dev
++	kwin-dev
++	kwindowsystem-dev
++	kxmlgui-dev
++	libphonenumber-dev
++	libplasma-dev
++	modemmanager-qt-dev
++	networkmanager-qt-dev
++	plasma-activities-dev
++	plasma-workspace-dev
++	qcoro-dev
++	qt6-qtdeclarative-dev
++	samurai
++	solid-dev
++	"
++subpackages="
++	$pkgname-dbg
++	$pkgname-lang
++	$pkgname-systemd
++	$pkgname-waydroid
++	"
++provides="plasma-phone-components=$pkgver-r$pkgrel" # For backwards compatibility
++replaces="plasma-phone-components" # For backwards compatibility
++
++
++case "$pkgver" in
++	*.*.9*) _rel=unstable;;
++	*) _rel=stable;;
++esac
++_repo_url="https://invent.kde.org/plasma/plasma-mobile.git"
++source="https://download.kde.org/$_rel/plasma/$pkgver/plasma-mobile-$pkgver.tar.xz
++	99-flashlight.rules
++	0001-plasma-mobile-Work-around-Qt6.12-change-that-prevents-taskswitcher-from-loading.patch
++	0002-actiondrawer-Avoid-shadowing-the-quick-settings-enab.patch
++	1001-swipearea-only-follow-the-finger-that-started-the-swipe.patch
++	1002-swipearea-end-lost-swipes-and-recognize-diagonal-ones.patch
++	1003-folio-do-not-lose-swipes-on-the-home-screen.patch
++	"
++
++build() {
++	cmake -B build -G Ninja \
++		-DCMAKE_BUILD_TYPE=RelWithDebInfo \
++		-DCMAKE_INSTALL_PREFIX=/usr \
++		-DCMAKE_INSTALL_LIBDIR=lib \
++		-DOpenMP_C_FLAGS=-fopenmp -DOpenMP_CXX_FLAGS=-fopenmp \
++		-DOpenMP_C_LIB_NAMES=gomp -DOpenMP_CXX_LIB_NAMES=gomp \
++		-DOpenMP_gomp_LIBRARY=/usr/lib/libgomp.so \
++		-DINSTALL_SYSTEMD_SERVICE=ON
++	cmake --build build
++}
++
++check() {
++	ctest --test-dir build
++}
++
++package() {
++	DESTDIR="$pkgdir" cmake --install build
++
++	install -Dm644 "$srcdir"/99-flashlight.rules -t "$pkgdir"/usr/lib/udev/rules.d/
++}
++
++waydroid() {
++	pkgdesc="$pkgdesc - Waydroid integration"
++	install_if="$pkgname=$pkgver-r$pkgrel waydroid"
++
++	amove usr/lib/libexec/kf6/kauth/waydroidhelper
++	amove usr/lib/qt6/plugins/plasma/kcms/systemsettings/kcm_waydroidintegration.so
++	amove usr/lib/qt6/qml/org/kde/plasma/private/mobileshell/waydroidintegrationplugin
++	amove usr/share/applications/kcm_waydroidintegration.desktop
++	amove usr/share/dbus-1/system-services/*waydroidhelper.service
++	amove usr/share/dbus-1/system.d/*waydroidhelper.conf
++	amove usr/share/plasma/quicksettings/*waydroid
++	amove usr/share/polkit-1/actions/*waydroidhelper.policy
++}
++
++sha512sums="
++c533492e57e12b087e5f295cd079d0163a36580335ab8c2799b9714926de90a217b7c2abbefcda2c0e8b547c29764f1bceb19099d33a6a7a29a81b8ef6c5bfd8  plasma-mobile-6.8.4.tar.xz
++4badc25cbb7dc84d6af54cff5f3c09dcc37da86b7e930bdcab6d75f8dd90ef0dd9c8a3837ab696b1f4de9cad82d5e64ddd44904640a92e910a8f45524542be95  99-flashlight.rules
++a42ef1c06f81ed8e65820ed8d8b05f079b9308cfbb883d6133b293b28ec593a2df7d68e4a9d02492699d954b19a31667bc6b1d34309e78b47ff91e0109ce8543  0001-plasma-mobile-Work-around-Qt6.12-change-that-prevents-taskswitcher-from-loading.patch
++6fcd3ea0cd581aa042246548e9ad7ccd6a1731e4d72adf4eb67e470836bf3e88ec0a4d991a5726341121f972889a86d42a0f75a95311944e197452dd12696030  0002-actiondrawer-Avoid-shadowing-the-quick-settings-enab.patch
++0b81a9e69e66ebddf454cde7c755c3cccf149d5556c32e05333d7c6b65bd0188018f90c274d9df04921798f9184e9582415b9269be02903ca55112dcba51427e  1001-swipearea-only-follow-the-finger-that-started-the-swipe.patch
++495e3bef352afca7a1c733d04c668c702d67d0448f2648ae30df3c454352224e25e0c60aabc960432f3e82beadba0e7f059b61bd04af33e5386827db289fee7b  1002-swipearea-end-lost-swipes-and-recognize-diagonal-ones.patch
++b1d667eb8044d55f639949795cd2807050876754f6518dea11493b01e5c05559447b8fb35497b672465e7343a3c9bf0f3fa3418f36c2978469df309ab3413ef5  1003-folio-do-not-lose-swipes-on-the-home-screen.patch
++"
+diff --git a/temp/plasma-mobile/fork.conf b/temp/plasma-mobile/fork.conf
+new file mode 100644
+index 0000000000..a329977f60
+--- /dev/null
++++ b/temp/plasma-mobile/fork.conf
+@@ -0,0 +1,3 @@
++# upstream recipe this fork follows, and our own files kept as they are (see tools/refresh-fork.py)
++upstream=alpine:community/plasma-mobile
++ours=1001-swipearea-only-follow-the-finger-that-started-the-swipe.patch 1002-swipearea-end-lost-swipes-and-recognize-diagonal-ones.patch 1003-folio-do-not-lose-swipes-on-the-home-screen.patch
+diff --git a/temp/plasma-mobile/fork.diff b/temp/plasma-mobile/fork.diff
+new file mode 100644
+index 0000000000..acba1cf8d3
+--- /dev/null
++++ b/temp/plasma-mobile/fork.diff
+@@ -0,0 +1,32 @@
++--- a/APKBUILD
+++++ b/APKBUILD
++@@ -1,5 +1,9 @@
++ # The group tag is just to easily find this APKBUILD by some scripts for automation
++ # group=kde-plasma
+++# Fork of Alpine community/plasma-mobile (local change for the Pixel 6, not for upstream):
+++# patches 1001 to 1003 keep swipes on the home screen from getting lost.
+++# The OpenMP values only matter for our cross build (pmbootstrap): CMake's OpenMP test fails there, and
+++# Kirigami's CMake config needs OpenMP.
++ maintainer="team/kde <bribbers@disroot.org>"
++ pkgname=plasma-mobile
++ pkgver=6.8.4
++@@ -80,6 +84,9 @@
++ 	99-flashlight.rules
++ 	0001-plasma-mobile-Work-around-Qt6.12-change-that-prevents-taskswitcher-from-loading.patch
++ 	0002-actiondrawer-Avoid-shadowing-the-quick-settings-enab.patch
+++	1001-swipearea-only-follow-the-finger-that-started-the-swipe.patch
+++	1002-swipearea-end-lost-swipes-and-recognize-diagonal-ones.patch
+++	1003-folio-do-not-lose-swipes-on-the-home-screen.patch
++ 	"
++ 
++ build() {
++@@ -87,6 +94,9 @@
++ 		-DCMAKE_BUILD_TYPE=RelWithDebInfo \
++ 		-DCMAKE_INSTALL_PREFIX=/usr \
++ 		-DCMAKE_INSTALL_LIBDIR=lib \
+++		-DOpenMP_C_FLAGS=-fopenmp -DOpenMP_CXX_FLAGS=-fopenmp \
+++		-DOpenMP_C_LIB_NAMES=gomp -DOpenMP_CXX_LIB_NAMES=gomp \
+++		-DOpenMP_gomp_LIBRARY=/usr/lib/libgomp.so \
++ 		-DINSTALL_SYSTEMD_SERVICE=ON
++ 	cmake --build build
++ }
+-- 
+2.56.1
+

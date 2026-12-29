@@ -1,0 +1,181 @@
+From 7bce10dab9130022accb55df049bdc734c06e4d1 Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 00:00:00 +0000
+Subject: [PATCH] local: powerdevil 6.8.4-r102 (Energieseite zeigt das aktive
+ Profil)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: (entfernt)
+---
+ ...mobile-show-the-active-power-profile.patch | 84 +++++++++++++++++++
+ temp/powerdevil/APKBUILD                      |  6 +-
+ temp/powerdevil/fork.conf                     |  2 +-
+ temp/powerdevil/fork.diff                     |  5 +-
+ 4 files changed, 92 insertions(+), 5 deletions(-)
+ create mode 100644 temp/powerdevil/0003-kcm_mobile-show-the-active-power-profile.patch
+
+diff --git a/temp/powerdevil/0003-kcm_mobile-show-the-active-power-profile.patch b/temp/powerdevil/0003-kcm_mobile-show-the-active-power-profile.patch
+new file mode 100644
+index 0000000000..206b72de59
+--- /dev/null
++++ b/temp/powerdevil/0003-kcm_mobile-show-the-active-power-profile.patch
+@@ -0,0 +1,84 @@
++From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
++From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
++Date: Tue, 29 Dec 2026 22:30:00 +0100
++Subject: [PATCH] kcm_mobile: show the active power profile
++
++Without a configured profile the page showed "Power Save", the first entry,
++although another one was active, and "Power Save" could not be chosen because
++it was already selected. Show the active profile in that case, and only save
++what the user has chosen.
++---
++--- a/kcm_mobile/mobilepower.cpp
+++++ b/kcm_mobile/mobilepower.cpp
++@@ -16,7 +16,10 @@
++ 
++ #include <Solid/Battery>
++ #include <QDBusConnection>
+++#include <QDBusMessage>
++ #include <QDBusPendingCall>
+++#include <QDBusPendingCallWatcher>
+++#include <QDBusPendingReply>
++ 
++ #include <powerdevilenums.h>
++ #include <powerdevilpowermanagement.h>
++@@ -81,6 +84,20 @@ MobilePower::MobilePower(QObject *parent, const KPluginMetaData &metaData)
++     m_settingsLowBattery = new PowerDevil::ProfileSettings(QStringLiteral("LowBattery"), isMobile, isVM, canSuspend, this);
++     m_settings = {m_settingsAC, m_settingsBattery, m_settingsLowBattery};
++ 
+++    const auto call = QDBusMessage::createMethodCall(QStringLiteral("org.kde.Solid.PowerManagement"),
+++                                                     QStringLiteral("/org/kde/Solid/PowerManagement/Actions/PowerProfile"),
+++                                                     QStringLiteral("org.kde.Solid.PowerManagement.Actions.PowerProfile"),
+++                                                     QStringLiteral("currentProfile"));
+++    auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(call), this);
+++    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher *watcher) {
+++        const QDBusPendingReply<QString> reply = *watcher;
+++        watcher->deleteLater();
+++        if (reply.isValid()) {
+++            m_activePowerProfile = reply.value();
+++            Q_EMIT powerProfileIdxChanged();
+++        }
+++    });
+++
++     load();
++ }
++ 
++@@ -283,14 +300,16 @@ QObject *MobilePower::powerProfileModel() const
++ 
++ int MobilePower::powerProfileIdx() const
++ {
+++    // without a configured profile PowerDevil leaves the active one alone, so show that one
+++    const QString profile = m_powerProfile.isEmpty() ? m_activePowerProfile : m_powerProfile;
++     const int count = m_powerProfileModel->rowCount(QModelIndex());
++     for (int i = 0; i < count; ++i) {
++         const QModelIndex idx = m_powerProfileModel->index(i, 0);
++-        if (idx.data(PowerProfileModel::Value).toString() == m_powerProfile) {
+++        if (idx.data(PowerProfileModel::Value).toString() == profile) {
++             return i;
++         }
++     }
++-    return 0;
+++    return -1;
++ }
++ 
++ void MobilePower::setPowerProfileIdx(int idx)
++--- a/kcm_mobile/mobilepower.h
+++++ b/kcm_mobile/mobilepower.h
++@@ -77,6 +77,7 @@ private:
++     int m_screenOffTime;
++     bool m_screenOff;
++     QString m_powerProfile;
+++    QString m_activePowerProfile;
++     int m_chargeLimit = -1;
++     bool m_hasChargeStart = false;
++ };
++--- a/kcm_mobile/ui/main.qml
+++++ b/kcm_mobile/ui/main.qml
++@@ -184,7 +184,7 @@ SimpleKCM {
++                 textRole: "name"
++                 valueRole: "value"
++                 currentIndex: kcm.powerProfileIdx
++-                onCurrentIndexChanged: kcm.powerProfileIdx = currentIndex
+++                onActivated: kcm.powerProfileIdx = currentIndex // only a choice of the user, not what is shown at first
++             }
++         }
++     }
+diff --git a/temp/powerdevil/APKBUILD b/temp/powerdevil/APKBUILD
+index 3671248a30..548d4b1914 100644
+--- a/temp/powerdevil/APKBUILD
++++ b/temp/powerdevil/APKBUILD
+@@ -2,14 +2,14 @@
+ # group=kde-plasma
+ # Fork of Alpine community/powerdevil (local change for the Pixel 6, not for upstream):
+ # patch 0001 keeps the display off when a suspend was aborted (no wakeup source counted), like Android,
+-# patch 0002 adds a charge limit to the energy settings of phones.
++# patch 0002 adds a charge limit to the energy settings of phones, patch 0003 shows the active power profile there.
+ # The OpenMP values only matter for our cross build (pmbootstrap): CMake's OpenMP test fails there, and
+ # Kirigami's CMake config needs OpenMP.
+ # Contributor: team/kde <bribbers@disroot.org>
+ maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
+ pkgname=powerdevil
+ pkgver=6.8.4
+-pkgrel=101
++pkgrel=102
+ pkgdesc="Manages the power consumption settings of a Plasma Shell"
+ # armhf blocked by qt6-qtdeclarative -> ki18n
+ arch="all !armhf"
+@@ -65,6 +65,7 @@ _repo_url="https://invent.kde.org/plasma/powerdevil.git"
+ source="https://download.kde.org/$_rel/plasma/$pkgver/powerdevil-$pkgver.tar.xz
+ 	0001-dpms-keep-the-display-off-when-a-suspend-was-aborted.patch
+ 	0002-kcm_mobile-add-a-charge-limit.patch
++	0003-kcm_mobile-show-the-active-power-profile.patch
+ 	"
+ 
+ build() {
+@@ -90,4 +91,5 @@ sha512sums="
+ 16f7a6bc23abea6e01a9ab5f5e70f19e268d7d37903be381371a002c45afe8b1231dbfc5958ada8c5a86a782540e204ec5c7d8569b226833a5a08e0d3661209b  powerdevil-6.8.4.tar.xz
+ 228e02c21256364263d225529721d7a2d4cbabb7990efda83685121f867094ce0a8be5cab4551f2fa964be7be992aacac73413e377dca0938f768fe73ac67edd  0001-dpms-keep-the-display-off-when-a-suspend-was-aborted.patch
+ 82e01e76d9c26a80a735101d2e5f24d38b5ae56fb8814b7261501b8b59824e24a1d2e0f4afd82d49ff2044f0eeab5e40794b18a1ee18ab4a3a77365c6bb3735a  0002-kcm_mobile-add-a-charge-limit.patch
++0e4b2b1bd0c27c97e114be902c730ccbf1b2644fafddbdca4bbb17cad53525a44230087254e71cc1106f2a82bb0c85b8ead43544d9c3941794593304761ebc8b  0003-kcm_mobile-show-the-active-power-profile.patch
+ "
+diff --git a/temp/powerdevil/fork.conf b/temp/powerdevil/fork.conf
+index 0f9c105ef4..c43b28e89e 100644
+--- a/temp/powerdevil/fork.conf
++++ b/temp/powerdevil/fork.conf
+@@ -1,3 +1,3 @@
+ # upstream recipe this fork follows, and our own files kept as they are (see tools/refresh-fork.py)
+ upstream=alpine:community/powerdevil
+-ours=0001-dpms-keep-the-display-off-when-a-suspend-was-aborted.patch 0002-kcm_mobile-add-a-charge-limit.patch
++ours=0001-dpms-keep-the-display-off-when-a-suspend-was-aborted.patch 0002-kcm_mobile-add-a-charge-limit.patch 0003-kcm_mobile-show-the-active-power-profile.patch
+diff --git a/temp/powerdevil/fork.diff b/temp/powerdevil/fork.diff
+index 26f6b6372e..ceb3c57536 100644
+--- a/temp/powerdevil/fork.diff
++++ b/temp/powerdevil/fork.diff
+@@ -5,13 +5,13 @@
+  # group=kde-plasma
+ +# Fork of Alpine community/powerdevil (local change for the Pixel 6, not for upstream):
+ +# patch 0001 keeps the display off when a suspend was aborted (no wakeup source counted), like Android,
+-+# patch 0002 adds a charge limit to the energy settings of phones.
+++# patch 0002 adds a charge limit to the energy settings of phones, patch 0003 shows the active power profile there.
+ +# The OpenMP values only matter for our cross build (pmbootstrap): CMake's OpenMP test fails there, and
+ +# Kirigami's CMake config needs OpenMP.
+  pkgname=powerdevil
+  pkgver=6.8.4
+  pkgdesc="Manages the power consumption settings of a Plasma Shell"
+-@@ -54,13 +59,19 @@
++@@ -54,13 +59,20 @@
+  	$pkgname-lang
+  	"
+  _repo_url="https://invent.kde.org/plasma/powerdevil.git"
+@@ -19,6 +19,7 @@
+ +source="https://download.kde.org/$_rel/plasma/$pkgver/powerdevil-$pkgver.tar.xz
+ +	0001-dpms-keep-the-display-off-when-a-suspend-was-aborted.patch
+ +	0002-kcm_mobile-add-a-charge-limit.patch
+++	0003-kcm_mobile-show-the-active-power-profile.patch
+ +	"
+  
+  build() {
+-- 
+2.56.1
+

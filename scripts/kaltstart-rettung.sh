@@ -9,8 +9,13 @@
 # Vorbereitung und Ablauf: logbuch.md 2026-11-23 (HSI0 Schritt 5, Kaltstart).
 # Ordner, Pfade und Frist für Trockenproben überschreibbar; Vorgabe wie auf dem Handy.
 # aktiver Slot aus der Bootkonfiguration des Bootloaders (seit 2026-12-18 laufen a und b)
-SLOT=$(sed -n 's/^androidboot.slot_suffix = "\(_[ab]\)"$/\1/p' /proc/bootconfig 2>/dev/null); SLOT=${SLOT:-_a}
-D=${KALTSTART_D:-/var/lib/kaltstart}; P=/dev/disk/by-partlabel/vendor_boot$SLOT
+# Ohne lesbaren Slot wird nichts geschrieben: /proc/bootconfig war mit r952 leer, die alte Annahme "a" hätte den Rückfall-Slot
+# überschrieben. Dann nur Neustart; nach drei gescheiterten Starts nimmt der Bootloader selbst den anderen Slot.
+PROC=${KALTSTART_PROC:-/proc}; TEILE=${KALTSTART_TEILE:-/dev/disk/by-partlabel}
+SLOT=$(sed -n 's/^androidboot.slot_suffix = "\(_[ab]\)"$/\1/p' $PROC/bootconfig 2>/dev/null)
+[ -n "$SLOT" ] || SLOT=$(tr ' ' '\n' < $PROC/cmdline 2>/dev/null | sed -n 's/^androidboot.slot_suffix=\(_[ab]\)$/\1/p' | tail -1)
+D=${KALTSTART_D:-/var/lib/kaltstart}; P=$TEILE/vendor_boot$SLOT
+neustart() { sync; [ -z "$KALTSTART_TROCKEN" ] || exit 0; echo b > /proc/sysrq-trigger; sleep 5; systemctl reboot --force --force; exit; }
 UDC=${KALTSTART_UDC:-/sys/class/udc}
 UPTIME=${KALTSTART_UPTIME:-/proc/uptime}
 FRIST=${KALTSTART_FRIST:-150}
@@ -37,15 +42,20 @@ while :; do
 	sleep 2; N=$((N + 2))
 done
 fi
-echo "kaltstart-rettung: kein USB – schreibe gutes vendor_boot zurück" >&2
+if [ -z "$SLOT" ] || [ ! -e "$P" ] || [ ! -s $D/vendor_boot-gut.img ]; then
+	echo "kaltstart-rettung: kein USB, aber Slot (${SLOT:-unbekannt}) oder gutes Abbild fehlt – nichts geschrieben, Neustart" >&2
+	echo "$(date +%T) RETTUNG: nichts geschrieben, Slot ${SLOT:-unbekannt}" >> ${KALTSTART_LOG:-/var/tmp/kabel-log.txt}
+	neustart
+fi
+echo "kaltstart-rettung: kein USB – schreibe gutes vendor_boot zurück ($SLOT)" >&2
 if [ -s $D/boot-gut.img ] && [ -s $D/gut.apk ]; then
 	# erst das Paket (schreibt /boot neu), dann die Partitionen aus den gesicherten Abbildern
-	apk add --no-network --allow-untrusted $D/gut.apk 2>&1 | tail -1
-	dd if=$D/boot-gut.img of=/dev/disk/by-partlabel/boot$SLOT bs=1M conv=fsync 2>&1 | tail -1
-	cp $D/boot-gut.img /boot/boot.img
+	${KALTSTART_APK:-apk} add --no-network --allow-untrusted $D/gut.apk 2>&1 | tail -1
+	dd if=$D/boot-gut.img of=$TEILE/boot$SLOT bs=1M conv=fsync 2>&1 | tail -1
+	cp $D/boot-gut.img ${KALTSTART_BOOT:-/boot}/boot.img
 fi
-[ -s $D/vendor_boot-gut.img ] && dd if=$D/vendor_boot-gut.img of=$P bs=1M conv=fsync 2>&1 | tail -1
-cp $D/vendor_boot-gut.img /boot/vendor_boot.img
+dd if=$D/vendor_boot-gut.img of=$P bs=1M conv=fsync 2>&1 | tail -1
+cp $D/vendor_boot-gut.img ${KALTSTART_BOOT:-/boot}/vendor_boot.img
 rm -f /etc/kernel-cmdline.d/99-hsi0-test.conf
-echo "$(date +%T) RETTUNG: zurückgeschrieben ($(ls $D | tr "\n" " "))" >> /var/tmp/kabel-log.txt
-sync; echo b > /proc/sysrq-trigger; sleep 5; systemctl reboot --force --force
+echo "$(date +%T) RETTUNG: zurückgeschrieben ($(ls $D | tr "\n" " "))" >> ${KALTSTART_LOG:-/var/tmp/kabel-log.txt}
+neustart

@@ -531,3 +531,17 @@ Jeder Schritt ist ein eigener Kernelstand, zuerst nur im RAM. Regeln für alle: 
 | P010/HDR (Schritt 9, zusätzlich) | ≈ 250 |
 
 Zum Vergleich: gs101-drm hat heute 9413 Zeilen. Bis Schritt 7 (Ebene fertig, noch ohne KWin) fallen etwa 1900 Kernelzeilen an.
+
+## Nachtrag 2026-12-29: KWin-Patches gegen den Stand für Plasma 6.9 (24f303f vom 2026-12-28)
+
+| Patch | Ergebnis |
+|---|---|
+| 9001 (Farbweg für SDR-Video) | lässt sich unverändert anwenden, wird weiter gebraucht |
+| 9002 (nicht neu zeichnen, wenn nichts beschädigt ist) | muss neu geschrieben werden, wird weiter gebraucht |
+
+KWin hat die Klassen für GL-Ebenen in `DrmPipelineLayer` (`src/backends/drm/drm_layer.cpp`) zusammengelegt; Schattenpuffer, Farbprofil und Helligkeit sind aus der Ebene in den
+Zeichner gewandert. 9002 wird dadurch kleiner: Merker „Puffer enthält das letzte Bild“ in `DrmPipelineLayer::Surface` (gesetzt in `endFrame`, gelöscht in `importScanoutBuffer`,
+beim Tausch in `checkSurface` und bei neuen Oberflächen) und die Abfrage in `renderLayers` vor `renderLayer` (`src/compositor.cpp:978`). Offen ist, woran man erkennt, dass sich
+Mischfarbe, Skalierung oder Farbprofil geändert haben; bisher standen diese Werte in der Ebene.
+Seit 220b6b4 (2026-12-01) schickt KWin Bildanforderungen nur noch für die Hauptansicht; das betrifft gespiegelte Bildschirme, nicht unseren Fall mit Firefox.
+Neu schreiben erst, wenn der Zweig für 6.9 steht: Die Stelle hat sich im Dezember mehrfach geändert.

@@ -42,6 +42,10 @@ Nur am PC geprüft. Reihenfolge, Befehle und Rückweg: [Anleitung](telefonie/202
 - [ ] Mailbox-Hinweis nach einem verpassten Anruf mit Nachricht
 - [ ] Kartenschacht mit einer SIM-Karte
 
+## Linux 7.4, Testkernel r955
+
+- [ ] [Sieben Schritte](2026-12-29-kernel-7.4.md#prüfung-am-handy), besonders GPS, Fingerabdruck und Tiefschlaf
+
 ## NFC (#45), Testkernel r954
 
 - [ ] [Zehn Schritte](nfc/2026-12-29-nfc.md#prüfung-am-handy), braucht eine NFC-Karte (NTAG) und USB

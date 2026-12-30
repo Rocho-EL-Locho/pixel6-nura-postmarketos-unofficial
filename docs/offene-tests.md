@@ -78,6 +78,14 @@ Vorher prüfen: `apk add --simulate` mit den drei Dateien darf nur ATL, `bionic_
 - [ ] Bedienung flüssig? Die Zeichenfläche läuft über GTK mit panfrost, im Container war es die Grafik des PCs
 - [ ] Strom: App offen, Bildschirm aus. Das Handy muss trotzdem einschlafen
 
+## Kamera bei Lampenlicht, libcamera r961 vom 2026-12-30
+
+- [ ] [Fünf Schritte](kamera/k6/2026-12-30-flimmern.md#prüfung-am-handy), braucht eine Leuchtstoffröhre oder eine einfache LED-Lampe
+
+## Kompass, `oriole-sensors` r901 vom 2026-12-30
+
+- [ ] [Sechs Schritte](e/2026-12-30-kompass.md#prüfung-am-handy), braucht einen zweiten Kompass (anderes Handy) und GPS-Empfang
+
 ## Kamera mit Blitz (#14) und Wärmeschutz (#44), Testkernel r948, libcamera r958, Plasma Camera r103
 
 - [x] **Blitz „On“ und „Auto“ im Hellen** – 2026-12-24 mit dem Nutzer bestanden.

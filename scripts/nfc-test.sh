@@ -1,5 +1,5 @@
 #!/bin/sh
-# nfc-test.sh: NFC am Handy prüfen (Kernel ab r954, als root). Ohne Karte läuft alles bis auf die Schritte mit "KARTE".
+# nfc-test.sh: NFC am Handy prüfen (Kernel ab r956, als root). Ohne Karte läuft alles bis auf die Schritte mit "KARTE".
 # nfc-test.sh chip | runden [N] | karte | schlaf   – siehe docs/nfc/2026-12-29-nfc.md
 A="org.neard /org/neard/nfc0 org.neard.Adapter"
 takt(){ cat /sys/kernel/debug/clk/clkout0/clk_enable_count 2>/dev/null || echo "?"; }      # nur diese eine Datei, nie clk_summary

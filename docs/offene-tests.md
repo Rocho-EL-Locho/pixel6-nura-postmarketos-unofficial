@@ -52,7 +52,7 @@ Nur am PC geprüft. Reihenfolge, Befehle und Rückweg: [Anleitung](telefonie/202
 
 - [ ] [Sieben Schritte](2026-12-29-kernel-7.4.md#prüfung-am-handy), besonders GPS, Fingerabdruck und Tiefschlaf
 
-## NFC (#45), Testkernel r954
+## NFC (#45), Testkernel r956
 
 - [ ] [Zehn Schritte](nfc/2026-12-29-nfc.md#prüfung-am-handy), braucht eine NFC-Karte (NTAG) und USB
 
@@ -70,9 +70,9 @@ Vorher prüfen: `apk add --simulate` mit den drei Dateien darf nur ATL, `bionic_
 - [ ] Zuerst: fünfmal hintereinander eine App starten und schließen. Bricht der Start zufällig ab (unter Emulation tat er das), zurück auf Alpines Pakete und melden
 - [ ] F-Droid startet noch und installiert eine App
 - [ ] Signal (Datei von signal.org) startet bis zur Seite „Telefonnummer“; Tippen, Tastatur und Zurück-Geste gehen. **Anmelden nur, wenn der Nutzer das will:** mit derselben Nummer meldet es das Signal auf dem anderen Handy ab
-- [ ] Molly (Datei von molly.im): „No thanks“, „Link your account“, der QR-Code erscheint. **Verknüpfen nur, wenn der Nutzer das will:** Signal auf dem anderen
+- [ ] Molly (Datei von molly.im): „No thanks“, „Link your account“, der QR-Code erscheint. **Der Nutzer will das (2026-12-30) und verknüpft selbst:** Signal auf dem anderen
   Handy → Einstellungen → Verknüpfte Geräte. Danach: Nachricht in beide Richtungen, Benachrichtigung, Neustart der App
-- [ ] **Push im Schlaf, ohne Konto:** `apk add kunifiedpush`, in den Einstellungen unter „Push-Benachrichtigungen“ ntfy mit dem eigenen Server eintragen, UP-Example aus F-Droid
+- [ ] **Push im Schlaf, ohne Konto:** `apk add kunifiedpush`, in den Einstellungen unter „Push-Benachrichtigungen“ ntfy eintragen (`https://ntfy.sh` oder ein eigener Server), UP-Example aus F-Droid
   neu installieren (der Dienst für den Start im Hintergrund entsteht erst mit dem neuen ATL), „Register“, „Send notification“. Danach App schließen, Bildschirm aus, 5 Minuten
   warten und an die angezeigte Adresse senden: Benachrichtigung muss kommen, kein Fenster, Handy schläft wieder ein
 - [ ] Bedienung flüssig? Die Zeichenfläche läuft über GTK mit panfrost, im Container war es die Grafik des PCs

@@ -67,11 +67,14 @@ Nur am PC geprüft. Reihenfolge, Befehle und Rückweg: [Anleitung](telefonie/202
 Vorher prüfen: `apk add --simulate` mit den drei Dateien darf nur ATL, `bionic_translation`, `art_standalone` und `libandroidfw` ändern. Bericht und Rückweg:
 [Android-Apps](2026-12-30-android-apps.md). Nur Apps aus F-Droid oder vom Hersteller, denn sie sehen das ganze Home-Verzeichnis.
 
+- [ ] Zuerst: fünfmal hintereinander eine App starten und schließen. Bricht der Start zufällig ab (unter Emulation tat er das), zurück auf Alpines Pakete und melden
 - [ ] F-Droid startet noch und installiert eine App
 - [ ] Signal (Datei von signal.org) startet bis zur Seite „Telefonnummer“; Tippen, Tastatur und Zurück-Geste gehen. **Anmelden nur, wenn der Nutzer das will:** mit derselben Nummer meldet es das Signal auf dem anderen Handy ab
 - [ ] Molly (Datei von molly.im): „No thanks“, „Link your account“, der QR-Code erscheint. **Verknüpfen nur, wenn der Nutzer das will:** Signal auf dem anderen
   Handy → Einstellungen → Verknüpfte Geräte. Danach: Nachricht in beide Richtungen, Benachrichtigung, Neustart der App
-- [ ] Nur nach dem Verknüpfen: kommt eine Nachricht bei dunklem Bildschirm an? Vermutlich nicht (kein Push eingerichtet), dann ist `kunifiedpush` der nächste Schritt
+- [ ] **Push im Schlaf, ohne Konto:** `apk add kunifiedpush`, in den Einstellungen unter „Push-Benachrichtigungen“ ntfy mit dem eigenen Server eintragen, UP-Example aus F-Droid
+  neu installieren (der Dienst für den Start im Hintergrund entsteht erst mit dem neuen ATL), „Register“, „Send notification“. Danach App schließen, Bildschirm aus, 5 Minuten
+  warten und an die angezeigte Adresse senden: Benachrichtigung muss kommen, kein Fenster, Handy schläft wieder ein
 - [ ] Bedienung flüssig? Die Zeichenfläche läuft über GTK mit panfrost, im Container war es die Grafik des PCs
 - [ ] Strom: App offen, Bildschirm aus. Das Handy muss trotzdem einschlafen
 

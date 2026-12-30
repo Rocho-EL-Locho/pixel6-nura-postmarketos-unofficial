@@ -1,0 +1,103 @@
+From eb6863ef2855eee5efbd7b5370febf1e85dec36c Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 00:00:00 +0000
+Subject: [PATCH] =?UTF-8?q?local:=20firmware-google-oriole-{wlan=20r1,bt?=
+ =?UTF-8?q?=20r2}:=20Androids=20Stufen=20und=20Grenzen=20der=20Sendeleistu?=
+ =?UTF-8?q?ng=20(f=C3=BCr=20oriole-tx-power)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: (entfernt)
+---
+ .../firmware-google-oriole-bt/APKBUILD        | 20 +++++++++--
+ .../bluetooth_power_limits.csv                | 34 +++++++++++++++++++
+ .../bluetooth_power_limits_G9S9B_EU.csv       | 34 +++++++++++++++++++
+ .../bluetooth_power_limits_G9S9B_US.csv       | 34 +++++++++++++++++++
+ .../bluetooth_power_limits_GB7N6_EU.csv       | 34 +++++++++++++++++++
+ .../bluetooth_power_limits_GB7N6_US.csv       | 34 +++++++++++++++++++
+ .../bluetooth_power_limits_JP.csv             | 34 +++++++++++++++++++
+ .../firmware-google-oriole-wlan/APKBUILD      |  7 ++--
+ .../sarconfig.info                            | 14 ++++++++
+ 9 files changed, 239 insertions(+), 6 deletions(-)
+ create mode 100644 device/testing/firmware-google-oriole-bt/bluetooth_power_limits.csv
+ create mode 100644 device/testing/firmware-google-oriole-bt/bluetooth_power_limits_G9S9B_EU.csv
+ create mode 100644 device/testing/firmware-google-oriole-bt/bluetooth_power_limits_G9S9B_US.csv
+ create mode 100644 device/testing/firmware-google-oriole-bt/bluetooth_power_limits_GB7N6_EU.csv
+ create mode 100644 device/testing/firmware-google-oriole-bt/bluetooth_power_limits_GB7N6_US.csv
+ create mode 100644 device/testing/firmware-google-oriole-bt/bluetooth_power_limits_JP.csv
+ create mode 100644 device/testing/firmware-google-oriole-wlan/sarconfig.info
+
+diff --git a/device/testing/firmware-google-oriole-bt/APKBUILD b/device/testing/firmware-google-oriole-bt/APKBUILD
+index d3a9f834b7..5fec194518 100644
+--- a/device/testing/firmware-google-oriole-bt/APKBUILD
++++ b/device/testing/firmware-google-oriole-bt/APKBUILD
+@@ -2,20 +2,34 @@
+ # (Android 17 CP3A.261005.002.A1, /vendor/firmware/brcm/BCM.hcd). Nicht veröffentlichen.
+ pkgname=firmware-google-oriole-bt
+ pkgver=0395
+-pkgrel=1
+-pkgdesc="BCM4389C1-Bluetooth-Firmware des Pixel 6 (Stock, privat)"
++pkgrel=2
++pkgdesc="BCM4389C1-Bluetooth-Firmware und Grenzen der Sendeleistung des Pixel 6 (Stock, privat)"
+ url="https://developers.google.com/android/images"
+ arch="aarch64"
+ license="proprietary"
+ options="!check !strip !archcheck !tracedeps pmb:cross-native"
+-source="BCM.hcd"
++source="BCM.hcd
++	bluetooth_power_limits.csv
++	bluetooth_power_limits_G9S9B_EU.csv
++	bluetooth_power_limits_G9S9B_US.csv
++	bluetooth_power_limits_GB7N6_EU.csv
++	bluetooth_power_limits_GB7N6_US.csv
++	bluetooth_power_limits_JP.csv"
+ 
+ package() {
+ 	# btbcm sucht zuerst brcm/<Chip>.<Board>.hcd (Chip = BCM4389C1 aus der Subversion,
+ 	# Board = Wurzel-Compatible) – Vorrang vor generischen Dateien anderer Pakete
+ 	install -Dm644 "$srcdir"/BCM.hcd \
+ 		"$pkgdir"/usr/lib/firmware/brcm/BCM4389C1.google,gs101-oriole.hcd
++	# für oriole-tx-power aus oriole-system
++	install -Dm644 -t "$pkgdir"/usr/lib/firmware/oriole-tx-power "$srcdir"/bluetooth_power_limits*.csv
+ }
+ sha512sums="
+ 8bb72ee413b621ed041f505f8426968a9052d91853d76bc810cab804ff7c97c61ae3ae0af7e99a8449c003b6811f3fd99dd7ded1e57f622c0456ad7954e15905  BCM.hcd
++99778e3a3acc924fb763f7a353d4445eeb3006e1ab760a84c5d5c0fdfcd5aa2e345ce3de3abe6922659cfd0a5b2017884b3c58b867c429a27c5aa580ef711bf3  bluetooth_power_limits.csv
++e7fcc39d08c6a6fba7fd9932ccfb74ccfda4f965eb20e3dcfecfec7085b372f798a4bf915b100df69859e90884ecbd4cc600559f3c024d491ee1481d35b97b31  bluetooth_power_limits_G9S9B_EU.csv
++822289cf61c08384219555148fc6f0a4f637b8c4b3e7fbb3264a156f12692a3ae469e8c277a49d624ac8c4f80c84aa736aec06526a05f5b9ebe9ec3d6fc05108  bluetooth_power_limits_G9S9B_US.csv
++9bd22b5a1dbe66802d8f7d4aae694df983461daf4924451be3e196dee5d6d66b696cf5d6b51d61645f37571aff46e03db2281871a6662c99e9ec50cd6686e352  bluetooth_power_limits_GB7N6_EU.csv
++e98a413dca8133e99e46cfd0c92bd7d0d1b61c698e598689d17eef1419e8f7f02051c444a0fa6d2ded2e6dd1f7fec2369db234da432656dc2e42e5310f03f995  bluetooth_power_limits_GB7N6_US.csv
++2c4f3af6732bf9e6c6c7c295593778ab10d67eaaf06e61d3f0e090d8353b70f53abecb178a2620bce4b5f95aa01291b7f5822f71c53bdf55f87bb6c5842f2e9b  bluetooth_power_limits_JP.csv
+ "
+diff --git a/device/testing/firmware-google-oriole-wlan/APKBUILD b/device/testing/firmware-google-oriole-wlan/APKBUILD
+index 591d586fe9..f1bc02cc2a 100644
+--- a/device/testing/firmware-google-oriole-wlan/APKBUILD
++++ b/device/testing/firmware-google-oriole-wlan/APKBUILD
+@@ -2,13 +2,13 @@
+ # (Android 17 CP3A.261005.002.A1). Nicht veröffentlichen.
+ pkgname=firmware-google-oriole-wlan
+ pkgver=20.101.91
+-pkgrel=0
+-pkgdesc="BCM4389-WLAN-Firmware, NVRAM und CLM des Pixel 6 (Stock, privat)"
++pkgrel=1
++pkgdesc="BCM4389-WLAN-Firmware, NVRAM, CLM und Stufen der Sendeleistung des Pixel 6 (Stock, privat)"
+ url="https://developers.google.com/android/images"
+ arch="aarch64"
+ license="proprietary"
+ options="!check !strip !archcheck !tracedeps pmb:cross-native"
+-source="fw_bcmdhd.bin bcmdhd.cal bcmdhd.cal_ROW bcmdhd_clm.blob bcmdhd_clm.blob_ROW"
++source="fw_bcmdhd.bin bcmdhd.cal bcmdhd.cal_ROW bcmdhd_clm.blob bcmdhd_clm.blob_ROW sarconfig.info"
+ 
+ package() {
+ 	local f
+@@ -22,4 +22,5 @@ sha512sums="
+ f6c6d1276862110f8ef3f2e0974714cf2cdc346aab30f7e00691b305b48c553864387c6fc1f81bd4151e194f532fdd3c2a7dc8a31e2101dcd92295c30b7becc9  bcmdhd.cal_ROW
+ cfc3bce1e033c37650d5fa9265d8ad1357bfa5579b95613dc72a7162977d8c7ed7b66b624bf6670fd311d6645850390880629eb5ee4b49e32e7eeb49c5dd2027  bcmdhd_clm.blob
+ d9621ffc0d707d63afaaf90982978c98d4b1eac192d1fd18e840f7c4fd66d58f8e8a3decbface4f9cd9d7518fd1ad2f9e06c65b4e543d8be14c5a8b2bea41978  bcmdhd_clm.blob_ROW
++bd123b300310d0eea417254f67acec277cfff5b46751be0d3f0bc2691bc24f14287e623480f9598fbe7b4f299c4fe7d4432820617bfb13a908d56f1009891e05  sarconfig.info
+ "
+-- 
+2.56.1
+

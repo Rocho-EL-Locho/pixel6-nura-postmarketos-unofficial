@@ -82,6 +82,10 @@ Vorher prüfen: `apk add --simulate` mit den drei Dateien darf nur ATL, `bionic_
 
 - [ ] [Fünf Schritte](kamera/k6/2026-12-30-flimmern.md#prüfung-am-handy), braucht eine Leuchtstoffröhre oder eine einfache LED-Lampe
 
+## Sendeleistung am Körper, `oriole-system` r903 und `oriole-sensors` r902 vom 2026-12-30
+
+- [ ] [Neun Schritte](e/2026-12-30-sendeleistung.md#prüfung-am-handy); Schritt 1 **vor** dem Einspielen, Anruf nur mit Zustimmung
+
 ## Kompass, `oriole-sensors` r901 vom 2026-12-30
 
 - [ ] [Sechs Schritte](e/2026-12-30-kompass.md#prüfung-am-handy), braucht einen zweiten Kompass (anderes Handy) und GPS-Empfang

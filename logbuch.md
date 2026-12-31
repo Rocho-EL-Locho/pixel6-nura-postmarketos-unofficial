@@ -3716,3 +3716,9 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - **Ergebnis:** 234 Zeilen in 16 Minuten, davon 232 beim Start; `JobScheduler.schedule()` zweimal, `onStartJob` nie, in 5 s kein Zuwachs an Rechenzeit. Speicher 471 MB. Die Schleife ist weg.
 - **Boot-Stufe:** 5 Oberfläche
 - **Nächster Schritt:** Handproben des Nutzers, danach Testkernel r956 (NFC) im RAM, Zustimmung liegt vor.
+
+## 2026-12-31 20:50–21:08 – Testkernel r956 mit NFC im RAM (am x1, Nutzer mit Bankkarte)
+- **Befehl:** `abnahme.sh 956 ram --ohne ton,pakete`, `scripts/nfc-test.sh chip`, `runden 10`, `karte`, `schlaf` (ohne und mit Karte), danach normaler Neustart und Kernelpaket r339 zurück
+- **Ergebnis:** Geräteprüfung bestanden, Tiefschlaf 3 von 3. 10 von 10 Runden, Karte erkannt, Schlaf mit Karte 60 s. Zweimal hing NFC rund 31 s nach gescheitertem Lesen (20:54:51, 21:04:23). Rückweg ohne Auffälligkeit: Module von r339 lagen vor dem Neustart wieder da, `world` wie vorher.
+- **Boot-Stufe:** 5 Oberfläche
+- **Nächster Schritt:** r958 mit der Korrektur, wenn der Nutzer mag.

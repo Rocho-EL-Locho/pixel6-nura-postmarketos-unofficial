@@ -1,0 +1,207 @@
+From 3ba6b29c32dcbf80cfc90615418cfdf81384fb79 Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 00:00:00 +0000
+Subject: [PATCH] local: Release 1.32.0 (libcamera r57, oriole-system 1.13.0,
+ oriole-plasma 1.4.0, oriole-sensors 1.1.0, oriole-camera 1.2.0,
+ oriole-camera-android r5, oriole-audio r1)
+
+---
+ device/testing/oriole-audio/APKBUILD            |   5 +++--
+ device/testing/oriole-camera-android/APKBUILD   |   6 +++++-
+ .../oriole-camera-android/gcam-ae-service       | Bin 0 -> 11680 bytes
+ device/testing/oriole-camera/APKBUILD           |   4 ++--
+ device/testing/oriole-plasma/APKBUILD           |   6 +++---
+ device/testing/oriole-sensors/APKBUILD          |   6 +++---
+ device/testing/oriole-system/APKBUILD           |   9 +++++----
+ temp/libcamera/APKBUILD                         |   6 +++---
+ 8 files changed, 24 insertions(+), 18 deletions(-)
+ create mode 100755 device/testing/oriole-camera-android/gcam-ae-service
+
+diff --git a/device/testing/oriole-audio/APKBUILD b/device/testing/oriole-audio/APKBUILD
+index ae57fbd1c7..ef2bbf193f 100644
+--- a/device/testing/oriole-audio/APKBUILD
++++ b/device/testing/oriole-audio/APKBUILD
+@@ -1,12 +1,13 @@
+ # Audio of the Google Pixel 6, built from https://github.com/Rocho-EL-Locho/oriole-audio
+ pkgname=oriole-audio
+ pkgver=1.0.1
+-pkgrel=0
++pkgrel=1
+ pkgdesc="Google Pixel 6: AoC sound card bring-up, Android's speaker tuning, voice-call processing, PulseAudio profile"
+ url="https://github.com/Rocho-EL-Locho/oriole-audio"
+ arch="aarch64"
+ license="GPL-3.0-or-later"
+-depends="python3 setpriv pulseaudio-utils alsa-utils e2fsprogs-extra"
++# our profile, the speaker tuning and the voice call part work with PulseAudio; postmarketOS picks PipeWire since 2026-12-22
++depends="python3 setpriv pulseaudio-utils alsa-utils e2fsprogs-extra postmarketos-base-ui-audio-backend-pulseaudio"
+ # took these files over from the device package (r71 and older) and klang-google-oriole
+ replaces="device-google-oriole klang-google-oriole"
+ source="$pkgname-$pkgver.tar.gz::https://github.com/Rocho-EL-Locho/oriole-audio/archive/refs/tags/v$pkgver.tar.gz"
+diff --git a/device/testing/oriole-camera-android/APKBUILD b/device/testing/oriole-camera-android/APKBUILD
+index df05be6a0e..cbdf026b5d 100644
+--- a/device/testing/oriole-camera-android/APKBUILD
++++ b/device/testing/oriole-camera-android/APKBUILD
+@@ -5,7 +5,7 @@
+ # 0.8.0 from libcamera r54 on). Do not publish. Assembled like scripts/export-gcam.sh in the main project.
+ pkgname=oriole-camera-android
+ pkgver=1
+-pkgrel=4
++pkgrel=5
+ pkgdesc="Google Pixel 6: gcam AE and PDAF libraries with their services for oriole-camera (stock, private)"
+ url="https://developers.google.com/android/images"
+ arch="aarch64"
+@@ -16,6 +16,7 @@ replaces="gcam-google-oriole libcamera-ipa"
+ provides="gcam-google-oriole=4-r0"
+ options="!check !strip !archcheck !tracedeps pmb:cross-native"
+ source="oriole-camera-android.tar.gz
++	gcam-ae-service
+ 	imx355.yaml
+ 	imx386.yaml
+ 	s5kgn1.yaml
+@@ -25,6 +26,8 @@ package() {
+ 	local l="$pkgdir"/usr/lib/gcam-oriole
+ 	mkdir -p "$l"
+ 	tar -xzf "$srcdir"/oriole-camera-android.tar.gz -C "$l" --no-same-owner
++	# from oriole-camera v1.2.0 (NDK r27c), replaces the older one in the archive; the same file is in oriole-android-parts 1.4.0
++	install -m755 "$srcdir"/gcam-ae-service "$l"/gcam-ae-service
+ 	local f
+ 	for f in imx355.yaml imx386.yaml s5kgn1.yaml; do
+ 		install -Dm644 "$srcdir"/$f "$pkgdir"/usr/share/libcamera/ipa/softisp/$f
+@@ -33,6 +36,7 @@ package() {
+ 
+ sha512sums="
+ bc5ec9bd7c1a7860c581e1b2c038e6ec90c47bedd701f83e32cff29568a3d2f6b0b34a366ba3a391a68960d6241b76369630a2724145df71f9f946af0faec36c  oriole-camera-android.tar.gz
++d522ac10f830d288ffca62066d1f3de048b428896fa394933e0a6a4ff465616ea5127177a0db98599d4fee37c783f09387932d3ac29aed4bd4135e506e4f4aa3  gcam-ae-service
+ 2ec1cce45ec1c0e7cc0c58c8f667ccf8922f48c7885c1de363b232a790e4ea325a6d04414f854050819e88ae0e4811bb4caa21918eba13daf625fc54b064284a  imx355.yaml
+ 4127204cb200ac09586e889998a1316d156fd4c80fe02eed9a6f7cf209f921f79ce8a292a41222cfa3a4d8a9e9e557787aef7cacd5b3251abde6b6fd054a3b84  imx386.yaml
+ 69f0be43785c2a430e77c04d5606fa274b394f563b6f2761c1464120f1bcc15a4781a6df81a039c6da369c00976ba974642dcc705362a07d1eace895f1fb6ff9  s5kgn1.yaml
+diff --git a/device/testing/oriole-camera/APKBUILD b/device/testing/oriole-camera/APKBUILD
+index 2bda3c72a2..668bf4a4ce 100644
+--- a/device/testing/oriole-camera/APKBUILD
++++ b/device/testing/oriole-camera/APKBUILD
+@@ -2,7 +2,7 @@
+ # The services themselves are built with the Android NDK and shipped in the private package oriole-camera-android;
+ # this package installs the socket-activated systemd units.
+ pkgname=oriole-camera
+-pkgver=1.1.0
++pkgver=1.2.0
+ pkgrel=0
+ pkgdesc="Google Pixel 6: socket units for Google's gcam AE and PDAF services used by libcamera"
+ url="https://github.com/Rocho-EL-Locho/oriole-camera"
+@@ -17,5 +17,5 @@ package() {
+ }
+ 
+ sha512sums="
+-7b22dcc5b836534a79753b37dba5bb3b818021ce1f60661ad7a8af418ac8380947978a5d4a4c9c3fc12d3b2cd9c40101570c4ceb2ac1af16fc735ac60fc803ba  oriole-camera-1.1.0.tar.gz
++4b8889695f16b8a5c585459356ab37576a0d6a09addf36ef713408b01b2b8ce1f000fabcdedbc2c48febdb3e15b93c713471cc62b0a99cd711c76c1380589a14  oriole-camera-1.2.0.tar.gz
+ "
+diff --git a/device/testing/oriole-plasma/APKBUILD b/device/testing/oriole-plasma/APKBUILD
+index bce2185995..df1989848f 100644
+--- a/device/testing/oriole-plasma/APKBUILD
++++ b/device/testing/oriole-plasma/APKBUILD
+@@ -1,12 +1,12 @@
+ # Plasma Mobile settings of the Google Pixel 6, built from https://github.com/Rocho-EL-Locho/oriole-plasma
+ pkgname=oriole-plasma
+-pkgver=1.3.0
++pkgver=1.4.0
+ pkgrel=0
+ pkgdesc="Google Pixel 6: Plasma Mobile settings (alarms ring to the end, brightness curve, one PIN prompt, KDE Connect)"
+ url="https://github.com/Rocho-EL-Locho/oriole-plasma"
+ arch="noarch"
+ license="GPL-3.0-or-later"
+-depends="python3 py3-gobject3 oriole-sensors kconfig libkscreen pulseaudio-utils"
++depends="python3 py3-gobject3 py3-evdev py3-phonenumbers vdirsyncer oriole-sensors kconfig libkscreen pulseaudio-utils"
+ replaces="device-google-oriole"
+ source="$pkgname-$pkgver.tar.gz::https://github.com/Rocho-EL-Locho/oriole-plasma/archive/refs/tags/v$pkgver.tar.gz"
+ options="!check"	# tests run in the repository ("make check")
+@@ -16,5 +16,5 @@ package() {
+ }
+ 
+ sha512sums="
+-f0167e700628bc2003ec7f0d7b37c97692d9124cce72f856d08a52bb4a30adb2a91021cdc57291450f563bc19d3c3d79d4e9f452ae6a5d8f08e9bd17f4b4ee3d  oriole-plasma-1.3.0.tar.gz
++a3a75eb86828f9e2befcb9d79ea67d56887485bde197a5558681fe6b37911e6656d890b277481a783897a4614de9dc0a70bd3e88ff7f5f5fbf2c9cc46a8dcee1  oriole-plasma-1.4.0.tar.gz
+ "
+diff --git a/device/testing/oriole-sensors/APKBUILD b/device/testing/oriole-sensors/APKBUILD
+index e99b917e16..4167abd666 100644
+--- a/device/testing/oriole-sensors/APKBUILD
++++ b/device/testing/oriole-sensors/APKBUILD
+@@ -1,8 +1,8 @@
+ # Sensor service of the Google Pixel 6, built from https://github.com/Rocho-EL-Locho/oriole-sensors
+ pkgname=oriole-sensors
+-pkgver=1.0.1
++pkgver=1.1.0
+ pkgrel=0
+-pkgdesc="Google Pixel 6: AoC sensor hub, rotation, ambient light and proximity over net.hadess.SensorProxy"
++pkgdesc="Google Pixel 6: AoC sensor hub, rotation, compass, ambient light and proximity over net.hadess.SensorProxy"
+ url="https://github.com/Rocho-EL-Locho/oriole-sensors"
+ arch="aarch64"
+ license="GPL-3.0-or-later"
+@@ -23,5 +23,5 @@ package() {
+ }
+ 
+ sha512sums="
+-51733dba3c7147caa7d480291002e6d01587eb9fc28da0adc06d0932ce4236933b9700165e369d16d741157aa4b3cfd2d374e6d480d6a0faddab7f4c52ae9094  oriole-sensors-1.0.1.tar.gz
++b239a058cf7c1c49cda40f0d5f8b2209a42fdaaf3c7a516db7d630f50a5bca3befdb98f440f533fc611d1f43ce4025f9eeab34c06ad34344114cfce0914dfb6f  oriole-sensors-1.1.0.tar.gz
+ "
+diff --git a/device/testing/oriole-system/APKBUILD b/device/testing/oriole-system/APKBUILD
+index 70058dfd32..d1b03c9595 100644
+--- a/device/testing/oriole-system/APKBUILD
++++ b/device/testing/oriole-system/APKBUILD
+@@ -1,12 +1,13 @@
+ # System services of the Google Pixel 6, built from https://github.com/Rocho-EL-Locho/oriole-system
+ pkgname=oriole-system
+-pkgver=1.12.0
++pkgver=1.13.0
+ pkgrel=0
+-pkgdesc="Google Pixel 6: suspend like Android, Wi-Fi recovery, charging display, boot marker, haptics calibration"
++pkgdesc="Google Pixel 6: suspend like Android, Wi-Fi recovery, charging display, boot marker, haptics calibration, NFC tags"
+ url="https://github.com/Rocho-EL-Locho/oriole-system"
+ arch="aarch64"
+ license="GPL-3.0-or-later"
+-depends="python3 py3-cairo tuned iw e2fsprogs-extra"
++# only our build of neard (forks/neard): Alpine's uses freed memory when a tag is taken away while it is read
++depends="python3 py3-cairo py3-gobject3 neard !neard<0.20-r100 tuned iw e2fsprogs-extra"
+ # took these files over from the device package (r70 and older)
+ replaces="device-google-oriole"
+ checkdepends="python3"
+@@ -18,5 +19,5 @@ package() {
+ }
+ 
+ sha512sums="
+-8124e9c98e78fd50185c1832980f9d87dc3da1463e4620cc7762b1f1a3dd3a4494da5196a681a74268c520e8da0bdfc8dee307b7f37f75deb6277d20781fa579  oriole-system-1.12.0.tar.gz
++2df9dc8e64a79c46d4749b563ddce150ec1aae5df90f6c88b22822410675ab931b98874240f474e7f317567d5cc970a94a7196910f74da51f3ea8f07d904ec54  oriole-system-1.13.0.tar.gz
+ "
+diff --git a/temp/libcamera/APKBUILD b/temp/libcamera/APKBUILD
+index afce09e2d1..80bb497e10 100644
+--- a/temp/libcamera/APKBUILD
++++ b/temp/libcamera/APKBUILD
+@@ -4,7 +4,7 @@ maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
+ pkgname=libcamera
+ _pkgver=0.8.0
+ pkgver=9999$_pkgver
+-pkgrel=56
++pkgrel=57
+ pkgdesc="Linux camera framework"
+ url="https://libcamera.org/"
+ arch="all"
+@@ -62,7 +62,7 @@ _tuning_files="
+ 	s5kjn1.yaml
+ 	"
+ # libcamera 0.8.0 with our changes, one commit each: https://github.com/Rocho-EL-Locho/libcamera-gs101
+-_gs101_tag="$_pkgver-r56"
++_gs101_tag="$_pkgver-r57"
+ # PipeWire's libcamera SPA plugin is built here against this libcamera (subpackage pipewire-spa-libcamera):
+ # postmarketOS ships only an empty placeholder of that package, and Alpine's is built against Alpine's libcamera.
+ # Keep _pw_ver at the PipeWire version on the phone.
+@@ -204,7 +204,7 @@ py3() {
+ 
+ 
+ sha512sums="
+-d23402b852315d5d5c9b7b6a1cb29a8ed10bea3fa357df098e68b26feea6525925e7eea5dc4edeacbd92e46d1fefd586749a5f281ab1f17f3b7868a31c5f8488  libcamera-gs101-0.8.0-r56.tar.gz
++4685d91547df1b9f2767c20e9261ab614d0cf2dac8e1bb8d56da206d9a8bf1292070ccb507f7b9ca982f7632751efc1bdcfc1cc8780bcb4dbbcf0122527ce6ff  libcamera-gs101-0.8.0-r57.tar.gz
+ 4dc757e8d7538f5d7845f85ba2267943c849f4acec4af049127f2f690b0a97b6c81802277782d548b9143511b4b24732e61bcdd867d0fc10fe7196b8eb999533  pipewire-1.6.12.tar.gz
+ 22167a4eceb6d1b40b0b7c45fdf116c71684f5340de7f767535cb8e160ad9d2ae0f00cb3d461f73a344520a48a4641cf46226841d78bee06bfbfd2a91337f754  qcam.desktop
+ 2ee566653b17d565d2c0de67cbe6ebad25df5aac6051cad78e6bae52016fa2ca0247e964d735ac776b3e0bd447ead9c4fcb26cd7629228cdba3ceb91b46f378f  hi846.yaml
+-- 
+2.56.1
+

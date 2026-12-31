@@ -3761,3 +3761,10 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - **Ergebnis:** Oberfläche, Firefox und Kamera ohne Bildfehler, ein Foto mit der Rückkamera gespeichert (23:34:57). Kompass durchgefallen: Richtung dauernd −1, der Dienst verwirft die Werte des AoC als unbrauchbar. Übrige Punkte laut Nutzer in Ordnung, im Protokoll ohne Spur, darum weiter als ungeprüft geführt.
 - **Boot-Stufe:** 5 Oberfläche
 - **Nächster Schritt:** `oriole-sensors` 1.1.1 ohne Kompass einspielen, dann veröffentlichen, wenn der Nutzer zustimmt.
+
+## 2026-12-31 nach 23:40 – Sensoren 1.1.1 und veröffentlichter Bau von `neard` (am x1, Nutzer hat zugestimmt)
+- **Befehl:** `oriole-sensors` 1.1.1 (ohne Kompass) eingespielt; `neard` und `neard-systemd` 0.20-r100 aus `@oriole` gegen den bisher getesteten Bau getauscht, Dateien per sha256 geprüft; `nfc-test.sh chip`, `runden 10`
+- **Ergebnis:** Drehung und automatische Helligkeit vom Nutzer bestätigt (normal, left-up, right-up; 1 bis 653 Lux). NFC-Chip in Ordnung, 10 von 10 Runden, kein Fehler. Der Kartentest mit diesem `neard` steht noch aus. In `world` sind nur noch die vier ATL-Pakete festgenagelt, alles andere kommt aus `@oriole`.
+- **Rückweg:** `oriole-sensors` 1.0.1 aus `~/kt/*-rueckweg/`; `neard` aus `stock/testpakete/2026-12-30/2-ton-und-nfc-dienst` (Baurechner)
+- **Boot-Stufe:** 5 Oberfläche
+- **Nächster Schritt:** Bankkarte mit dem veröffentlichten `neard`, Schlafstrom über Nacht.

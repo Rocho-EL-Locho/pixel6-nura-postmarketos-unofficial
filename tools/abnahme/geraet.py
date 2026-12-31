@@ -372,10 +372,15 @@ def deep(zyklen=3):
         sh("rtcwake -m no -s 14")
         t = time.time()
         sh("systemctl suspend -i")
-        verlange(warte(lambda: zaehler("success") > s + i or zaehler("fail") > f, 60) is not None, "Zyklus %d schläft nicht" % (i + 1))
+        verlange(warte(lambda: zaehler("success") + zaehler("fail") > s + f + i, 60) is not None, "Zyklus %d schläft nicht" % (i + 1))
         zeiten.append("%.0f" % (time.time() - t))
         time.sleep(4)
-    verlange(zaehler("fail") == f, "%d von %d gescheitert (%s)" % (zaehler("fail") - f, zyklen, lies("/sys/power/suspend_stats/last_failed_dev").split("\n")[0]))
+    if zaehler("fail") > f:
+        letzter = lambda n: ((lies("/sys/power/suspend_stats/last_failed_" + n) or "").split("\n") + [""])[0].strip()
+        fehler = letzter("errno")
+        # Weckereignis im letzten Augenblick: die Firmware schaltet den SoC nicht ab, kein Gerät ist beteiligt (docs/status.md, 2026-12-25)
+        grund = {"-95": "Weckereignis beim Einschlafen, bekannt", "-16": "belegt"}.get(fehler, "")
+        raise Fehler("%d von %d gescheitert (%s)" % (zaehler("fail") - f, zyklen, ", ".join(x for x in ("Fehler " + fehler, letzter("dev"), grund) if x)))
     verlange("deep" in sh("journalctl -k -b -o cat --no-pager -g 'PM: suspend entry' | tail -1")[1], "das war kein deep")
     return "%d Zyklen (%s s), danach %s" % (zyklen, "/".join(zeiten), funk())
 

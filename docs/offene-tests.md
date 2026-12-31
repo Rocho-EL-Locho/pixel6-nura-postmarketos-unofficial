@@ -8,8 +8,10 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 
 Alles auf einmal, etwa 15 Minuten mit dem Nutzer. Was bestanden ist, danach auch in den Abschnitten unten abhaken.
 
-- [ ] Pakete eingespielt, keine gescheiterten Dienste; Oberfläche, Firefox und Kamera ohne Bildfehler (`mesa` r101 lief noch nie auf dem Handy)
-- [ ] Kernel r340: Geräteprüfung im RAM, danach fest im anderen Slot und Kaltstart
+- [x] Pakete eingespielt, keine neuen gescheiterten Dienste – 2026-12-31 23:23
+- [ ] Firefox und Kamera ohne Bildfehler (`mesa` r101); die Oberfläche sieht aus wie vorher (Nutzer, 2026-12-31)
+- [x] Kernel r340: Geräteprüfung im RAM und NFC-Chip – bestanden 2026-12-31 23:23
+- [ ] Kernel r340 fest in Slot a, Kaltstart, Geräteprüfung
 - [ ] Bankkarte, zweimal Einschalttaste, Wischen, Zurück-Geste wie mit den Testpaketen
 - [ ] Kamera: Gegenlicht antippen, Frontkamera, 20 Sekunden Video, Foto mit Blitz, unter einer Lampe keine Streifen
 - [ ] Energieseite zeigt das aktive Profil

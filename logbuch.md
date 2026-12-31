@@ -3741,3 +3741,10 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - **Ergebnis:** in Ordnung. Slot b aktiv, beide Slots erfolgreich markiert und mit r339; `uname` 7.3.11-gs101-r339, 812 Module, kein Ordner von r958 mehr, `world` wie vor dem Test, nur das bekannte `plymouth-start` gescheitert. Der erste Anlauf blieb ohne Wirkung, weil das Handy schlief und das Kopieren hing.
 - **Boot-Stufe:** 5 Oberfläche
 - **Nächster Schritt:** r340 mit NFC; der Nutzer entscheidet, was wann veröffentlicht wird.
+
+## 2026-12-31 23:23 – Release 1.32.0: Pakete eingespielt, Kernel r340 im RAM (am x1, Nutzer hat zugestimmt)
+- **Befehl:** `apk add` der 16 Pakete aus `stock/testpakete/2026-12-31-release/neu/` nach Trockenlauf (ohne Kernel); `abnahme.sh 340 ram --ohne ton,pakete`; `scripts/nfc-test.sh chip`, `runden 10`
+- **Ergebnis:** genau die 16 erwarteten Änderungen, danach nur das bekannte `plymouth-start` gescheitert. Geräteprüfung mit r340 bestanden, drei neue Warnungen im Kernelprotokoll (Ländercode US, „Repeats 0 times“, „del vif“), vom x1 als harmlos eingestuft. NFC-Chip in Ordnung, 10 von 10 Runden, keine Zeitüberschreitung; mit r340 noch keine Karte aufgelegt. Bild mit `mesa` r101 laut Nutzer wie vorher, Firefox und Kamera noch nicht angesehen.
+- **Rückweg:** `~/kt/release-1.32/rueckweg`, `/etc/apk/world.vor-release132`; Kernel: Neustart
+- **Boot-Stufe:** 5 Oberfläche
+- **Nächster Schritt:** mit Zustimmung r340 in Slot a, Kaltstart, danach die Testliste mit dem Nutzer.

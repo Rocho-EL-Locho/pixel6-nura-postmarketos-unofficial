@@ -10,6 +10,10 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
   14 von 14; `--rollback` in 27 s, alle 107 546 Paketdateien wie vorher, Neustart, wieder 14 von 14.
 - [x] Dasselbe Update dauerhaft eingespielt mit `oriole-system` 1.9.0 – 2026-12-22 15:05, Geräteprüfung bestanden.
 
+## Systemupdate vom Jahreswechsel (Python 3.15), vorbereitet 2026-12-31
+
+- [ ] [Acht Schritte](2026-12-31-systemupdate.md#ablauf-am-handy), etwa 20 Minuten, ein Neustart mit PIN; danach die Gesten
+
 ## Linux 7.3.11 (#47) und mesa 26.3.3 (#48), Testkernel r953
 
 - [x] **Bootconfig, gleich nach dem RAM-Start:** `journalctl -k -b | grep -i bootconfig` zeigt „Load bootconfig“, `grep slot_suffix /proc/bootconfig` den Slot. Bei „Failed to parse bootconfig“ nicht flashen (so bei r952 am 2026-12-24, in r953 korrigiert). – bestanden 2026-12-24

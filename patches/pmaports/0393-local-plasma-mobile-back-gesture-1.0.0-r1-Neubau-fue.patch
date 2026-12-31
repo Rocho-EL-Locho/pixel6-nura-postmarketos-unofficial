@@ -1,0 +1,26 @@
+From f0fd819aca8cb31ec35eb2bbcdf8a2e4a93892f1 Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 00:00:00 +0000
+Subject: [PATCH] local: plasma-mobile-back-gesture 1.0.0-r1 (Neubau fuer KWin
+ 6.8.4-r5)
+
+---
+ device/testing/plasma-mobile-back-gesture/APKBUILD | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/device/testing/plasma-mobile-back-gesture/APKBUILD b/device/testing/plasma-mobile-back-gesture/APKBUILD
+index be9fa7db2b..60ce7fd02a 100644
+--- a/device/testing/plasma-mobile-back-gesture/APKBUILD
++++ b/device/testing/plasma-mobile-back-gesture/APKBUILD
+@@ -3,7 +3,7 @@
+ # update. Until then the program falls back to the KWin script (taps at the screen edge are lost).
+ pkgname=plasma-mobile-back-gesture
+ pkgver=1.0.0
+-pkgrel=0
++pkgrel=1
+ pkgdesc="Android's back gesture for Plasma Mobile (edge swipe, arrow, haptic tick)"
+ url="https://github.com/Rocho-EL-Locho/plasma-mobile-back-gesture"
+ arch="aarch64"
+-- 
+2.56.1
+

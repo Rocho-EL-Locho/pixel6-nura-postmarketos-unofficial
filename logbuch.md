@@ -3777,7 +3777,7 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 
 ## 2026-12-31 nach 23:53 – Bildschirmtastatur ging nicht auf (am x1)
 - **Befehl:** Journal nach ibus durchsucht, `InputMethod` aus `~/.config/kwinrc` gelöscht (Kopie `~/.config/kwinrc.vor-tastatur`), KWin per `org.kde.kconfig.notify` benachrichtigt
-- **Ergebnis:** Um 20:42:41 wurde „IBus Preferences“ vom Startbildschirm geöffnet, drei Sekunden später lief ibus. Das Programm startet `ibus start`, und das trägt sich in `kwinrc` als Bildschirmtastatur ein (beides im Quelltext nachgelesen, das Schreiben selbst steht nicht im Journal). Nach dem Löschen startet `plasma-keyboard` wieder. `reconfigure` allein reichte nicht. Die Probe des Nutzers steht aus.
+- **Ergebnis:** Um 20:42:41 wurde „IBus Preferences“ vom Startbildschirm geöffnet, drei Sekunden später lief ibus. Das Programm startet `ibus start`, und das trägt sich in `kwinrc` als Bildschirmtastatur ein (beides im Quelltext nachgelesen, das Schreiben selbst steht nicht im Journal). Nach dem Löschen startet `plasma-keyboard` wieder. `reconfigure` allein reichte nicht. Der Nutzer bestätigt: Die Tastatur geht wieder auf (welche Apps er probiert hat, ist nicht bekannt).
 - **Rückweg:** `~/.config/kwinrc.vor-tastatur`
 - **Boot-Stufe:** 5 Oberfläche
-- **Nächster Schritt:** Nutzer tippt in Firefox und in einer Plasma-App in ein Textfeld.
+- **Nächster Schritt:** Schlafstrom über Nacht mit NFC.

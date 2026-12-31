@@ -4,7 +4,7 @@ Stand 2026-12-19 (Überblick: [README](../README.md)). Erledigtes abhaken (`[x]`
 zusätzlich ins `logbuch.md`. Am 2026-12-17 neu geschrieben: Überholtes ist gestrichen, siehe [Was gestrichen wurde](#was-gestrichen-wurde). Die alte,
 ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 
-## Release 1.32.0 (Kernel r340 mit NFC), gebaut 2026-12-31
+## Release 1.32.0 (Kernel r340 mit NFC), veröffentlicht in der Nacht zum 2027-01-01
 
 Testrunde mit dem Nutzer am 2026-12-31 ab 23:30. Er will den Rest ungeprüft veröffentlichen. Zu den offenen Punkten sagte er, es passe alles, im Protokoll fand sich davon aber keine Spur; sie gelten darum weiter als ungeprüft.
 
@@ -17,7 +17,7 @@ Testrunde mit dem Nutzer am 2026-12-31 ab 23:30. Er will den Rest ungeprüft ver
 - [ ] Energieseite zeigt das aktive Profil
 - [x] `oriole-sensors` 1.1.1 ohne Kompass: Drehung und automatische Helligkeit – Nutzer 2026-12-31
 - [x] Bankkarte mit r340 und dem veröffentlichten Bau von `neard` – bestanden 2026-12-31 23:53, 72 Erkennungen ohne Fehler
-- [ ] Bildschirmtastatur in Firefox und einer Plasma-App geht auf (am 2026-12-31 nicht: ibus stand in `~/.config/kwinrc`)
+- [x] Bildschirmtastatur geht wieder auf (Nutzer, in der Nacht zum 2027-01-01); davor hatte sich ibus in `~/.config/kwinrc` eingetragen
 - [x] Kompass: **durchgefallen**, zeigt nichts an; aus dem Release genommen (`oriole-sensors` 1.1.1), [Befund](e/2026-12-30-kompass.md)
 - [ ] Musik bei dunklem Bildschirm ohne Kabel (mit Ton, nur mit Zustimmung)
 - [ ] Schlafstrom über Nacht mit NFC

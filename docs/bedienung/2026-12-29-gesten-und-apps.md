@@ -1,6 +1,6 @@
 # Gesten wie bei Android (#16) und ein App-Satz für Telefon, Nachrichten, Kontakte, Termine (#40)
 
-Stand 2026-12-29, nur am PC geprüft. `oriole-plasma` Zweig `apps-and-gestures`, `oriole-sensors` Zweig `tilt` (Forgejo).
+Stand 2026-12-31. Zweimal Einschalttaste am Handy bestanden; Umdrehen beim Klingeln, App-Satz und Abgleich nur am PC geprüft. `oriole-plasma` 1.4.0, `oriole-sensors` 1.1.1.
 
 ## Gesten im Vergleich
 

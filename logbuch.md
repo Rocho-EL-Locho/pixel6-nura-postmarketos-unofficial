@@ -3755,3 +3755,9 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - **Rückweg:** `fastboot set_active b` startet r339; das Kernelpaket r339 liegt in `~/kt/release-1.32/rueckweg`
 - **Boot-Stufe:** 5 Oberfläche
 - **Nächster Schritt:** Testliste mit dem Nutzer (`docs/offene-tests.md`, Release 1.32.0).
+
+## 2026-12-31 23:30–23:40 – Testrunde für Release 1.32.0 (am x1, Nutzer am Handy, Kernel r340)
+- **Befehl:** Handproben des Nutzers, `CompassHeading` jede Sekunde gelesen (23:34:57–23:36:47), `oriole-usf sample` für Drehvektor und Magnetometer
+- **Ergebnis:** Oberfläche, Firefox und Kamera ohne Bildfehler. Kompass durchgefallen: Richtung dauernd −1, der Dienst verwirft die Werte des AoC als unbrauchbar. Übrige Punkte laut Nutzer in Ordnung, im Protokoll ohne Spur, darum weiter als ungeprüft geführt.
+- **Boot-Stufe:** 5 Oberfläche
+- **Nächster Schritt:** `oriole-sensors` 1.1.1 ohne Kompass einspielen, dann veröffentlichen, wenn der Nutzer zustimmt.

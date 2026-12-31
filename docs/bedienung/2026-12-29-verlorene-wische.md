@@ -1,6 +1,6 @@
 # Startbildschirm reagiert nicht aufs Wischen (#39)
 
-Stand 2026-12-29. Mit dem echten Plasma Mobile 6.8.4 kopflos am PC nachgestellt und korrigiert. **Am Handy noch nicht geprüft.**
+Stand 2026-12-29. Mit dem echten Plasma Mobile 6.8.4 kopflos am PC nachgestellt und korrigiert. **Am Handy bestanden (Nutzer, 2026-12-31).**
 
 ## Befund
 

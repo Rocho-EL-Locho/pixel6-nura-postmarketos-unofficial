@@ -22,7 +22,7 @@ Linux instead of Android on the Google Pixel 6 (`google-oriole`, Tensor gs101), 
 
 ## How far is it?
 
-As of December 25, 2026, kernel r339, device package r74. ✅ works · 🟡 works partly or is barely tested · ❌ does not work
+As of 31 December 2026, kernel r340, device package r74. ✅ works · 🟡 works in part or hardly tested · ❌ does not work
 
 | | Area | What works today |
 |---|---|---|
@@ -31,10 +31,10 @@ As of December 25, 2026, kernel r339, device package r74. ✅ works · 🟡 work
 | ✅ | Display | 90 Hz, saves power when idle, screen rotation; automatic brightness under Plasma Mobile |
 | ✅ | Graphics | full GPU acceleration, up to 848 MHz |
 | ✅ | Wi-Fi | connects on its own, even after the Wi-Fi chip crashes, stays connected while asleep, messages wake the phone |
-| ✅ | WiFi hotspot | from the button of Plasma Mobile, next to a WiFi connection or over mobile data, with WPA2 and WPA3; switches itself off after 10 minutes without a device. WiFi has to be switched on for it |
+| ✅ | WiFi hotspot | from the button of Plasma Mobile, next to a WiFi connection or over mobile data, also while WiFi is switched off, with WPA2 and WPA3; switches itself off after 10 minutes without a device |
 | ✅ | Mobile data and SMS | LTE with eSIM, IPv4 and IPv6, switches between Wi-Fi and mobile data by itself, messages wake the phone even without Wi-Fi |
 | ✅ | Battery | in deep sleep about 12 mA without the modem like on Android, about 24 mA with mobile data and Wi-Fi; correct charge level |
-| ✅ | Cameras | main, ultra-wide and front camera; the main camera focuses in about 0.4 seconds, with image stabilizer and flash (flash in Plasma Camera) |
+| ✅ | Cameras | main, ultra-wide and front camera; the main camera focuses in about 0.4 seconds, if you like at the place you tap, with image stabilizer and flash (tapping and flash in Plasma Camera). Pressing the power key twice opens the camera |
 | ✅ | Videos | play and record in 1080p with the chip's video codec; AV1 (YouTube's own choice) only on the processor, so Firefox takes H.264 |
 | ✅ | Sound | stereo speakers with Android's sound tuning and factory calibration, all three microphones |
 | ✅ | Vibration, flashlight, thermal control | as in Android |
@@ -46,7 +46,7 @@ As of December 25, 2026, kernel r339, device package r74. ✅ works · 🟡 work
 | ✅ | Proximity sensor | the screen turns off at the ear during calls and back on afterwards |
 | 🟡 | Headphones and devices on the USB-C port | the phone supplies 5 V to attached devices and can act as USB host (tested with a second phone); headphones and sticks not yet tested |
 | ✅ | Fingerprint | enrol a finger in the settings and unlock the screen with it; matching runs in the isolated part of the processor, as on Android |
-| ❌ | NFC | no driver yet |
+| 🟡 | NFC | tags and cards are found while the screen is on and unlocked. Reading and writing links and WiFi access data of NFC stickers is built in, but not tried on the phone yet; paying does not work |
 | ⚠️ | **Emergency calls** | **never tested** |
 
 What comes next is in the [roadmap](#to-do), everything finished is listed with dates and references under [Done](#done).
@@ -86,6 +86,9 @@ The codes in the first column are the names of the phases used throughout the do
 
 | Phase | Result | Done | Documentation |
 |---|---|---|---|
+| – | NFC: cards are found reliably, also next to camera and flashlight, and the phone sleeps with a card on it. Four hangs in the NFC part of Linux fixed on the way (kernel r340, `neard` r100, `oriole-system` 1.13.0). Reading and writing NFC stickers is not tried yet | 2026-12-31 | [NFC](docs/nfc/2026-12-29-nfc.md) |
+| B | Handling as on Android: swipes on the home screen no longer get lost (`plasma-mobile` r102), pressing the power key twice opens the camera without locking (`powerdevil` r103, `oriole-plasma` 1.4.0), back gesture for KWin 6.8.4-r5, hotspot also while WiFi is off (`plasma-nm` r101) | 2026-12-31 | [swipes](docs/bedienung/2026-12-29-verlorene-wische.md), [gestures](docs/bedienung/2026-12-29-gesten-und-apps.md) |
+| K.6 | Camera: tapping focuses at that place (libcamera r57, `plasma-camera` r105). Exposure at that place and no bands under flickering lamps are built in, but not tried on the phone yet | 2026-12-31 | [tapping](docs/kamera/k6/2026-12-30-antippen.md), [lamps](docs/kamera/k6/2026-12-30-flimmern.md) |
 | – | The shell no longer crashes when the hotspot is switched off (`plasma-nm` r100), and the helper service for smooth sound (`rtkit`) no longer dies after many suspends (`oriole-system` 1.12.0) | 2026-12-25 | [history](docs/status.md) |
 | – | Kernel on Linux 7.3.11 (r339) and graphics driver mesa 26.3.3. The battery is now also recognized when the PIN is entered minutes after the start | 2026-12-24 | [history](docs/status.md) |
 | C.2, M | WiFi hotspot as on Android: next to WiFi or over mobile data, WPA2 and WPA3, tested with a second phone (kernel r338, `networkmanager` r104, `oriole-system` 1.11.0, `oriole-modem` 1.3.0) | 2026-12-24 | [history](docs/status.md) |

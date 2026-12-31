@@ -6,16 +6,16 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 
 ## Release 1.32.0 (Kernel r340 mit NFC), gebaut 2026-12-31
 
-Alles auf einmal, etwa 15 Minuten mit dem Nutzer. Was bestanden ist, danach auch in den Abschnitten unten abhaken.
+Testrunde mit dem Nutzer am 2026-12-31 ab 23:30. Er will den Rest ungeprüft veröffentlichen. Zu den offenen Punkten sagte er, es passe alles, im Protokoll fand sich davon aber keine Spur; sie gelten darum weiter als ungeprüft.
 
 - [x] Pakete eingespielt, keine neuen gescheiterten Dienste – 2026-12-31 23:23
-- [ ] Firefox und Kamera ohne Bildfehler (`mesa` r101); die Oberfläche sieht aus wie vorher (Nutzer, 2026-12-31)
+- [x] Oberfläche, Firefox und Kamera ohne Bildfehler (`mesa` r101) – Nutzer 2026-12-31
 - [x] Kernel r340: Geräteprüfung im RAM und NFC-Chip – bestanden 2026-12-31 23:23
 - [x] Kernel r340 fest in Slot a, Kaltstart, Geräteprüfung – bestanden 2026-12-31 23:29
-- [ ] Bankkarte, zweimal Einschalttaste, Wischen, Zurück-Geste wie mit den Testpaketen
+- [ ] Bankkarte, zweimal Einschalttaste, Wischen, Zurück-Geste mit r340 (mit r958 bzw. r339 und inhaltlich gleichen Paketen am selben Abend bestanden)
 - [ ] Kamera: Gegenlicht antippen, Frontkamera, 20 Sekunden Video, Foto mit Blitz, unter einer Lampe keine Streifen
 - [ ] Energieseite zeigt das aktive Profil
-- [ ] Kompass neben einem anderen Handy
+- [x] Kompass: **durchgefallen**, zeigt nichts an; aus dem Release genommen (`oriole-sensors` 1.1.1), [Befund](e/2026-12-30-kompass.md)
 - [ ] Musik bei dunklem Bildschirm ohne Kabel (mit Ton, nur mit Zustimmung)
 - [ ] Schlafstrom über Nacht mit NFC
 

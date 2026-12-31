@@ -73,7 +73,7 @@ Vorher prüfen: `apk add --simulate` mit den drei Dateien darf nur ATL, `bionic_
 [Android-Apps](2026-12-30-android-apps.md). Nur Apps aus F-Droid oder vom Hersteller, denn sie sehen das ganze Home-Verzeichnis.
 
 - [ ] Zuerst: fünfmal hintereinander eine App starten und schließen. Bricht der Start zufällig ab (unter Emulation tat er das), zurück auf Alpines Pakete und melden
-- [ ] ATL r102: F-Droid eine Stunde offen lassen, `journalctl --user --since -10min | grep -c JobScheduler` bleibt unter 20 (mit r101 und Alpines Fassung rund 24 000)
+- [ ] ATL r102 (auf dem Handy seit 2026-12-31 abends): F-Droid öffnen und eine Stunde offen lassen, `journalctl --user --since -10min | grep -c JobScheduler` bleibt unter 20 (mit r101 und Alpines Fassung rund 24 000)
 - [ ] F-Droid startet noch und installiert eine App
 - [ ] Signal (Datei von signal.org) startet bis zur Seite „Telefonnummer“; Tippen, Tastatur und Zurück-Geste gehen. **Anmelden nur, wenn der Nutzer das will:** mit derselben Nummer meldet es das Signal auf dem anderen Handy ab
 - [ ] Molly (Datei von molly.im): „No thanks“, „Link your account“, der QR-Code erscheint. **Der Nutzer will das (2026-12-30) und verknüpft selbst:** Signal auf dem anderen

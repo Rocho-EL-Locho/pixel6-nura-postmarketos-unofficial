@@ -3696,3 +3696,10 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - **Rückweg:** `~/kt/*-rueckweg/`, `/etc/apk/world.vor-{kamera,kompass,ton,android}`
 - **Boot-Stufe:** 5 Oberfläche
 - **Nächster Schritt:** Der Nutzer probiert aus; ATL r102 einspielen.
+
+## 2026-12-31 abends – ATL r102 eingespielt, F-Droid beendet (am x1, Nutzer nicht vor Ort, hat beidem zugestimmt)
+- **Befehl:** Trockenlauf (nur `android-translation-layer` r101 → r102), `apk add --allow-untrusted`, F-Droid mit SIGTERM beendet, fünf Minuten Journalzeilen und Last gezählt
+- **Ergebnis:** Journal von rund 11 000 auf 3 bis 14 Zeilen je Minute, Last von 2,44 auf 1,2 bis 1,4, Journal bleibt bei 908 MB stehen. F-Droid startet nicht von selbst neu. Mit laufendem F-Droid ist r102 noch nicht geprüft.
+- **Rückweg:** r101 in `~/kt/D-android`, `/etc/apk/world.vor-atl102`
+- **Boot-Stufe:** 5 Oberfläche
+- **Nächster Schritt:** Der Nutzer öffnet F-Droid, danach die Journalzeilen erneut zählen.

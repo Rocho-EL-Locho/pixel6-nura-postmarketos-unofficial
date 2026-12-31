@@ -3748,3 +3748,10 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - **Rückweg:** `~/kt/release-1.32/rueckweg`, `/etc/apk/world.vor-release132`; Kernel: Neustart
 - **Boot-Stufe:** 5 Oberfläche
 - **Nächster Schritt:** mit Zustimmung r340 in Slot a, Kaltstart, danach die Testliste mit dem Nutzer.
+
+## 2026-12-31 23:27 – Kernel r340 fest in Slot a, Kaltstart (am x1, Nutzer hat zugestimmt)
+- **Befehl:** Kernelpaket r340 eingespielt, `oriole-kernel-update` (schreibt Slot a), Neustart 23:27:52, `abnahme.sh jetzt --ohne ton,pakete`
+- **Ergebnis:** SSH um 23:28:56, Geräteprüfung bestanden, drei harmlose Warnungen, nur `plymouth-start` gescheitert, `neard` läuft, `nfc0` da. Slot a aktiv und erfolgreich markiert, Slot b mit r339 ebenso.
+- **Rückweg:** `fastboot set_active b` startet r339; das Kernelpaket r339 liegt in `~/kt/release-1.32/rueckweg`
+- **Boot-Stufe:** 5 Oberfläche
+- **Nächster Schritt:** Testliste mit dem Nutzer (`docs/offene-tests.md`, Release 1.32.0).

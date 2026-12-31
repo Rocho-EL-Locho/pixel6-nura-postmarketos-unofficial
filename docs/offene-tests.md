@@ -16,7 +16,8 @@ Testrunde mit dem Nutzer am 2026-12-31 ab 23:30. Er will den Rest ungeprüft ver
 - [ ] Kamera: Gegenlicht antippen, Frontkamera, 20 Sekunden Video, Foto mit Blitz, unter einer Lampe keine Streifen
 - [ ] Energieseite zeigt das aktive Profil
 - [x] `oriole-sensors` 1.1.1 ohne Kompass: Drehung und automatische Helligkeit – Nutzer 2026-12-31
-- [ ] Bankkarte mit dem veröffentlichten Bau von `neard` (gleicher Quelltext, neuerer Compiler); Chip und 10 Runden bestanden 2026-12-31
+- [x] Bankkarte mit r340 und dem veröffentlichten Bau von `neard` – bestanden 2026-12-31 23:53, 72 Erkennungen ohne Fehler
+- [ ] Bildschirmtastatur in Firefox und einer Plasma-App geht auf (am 2026-12-31 nicht: ibus stand in `~/.config/kwinrc`)
 - [x] Kompass: **durchgefallen**, zeigt nichts an; aus dem Release genommen (`oriole-sensors` 1.1.1), [Befund](e/2026-12-30-kompass.md)
 - [ ] Musik bei dunklem Bildschirm ohne Kabel (mit Ton, nur mit Zustimmung)
 - [ ] Schlafstrom über Nacht mit NFC

@@ -3768,3 +3768,9 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - **Rückweg:** `oriole-sensors` 1.0.1 aus `~/kt/*-rueckweg/`; `neard` aus `stock/testpakete/2026-12-30/2-ton-und-nfc-dienst` (Baurechner)
 - **Boot-Stufe:** 5 Oberfläche
 - **Nächster Schritt:** Bankkarte mit dem veröffentlichten `neard`, Schlafstrom über Nacht.
+
+## 2026-12-31 23:53 – Bankkarte mit Kernel r340 und dem veröffentlichten `neard` (am x1, Nutzer mit Bankkarte)
+- **Befehl:** Karte bei laufender Suche aufgelegt, Protokoll ab 23:53:53 ausgewertet
+- **Ergebnis:** 72 Erkennungen, kein `__nci_request failed`, kein Absturz. Damit ist NFC in genau den veröffentlichten Fassungen geprüft; Lesen und Schreiben mit einer NTAG-Karte bleibt offen. **Neuer Befund des Nutzers:** Die Bildschirmtastatur geht in Firefox und anderen Apps nicht auf, weil in `~/.config/kwinrc` ibus statt der Plasma-Tastatur eingetragen ist. Woher der Eintrag kommt, ist offen.
+- **Boot-Stufe:** 5 Oberfläche
+- **Nächster Schritt:** Spuren sichern, Eintrag löschen, Tastatur mit dem Nutzer prüfen.

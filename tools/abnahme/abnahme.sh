@@ -42,7 +42,11 @@ while :; do
     [ "$(printf '%s\n' "$a" | tail -1)" = "$L" ] || { echo "ABGESTÜRZT: jetzt läuft $(printf '%s\n' "$a" | tail -1)"; break; }
     printf '%s\n' "$l" | grep -q '^ENDE' && break
     # Dienst weg ohne ENDE: das Skript selbst ist gescheitert
-    [ "$($S $H systemctl is-active abnahme 2>/dev/null)" = active ] || { sleep 2; $S $H "grep -q ^ENDE /var/tmp/abnahme-r$R/lauf.log" || { echo "Prüfung abgebrochen"; break; }; }
+    # (keine Antwort heißt nur: USB ist gerade weg, etwa im Tiefschlaf; dann weiter warten)
+    d=$($S $H "systemctl is-active abnahme; echo da" 2>/dev/null | tr '\n' ' ')
+    case $d in *"da ") case $d in active*|activating*) ;; *)
+      sleep 2; e=$($S $H "grep -c ^ENDE /var/tmp/abnahme-r$R/lauf.log; echo da" 2>/dev/null | tr '\n' ' ')
+      [ "$e" != "0 da " ] || { echo "Prüfung abgebrochen"; break; } ;; esac ;; esac
   fi
   j=$(date +%s)
   [ $((j - still)) -lt 300 ] || { echo "Seit 5 min keine Antwort. Letzter Stand siehe oben; ist das Handy zurück: scp $H:/var/tmp/abnahme-r$R/bericht.md"; exit 3; }

@@ -59,9 +59,10 @@ Nur am PC geprüft. Reihenfolge, Befehle und Rückweg: [Anleitung](telefonie/202
 
 - [ ] [Sieben Schritte](2026-12-29-kernel-7.4.md#prüfung-am-handy), besonders GPS, Fingerabdruck und Tiefschlaf
 
-## NFC (#45), Testkernel r956
+## NFC (#45), Testkernel r958
 
-- [ ] [Zehn Schritte](nfc/2026-12-29-nfc.md#prüfung-am-handy), braucht eine NFC-Karte (NTAG) und USB
+- [x] Chip, Karte erkennen, Runden, Kamera und Lampe währenddessen, Schlaf mit Karte – bestanden 2026-12-31 mit r958 und einer Bankkarte
+- [ ] Lesen, Schreiben, Link antippen mit einer NTAG-Karte; Schlafstrom über eine Stunde. Rest der [zehn Schritte](nfc/2026-12-29-nfc.md#prüfung-am-handy), braucht eine NFC-Karte (NTAG) und USB
 
 ## Wischen (#39), Gesten (#16), App-Satz und Abgleich (#40), Pakete vom 2026-12-29
 

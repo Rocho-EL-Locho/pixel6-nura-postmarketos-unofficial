@@ -44,6 +44,8 @@ Nur am PC geprüft. Reihenfolge, Befehle und Rückweg: [Anleitung](telefonie/202
 
 ## Ton bei dunklem Bildschirm und Internetanrufe (#43), `oriole-system` Zweig `sound-awake`
 
+**Auf dem Handy seit 2026-12-31 18:45** (aus der Ferne eingespielt, Dienste laufen, noch nicht ausprobiert).
+
 - [ ] Alter Stand: Musik an, Kabel ab, Bildschirm aus, 90 s – bricht sie ab? Neuer Stand: läuft 10 Minuten weiter, danach schläft das Handy
 - [ ] [Selbsttest](2026-12-29-internetanrufe.md#selbsttest): kurz, Bildschirm aus, 20 Minuten; Echo nur nach Absprache (laut)
 - [ ] Schlafstrom über Nacht unverändert
@@ -65,10 +67,13 @@ Nur am PC geprüft. Reihenfolge, Befehle und Rückweg: [Anleitung](telefonie/202
 
 ## Android-Apps (#8), drei Pakete vom 2026-12-30
 
+**Auf dem Handy seit 2026-12-31 18:45** (aus der Ferne eingespielt, Dienste laufen, noch nicht ausprobiert).
+
 Vorher prüfen: `apk add --simulate` mit den drei Dateien darf nur ATL, `bionic_translation`, `art_standalone` und `libandroidfw` ändern. Bericht und Rückweg:
 [Android-Apps](2026-12-30-android-apps.md). Nur Apps aus F-Droid oder vom Hersteller, denn sie sehen das ganze Home-Verzeichnis.
 
 - [ ] Zuerst: fünfmal hintereinander eine App starten und schließen. Bricht der Start zufällig ab (unter Emulation tat er das), zurück auf Alpines Pakete und melden
+- [ ] ATL r102: F-Droid eine Stunde offen lassen, `journalctl --user --since -10min | grep -c JobScheduler` bleibt unter 20 (mit r101 und Alpines Fassung rund 24 000)
 - [ ] F-Droid startet noch und installiert eine App
 - [ ] Signal (Datei von signal.org) startet bis zur Seite „Telefonnummer“; Tippen, Tastatur und Zurück-Geste gehen. **Anmelden nur, wenn der Nutzer das will:** mit derselben Nummer meldet es das Signal auf dem anderen Handy ab
 - [ ] Molly (Datei von molly.im): „No thanks“, „Link your account“, der QR-Code erscheint. **Der Nutzer will das (2026-12-30) und verknüpft selbst:** Signal auf dem anderen
@@ -85,6 +90,8 @@ Vorher prüfen: `apk add --simulate` mit den drei Dateien darf nur ATL, `bionic_
 
 ## Kamera: Antippen, libcamera r963 und `plasma-camera` r105 vom 2026-12-30
 
+**Auf dem Handy seit 2026-12-31 18:45** (aus der Ferne eingespielt, Dienste laufen, noch nicht ausprobiert).
+
 - [ ] [Sieben Schritte](kamera/k6/2026-12-30-antippen.md#prüfung-am-handy)
 
 ## Sendeleistung am Körper, `oriole-system` r903 und `oriole-sensors` r902 vom 2026-12-30
@@ -92,6 +99,8 @@ Vorher prüfen: `apk add --simulate` mit den drei Dateien darf nur ATL, `bionic_
 - [ ] [Neun Schritte](e/2026-12-30-sendeleistung.md#prüfung-am-handy); Schritt 1 **vor** dem Einspielen, Anruf nur mit Zustimmung
 
 ## Kompass, `oriole-sensors` r901 vom 2026-12-30
+
+**Auf dem Handy seit 2026-12-31 18:45** (aus der Ferne eingespielt, Dienste laufen, noch nicht ausprobiert).
 
 - [ ] [Sechs Schritte](e/2026-12-30-kompass.md#prüfung-am-handy), braucht einen zweiten Kompass (anderes Handy) und GPS-Empfang
 

@@ -3688,3 +3688,11 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - **Rückweg:** `~/kt/1-wischen-rueckweg/` (alte Fassungen, geprüft): dort `apk add ./*.apk`, dann `/etc/apk/world.vor-wischen` zurück, `apk fix --simulate`, beide Dienste neu starten
 - **Boot-Stufe:** 5 Oberfläche
 - **Nächster Schritt:** Der Nutzer probiert Wischen, Energieseite und Hotspot.
+
+## 2026-12-31 18:45 – Kamera, Kompass, Ton-Dienst, Android-Apps eingespielt (am x1, Nutzer nicht vor Ort)
+- **Befehl:** je Schritt Rückweg aufs Handy (`apk verify`), `world` gesichert, Trockenlauf (nur die genannten Pakete), `apk add --allow-untrusted ./*.apk`, Dienste neu gestartet: `gcam-ae`, `pdaf`, `pipewire`, `wireplumber`; `oriole-sensors`; `oriole-suspend`
+- **Ergebnis:** libcamera r963, `plasma-camera` r105, `oriole-camera-android` r906; `oriole-sensors` r901 (Kompass angemeldet, 37 Sensoren wie vorher); `oriole-system` r900 mit `neard` r100 (keine Sperre „Sound“ ohne Ton, NFC-Dienst aus); ATL r101, `art_standalone` r100, `bionic_translation` r100, `libandroidfw` r100 (keine fehlende Bibliothek). `cam -l` und `wpctl status` nennen drei Kameras. Kein Absturz, `systemctl --failed` wie vorher, SSH unverändert, Akku 80 %.
+- **Auffällig:** F-Droid (Prozess von vorher) lief 19 Stunden in einer Schleife, 3,5 Stunden Rechenzeit; siehe `docs/status.md`.
+- **Rückweg:** `~/kt/*-rueckweg/`, `/etc/apk/world.vor-{kamera,kompass,ton,android}`
+- **Boot-Stufe:** 5 Oberfläche
+- **Nächster Schritt:** Der Nutzer probiert aus; ATL r102 einspielen.

@@ -3710,3 +3710,9 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - **Rückweg:** `docs/2026-12-31-systemupdate.md`, alte Pakete in `/var/lib/oriole-upgrade/20261231-200458`
 - **Boot-Stufe:** 5 Oberfläche
 - **Nächster Schritt:** Der Nutzer probiert Wischen, Gesten, Kamera, Hotspot, Ton und F-Droid.
+
+## 2026-12-31 20:21–20:37 – F-Droid mit ATL r102 (am x1, nur gelesen)
+- **Befehl:** F-Droid vom Nutzer geöffnet und offen gelassen, Journalzeilen der Einheit und Rechenzeit gezählt
+- **Ergebnis:** 234 Zeilen in 16 Minuten, davon 232 beim Start; `JobScheduler.schedule()` zweimal, `onStartJob` nie, in 5 s kein Zuwachs an Rechenzeit. Speicher 471 MB. Die Schleife ist weg.
+- **Boot-Stufe:** 5 Oberfläche
+- **Nächster Schritt:** Handproben des Nutzers, danach Testkernel r956 (NFC) im RAM, Zustimmung liegt vor.

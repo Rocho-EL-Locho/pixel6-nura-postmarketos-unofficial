@@ -2,7 +2,7 @@
 
 Linux instead of Android on the Google Pixel 6 (`google-oriole`, Tensor gs101), based on [Nura](https://nura.eco), formerly postmarketOS. The goal is a phone for everyday use that behaves as it does under Android.
 
-**As of 31 December 2026:** calls, text messages, mobile data, Wi-Fi, cameras, sound, GPS and fingerprint work, the storage is encrypted, and in deep sleep the phone needs about as little power as under Android. It is not ready to be your only phone: emergency calls are untested, and there are no calls without LTE.
+**As of 31 December 2026:** calls, text messages, mobile data, Wi-Fi, cameras, sound, GPS and fingerprint work, the storage can be encrypted, and in deep sleep the phone needs about as little power as under Android. It is not ready to be your only phone: emergency calls are untested, and there are no calls without LTE.
 
 **[Install](docs/install.md)** · **[Build it yourself](docs/building.md)** · **[What works?](#what-works)** · **[What is missing?](#what-is-missing)** · **[Changelog](https://github.com/Rocho-EL-Locho/pmaports-oriole/blob/main/CHANGELOG.md)** · **[Report a bug](#report-a-bug)**
 
@@ -24,7 +24,7 @@ Kernel r340 (Linux 7.3.11), device package r74. ✅ works · 🟡 works in part 
 | ✅ | User interface | Plasma Mobile or Phosh, with touch and on-screen keyboard |
 | ✅ | Gestures | back gesture from the edge, swipes on the home screen, power key twice for the camera (Plasma Mobile) |
 | ✅ | Display and graphics | 90 Hz, screen rotation, full GPU acceleration; automatic brightness under Plasma Mobile |
-| ✅ | Encryption | the whole storage, with a PIN at boot; the security chip slows down wrong PINs as on Android |
+| 🟡 | Encryption | the whole storage, with a PIN at boot; the security chip slows down wrong PINs as on Android. In use on the phone of this project, **the [installation guide](docs/install.md) does not set it up yet** |
 | ✅ | Fingerprint | enrol in the settings, unlock the screen with it |
 | ✅ | Updates | `oriole-upgrade` updates the system and can undo it; a new kernel goes into the second boot slot, the old one stays as a fallback |
 

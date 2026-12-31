@@ -71,7 +71,7 @@ Nur am PC geprüft. Reihenfolge, Befehle und Rückweg: [Anleitung](telefonie/202
 - [x] Hotspot bei ausgeschaltetem WLAN einschalten, danach ist das WLAN wieder aus – bestanden 2026-12-31 (Nutzer)
 - [x] Zurück-Geste und Tippen am Rand mit KWin 6.8.4-r5 (#50) – bestanden 2026-12-31 (Nutzer)
 - [ ] Energieseite zeigt das aktive Profil
-- [ ] Zweimal Einschalttaste aus dem entsperrten Handy: Kamera geht direkt auf (mit r900 kam erst der Sperrbildschirm; Korrektur `powerdevil` r103 und `oriole-plasma` vom 2026-12-31). Dazu: ein Druck sperrt weiter, langsam zweimal sperrt, gesperrt bleibt gesperrt
+- [x] Zweimal Einschalttaste aus dem entsperrten Handy: Kamera geht direkt auf, die vier Sicherheitsfälle bestanden (2026-12-31 21:12, `powerdevil` r103, `oriole-plasma` 20261231-r900)
 
 ## Android-Apps (#8), drei Pakete vom 2026-12-30
 

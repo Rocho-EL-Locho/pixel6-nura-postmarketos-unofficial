@@ -3722,3 +3722,10 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - **Ergebnis:** Geräteprüfung bestanden, Tiefschlaf 3 von 3. 10 von 10 Runden, Karte erkannt, Schlaf mit Karte 60 s. Zweimal hing NFC rund 31 s nach gescheitertem Lesen (20:54:51, 21:04:23). Rückweg ohne Auffälligkeit: Module von r339 lagen vor dem Neustart wieder da, `world` wie vorher.
 - **Boot-Stufe:** 5 Oberfläche
 - **Nächster Schritt:** r958 mit der Korrektur, wenn der Nutzer mag.
+
+## 2026-12-31 21:12 – Kamera-Taste ohne Sperre (am x1, Nutzer am Handy)
+- **Befehl:** `apk add` von `powerdevil` r103 (vier Pakete) und `oriole-plasma` 1.3.0_git20261231-r900 nach Trockenlauf, `plasma-powerdevil` und `oriole-gestures` neu gestartet; fünf Fälle mit evdev, `dpms` und `GetActive` gemessen. Danach das Berührungsprotokoll `90-touch-diagnose.conf` entfernt.
+- **Ergebnis:** alle fünf bestanden, je ein- bis zweimal. Der Bildschirm ist 0,4 s nach dem Loslassen aus (Blende von KWin), gesperrt nach gut 0,5 s.
+- **Rückweg:** `~/kt/kamerataste/rueckweg`, `/etc/apk/world.vor-kamerataste`
+- **Boot-Stufe:** 5 Oberfläche
+- **Nächster Schritt:** Testkernel r958 (NFC) mit der Bankkarte.

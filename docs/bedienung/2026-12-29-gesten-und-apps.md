@@ -50,8 +50,8 @@ Richtungen, Änderung auf beiden Seiten, Löschen, falsches Passwort. Sind auf e
 ## Prüfung am Handy
 
 - [ ] `oriole-apps plasma`, ab- und anmelden: SMS kommt in Spacebar an, alte Nachrichten sind da, Anruf klingelt genau einmal
-- [ ] Einschalttaste zweimal schnell (mit `powerdevil` r103): entsperrt und hell → Kamera direkt, ohne Sperrbildschirm; dunkel und gesperrt → erst entsperren
-- [ ] Sicherheit: ein Druck sperrt; zweimal langsam (eine halbe Sekunde Abstand) sperrt; nach dem Doppeldruck sperrt der nächste einzelne Druck wieder
+- [x] (2026-12-31) Einschalttaste zweimal schnell (mit `powerdevil` r103): entsperrt und hell → Kamera direkt, ohne Sperrbildschirm; dunkel und gesperrt → erst entsperren
+- [x] (2026-12-31) Sicherheit: ein Druck sperrt; zweimal langsam (eine halbe Sekunde Abstand) sperrt; nach dem Doppeldruck sperrt der nächste einzelne Druck wieder
 - [ ] Klingeln lassen und umdrehen (mit Ton, nach Absprache): still, der Anruf läuft weiter
 - [ ] `oriole-dav setup` mit einem Testadressbuch, danach ein Anruf von einem Kontakt daraus: Name erscheint
 - [ ] Termin in 15 Minuten in Calindori, Bildschirm aus: Erinnerung kommt aus dem Tiefschlaf

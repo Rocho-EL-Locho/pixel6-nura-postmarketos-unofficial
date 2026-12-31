@@ -41,5 +41,6 @@ nicht, fällt das Handy nach drei Versuchen auf den alten Slot zurück; die Pake
   Lautstärke) baut auf PulseAudio. Wer das Pixel 6 jetzt nach unserer Anleitung neu aufsetzt, bekäme die falsche Tonausgabe. Vor der nächsten Veröffentlichung: `oriole-audio` von
   `postmarketos-base-ui-audio-backend-pulseaudio` abhängig machen und in `installieren.md` die Auswahl nennen; auf Dauer den Umstieg planen.
 - **mesa:** Alpine hat `libdisplay-info` auf 0.4 gehoben. Unsere Vulkan-Teile (`mesa-vulkan-*` r100) verlangen noch 0.3, wer sie aus unserer Quelle installiert hat, kann nicht
-  aktualisieren. Auf dem Handy des Nutzers sind sie nicht installiert. Neubau r101.
+  aktualisieren. Auf dem Handy des Nutzers sind sie nicht installiert. Neubau r101 fertig; der erste Bau nahm `libunwind-dev` aus der
+  Bauumgebung mit (Abhängigkeit `libunwind.so.8` statt `libgcc_s.so.1`), nach `apk del libunwind-dev` stimmt er mit r100 überein.
 - Der Update-Wächter vergleicht nur Versionsnummern und sieht solche Neubauten nicht.

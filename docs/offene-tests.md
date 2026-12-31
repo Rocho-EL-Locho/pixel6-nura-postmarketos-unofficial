@@ -12,7 +12,8 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 
 ## Systemupdate vom Jahreswechsel (Python 3.15), vorbereitet 2026-12-31
 
-- [ ] [Acht Schritte](2026-12-31-systemupdate.md#ablauf-am-handy), etwa 20 Minuten, ein Neustart mit PIN; danach die Gesten
+- [x] [Acht Schritte](2026-12-31-systemupdate.md#ablauf-am-handy) – bestanden 2026-12-31 20:12, Geräteprüfung 14 bestanden
+- [ ] Tiefschlaf: bei der Prüfung scheiterte einer von drei Versuchen; Ursache lesen und wiederholen
 
 ## Linux 7.3.11 (#47) und mesa 26.3.3 (#48), Testkernel r953
 

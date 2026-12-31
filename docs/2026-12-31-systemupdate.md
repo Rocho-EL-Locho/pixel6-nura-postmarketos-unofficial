@@ -1,6 +1,6 @@
 # Systemupdate vom Jahreswechsel, vorbereitet am 2026-12-31
 
-Am PC durchgerechnet mit der Paketliste des Handys, **am Handy noch nicht eingespielt**. Braucht den Nutzer am Handy: ein Neustart mit PIN.
+Am PC durchgerechnet mit der Paketliste des Handys, **am Handy eingespielt am 2026-12-31 um 20:12**, Ergebnis im Logbuch. Braucht den Nutzer am Handy: ein Neustart mit PIN.
 
 ## Was sich ändert
 

@@ -3703,3 +3703,10 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - **Rückweg:** r101 in `~/kt/D-android`, `/etc/apk/world.vor-atl102`
 - **Boot-Stufe:** 5 Oberfläche
 - **Nächster Schritt:** Der Nutzer öffnet F-Droid, danach die Journalzeilen erneut zählen.
+
+## 2026-12-31 20:05–20:15 – Systemupdate mit Python 3.15, Gesten und Zurück-Geste (am x1, Nutzer am Handy)
+- **Befehl:** `apk add postmarketos-base-ui-audio-backend-pulseaudio` (nur Eintrag), `oriole-upgrade --check`, `oriole-upgrade --yes` als eigene Einheit, danach `apk add` von `oriole-plasma` r900 und `plasma-mobile-back-gesture` r1, Neustart, `tools/abnahme/abnahme.sh jetzt --ohne ton`
+- **Ergebnis:** 225 aktualisiert, 4 neu, 4 entfernt, Plan wie am PC gerechnet; dazu 2 Aktualisierungen und 40 Python-Pakete. Nach 40 s mit PIN wieder da: Slot b, als erfolgreich markiert, Kernel r339, Python 3.15.3. 14 Prüfungen bestanden. Nicht bestanden: 26 festgenagelte Einträge (gewollt) und 1 von 3 Tiefschlaf-Versuchen. `plymouthd` zweimal abgestürzt, wie seit jeher.
+- **Rückweg:** `docs/2026-12-31-systemupdate.md`, alte Pakete in `/var/lib/oriole-upgrade/20261231-200458`
+- **Boot-Stufe:** 5 Oberfläche
+- **Nächster Schritt:** Der Nutzer probiert Wischen, Gesten, Kamera, Hotspot, Ton und F-Droid.

@@ -3735,3 +3735,9 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - **Ergebnis:** alles bestanden, keine Zeitüberschreitung (mit r956 zweimal 31 s). Einmal ließ sich der Chip mit aufliegender Karte nicht ausschalten, der zweite Versuch gelang. `abnahme.sh` meldete „Prüfung abgebrochen“, weil USB gerade im Tiefschlaf weg war; berichtigt.
 - **Boot-Stufe:** 5 Oberfläche
 - **Nächster Schritt:** zurück auf r339; r340 mit NFC, sobald über Linux 7.4 entschieden ist.
+
+## 2026-12-31 22:58 – Rückweg von r958 auf r339 (am x1, PIN vom Nutzer)
+- **Befehl:** Kernelpaket r339 zurück, normaler Neustart (22:58:08, SSH um 22:58:56)
+- **Ergebnis:** in Ordnung. Slot b aktiv, beide Slots erfolgreich markiert und mit r339; `uname` 7.3.11-gs101-r339, 812 Module, kein Ordner von r958 mehr, `world` wie vor dem Test, nur das bekannte `plymouth-start` gescheitert. Der erste Anlauf blieb ohne Wirkung, weil das Handy schlief und das Kopieren hing.
+- **Boot-Stufe:** 5 Oberfläche
+- **Nächster Schritt:** r340 mit NFC; der Nutzer entscheidet, was wann veröffentlicht wird.

@@ -3730,7 +3730,7 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - **Boot-Stufe:** 5 Oberfläche
 - **Nächster Schritt:** Testkernel r958 (NFC) mit der Bankkarte.
 
-## 2026-12-31 21:25–21:40 – Testkernel r958 mit der NFC-Korrektur im RAM (am x1, Nutzer mit Bankkarte)
+## 2026-12-31 bis 21:36 – Testkernel r958 mit der NFC-Korrektur im RAM (am x1, Nutzer mit Bankkarte)
 - **Befehl:** `abnahme.sh 958 ram --ohne ton,pakete`, Karte auflegen und wegnehmen, liegen lassen, 120-mal Stopp und Start, Lampe und Kameras bei laufender Suche, Schlaf mit Karte
 - **Ergebnis:** alles bestanden, keine Zeitüberschreitung (mit r956 zweimal 31 s). Einmal ließ sich der Chip mit aufliegender Karte nicht ausschalten, der zweite Versuch gelang. `abnahme.sh` meldete „Prüfung abgebrochen“, weil USB gerade im Tiefschlaf weg war; berichtigt.
 - **Boot-Stufe:** 5 Oberfläche

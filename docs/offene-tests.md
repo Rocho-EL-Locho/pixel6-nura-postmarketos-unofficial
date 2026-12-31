@@ -25,7 +25,7 @@ ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 - [x] Ladegrenze in den Einstellungen unter „Energie“ (2026-12-24)
 - [x] `plasma-nm` 6.8.4-r100 (#49): Hotspot fünfmal per `nmcli` an und aus, Oberfläche läuft durch (2026-12-24)
 - [x] `plasma-nm` 6.8.4-r100 (#49): dieselben Aufrufe wie der Hotspot-Knopf (`createHotspot`, `stopHotspot`) in der Sitzung, dreimal an und aus, Anzeige danach „aus“, Oberfläche läuft durch (2026-12-25)
-- [ ] `rtkit-daemon` mit `oriole-system` 1.12.0 (auf dem Handy seit 2026-12-25 15:13) läuft nach mehreren Tagen mit Schlaf noch: `systemctl is-active rtkit-daemon`
+- [x] `rtkit-daemon` mit `oriole-system` 1.12.0 (auf dem Handy seit 2026-12-25 15:13) läuft nach mehreren Tagen mit Schlaf noch – bestanden 2026-12-31: seit 25.12. 15:13 ohne Neustart und ohne Fehler, dazwischen 1253 Schlafvorgänge
 - [x] Hotspot ohne Gerät geht nach 10 Minuten von selbst aus (2026-12-24, 601 s)
 - [x] (2026-12-24, alles bestanden) Kernel r338 nach dem ersten Kaltstart: `tools/abnahme/abnahme.sh 338 --ohne ton,pakete`
 - [ ] SIM-PIN mit PIN und PUK griffbereit: Abfrage einschalten, neu starten, PIN am Handy eingeben, Netz und Daten prüfen, Abfrage wieder ausschalten. Die PIN nie über die Kommandozeile

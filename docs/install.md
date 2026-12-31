@@ -43,7 +43,7 @@ builds them on your PC from the factory image; Google's files do not leave your 
 ```sh
 git clone https://github.com/Rocho-EL-Locho/oriole-android-parts && cd oriole-android-parts
 ./oriole-android-parts build --factory ~/Downloads/oriole-cp3a.261005.002.a1-factory-1257b58e.zip \
-    --prebuilt https://github.com/Rocho-EL-Locho/oriole-android-parts/releases/download/v1.0.0/oriole-android-parts-prebuilt-1.0.0.tar.gz \
+    --prebuilt https://github.com/Rocho-EL-Locho/oriole-android-parts/releases/download/v1.4.0/oriole-android-parts-prebuilt-1.4.0.tar.gz \
     --out ~/oriole-local
 ```
 
@@ -65,6 +65,10 @@ pmbootstrap index
 pmbootstrap install                           # asks for the password (the PIN on the phone)
 pmbootstrap export
 ```
+
+If `pmbootstrap init` asks for the audio package (`postmarketos-base-ui-audio-backend`), take **PulseAudio**
+(`…-audio-backend-pulseaudio`). The default is PipeWire since December 2026, but the speaker tuning and the sound of calls of this
+phone only exist for PulseAudio. That is why `oriole-audio` also requires it itself.
 
 pmbootstrap builds the kernel, the device package, the services and the forks from the recipes; the first time this takes long
 (mesa, kernel).

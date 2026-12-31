@@ -17,6 +17,11 @@ if [ "$2" != flash ]; then
   # apk kann trotz Dateiangabe eine andere Fassung nehmen (2026-12-17: r315 verlangt, r314 installiert -> Start ohne Module)
   ist=$(ssh $H "apk list -I 2>/dev/null" | grep -o "^linux-postmarketos-gs101-[0-9.]*-r[0-9]*")
   [ "$ist" = "linux-postmarketos-gs101-$V-r$R" ] || { echo "INSTALLIERT IST $ist"; exit 1; }
+  # Module der geflashten Kernel zurücklegen, solange das Handy noch läuft: apk hat sie mit dem Testpaket entfernt. Hängt der Testkernel und
+  # greift die Rettungsmarke, startete der geflashte Kernel sonst ohne Bild, USB und WLAN
+  su_ "cd /var/lib/oriole-kernel/keep && for d in *; do [ -d \$d ] || continue; [ -s /usr/lib/modules/\$d/modules.dep ] || { rm -rf /usr/lib/modules/.neu-\$d && cp -a \$d /usr/lib/modules/.neu-\$d && rm -rf /usr/lib/modules/\$d && mv /usr/lib/modules/.neu-\$d /usr/lib/modules/\$d && depmod \$d && echo Module \$d zurückgelegt; }; done; sync"
+  lauf=$(ssh $H uname -r)
+  ssh $H "test -s /usr/lib/modules/$lauf/modules.dep" || { echo "MODULE VON $lauf FEHLEN, kein Neustart"; exit 1; }
   mkdir -p "$D"; scp -q $H:/boot/boot.img $H:/boot/vendor_boot.img "$D/"
   a=$(su_ "sha256sum /boot/boot.img /boot/vendor_boot.img" | cut -c1-64 | tr '\n' ' ')
   b=$(sha256sum "$D/boot.img" "$D/vendor_boot.img" | cut -c1-64 | tr '\n' ' ')

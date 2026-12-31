@@ -1,0 +1,244 @@
+From 9172293334176b8349ad55a71885659a9895a659 Mon Sep 17 00:00:00 2001
+From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 00:00:00 +0000
+Subject: [PATCH] local: powerdevil 6.8.4-r103 (Kamera-Taste sperrt das Handy
+ nicht)
+
+---
+ ...lock-of-the-power-key-can-be-dropped.patch | 145 ++++++++++++++++++
+ temp/powerdevil/APKBUILD                      |   5 +-
+ temp/powerdevil/fork.conf                     |   2 +-
+ temp/powerdevil/fork.diff                     |   6 +-
+ 4 files changed, 154 insertions(+), 4 deletions(-)
+ create mode 100644 temp/powerdevil/0004-dpms-the-lock-of-the-power-key-can-be-dropped.patch
+
+diff --git a/temp/powerdevil/0004-dpms-the-lock-of-the-power-key-can-be-dropped.patch b/temp/powerdevil/0004-dpms-the-lock-of-the-power-key-can-be-dropped.patch
+new file mode 100644
+index 0000000000..89ab02f572
+--- /dev/null
++++ b/temp/powerdevil/0004-dpms-the-lock-of-the-power-key-can-be-dropped.patch
+@@ -0,0 +1,145 @@
++From: Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>
++Subject: [PATCH] dpms: the lock of the power key can be dropped
++
++The power key turns the screen off and locks it when it is released, 250 ms later at the earliest. A
++gesture that begins with the same key, like the power key twice for the camera, came too late for that:
++the phone was locked first. Android keeps the lock pending until the screen is off and drops it when the
++second press opens the camera (KeyguardViewMediator, CAMERA_GESTURE_PREVENT_LOCK).
++
++Wait 400 ms, the second press comes within 300 ms, and offer keepUnlocked() on the bus. It only works
++while the lock is pending and turns the screen on again; a locked session stays locked. A pending lock is
++carried out at once when the device goes to sleep or the action ends, before it was put off or lost
++(local change for the Pixel 6, not for upstream).
++---
++diff --git a/daemon/actions/bundled/dpms.cpp b/daemon/actions/bundled/dpms.cpp
++index c239307..8b0e4f7 100644
++--- a/daemon/actions/bundled/dpms.cpp
+++++ b/daemon/actions/bundled/dpms.cpp
++@@ -36,6 +36,9 @@ static constexpr std::chrono::milliseconds s_minIdleTimeoutWhenUnlocked = 30s;
++ static constexpr std::chrono::milliseconds s_minIdleTimeoutWhenLocked = 10s;
++ static constexpr std::chrono::milliseconds s_minIdleTimeoutWhenActivatingLock = 100ms;
++ 
+++// Time for keepUnlocked() after the power key: the second press comes within 300 ms (as on Android), and the message needs a moment
+++static constexpr std::chrono::milliseconds s_lockDelay = 400ms;
+++
++ namespace PowerDevil
++ {
++ namespace BundledActions
++@@ -53,6 +56,10 @@ DPMS::DPMS(QObject *parent)
++ 
++     m_inhibitScreen = policyAgent->unavailablePolicies() & PowerDevil::PolicyAgent::ChangeScreenSettings;
++ 
+++    m_lockTimer.setSingleShot(true);
+++    connect(&m_lockTimer, &QTimer::timeout, this, &DPMS::lockNow);
+++    QDBusConnection::sessionBus().registerObject(u"/org/kde/Solid/PowerManagement/Actions/DPMS"_s, this, QDBusConnection::ExportScriptableSlots);
+++
++     connect(core()->suspendController(), &SuspendController::aboutToSuspend, this, &DPMS::onAboutToSuspend);
++     connect(core()->suspendController(), &SuspendController::resumeFromSuspend, this, &DPMS::onResumeFromSuspend);
++ 
++@@ -80,7 +87,13 @@ DPMS::DPMS(QObject *parent)
++     powerButtonMode(interface->isTabletMode());
++ }
++ 
++-DPMS::~DPMS() = default;
+++DPMS::~DPMS()
+++{
+++    // a pending lock must not get lost
+++    if (m_lockTimer.isActive()) {
+++        lockNow();
+++    }
+++}
++ 
++ bool DPMS::isSupported()
++ {
++@@ -232,6 +245,9 @@ void DPMS::onScreenLockerActiveChanged(bool active)
++ void DPMS::onAboutToSuspend()
++ {
++     m_isAboutToSuspend = true;
+++    if (m_lockTimer.isActive()) {
+++        lockNow();
+++    }
++     m_dpms->switchMode(KScreen::Dpms::Off);
++     unregisterIdleTimeouts();
++ }
++@@ -275,12 +291,30 @@ static std::chrono::milliseconds dimAnimationTime()
++ 
++ void DPMS::lockScreen()
++ {
++-    // We need to delay locking until the screen has dimmed, otherwise it looks all clunky
++-    QTimer::singleShot(dimAnimationTime(), this, [] {
++-        const QDBusMessage msg =
++-            QDBusMessage::createMethodCall(u"org.freedesktop.ScreenSaver"_s, u"/ScreenSaver"_s, u"org.freedesktop.ScreenSaver"_s, u"Lock"_s);
++-        QDBusConnection::sessionBus().asyncCall(msg);
++-    });
+++    // We need to delay locking until the screen has dimmed, otherwise it looks all clunky.
+++    // Another request does not put off a lock that is already pending.
+++    if (!m_lockTimer.isActive()) {
+++        m_lockTimer.start(std::max(dimAnimationTime(), s_lockDelay));
+++    }
+++}
+++
+++void DPMS::lockNow()
+++{
+++    m_lockTimer.stop();
+++    const QDBusMessage msg =
+++        QDBusMessage::createMethodCall(u"org.freedesktop.ScreenSaver"_s, u"/ScreenSaver"_s, u"org.freedesktop.ScreenSaver"_s, u"Lock"_s);
+++    QDBusConnection::sessionBus().asyncCall(msg);
+++}
+++
+++bool DPMS::keepUnlocked()
+++{
+++    if (!m_lockTimer.isActive()) {
+++        return false;
+++    }
+++    qCDebug(POWERDEVIL) << "DPMS: pending lock canceled, turning the screen on again";
+++    m_lockTimer.stop();
+++    m_dpms->switchMode(KScreen::Dpms::On);
+++    return true;
++ }
++ 
++ }
++diff --git a/daemon/actions/bundled/dpms.h b/daemon/actions/bundled/dpms.h
++index 47dc2fd..3d4b985 100644
++--- a/daemon/actions/bundled/dpms.h
+++++ b/daemon/actions/bundled/dpms.h
++@@ -10,6 +10,7 @@
++ #include <powerdevilaction.h>
++ 
++ #include <QScopedPointer>
+++#include <QTimer>
++ 
++ namespace KScreen
++ {
++@@ -23,6 +24,7 @@ namespace BundledActions
++ class DPMS : public PowerDevil::Action
++ {
++     Q_OBJECT
+++    Q_CLASSINFO("D-Bus Interface", "org.kde.Solid.PowerManagement.Actions.DPMS")
++ 
++ public:
++     explicit DPMS(QObject *parent);
++@@ -38,6 +40,15 @@ protected:
++ public:
++     bool loadAction(const PowerDevil::ProfileSettings &profileSettings) override;
++ 
+++public Q_SLOTS:
+++    /**
+++     * The key that turned the screen off was the first press of a gesture (power key twice: camera).
+++     * Turns the screen on again without locking. Only while the lock is still pending: a locked
+++     * session stays locked.
+++     * @returns whether there was a pending lock
+++     */
+++    Q_SCRIPTABLE bool keepUnlocked();
+++
++ private Q_SLOTS:
++     void onUnavailablePoliciesChanged(PowerDevil::PolicyAgent::RequiredPolicies policies);
++     void onScreenLockerActiveChanged(bool active);
++@@ -60,6 +71,8 @@ private:
++ 
++     bool m_lockBeforeTurnOff = false;
++     void lockScreen();
+++    void lockNow();
+++    QTimer m_lockTimer;
++ };
++ 
++ }
+diff --git a/temp/powerdevil/APKBUILD b/temp/powerdevil/APKBUILD
+index 548d4b1914..f8f21afd74 100644
+--- a/temp/powerdevil/APKBUILD
++++ b/temp/powerdevil/APKBUILD
+@@ -3,13 +3,14 @@
+ # Fork of Alpine community/powerdevil (local change for the Pixel 6, not for upstream):
+ # patch 0001 keeps the display off when a suspend was aborted (no wakeup source counted), like Android,
+ # patch 0002 adds a charge limit to the energy settings of phones, patch 0003 shows the active power profile there.
++# patch 0004 lets oriole-gestures drop the lock when the power key is pressed twice for the camera.
+ # The OpenMP values only matter for our cross build (pmbootstrap): CMake's OpenMP test fails there, and
+ # Kirigami's CMake config needs OpenMP.
+ # Contributor: team/kde <bribbers@disroot.org>
+ maintainer="Rocho-EL-Locho <222026832+Rocho-EL-Locho@users.noreply.github.com>"
+ pkgname=powerdevil
+ pkgver=6.8.4
+-pkgrel=102
++pkgrel=103
+ pkgdesc="Manages the power consumption settings of a Plasma Shell"
+ # armhf blocked by qt6-qtdeclarative -> ki18n
+ arch="all !armhf"
+@@ -66,6 +67,7 @@ source="https://download.kde.org/$_rel/plasma/$pkgver/powerdevil-$pkgver.tar.xz
+ 	0001-dpms-keep-the-display-off-when-a-suspend-was-aborted.patch
+ 	0002-kcm_mobile-add-a-charge-limit.patch
+ 	0003-kcm_mobile-show-the-active-power-profile.patch
++	0004-dpms-the-lock-of-the-power-key-can-be-dropped.patch
+ 	"
+ 
+ build() {
+@@ -92,4 +94,5 @@ sha512sums="
+ 228e02c21256364263d225529721d7a2d4cbabb7990efda83685121f867094ce0a8be5cab4551f2fa964be7be992aacac73413e377dca0938f768fe73ac67edd  0001-dpms-keep-the-display-off-when-a-suspend-was-aborted.patch
+ 82e01e76d9c26a80a735101d2e5f24d38b5ae56fb8814b7261501b8b59824e24a1d2e0f4afd82d49ff2044f0eeab5e40794b18a1ee18ab4a3a77365c6bb3735a  0002-kcm_mobile-add-a-charge-limit.patch
+ 0e4b2b1bd0c27c97e114be902c730ccbf1b2644fafddbdca4bbb17cad53525a44230087254e71cc1106f2a82bb0c85b8ead43544d9c3941794593304761ebc8b  0003-kcm_mobile-show-the-active-power-profile.patch
++d3c4947ab4c549dff9d1a94c5d42839477da56d75a9ac47e7d2292ff8a8b0051ea3dbb898d8d0dbfc73036255c28bb486b52a3d3121875ef57591c44cf5bbd58  0004-dpms-the-lock-of-the-power-key-can-be-dropped.patch
+ "
+diff --git a/temp/powerdevil/fork.conf b/temp/powerdevil/fork.conf
+index c43b28e89e..a1dfa80748 100644
+--- a/temp/powerdevil/fork.conf
++++ b/temp/powerdevil/fork.conf
+@@ -1,3 +1,3 @@
+ # upstream recipe this fork follows, and our own files kept as they are (see tools/refresh-fork.py)
+ upstream=alpine:community/powerdevil
+-ours=0001-dpms-keep-the-display-off-when-a-suspend-was-aborted.patch 0002-kcm_mobile-add-a-charge-limit.patch 0003-kcm_mobile-show-the-active-power-profile.patch
++ours=0001-dpms-keep-the-display-off-when-a-suspend-was-aborted.patch 0002-kcm_mobile-add-a-charge-limit.patch 0003-kcm_mobile-show-the-active-power-profile.patch 0004-dpms-the-lock-of-the-power-key-can-be-dropped.patch
+diff --git a/temp/powerdevil/fork.diff b/temp/powerdevil/fork.diff
+index ceb3c57536..2ed5850103 100644
+--- a/temp/powerdevil/fork.diff
++++ b/temp/powerdevil/fork.diff
+@@ -1,17 +1,18 @@
+ --- a/APKBUILD
+ +++ b/APKBUILD
+-@@ -1,5 +1,10 @@
++@@ -1,5 +1,11 @@
+  # The group tag is just to easily find this APKBUILD by some scripts for automation
+  # group=kde-plasma
+ +# Fork of Alpine community/powerdevil (local change for the Pixel 6, not for upstream):
+ +# patch 0001 keeps the display off when a suspend was aborted (no wakeup source counted), like Android,
+ +# patch 0002 adds a charge limit to the energy settings of phones, patch 0003 shows the active power profile there.
+++# patch 0004 lets oriole-gestures drop the lock when the power key is pressed twice for the camera.
+ +# The OpenMP values only matter for our cross build (pmbootstrap): CMake's OpenMP test fails there, and
+ +# Kirigami's CMake config needs OpenMP.
+  pkgname=powerdevil
+  pkgver=6.8.4
+  pkgdesc="Manages the power consumption settings of a Plasma Shell"
+-@@ -54,13 +59,20 @@
++@@ -54,13 +60,21 @@
+  	$pkgname-lang
+  	"
+  _repo_url="https://invent.kde.org/plasma/powerdevil.git"
+@@ -20,6 +21,7 @@
+ +	0001-dpms-keep-the-display-off-when-a-suspend-was-aborted.patch
+ +	0002-kcm_mobile-add-a-charge-limit.patch
+ +	0003-kcm_mobile-show-the-active-power-profile.patch
+++	0004-dpms-the-lock-of-the-power-key-can-be-dropped.patch
+ +	"
+  
+  build() {
+-- 
+2.56.1
+

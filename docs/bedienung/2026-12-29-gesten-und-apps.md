@@ -17,8 +17,9 @@ Stand 2026-12-29, nur am PC geprüft. `oriole-plasma` Zweig `apps-and-gestures`,
 | Bildschirmfoto mit Einschalt- und Leiser-Taste | nur über die Schnelleinstellungen |
 | Assistent aus der Ecke, Einhandmodus | fehlt, nicht geplant |
 
-Die Kamera öffnet sich nicht über dem Sperrbildschirm, sondern nach dem Entsperren. Android hat dafür eine eigene Ansicht ohne Zugriff auf die Fotos,
-Plasma Camera nicht.
+War das Handy schon gesperrt, öffnet sich die Kamera erst nach dem Entsperren. Android hat dafür eine eigene Ansicht ohne Zugriff auf die Fotos,
+Plasma Camera nicht. War es entsperrt, geht sie seit `powerdevil` r103 direkt auf: Der erste Druck schaltet den Bildschirm aus, gesperrt wird erst 400 ms nach dem
+Loslassen, und der zweite Druck verwirft die ausstehende Sperre (`keepUnlocked()`, wie `CAMERA_GESTURE_PREVENT_LOCK` in Android).
 
 ## Ein App-Satz
 
@@ -49,7 +50,8 @@ Richtungen, Änderung auf beiden Seiten, Löschen, falsches Passwort. Sind auf e
 ## Prüfung am Handy
 
 - [ ] `oriole-apps plasma`, ab- und anmelden: SMS kommt in Spacebar an, alte Nachrichten sind da, Anruf klingelt genau einmal
-- [ ] Einschalttaste zweimal schnell, bei hellem und bei dunklem Bildschirm: Kamera offen, Bildschirm an
+- [ ] Einschalttaste zweimal schnell (mit `powerdevil` r103): entsperrt und hell → Kamera direkt, ohne Sperrbildschirm; dunkel und gesperrt → erst entsperren
+- [ ] Sicherheit: ein Druck sperrt; zweimal langsam (eine halbe Sekunde Abstand) sperrt; nach dem Doppeldruck sperrt der nächste einzelne Druck wieder
 - [ ] Klingeln lassen und umdrehen (mit Ton, nach Absprache): still, der Anruf läuft weiter
 - [ ] `oriole-dav setup` mit einem Testadressbuch, danach ein Anruf von einem Kontakt daraus: Name erscheint
 - [ ] Termin in 15 Minuten in Calindori, Bildschirm aus: Erinnerung kommt aus dem Tiefschlaf

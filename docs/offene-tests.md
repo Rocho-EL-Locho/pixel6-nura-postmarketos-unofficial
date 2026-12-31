@@ -66,9 +66,12 @@ Nur am PC geprüft. Reihenfolge, Befehle und Rückweg: [Anleitung](telefonie/202
 ## Wischen (#39), Gesten (#16), App-Satz und Abgleich (#40), Pakete vom 2026-12-29
 
 - [x] Schritt 1 eingespielt, Oberfläche läuft ohne Absturz (2026-12-31, aus der Ferne)
-- [ ] Wischen mit `plasma-mobile` r102 (auf dem Handy seit 2026-12-31): [Schritte](bedienung/2026-12-29-verlorene-wische.md#prüfung-am-handy)
+- [x] Wischen mit `plasma-mobile` r102 – bestanden 2026-12-31 (Nutzer), auch nach der Einschalttaste mitten im Wisch; das „verwaschene“ Bild war der Unschärfe-Effekt fürs Hintergrundbild, jetzt „Keiner“: [Schritte](bedienung/2026-12-29-verlorene-wische.md#prüfung-am-handy)
 - [ ] Gesten, App-Satz, Kontakte und Termine: [Schritte](bedienung/2026-12-29-gesten-und-apps.md#prüfung-am-handy)
-- [ ] Energieseite zeigt das aktive Profil; Hotspot bei ausgeschaltetem WLAN einschalten, danach ist das WLAN wieder aus
+- [x] Hotspot bei ausgeschaltetem WLAN einschalten, danach ist das WLAN wieder aus – bestanden 2026-12-31 (Nutzer)
+- [x] Zurück-Geste und Tippen am Rand mit KWin 6.8.4-r5 (#50) – bestanden 2026-12-31 (Nutzer)
+- [ ] Energieseite zeigt das aktive Profil
+- [ ] Zweimal Einschalttaste aus dem entsperrten Handy: Kamera geht direkt auf (mit r900 kam erst der Sperrbildschirm; Korrektur `powerdevil` r103 und `oriole-plasma` vom 2026-12-31). Dazu: ein Druck sperrt weiter, langsam zweimal sperrt, gesperrt bleibt gesperrt
 
 ## Android-Apps (#8), drei Pakete vom 2026-12-30
 
@@ -97,7 +100,8 @@ Vorher prüfen: `apk add --simulate` mit den drei Dateien darf nur ATL, `bionic_
 
 **Auf dem Handy seit 2026-12-31 18:45** (aus der Ferne eingespielt, Dienste laufen, noch nicht ausprobiert).
 
-- [ ] [Sieben Schritte](kamera/k6/2026-12-30-antippen.md#prüfung-am-handy)
+- [x] Antippen stellt nah und fern scharf – bestanden 2026-12-31 (Nutzer)
+- [ ] Die übrigen der [sieben Schritte](kamera/k6/2026-12-30-antippen.md#prüfung-am-handy): Gegenlicht, Wegschwenken, Frontkamera, Video, Foto mit Blitz
 
 ## Sendeleistung am Körper, `oriole-system` r903 und `oriole-sensors` r902 vom 2026-12-30
 

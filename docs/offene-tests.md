@@ -4,6 +4,19 @@ Stand 2026-12-19 (Überblick: [README](../README.md)). Erledigtes abhaken (`[x]`
 zusätzlich ins `logbuch.md`. Am 2026-12-17 neu geschrieben: Überholtes ist gestrichen, siehe [Was gestrichen wurde](#was-gestrichen-wurde). Die alte,
 ausführliche Liste steht im [Archiv](offene-tests-archiv.md).
 
+## Release 1.32.0 (Kernel r340 mit NFC), gebaut 2026-12-31
+
+Alles auf einmal, etwa 15 Minuten mit dem Nutzer. Was bestanden ist, danach auch in den Abschnitten unten abhaken.
+
+- [ ] Pakete eingespielt, keine gescheiterten Dienste; Oberfläche, Firefox und Kamera ohne Bildfehler (`mesa` r101 lief noch nie auf dem Handy)
+- [ ] Kernel r340: Geräteprüfung im RAM, danach fest im anderen Slot und Kaltstart
+- [ ] Bankkarte, zweimal Einschalttaste, Wischen, Zurück-Geste wie mit den Testpaketen
+- [ ] Kamera: Gegenlicht antippen, Frontkamera, 20 Sekunden Video, Foto mit Blitz, unter einer Lampe keine Streifen
+- [ ] Energieseite zeigt das aktive Profil
+- [ ] Kompass neben einem anderen Handy
+- [ ] Musik bei dunklem Bildschirm ohne Kabel (mit Ton, nur mit Zustimmung)
+- [ ] Schlafstrom über Nacht mit NFC
+
 ## Updates mit Rückweg (#9, #24)
 
 - [x] **Systemupdate und Rückweg am Handy** mit `oriole-system` 1.9.0 – **2026-12-22 15:00 bestanden:** 119 Änderungen in 80 s, Neustart, Geräteprüfung

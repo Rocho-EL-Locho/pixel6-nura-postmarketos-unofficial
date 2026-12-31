@@ -24,7 +24,7 @@
   | Firmware | `firmware-google-oriole-{audio,bt,haptics,sensors,video,wlan}` | r2, r1, r1, r1, r0, r0 | – |
   | Android-Apps (Probe) | `android-translation-layer@testing` (Alpine `testing`, Zeile `@testing` in `/etc/apk/repositories`); Installer zum Antippen nur im Home (`~/.local/bin/atl-apk-install`, `~/.local/share/applications/atl-apk-install.desktop`, Portal-Korrektur `~/.config/systemd/user/xdg-desktop-portal.service.d/caps.conf`) | eigene Forks (2026-12-31): ATL 0_git20261212-r102 (Schleife von F-Droid im Hintergrund behoben), `art_standalone` 0_git20261125-r100, `bionic_translation` 0_git20261204-r100; F-Droid installiert; Test-APKs `~/atl-apks/` | Alpines Fassung: `~/kt/*-rueckweg/`, `/etc/apk/world.vor-android`; ganz weg: `apk del android-translation-layer`, Zeile `@testing` entfernen (`/etc/apk/{repositories,world}.vor-atl`); die drei Dateien im Home löschen |
 
-  Nächste freie Paketnummern: Kernel r340 (r333 nie veröffentlicht), Gerät r75, libcamera r57 (r9xx sind reine RAM-Testkernel und Testbauten).
+  Nächste freie Paketnummern: Kernel r341 (r333 nie veröffentlicht, r340 gebaut), Gerät r75, libcamera r58 (r57 gebaut; r9xx sind reine RAM-Testkernel und Testbauten).
 
 | Phase | Stand | Offen | Details |
 |---|---|---|---|

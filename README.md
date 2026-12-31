@@ -112,6 +112,16 @@ Please open an [issue](../../issues), in English or German, with:
 
 **Remove personal data first**, for example phone numbers, IMEI, serial number, Wi-Fi names and location.
 
+## Credits
+
+- [pixel6-mainline-nura](https://github.com/TheNoswad/pixel6-mainline-nura) by TheNoswad (GPL-3.0): call control over LTE and the in-call audio in [oriole-modem](https://github.com/Rocho-EL-Locho/oriole-modem) build on it.
+- [mesa-gs101](https://github.com/m8l8th814n-eng/mesa-gs101) by M8: the model for our support of the GPU (Mali-G78) in the kernel and in Mesa. [gs101-mainline](https://github.com/m8l8th814n-eng/gs101-mainline), also by M8, served as a comparison for the display.
+- Kristian Brox, Tim auf der Landwehr and Luca Weiss: changes to the NFC driver (`st-nci`) for the NFC chip.
+- [Nura/postmarketOS](https://nura.eco), [Alpine Linux](https://alpinelinux.org) and everyone working on support for Google Tensor in the Linux kernel: the foundation of this project.
+- Google and Samsung: the open kernel sources that many of the drivers come from.
+
+Licences: [Building](docs/building.md#licences).
+
 ## Documentation
 
 Most of the documents below were written in German.

@@ -3681,3 +3681,10 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - **Ergebnis:** alles bestanden bis auf `absturz`, der den alten Absturz vom 2026-12-24 20:35:52 aus demselben Start meldet; beim Hotspot der Prüfung kein neuer.
 - **Boot-Stufe:** 5 Oberfläche
 - **Nächster Schritt:** nach einigen Tagen mit Schlaf prüfen, ob `rtkit-daemon` noch läuft.
+
+## 2026-12-31 18:29 – Wischen, Energieseite, Hotspot-Dialog: Pakete eingespielt (am x1, Nutzer nicht vor Ort)
+- **Befehl:** Trockenlauf (genau neun Pakete, sonst nichts), `apk add --allow-untrusted ./*.apk` aus `~/kt/1-wischen/`, `systemctl --user restart plasma-plasmashell plasma-powerdevil`
+- **Ergebnis:** `plasma-mobile` 6.8.4-r2 → r102, `powerdevil` r101 → r102, `plasma-nm` r100 → r101. Beide Dienste laufen ohne Wiederholstart, kein Absturz, `systemctl --failed` unverändert, `/dev/null` in Ordnung. Vorher: Kernel r339, seit 6 Tagen 21 Stunden an, Akku 59 % am Kabel. Der Auslöser von `mkinitfs` hat die Abbilder unter `/boot` neu geschrieben, die Slots sind unverändert.
+- **Rückweg:** `~/kt/1-wischen-rueckweg/` (alte Fassungen, geprüft): dort `apk add ./*.apk`, dann `/etc/apk/world.vor-wischen` zurück, `apk fix --simulate`, beide Dienste neu starten
+- **Boot-Stufe:** 5 Oberfläche
+- **Nächster Schritt:** Der Nutzer probiert Wischen, Energieseite und Hotspot.

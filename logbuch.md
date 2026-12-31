@@ -3774,3 +3774,10 @@ RAM-Start mit Testschlüssel und Rettungsmarke, nichts geflasht; aktiver Slot bl
 - **Ergebnis:** 72 Erkennungen, kein `__nci_request failed`, kein Absturz. Damit ist NFC in genau den veröffentlichten Fassungen geprüft; Lesen und Schreiben mit einer NTAG-Karte bleibt offen. **Neuer Befund des Nutzers:** Die Bildschirmtastatur geht in Firefox und anderen Apps nicht auf, weil in `~/.config/kwinrc` ibus statt der Plasma-Tastatur eingetragen ist. Woher der Eintrag kommt, ist offen.
 - **Boot-Stufe:** 5 Oberfläche
 - **Nächster Schritt:** Spuren sichern, Eintrag löschen, Tastatur mit dem Nutzer prüfen.
+
+## 2026-12-31 nach 23:53 – Bildschirmtastatur ging nicht auf (am x1)
+- **Befehl:** Journal nach ibus durchsucht, `InputMethod` aus `~/.config/kwinrc` gelöscht (Kopie `~/.config/kwinrc.vor-tastatur`), KWin per `org.kde.kconfig.notify` benachrichtigt
+- **Ergebnis:** Um 20:42:41 wurde „IBus Preferences“ vom Startbildschirm geöffnet, drei Sekunden später lief ibus. Das Programm startet `ibus start`, und das trägt sich in `kwinrc` als Bildschirmtastatur ein (beides im Quelltext nachgelesen, das Schreiben selbst steht nicht im Journal). Nach dem Löschen startet `plasma-keyboard` wieder. `reconfigure` allein reichte nicht. Die Probe des Nutzers steht aus.
+- **Rückweg:** `~/.config/kwinrc.vor-tastatur`
+- **Boot-Stufe:** 5 Oberfläche
+- **Nächster Schritt:** Nutzer tippt in Firefox und in einer Plasma-App in ein Textfeld.

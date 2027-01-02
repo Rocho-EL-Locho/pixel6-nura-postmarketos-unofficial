@@ -1,8 +1,9 @@
 # Installing on your own Pixel 6
 
-**As of 2026-12-18.** This guide sums up what was done on this project's Pixel 6. **Nobody has gone through a complete new
-installation with exactly these steps yet**, because there is only one device so far. If a step does not work, please open an
-[issue](../../../issues); do not ask Nura or postmarketOS (reason: [README](../README.md)).
+**As of 2027-01-02.** This guide sums up what was done on this project's Pixel 6. A second Pixel 6 was installed with it on
+2027-01-02, from a Mac (Debian 13 in a virtual machine for steps 2 and 3, `fastboot` on macOS) and mostly with the finished
+packages from [oriole-packages](https://github.com/Rocho-EL-Locho/oriole-packages) instead of building them; what was missing
+then is added below. If a step does not work, please open an [issue](../../../issues); do not ask Nura or postmarketOS (reason: [README](../README.md)).
 
 ## Before you start
 
@@ -29,8 +30,20 @@ the factory image:
 
 ```sh
 fastboot flashing unlock                      # confirm on the phone, erases everything
+fastboot getvar current-slot                  # expected: a
 unzip oriole-cp3a.261005.002.a1-factory-1257b58e.zip && cd oriole-cp3a.261005.002.a1
 ./flash-all.sh
+```
+
+If the current slot is `b`, go to slot a **before** `./flash-all.sh`, because the steps below use slot a. Give it the same
+bootloader and radio first:
+
+```sh
+fastboot --slot=a flash bootloader bootloader-oriole-slider-17.0-15681480.img
+fastboot --slot=a flash radio radio-oriole-g5123b-145971-260721-b-15910359.img
+fastboot --set-active=a
+fastboot reboot-bootloader
+fastboot getvar current-slot                  # must be a now
 ```
 
 **Never lock the bootloader again** unless the original Android is installed again.
@@ -70,6 +83,12 @@ If `pmbootstrap init` asks for the audio package (`postmarketos-base-ui-audio-ba
 (`…-audio-backend-pulseaudio`). The default is PipeWire since December 2026, but the speaker tuning and the sound of calls of this
 phone only exist for PulseAudio. That is why `oriole-audio` also requires it itself.
 
+The device package does not pull in calls, cameras and fingerprint. Enter them when `pmbootstrap init` asks for extra packages:
+
+```
+oriole-modem,oriole-modem-android,oriole-camera,oriole-camera-android,oriole-fingerprint,oriole-fingerprint-android,firmware-google-oriole-haptics,plasma-camera
+```
+
 pmbootstrap builds the kernel, the device package, the services and the forks from the recipes; the first time this takes long
 (mesa, kernel).
 
@@ -91,6 +110,14 @@ fastboot flash vendor_boot_a /tmp/postmarketOS-export/vendor_boot.img
 fastboot reboot
 ```
 
+If you flash the root file system with `fastboot` directly, for example from a Mac, and it stops with `Failed reading from
+userdata`, convert the image to the sparse format first (`img2simg` is in the Debian package `android-sdk-libsparse-utils`):
+
+```sh
+img2simg google-oriole.img google-oriole.sparse.img 4096
+fastboot flash userdata google-oriole.sparse.img
+```
+
 After every `pmbootstrap install` the root file system **and** the kernel go onto the phone together, because the partition
 IDs change.
 
@@ -100,9 +127,21 @@ Over USB the phone is reachable at `172.16.42.1` (`ssh <user>@172.16.42.1`). Fir
 safe:
 
 ```sh
-for p in efs efs_backup modem_userdata persist; do
-  ssh -t <user>@172.16.42.1 "sudo dd if=/dev/disk/by-partlabel/$p" > $p.img
-done
+ssh -t <user>@172.16.42.1 'umask 077; mkdir -p modem-backup && cd modem-backup &&
+  for p in efs efs_backup modem_userdata persist; do sudo dd if=/dev/disk/by-partlabel/$p of=$p.img || exit 1; done &&
+  sudo chown $(id -u) *.img; sha256sum *.img > SHA256SUMS'
+scp -r <user>@172.16.42.1:modem-backup .
+cd modem-backup && sha256sum -c SHA256SUMS    # on a Mac: shasum -a 256 -c SHA256SUMS
+```
+
+All four must say `OK`; then delete the folder on the phone. Do not write the output of `ssh -t … dd` straight into a file: the
+terminal changes line endings and mixes in the password prompt, which damages the copy.
+
+The services for exposure and phase-detection autofocus only accept members of the group `video`, and the installation does not
+add your user to it. Without it the camera app logs `No gcam AE service at /run/gcam-ae.sock: Permission denied`. On the phone:
+
+```sh
+sudo addgroup <user> video                    # then restart the phone
 ```
 
 The autofocus calibration of the main camera reads the values from your phone's OIS chip once at the first boot
